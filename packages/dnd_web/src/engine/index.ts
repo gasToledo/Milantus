@@ -957,6 +957,7 @@ export type ScriptAction =
   | { type: 'setMilestone'; milestone: string; title?: string; description?: string; condition?: string; endsHere?: boolean }
   | { type: 'saveNote'; milestone: string; note: DmScriptNote }
   | { type: 'removeNote'; milestone: string; note: string }
+  | { type: 'moveNote'; milestone: string; note: string; to: number }
   | { type: 'saveLink'; milestone: string; link: DmScriptLink }
   | { type: 'removeLink'; milestone: string; link: string };
 

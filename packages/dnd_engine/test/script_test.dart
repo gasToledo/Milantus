@@ -120,6 +120,26 @@ void main() {
     expect(() => edit(script, [add('x')]), throwsFormatException);
   });
 
+  test('una nota se mueve dentro de su hito, también en un camino', () {
+    Map<String, dynamic> note(String milestone, String id) => {
+          'type': 'saveNote',
+          'milestone': milestone,
+          'note': {'id': id, 'kind': 'idea', 'title': id},
+        };
+    Map<String, dynamic> move(String milestone, String id, int to) =>
+        {'type': 'moveNote', 'milestone': milestone, 'note': id, 'to': to};
+    List<String> ids(Script s, String m) =>
+        [for (final n in s.milestone(m)!.notes) n.id];
+    final withNotes = edit(script, [
+      for (final id in ['n1', 'n2', 'n3']) note('y', id),
+    ]);
+    expect(ids(edit(withNotes, [move('y', 'n3', 0)]), 'y'), ['n3', 'n1', 'n2']);
+    expect(
+        ids(edit(withNotes, [move('y', 'n1', 99)]), 'y'), ['n2', 'n3', 'n1']);
+    expect(
+        ids(edit(withNotes, [move('y', 'otra', 0)]), 'y'), ['n1', 'n2', 'n3']);
+  });
+
   test('en línea recta hay alcanzados, un solo actual y el resto pendiente',
       () {
     final line = edit(

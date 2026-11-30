@@ -66,6 +66,12 @@ interface Press {
  * lista, si scrollea ella y no la ventana: las posiciones suman su desplazamiento
  * y el borde que desplaza mientras se arrastra es el suyo.
  */
+/** Si el evento es de esta tarjeta y no de una movible que lleva adentro (las
+ *  notas dentro de un hito): el toque y la tecla suben, y sin esto se moverían
+ *  las dos. */
+const own = (e: { target: EventTarget; currentTarget: EventTarget }) =>
+  (e.target as Element).closest('[data-reorder-id]') === e.currentTarget;
+
 export function useHoldDrag({
   ids,
   group,
@@ -268,7 +274,7 @@ export function useHoldDrag({
   }, []);
 
   const onPointerDown = (id: string) => (e: PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 || dragRef.current) return;
+    if (e.button !== 0 || dragRef.current || !own(e)) return;
     // El menú de la tarjeta sigue siendo un botón. El que ocupa la tarjeta
     // (un hito plegado) se marca con `data-reorder-grab` y también la mueve.
     const button = (e.target as Element).closest('button');
@@ -322,7 +328,7 @@ export function useHoldDrag({
       },
       onDragStart: (e: DragEvent<HTMLElement>) => e.preventDefault(),
       onKeyDown: (e: ReactKeyboardEvent<HTMLElement>) => {
-        if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !own(e)) return;
         const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : 0;
         if (step === 0) return;
         // Alt más flecha también es «atrás» y «adelante» del navegador.

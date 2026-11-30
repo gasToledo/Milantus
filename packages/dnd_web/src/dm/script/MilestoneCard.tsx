@@ -11,6 +11,7 @@ import {
 import { useTexts } from '../../i18n/context';
 import { Button } from '../../ui/Button';
 import { cx } from '../../ui/cx';
+import { useHoldDrag } from '../../ui/holdDrag';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +41,8 @@ export interface MilestoneApi {
   addNote: (milestone: string, kind: ScriptNoteKind) => void;
   editNote: (milestone: string, note: DmScriptNote) => void;
   removeNote: (milestone: string, note: DmScriptNote) => void;
+  /** [to]: el índice destino dentro del hito. */
+  moveNote: (milestone: string, note: string, to: number) => void;
   addLink: (milestone: string, type: ScriptLinkType) => void;
   replaceLink: (milestone: string, link: DmScriptLink) => void;
   removeLink: (milestone: string, link: string) => void;
@@ -198,7 +201,58 @@ function NpcRows({ milestone, api }: { milestone: DmMilestone; api: MilestoneApi
  *  punto si no trae signo propio. */
 const sentence = (title: string) => (/[.:!?…]$/.test(title) ? title : `${title}.`);
 
-function NoteCard({ milestone, note, api }: { milestone: string; note: DmScriptNote; api: MilestoneApi }) {
+/**
+ * Las notas del hito. En modo Editar se mueven tomándolas enteras, con su
+ * propio grupo: el hito que las contiene también se arrastra, y `useHoldDrag`
+ * deja que cada toque mueva solo la tarjeta más cercana.
+ */
+function Notes({ milestone, api }: { milestone: DmMilestone; api: MilestoneApi }) {
+  const ids = milestone.notes.map((n) => n.id);
+  const reorder = useHoldDrag({
+    ids,
+    group: `notas-${milestone.id}`,
+    canDrop: () => true,
+    onMove: (from, to) => api.moveNote(milestone.id, from, ids.indexOf(to)),
+  });
+  if (ids.length === 0) return null;
+  const movable = api.play === null;
+  return (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))] items-start gap-2.5">
+      {milestone.notes.map((note) => (
+        <NoteCard
+          key={note.id}
+          milestone={milestone.id}
+          note={note}
+          api={api}
+          reorder={
+            movable
+              ? {
+                  item: reorder.item(note.id),
+                  className: cx(
+                    'select-none [-webkit-touch-callout:none]',
+                    reorder.dragging === note.id && (reorder.animated ? 'cursor-grabbing [&_*]:cursor-grabbing' : 'opacity-40'),
+                    reorder.over === note.id && !reorder.animated && 'outline-2 outline-offset-1 outline-gold',
+                  ),
+                }
+              : undefined
+          }
+        />
+      ))}
+    </ul>
+  );
+}
+
+function NoteCard({
+  milestone,
+  note,
+  api,
+  reorder,
+}: {
+  milestone: string;
+  note: DmScriptNote;
+  api: MilestoneApi;
+  reorder?: { item: ReturnType<ReturnType<typeof useHoldDrag>['item']>; className: string };
+}) {
   const t = useTexts();
   const { icon: Icon, text, border } = NOTE_STYLE[note.kind];
   const check = api.checkLabels[note.id];
@@ -217,7 +271,7 @@ function NoteCard({ milestone, note, api }: { milestone: string; note: DmScriptN
         { label: t.commonDelete, icon: Trash2, danger: true, onSelect: () => api.removeNote(milestone, note) },
       ];
   return (
-    <li className={cx('plaque flex min-w-0 flex-col gap-1.5 p-3', border)} data-note={note.kind}>
+    <li {...reorder?.item} className={cx('plaque flex min-w-0 flex-col gap-1.5 p-3', border, reorder?.className)} data-note={note.kind}>
       <div className={cx('flex items-center gap-1.5', text)}>
         <Icon size={14} aria-hidden="true" className="shrink-0" />
         <span className="eyebrow min-w-0 !text-current">{t.scNoteKinds[note.kind]}</span>
@@ -506,13 +560,7 @@ export function MilestoneCard({
         </p>
       )}
       <Chips milestone={milestone} api={api} npcRows={npcRows} />
-      {milestone.notes.length > 0 && (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))] items-start gap-2.5">
-          {milestone.notes.map((note) => (
-            <NoteCard key={note.id} milestone={milestone.id} note={note} api={api} />
-          ))}
-        </ul>
-      )}
+      <Notes milestone={milestone} api={api} />
       {npcRows && <NpcRows milestone={milestone} api={api} />}
       {play === null ? (
         <div className="flex flex-wrap items-center gap-3 border-t border-hairline pt-3.5">

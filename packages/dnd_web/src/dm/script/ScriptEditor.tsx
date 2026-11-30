@@ -264,6 +264,7 @@ export function ScriptEditor({
     addNote: (milestone, note) => setOpen({ kind: 'note', milestone, note }),
     editNote: (milestone, note) => setOpen({ kind: 'note', milestone, note: note.kind, existing: note.id }),
     removeNote: (milestone, note) => confirm(t.scDeleteNote, t.scDeleteNoteBody, { type: 'removeNote', milestone, note: note.id }),
+    moveNote: (milestone, note, to) => void act({ type: 'moveNote', milestone, note, to }),
     addLink: (milestone, type) => setOpen({ kind: 'link', milestone, type }),
     replaceLink: (milestone, link) => setOpen({ kind: 'link', milestone, type: link.type, existing: link }),
     removeLink: (milestone, link) => void act({ type: 'removeLink', milestone, link }),

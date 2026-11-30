@@ -17,6 +17,8 @@ import '../domain/script.dart';
 /// - `saveNote` con `milestone` y `note`: reemplaza por id en su lugar o agrega
 ///   al final. Una nota ilegible deja igual.
 /// - `removeNote` con `milestone` y `note` (id).
+/// - `moveNote` con `milestone`, `note` y `to`, el índice destino dentro del
+///   hito, acotado al rango. Una nota que no está deja igual, como `removeNote`.
 /// - `saveLink` y `removeLink`, igual con `link`.
 ///
 /// Lanza `FormatException` ante lo que es un error del cliente y no del DM: una
@@ -124,6 +126,14 @@ class ScriptEdits {
             ],
           ),
         );
+      case 'moveNote':
+        return _editMilestone(script, action['milestone'], (m) {
+          final index = m.notes.indexWhere((n) => n.id == action['note']);
+          if (index < 0) return m;
+          final to = (action['to'] as int).clamp(0, m.notes.length - 1);
+          final moved = [...m.notes]..removeAt(index);
+          return m.copyWith(notes: moved..insert(to, m.notes[index]));
+        });
       case 'saveLink':
         final link = ScriptLink.tryFromJson(action['link']);
         return _editMilestone(script, action['milestone'], (m) {
