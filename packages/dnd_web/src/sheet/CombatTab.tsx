@@ -1,4 +1,4 @@
-import { Ban, Bed, BookOpen, Check, Coffee, Crosshair, Dices, Heart, Info, Minus, Plus, RefreshCw, Shield, ShieldHalf, Star, TriangleAlert, Zap } from 'lucide-react';
+import { Ban, Bed, BookOpen, Check, ChevronRight, Coffee, Crosshair, Dices, Heart, Info, Minus, Plus, RefreshCw, Shield, ShieldHalf, Star, TriangleAlert, Zap } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { nameOf } from '../api/catalog';
 import { catalogLabel, type Advantage, type CharacterResource, type InnateSpell, type SpellcastingBlock } from '../engine';
@@ -14,6 +14,7 @@ import { Eyebrow, hpTone, Pill, Pips, ShieldBadge, SpendRecoverButtons, StatPlaq
 import { cx } from '../ui/cx';
 import { useHpPulse } from '../ui/hpPulse';
 import { ArrangeableColumns } from './ArrangeableColumns';
+import { AttackDialog } from './AttackDialog';
 import { COMBAT_DEFAULT } from './cardLayout';
 import { resourceKey, signed } from './format';
 import { CompanionsCard, useCompanionsShown } from './Companions';
@@ -331,9 +332,12 @@ function AttacksCard({ model }: { model: SheetModel }) {
   const notes = [...(form?.traits ?? []), ...(form?.actions ?? [])].filter(
     (n): n is { name: string; description: string } => Boolean(n.description),
   );
-  // La regla de la maestría se lee tocándola: un tooltip no existe en el
-  // teléfono. Guarda el id de la maestría abierta.
-  const [masteryRule, setMasteryRule] = useState<string | null>(null);
+  // El ataque con el detalle abierto, por su clave: la ficha se recalcula y el
+  // diálogo tiene que mostrar lo nuevo.
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  // El nombre: la Garra y el Mordisco del oso comparten `weaponId`.
+  const keyOf = (a: (typeof sheet.attacks)[number]) => `${a.weaponId}-${a.name}-${a.sourceEntryId ?? ''}-${a.offHand}`;
+  const open = sheet.attacks.find((a) => keyOf(a) === openKey);
   const dice = sheet.scalingDice;
   return (
     <Card id="attacks" title={t.attacksHeading} icon={Crosshair}>
@@ -351,40 +355,37 @@ function AttacksCard({ model }: { model: SheetModel }) {
               .filter(Boolean)
               .join(' · ');
             const marks = [
-              a.mastery && (
-                <button
-                  key="mastery"
-                  type="button"
-                  onClick={() => setMasteryRule(a.mastery)}
-                  className="rounded-[var(--radius-pill)]"
-                >
-                  <Pill>{t.combatMastery(catalogLabel('mastery', a.mastery))}</Pill>
-                </button>
-              ),
+              a.mastery && <Pill key="mastery">{t.combatMastery(catalogLabel('mastery', a.mastery))}</Pill>,
               ...a.modeBonuses.map((b) => <Tag key={`mode-${b.modeId}`}>{`${b.name.toUpperCase()} ${signed(b.amount)}`}</Tag>),
               a.critRange < 20 && <Pill key="crit">{t.combatCritRange(a.critRange)}</Pill>,
               a.offHand && <Pill key="off">{t.combatOffHand}</Pill>,
             ].filter(Boolean);
             return (
-              <li
-                // El nombre: la Garra y el Mordisco del oso comparten `weaponId`.
-                key={`${a.weaponId}-${a.name}-${a.sourceEntryId ?? ''}-${a.offHand}`}
-                data-attack={a.weaponId}
-                className="flex items-center gap-2.5 py-2.5"
-              >
-                <ActionIcon
-                  kind={a.action === 'bonusAction' ? 'bonus' : 'action'}
-                  label={a.action === 'bonusAction' ? t.combatBonusAction : t.combatAction}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium break-words">{a.name}</p>
-                  <p className="mt-0.5 text-[12px] text-text-muted">{note}</p>
-                  {marks.length > 0 && <div className="mt-1 flex flex-wrap items-center gap-1.5">{marks}</div>}
-                </div>
-                <span className="num shrink-0 text-[18px] text-gold" data-field="attack-bonus">
-                  <span aria-hidden="true">{signed(a.attackBonus)}</span>
-                  <span className="sr-only">{t.attackBonusLabel(signed(a.attackBonus))}</span>
-                </span>
+              <li key={keyOf(a)} data-attack={a.weaponId}>
+                {/* Toda la fila abre el detalle; sangra 8 px a cada lado para
+                    que el hundido no toque el texto. */}
+                <button
+                  type="button"
+                  data-action="attack-detail"
+                  aria-label={t.attackDetailOpen(a.name, signed(a.attackBonus))}
+                  onClick={() => setOpenKey(keyOf(a))}
+                  className="group -mx-2 flex w-[calc(100%+16px)] cursor-pointer items-center gap-2.5 rounded-[var(--radius-nav)] px-2 py-2.5 text-left hover:bg-plaque"
+                >
+                  <ActionIcon
+                    kind={a.action === 'bonusAction' ? 'bonus' : 'action'}
+                    label={a.action === 'bonusAction' ? t.combatBonusAction : t.combatAction}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium break-words">{a.name}</span>
+                    <span className="mt-0.5 block text-[12px] text-text-muted">{note}</span>
+                    {marks.length > 0 && <span className="mt-1 flex flex-wrap items-center gap-1.5">{marks}</span>}
+                  </span>
+                  <span className="num shrink-0 text-[18px] text-gold" data-field="attack-bonus">
+                    <span aria-hidden="true">{signed(a.attackBonus)}</span>
+                    <span className="sr-only">{t.attackBonusLabel(signed(a.attackBonus))}</span>
+                  </span>
+                  <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-text-muted group-hover:text-on-surface" />
+                </button>
               </li>
             );
           })}
@@ -398,16 +399,7 @@ function AttacksCard({ model }: { model: SheetModel }) {
           ))}
         </ul>
       )}
-      {masteryRule && (
-        <AppDialog
-          open
-          onOpenChange={(open) => !open && setMasteryRule(null)}
-          title={catalogLabel('mastery', masteryRule)}
-          actions={[{ label: t.close, primary: true }]}
-        >
-          <p className="text-on-surface-variant">{catalogLabel('masteryRule', masteryRule)}</p>
-        </AppDialog>
-      )}
+      {open && <AttackDialog model={model} attack={open} onClose={() => setOpenKey(null)} />}
       {/* Lo que el perfil de la bestia dice de sí misma (Pies Ligeros, el
           empujón del lobo): en el turno es lo que se consulta junto a los
           ataques, y se ve también sin escritura. */}

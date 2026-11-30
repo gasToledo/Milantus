@@ -39,8 +39,10 @@ export function BreakdownDialog({
 }
 
 /** Un renglón: rótulo a la izquierda y cifra a la derecha. `strong` es el
- *  total; `indent` cuelga un renglón de explicación de la cifra de arriba. */
-function Line({ label, value, strong = false, indent = false }: { label: string; value?: ReactNode; strong?: boolean; indent?: boolean }) {
+ *  total; `indent` cuelga un renglón de explicación de la cifra de arriba. Los
+ *  comparte el detalle de un ataque (`AttackDialog`), donde una cifra larga
+ *  («1d8 + 4 Perforante») parte en vez de empujar el rótulo afuera. */
+export function Line({ label, value, strong = false, indent = false }: { label: string; value?: ReactNode; strong?: boolean; indent?: boolean }) {
   return (
     <div
       className={cx(
@@ -50,12 +52,12 @@ function Line({ label, value, strong = false, indent = false }: { label: string;
       )}
     >
       <span className="min-w-0">{label}</span>
-      {value !== undefined && <b className={cx('num shrink-0 tabular-nums', strong ? 'font-bold' : 'font-medium text-on-surface')}>{value}</b>}
+      {value !== undefined && <b className={cx('max-w-[65%] shrink-0 text-right tabular-nums', strong ? 'font-bold' : 'font-medium text-on-surface')}>{value}</b>}
     </div>
   );
 }
 
-const Rule = () => <div aria-hidden="true" className="my-2 h-px bg-hairline" />;
+export const Rule = () => <div aria-hidden="true" className="my-2 h-px bg-hairline" />;
 
 function AbilityBreakdown({ model, ability }: { model: SheetModel; ability: AbilityId }) {
   const t = useTexts();

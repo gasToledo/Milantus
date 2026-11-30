@@ -48,8 +48,9 @@ export function AppDialog({
   title: string;
   icon?: LucideIcon;
   iconClassName?: string;
-  /** Una línea que el lector anuncia al abrir; si no hay, no se inventa. */
-  description?: string;
+  /** Lo que va bajo el título, fijo, y el lector anuncia al abrir; si no hay,
+   *  no se inventa. */
+  description?: ReactNode;
   children?: ReactNode;
   actions: DialogAction[];
   width?: number;
@@ -74,7 +75,10 @@ export function AppDialog({
             </div>
           )}
           {description ? (
-            <Dialog.Description className="px-5 pt-2 text-on-surface-variant">{description}</Dialog.Description>
+            // En un `div`: el detalle de un ataque pone más de una línea.
+            <Dialog.Description asChild>
+              <div className="px-5 pt-2 text-on-surface-variant">{description}</div>
+            </Dialog.Description>
           ) : (
             // Sin descripción, Radix avisa en consola; se declara a propósito.
             <Dialog.Description className="sr-only">{title}</Dialog.Description>
