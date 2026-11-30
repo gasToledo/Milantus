@@ -214,7 +214,7 @@ const es = {
       { title: '¿Primera vez con D&D?', body: 'Dungeons & Dragons es un juego de rol: cada jugador lleva un personaje, y una persona, el DM (Dungeon Master), narra la historia y da vida al mundo. No hace falta saberse las reglas: la app te va guiando, y en el Códice, «Primeros pasos» te explica lo básico.' },
       { title: 'Modo Jugador', body: 'Si vas a jugar, empezá por acá. Creás tu personaje respondiendo unas pocas preguntas, y la ficha calcula sola todo lo demás. Durante la partida anotás ahí el daño que recibís, lo que llevás encima y tus conjuros.' },
       { title: 'Quiz', body: 'Para practicar las reglas sin abrir el manual: en Quiz, en el panel del Modo Jugador, respondés rondas de hasta diez preguntas sobre tu personaje (su clase, su especie, su trasfondo y sus conjuros) o sobre las reglas generales: estados, habilidades, armas y armaduras.' },
-      { title: 'Modo DM', body: 'Si te toca dirigir la partida, este modo es para vos. Armás tu campaña, sumás los personajes de tu grupo y tenés a mano tus notas, los PNJ (los personajes que manejás vos) y los combates. Cambiás de modo cuando quieras con el interruptor Jugador/DM, arriba del panel.' },
+      { title: 'Modo DM', body: 'Si te toca dirigir la partida, este modo es para vos. Armás tu campaña, sumás los personajes de tu grupo y tenés a mano tus capítulos con su guion, el registro de lo que pasa, los PNJ (los personajes que manejás vos) y los combates. Cambiás de modo cuando quieras con el interruptor Jugador/DM, arriba del panel.' },
     ],
     sheet: [
       { title: 'Tu ficha', body: 'Esta es la hoja de tu personaje, y Milantus la mantiene al día por vos. En el panel lateral la tenés dividida en partes: Personaje (quién es y qué sabe hacer), Combate, Inventario, Campaña y Diario, donde podés escribir lo que va pasando.' },
@@ -222,15 +222,16 @@ const es = {
       { title: 'Jugar con tu grupo', body: 'Para que tu DM te sume a su campaña, tocá «Compartir», después «Generar código» y pasale el código que aparece: sirve una sola vez y vence en 24 horas. Desde ahí te van a llegar sus avisos, por ejemplo cuando te toca subir de nivel.' },
     ],
     dmTable: [
-      { title: 'Tu mesa', body: 'Acá se reúne tu grupo. Cada jugador crea su personaje desde su propia cuenta y, para sumarse, te pasa un código que encuentra en su ficha, en «Compartir». Vos lo cargás en «Sumar personaje», y listo.' },
+      { title: 'Tu mesa', body: 'Acá se reúne tu grupo. Cada jugador crea su personaje desde su propia cuenta y, para sumarse, te pasa un código que encuentra en su ficha, en «Compartir». Vos lo cargás en «Sumar personaje», y listo. El capítulo que están jugando, con su guion, lo abrís desde Capítulos.' },
       { title: 'Seguir a tus jugadores', body: 'Tocá un personaje para ver su ficha completa, siempre al día. La ficha la lleva cada jugador: vos la ves, pero no la cambiás. Si alguien se luce en una escena, desde su menú le podés conceder Inspiración Heroica, que le permite volver a tirar un dado.' },
     ],
-    dmChapters: [
+    dmChapters2: [
       { title: 'Tu historia, en capítulos', body: 'Una campaña suele durar muchas sesiones, así que ayuda partirla en capítulos, como un libro. A cada uno le ponés un nombre y un objetivo, lo que el grupo debería lograr o descubrir, y lo iniciás cuando empiezan a jugarlo.' },
+      { title: 'Guion y Registro', body: 'Cada capítulo tiene dos pestañas. En Guion planeás los hitos, sus notas y lo que vas a necesitar; en Registro queda lo que va pasando. El guion es opcional y tus jugadores nunca lo ven.' },
       { title: 'Cerrar un capítulo', body: 'Cuando el grupo termina un capítulo, cerralo y a cada jugador le llega un aviso. Si al crearlo le pusiste recompensas (subir de nivel, oro u objetos), van en ese mismo aviso: el nivel y el oro los anota cada uno en su ficha, y los objetos que le asignes le aparecen en Inventario, en «El DM te dio», para sumarlos a su mochila.' },
     ],
     dmNotebook: [
-      { title: 'El registro del capítulo', body: 'Acá va todo lo que pasa mientras juegan este capítulo: tus notas, los combates y las subidas de nivel. Cada nota puede ser «Solo DM» o «DM y Jugadores», según quién pueda leerla.' },
+      { title: 'El registro del capítulo', body: 'Acá va todo lo que pasa mientras juegan este capítulo: tus notas, los combates y las subidas de nivel. Cada nota puede ser «Solo DM» o «DM y Jugadores», según quién pueda leerla. Si el capítulo tiene guion, cada entrada queda bajo el hito en que pasó.' },
       { title: 'Notas que se conectan', body: 'Escribí @ y el nombre de un personaje o PNJ para mencionarlo, y con un toque en la mención abrís su ficha. También podés darle formato: # al principio para un título, **así** para negrita y un guion para hacer una lista.' },
     ],
     dmScript: [
@@ -3006,7 +3007,7 @@ const en: Texts = {
       { title: 'New to D&D?', body: 'Dungeons & Dragons is a roleplaying game: each player runs a character, and one person, the DM (Dungeon Master), tells the story and brings the world to life. You don’t need to know the rules: the app guides you along, and in the Codex, “Getting started” explains the basics.' },
       { title: 'Player Mode', body: 'If you’re going to play, start here. You build your character by answering a few questions, and the sheet works out everything else. During the game you track the damage you take, what you carry and your spells right there.' },
       { title: 'Quiz', body: 'To practice the rules without opening the book: in Quiz, in the Player Mode panel, you answer rounds of up to ten questions about your character (their class, species, background and spells) or about the general rules: conditions, skills, weapons and armor.' },
-      { title: 'DM Mode', body: 'If you’re running the game, this mode is for you. You set up your campaign, add your group’s characters and keep your notes, your NPCs (the characters you run) and your combats at hand. Switch modes anytime with the Player/DM switch at the top of the panel.' },
+      { title: 'DM Mode', body: 'If you’re running the game, this mode is for you. You set up your campaign, add your group’s characters and keep your chapters with their script, the log of what happens, your NPCs (the characters you run) and your combats at hand. Switch modes anytime with the Player/DM switch at the top of the panel.' },
     ],
     sheet: [
       { title: 'Your sheet', body: 'This is your character’s sheet, and Milantus keeps it up to date for you. The side panel splits it into parts: Character (who they are and what they can do), Combat, Inventory, Campaign and Journal, where you can write down what happens.' },
@@ -3014,15 +3015,16 @@ const en: Texts = {
       { title: 'Playing with your group', body: 'For your DM to add you to their campaign, tap “Share”, then “Generate code”, and send them the code that shows up: it works only once and expires in 24 hours. From then on you’ll get their notices, like when it’s time to level up.' },
     ],
     dmTable: [
-      { title: 'Your table', body: 'This is where your group gathers. Each player builds their character from their own account and, to join, sends you a code they find on their sheet, under “Share”. Enter it in “Add character” and you’re set.' },
+      { title: 'Your table', body: 'This is where your group gathers. Each player builds their character from their own account and, to join, sends you a code they find on their sheet, under “Share”. Enter it in “Add character” and you’re set. The chapter they’re playing, with its script, opens from Chapters.' },
       { title: 'Keeping up with your players', body: 'Tap a character to see their full sheet, always up to date. Each player keeps their own sheet: you can see it, but not change it. If someone shines in a scene, their menu lets you grant Heroic Inspiration, which lets them reroll a die.' },
     ],
-    dmChapters: [
+    dmChapters2: [
       { title: 'Your story, in chapters', body: 'A campaign usually runs for many sessions, so it helps to split it into chapters, like a book. Give each one a name and a goal, what the group should achieve or uncover, and start it when they begin playing it.' },
+      { title: 'Script and Log', body: 'Each chapter has two tabs. In Script you plan the milestones, their notes and what you’ll need; in Log, what happens is recorded. The script is optional and your players never see it.' },
       { title: 'Closing a chapter', body: 'When the group finishes a chapter, close it and every player gets a notice. If you gave it rewards when you created it (a level up, gold or items), they come in that same notice: each player records the level up and the gold on their sheet, and the items you assign to them show up in Inventory, under “The DM gave you”, to add to their backpack.' },
     ],
     dmNotebook: [
-      { title: 'The chapter log', body: 'Everything that happens while you play this chapter goes here: your notes, fights and level-ups. Each note can be “DM only” or “DM and players”, depending on who gets to read it.' },
+      { title: 'The chapter log', body: 'Everything that happens while you play this chapter goes here: your notes, fights and level-ups. Each note can be “DM only” or “DM and players”, depending on who gets to read it. If the chapter has a script, each entry sits under the milestone it happened in.' },
       { title: 'Notes that connect', body: 'Type @ and a character’s or NPC’s name to mention them, and tap the mention to open their sheet. You can also format your notes: # at the start for a heading, **like this** for bold and a dash to make a list.' },
     ],
     dmScript: [

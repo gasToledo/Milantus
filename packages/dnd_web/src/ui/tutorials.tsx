@@ -44,7 +44,8 @@ export type Tutorial =
   | 'welcome'
   | 'sheet'
   | 'dmTable'
-  | 'dmChapters'
+  // El 2 lo vuelve a mostrar a quien ya vio el de antes: suma Guion y Registro.
+  | 'dmChapters2'
   | 'dmNotebook'
   | 'dmScript'
   | 'dmNpcs'
@@ -59,7 +60,7 @@ const ICONS: Record<Tutorial, LucideIcon[]> = {
   welcome: [Smile, Dices, User, GraduationCap, Shield],
   sheet: [IdCard, Swords, Share],
   dmTable: [Users, Eye],
-  dmChapters: [BookOpen, Flag],
+  dmChapters2: [BookOpen, Route, Flag],
   dmNotebook: [BookOpen, AtSign],
   dmScript: [Route, MessageSquareQuote, Link, Play],
   dmNpcs: [Users, SlidersHorizontal],

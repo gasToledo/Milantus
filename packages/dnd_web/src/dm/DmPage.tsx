@@ -183,7 +183,7 @@ export function DmPage({ view, account }: { view: DmView; account: Account }) {
       capitulos: ChaptersView,
       pnj: CampaignNpcsView,
     }[current.section];
-    tutorial = { mesa: 'dmTable', capitulos: 'dmChapters', pnj: 'dmNpcs' }[current.section] as Tutorial;
+    tutorial = { mesa: 'dmTable', capitulos: 'dmChapters2', pnj: 'dmNpcs' }[current.section] as Tutorial;
     body = <Section key={current.campaign.id} campaign={current.campaign} />;
   }
 
