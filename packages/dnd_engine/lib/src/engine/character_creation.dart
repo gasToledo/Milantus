@@ -1476,9 +1476,12 @@ class CreationDraft {
   /// presupuesto para pagar la diferencia.
   bool canRaisePointBuy(Ability a) {
     final current = assignedScores[a] ?? pointBuyMin;
-    if (current >= pointBuyMax) return false;
-    final delta = pointBuyCost(current + 1)! - pointBuyCost(current)!;
-    return delta <= pointsRemaining;
+    // `viewJson` pregunta esto con cualquier método, y en `manual` el valor
+    // puede quedar fuera de 8-15 (un 3 escrito a mano): sin costo, no sube.
+    final now = pointBuyCost(current);
+    final next = pointBuyCost(current + 1);
+    if (now == null || next == null) return false;
+    return next - now <= pointsRemaining;
   }
 
   /// Si [a] puede bajar un escalón. Solo depende del piso: bajar siempre

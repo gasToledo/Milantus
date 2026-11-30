@@ -712,6 +712,16 @@ void main() {
       expect(d.canLowerPointBuy(Ability.dexterity), isFalse);
     });
 
+    test('una puntuación manual bajo 8 no rompe la vista del creador', () {
+      // `viewJson` pregunta `canRaisePointBuy` con cualquier método: un 3
+      // escrito a mano no tiene costo en la compra de puntos.
+      final d = CreationDraft(repo)
+        ..applyScoreMethod(ScoreMethod.manual)
+        ..setManualScore(Ability.strength, 3);
+      expect(d.canRaisePointBuy(Ability.strength), isFalse);
+      expect(d.viewJson, returnsNormally);
+    });
+
     test('el presupuesto frena la subida antes de pasarse', () {
       final d = pointBuyDraft();
       // 15/15/15 gasta los 27 justos: nada más puede subir.
