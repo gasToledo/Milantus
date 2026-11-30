@@ -282,6 +282,10 @@ La pantalla de referencia de cómo se arma una vista con la biblioteca:
   característica o de la Iniciativa, en un `AppDialog` de filas rótulo / cifra
   (total en negrita, filete encima). Solo lista lo que trae `sheet`: no suma.
   Se abre también sin `write`.
+- `AttackDialog` (`AttackDialog.tsx`): el detalle de un ataque, abierto al
+  tocar su fila: las partes del bono y del daño que da el motor, con los mismos
+  renglones que `BreakdownDialog`, y alcance, maestría y propiedades.
+  También se abre sin `write`.
 - `InfoName` (`InfoName.tsx`): un nombre que, si tiene texto, es un botón con
   ícono `Info` que lo abre en un `AppDialog` (recursos, objetos). Sin texto es
   el nombre solo. Un texto que hay que poder leer en el teléfono no va en un

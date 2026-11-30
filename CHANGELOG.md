@@ -1747,3 +1747,24 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 
 - La sección Cuaderno de la barra lateral del Modo DM, reemplazada por el
   Registro de cada capítulo.
+
+## [2.8.0] - 2026-11-30
+
+### Nuevo
+
+- Tocar un ataque en la ficha abre su detalle: qué es el número en oro, de dónde
+  sale cada parte del bonificador de ataque y del daño, el daño crítico, el
+  alcance, la maestría, las propiedades del arma y la descripción del objeto
+  mágico.
+
+### Modificado
+
+- La etiqueta de maestría de un ataque ya no abre su propio diálogo: la regla
+  está en el detalle del ataque.
+- El motor entrega el desglose de cada ataque (`dnd_engine`).
+- En los desgloses de características e iniciativa, las cifras de cada renglón
+  van más livianas y solo el total queda en negrita.
+
+### Eliminado
+
+- Sin cambios.
