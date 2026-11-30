@@ -328,6 +328,27 @@ body {
   translate: 0 -2px;
   box-shadow: var(--shadow-card-hover);
 }
+/* Una nota del hito que se puede mover. Como `.roster-card`, se levanta con
+   `translate` (el `transform` es del arrastre), pero no cambia el filete: su
+   color dice qué nota es. Sostenerla la hunde un poco, que en el teléfono es lo
+   único que avisa que el toque largo la está tomando. */
+.note-grab {
+  cursor: grab;
+  translate: 0;
+  scale: 1;
+  transition:
+    translate 120ms,
+    scale 160ms ease-out;
+}
+@media (hover: hover) {
+  .note-grab:hover {
+    translate: 0 -2px;
+  }
+}
+.note-grab:active:not(:has(button:active)) {
+  translate: 0;
+  scale: 0.98;
+}
 /* Al apretarla baja a su lugar: el hover levanta y el clic se tiene que
    distinguir. No cuando lo apretado es el ⋮, que es otro control. */
 .roster-card:active:not(:has(button:active)) {
@@ -1390,8 +1411,11 @@ body {
     transition-duration: 0s !important;
   }
   .roster-card:hover,
-  .roster-card:focus-within {
+  .roster-card:focus-within,
+  .note-grab:hover,
+  .note-grab:active {
     translate: 0;
+    scale: 1;
   }
   .pick:active {
     transform: none;
@@ -1421,8 +1445,11 @@ body {
    `motion-safe`. La duración en cero solo quita la transición: sin anular el
    desplazamiento, saltan igual con las animaciones apagadas en Ajustes. */
 :root[data-motion='reduce'] .roster-card:hover,
-:root[data-motion='reduce'] .roster-card:focus-within {
+:root[data-motion='reduce'] .roster-card:focus-within,
+:root[data-motion='reduce'] .note-grab:hover,
+:root[data-motion='reduce'] .note-grab:active {
   translate: 0;
+  scale: 1;
 }
 :root[data-motion='reduce'] .pick:active {
   transform: none;

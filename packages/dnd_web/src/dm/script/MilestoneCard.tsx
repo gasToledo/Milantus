@@ -230,7 +230,7 @@ function Notes({ milestone, api }: { milestone: DmMilestone; api: MilestoneApi }
               ? {
                   item: reorder.item(note.id),
                   className: cx(
-                    'select-none [-webkit-touch-callout:none]',
+                    'note-grab select-none [-webkit-touch-callout:none]',
                     reorder.dragging === note.id && (reorder.animated ? 'cursor-grabbing [&_*]:cursor-grabbing' : 'opacity-40'),
                     reorder.over === note.id && !reorder.animated && 'outline-2 outline-offset-1 outline-gold',
                   ),
