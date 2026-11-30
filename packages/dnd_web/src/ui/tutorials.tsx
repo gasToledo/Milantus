@@ -9,11 +9,15 @@ import {
   Flame,
   GraduationCap,
   IdCard,
+  Link,
   ListChecks,
+  MessageSquareQuote,
   Music,
   Pencil,
   PawPrint,
+  Play,
   Repeat,
+  Route,
   Share,
   Shield,
   SlidersHorizontal,
@@ -42,6 +46,7 @@ export type Tutorial =
   | 'dmTable'
   | 'dmChapters'
   | 'dmNotebook'
+  | 'dmScript'
   | 'dmNpcs'
   | 'dmCombat'
   | 'bestiary'
@@ -56,6 +61,7 @@ const ICONS: Record<Tutorial, LucideIcon[]> = {
   dmTable: [Users, Eye],
   dmChapters: [BookOpen, Flag],
   dmNotebook: [BookOpen, AtSign],
+  dmScript: [Route, MessageSquareQuote, Link, Play],
   dmNpcs: [Users, SlidersHorizontal],
   dmCombat: [Flame, Repeat, Music],
   bestiary: [PawPrint, Pencil],

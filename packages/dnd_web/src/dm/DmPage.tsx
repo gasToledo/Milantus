@@ -111,6 +111,8 @@ export function DmPage({ view, account }: { view: DmView; account: Account }) {
   } else if (view.kind === 'scenarios') {
     body = <ScenarioLibraryView key={view.scenarioId} scenarioId={view.scenarioId} />;
   } else if (view.kind === 'scripts') {
+    // También en el editor: es donde se eligen las notas que explica.
+    tutorial = 'dmScript';
     body = <ScriptLibraryView key={view.scriptId} scriptId={view.scriptId} />;
   } else if (view.kind === 'npcBlock') {
     body = <NpcBlockView key={view.npcId} npcId={view.npcId} leaveRef={leave} />;
@@ -164,6 +166,7 @@ export function DmPage({ view, account }: { view: DmView; account: Account }) {
   } else if (view.kind === 'chapter' && view.tab === null) {
     body = <ChapterRedirect campaignId={view.id} chapterId={view.chapterId} />;
   } else if (view.kind === 'chapter' && view.tab === 'guion') {
+    tutorial = 'dmScript';
     // La clave es del capítulo: qué hitos están desplegados es de cada guion.
     body = <ChapterScriptView key={`${view.id}:${view.chapterId}`} campaign={current.campaign} chapterId={view.chapterId} onMusicOffer={onMusicOffer} />;
   } else if (view.kind === 'chapter' || view.kind === 'looseEntries') {

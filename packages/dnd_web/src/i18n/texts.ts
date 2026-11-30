@@ -233,6 +233,12 @@ const es = {
       { title: 'El registro del capítulo', body: 'Acá va todo lo que pasa mientras juegan este capítulo: tus notas, los combates y las subidas de nivel. Cada nota puede ser «Solo DM» o «DM y Jugadores», según quién pueda leerla.' },
       { title: 'Notas que se conectan', body: 'Escribí @ y el nombre de un personaje o PNJ para mencionarlo, y con un toque en la mención abrís su ficha. También podés darle formato: # al principio para un título, **así** para negrita y un guion para hacer una lista.' },
     ],
+    dmScript: [
+      { title: 'El guion del capítulo', body: 'Planeá el capítulo antes de jugarlo: una línea de hitos, los momentos clave que esperás que pasen. Si el grupo puede tomar distintos rumbos, sumá una bifurcación de hasta cuatro caminos. Tus jugadores nunca ven el guion.' },
+      { title: 'Las notas de cada hito', body: 'Leer en voz alta es lo que les leés tal cual; Lore, historia del mundo que podés contarles; Secreto, una verdad oculta que se revela si la descubren; Tirada, una prueba que les pedís, con su CD; Reacción, cómo responde un PNJ o el lugar a lo que hagan; e Idea, un recordatorio para vos. Arrastralas para ordenarlas.' },
+      { title: 'Todo a mano', body: 'Vinculá al hito lo que vas a necesitar: PNJ, el escenario, objetos, la música de la escena y un combate preparado con sus criaturas. En la mesa, un toque abre lo vinculado o empieza ese combate.' },
+      { title: 'Editar y En juego', body: 'En Editar armás el guion; En juego lo seguís mientras juegan: marcás cada hito alcanzado, elegís por qué camino siguieron, escribís notas que quedan en el Registro y compartís con tus jugadores un Leer en voz alta, un Lore o un Secreto.' },
+    ],
     dmNpcs: [
       { title: 'Los personajes de tu mundo', body: 'Los PNJ (personajes no jugadores) son todos los que manejás vos: el tabernero, el villano, el aliado que acompaña al grupo. Acá tenés los de esta campaña y, de cada uno, si sigue vivo, si murió o si nadie sabe qué fue de él.' },
       { title: 'Tan simple o completo como quieras', body: 'Creá uno nuevo o traelo de tu biblioteca. Elegís cuánto detalle lleva: solo un nombre con notas, un bloque de estadísticas como el de los monstruos para que pueda pelear, o una ficha de personaje completa.' },
@@ -3018,6 +3024,12 @@ const en: Texts = {
     dmNotebook: [
       { title: 'The chapter log', body: 'Everything that happens while you play this chapter goes here: your notes, fights and level-ups. Each note can be “DM only” or “DM and players”, depending on who gets to read it.' },
       { title: 'Notes that connect', body: 'Type @ and a character’s or NPC’s name to mention them, and tap the mention to open their sheet. You can also format your notes: # at the start for a heading, **like this** for bold and a dash to make a list.' },
+    ],
+    dmScript: [
+      { title: 'The chapter script', body: 'Plan the chapter before you play it: a line of milestones, the key moments you expect to happen. If the group can take different directions, add a fork with up to four paths. Your players never see the script.' },
+      { title: 'The notes of each milestone', body: 'Read aloud is what you read to them word for word; Lore, history of the world you can tell them; Secret, a hidden truth revealed if they uncover it; Check, a test you ask them for, with its DC; Reaction, how an NPC or the place responds to what they do; and Idea, a reminder for yourself. Drag them to reorder them.' },
+      { title: 'Everything at hand', body: 'Link to the milestone what you’ll need: NPCs, the scenario, items, the scene’s music and a prepared combat with its creatures. At the table, a tap opens what’s linked or starts that combat.' },
+      { title: 'Edit and In play', body: 'In Edit you build the script; In play you follow it while they play: mark each milestone reached, choose which path they took, write notes that go to the Log, and share a Read aloud, a Lore or a Secret with your players.' },
     ],
     dmNpcs: [
       { title: 'The people of your world', body: 'NPCs (non-player characters) are everyone you run: the innkeeper, the villain, the ally who travels with the group. Here are this campaign’s, and for each one whether they’re still alive, dead, or nobody knows what became of them.' },
