@@ -633,8 +633,8 @@ void main() {
       expect(d.assignedScores[Ability.strength], 17);
       expect(d.assignedScores[Ability.dexterity], 17);
 
-      d.setManualScore(Ability.constitution, 0);
-      d.setManualScore(Ability.intelligence, 31);
+      d.setManualScore(Ability.constitution, manualScoreMin - 1);
+      d.setManualScore(Ability.intelligence, manualScoreMax + 1);
       expect(d.assignedScores.containsKey(Ability.constitution), isFalse);
       expect(d.assignedScores.containsKey(Ability.intelligence), isFalse);
 

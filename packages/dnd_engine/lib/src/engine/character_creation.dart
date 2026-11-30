@@ -37,10 +37,12 @@ enum AbilitySpreadMode { twoOne, oneOneOne }
 /// se sube y se baja contra un presupuesto compartido.
 enum ScoreMethod { standardArray, roll4d6, pointBuy, manual }
 
-/// Rango aceptado al escribir a mano. Es el rango absoluto de 5e, no el de
-/// generación: si el valor sale de 3-18 el motor ya avisa (sin bloquear).
+/// Rango aceptado al escribir a mano: el de un personaje jugador, cuya
+/// puntuación base no pasa de 20 (el 30 es el techo de criaturas y dones
+/// épicos, que se suman aparte). Si sale de 3-18 el motor ya avisa (sin
+/// bloquear).
 const manualScoreMin = 1;
-const manualScoreMax = 30;
+const manualScoreMax = 20;
 
 /// Entre qué aptitudes mágicas elige un linaje que lanza conjuros (2024).
 const lineageAbilityOptions = [
