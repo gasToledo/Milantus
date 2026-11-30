@@ -316,12 +316,13 @@ function AddMenu({ milestone, api }: { milestone: string; api: MilestoneApi }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
+        {/* `soft` y no `secondary`: con filete gris se perdía al pie del hito. */}
         <Button
-          tone="secondary"
+          tone="soft"
           icon={Plus}
           data-action="add-to-milestone"
           aria-label={t.scAddToMilestone}
-          className="!min-h-10 !px-3 text-[13.5px] !text-on-surface-variant"
+          className="!min-h-10 !px-3 text-[13.5px]"
         >
           {t.scAdd}
         </Button>
@@ -571,11 +572,11 @@ export function MilestoneCard({
         current && (
           <div className="flex flex-wrap items-center gap-3 border-t border-hairline pt-3.5 max-shell:gap-2 max-shell:border-t-0 max-shell:pt-0">
             <Button
-              tone="secondary"
+              tone="soft"
               icon={Pencil}
               data-action="milestone-note"
               onClick={play.writeNote}
-              className="!min-h-10 !px-3 text-[13.5px] !text-on-surface-variant max-shell:!min-h-12"
+              className="!min-h-10 !px-3 text-[13.5px] max-shell:!min-h-12"
             >
               {t.dmWriteNote}
             </Button>
