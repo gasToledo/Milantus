@@ -18,11 +18,13 @@ export const SHAREABLE_NOTES: ReadonlySet<ScriptNoteKind> = new Set(['readAloud'
 
 export type ScriptLinkType = DmScriptLink['type'];
 
-/** En el orden del menú «Agregar al hito». */
-export const LINK_ICONS: Record<ScriptLinkType, LucideIcon> = {
-  npc: User,
-  scenario: Map,
-  item: Box,
-  encounter: Swords,
-  music: Music,
+/** En el orden del menú «Agregar al hito». El color va en el ícono y el borde
+ *  de la pill; el nombre sigue en el color de texto de siempre. El PNJ es oro
+ *  como el borde de sus retratos, y el combate, carmesí como los PG. */
+export const LINK_STYLE: Record<ScriptLinkType, { icon: LucideIcon; text: string; border: string }> = {
+  npc: { icon: User, text: 'text-gold', border: 'border-gold' },
+  scenario: { icon: Map, text: 'text-verdant', border: 'border-verdant' },
+  item: { icon: Box, text: 'text-v-objeto', border: 'border-v-objeto' },
+  encounter: { icon: Swords, text: 'text-crimson', border: 'border-crimson' },
+  music: { icon: Music, text: 'text-v-musica', border: 'border-v-musica' },
 };

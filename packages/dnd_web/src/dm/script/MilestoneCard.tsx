@@ -21,11 +21,11 @@ import {
   DropdownMenuTrigger,
   Tooltip,
 } from '../../ui/primitives';
-import { LINK_ICONS, NOTE_STYLE, SHAREABLE_NOTES, type ScriptLinkType } from './kinds';
+import { LINK_STYLE, NOTE_STYLE, SHAREABLE_NOTES, type ScriptLinkType } from './kinds';
 
 /** El campo de [type] en el menú «Agregar al hito», sin la música fuera de una
  *  campaña. */
-const LINK_TYPES = Object.keys(LINK_ICONS) as ScriptLinkType[];
+const LINK_TYPES = Object.keys(LINK_STYLE) as ScriptLinkType[];
 
 /** Lo que una tarjeta necesita de su editor: qué mostrar y qué pedirle. */
 export interface MilestoneApi {
@@ -106,7 +106,7 @@ const linkName = (link: DmScriptLink) => (link.type === 'item' ? link.item.name 
 /** Un vínculo del hito. Tocarlo abre su menú. */
 function LinkChip({ milestone, link, api }: { milestone: string; link: DmScriptLink; api: MilestoneApi }) {
   const t = useTexts();
-  const Icon = LINK_ICONS[link.type];
+  const { icon: Icon, text, border } = LINK_STYLE[link.type];
   // Una escena vive en la campaña y el guion no: puede faltar en esta.
   const missing = link.type === 'music' && api.scenes !== null && !api.scenes.some((s) => s.id === link.sceneId);
   const open = api.openLink(link);
@@ -114,11 +114,12 @@ function LinkChip({ milestone, link, api }: { milestone: string; link: DmScriptL
   const className = cx(
     // Encima del enlace estirado de la tarjeta de un camino plegado.
     'relative z-10 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 py-0.5 text-left text-[12.5px]',
-    missing ? 'border-dashed border-hairline text-text-muted' : 'border-hairline bg-plaque text-on-surface-variant',
+    // La que falta pierde el color: no lleva a ningún lado.
+    missing ? 'border-dashed border-hairline text-text-muted' : cx(border, 'bg-plaque text-on-surface-variant'),
   );
   const content = (
     <>
-      <Icon size={14} aria-hidden="true" className="shrink-0" />
+      <Icon size={14} aria-hidden="true" className={cx('shrink-0', !missing && text)} />
       <span className="min-w-0 break-words">{missing ? t.scLinkMissing(linkName(link)) : linkName(link)}</span>
       {hp && <span className="num whitespace-nowrap text-verdant">{hp}</span>}
     </>
@@ -339,10 +340,10 @@ function AddMenu({ milestone, api }: { milestone: string; api: MilestoneApi }) {
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t.scLinkGroup}</DropdownMenuLabel>
         {LINK_TYPES.filter((type) => type !== 'music' || api.scenes !== null).map((type) => {
-          const Icon = LINK_ICONS[type];
+          const { icon: Icon, text } = LINK_STYLE[type];
           return (
             <DropdownMenuItem key={type} onSelect={() => api.addLink(milestone, type)} className="min-h-10 !gap-3">
-              <Icon size={16} aria-hidden="true" className="text-text-muted" />
+              <Icon size={16} aria-hidden="true" className={text} />
               {t.scLinkKinds[type]}
               <span aria-hidden="true" className="ml-auto text-[12px] text-text-muted">
                 ›

@@ -164,6 +164,8 @@ Viven en `src/index.css` como variables CSS y como utilidades de Tailwind
 | `n-tirada` | `#D9834A` | 55 % + `on-surface` | Nota del guion: Tirada |
 | `n-reaccion` | `#4DB6A0` | 55 % + `on-surface` | Nota del guion: Reacción |
 | `n-idea` | `#D98BB5` | 55 % + `on-surface` | Nota del guion: Idea |
+| `v-objeto` | `#B89A72` | 55 % + `on-surface` | Vínculo del hito: Objeto |
+| `v-musica` | `#8A93E0` | 55 % + `on-surface` | Vínculo del hito: Música (PNJ, Escenario y Combate usan `gold`, `verdant` y `crimson`) |
 | `hairline` | `#3A2F25` | `#D9C9A8` | Bordes finos de 1 px; toda la jerarquía estructural |
 | `on-primary` | `#201A10` | `#FFFFFF` | Texto sobre oro y sobre carmesí |
 
