@@ -51,7 +51,10 @@ ComputedSheet applyExhaustion(ComputedSheet base, int level) {
     initiative: base.initiative - d20,
     attacks: [
       for (final a in base.attacks)
-        a.copyWith(attackBonus: a.attackBonus - d20),
+        a.copyWith(attackBonus: a.attackBonus - d20, attackParts: [
+          ...a.attackParts,
+          AttackPart(kind: 'exhaustion', amount: -d20),
+        ]),
     ],
     // La CD de conjuros **no** se toca: el que tira el d20 ahí es quien se
     // salva, y su cansancio es asunto suyo.

@@ -202,6 +202,10 @@ class SheetBuilder {
   /// compilador y no a este acumulador global.
   final List<WeaponRuleEffect> weaponRules = [];
 
+  /// Nombre de la fuente de cada regla de [weaponRules], en el mismo orden:
+  /// es lo que el desglose del ataque muestra al lado de su número.
+  final List<String> weaponRuleSources = [];
+
   int weaponMasterySlots = 0;
   int attunementSlotCount = baseAttunementSlots;
   int maxExtraAttack = 0;
@@ -550,8 +554,10 @@ class SheetBuilder {
         final flat = (sourceLevel ?? level) ~/ extraDamageLevelDivisor;
         weaponRules.add(e.withExtraDamageDice(
             flat == 0 ? extraDamageDice : '$extraDamageDice + $flat'));
+        weaponRuleSources.add(sourceName);
       case WeaponRuleEffect():
         weaponRules.add(e);
+        weaponRuleSources.add(sourceName);
       case ModeExtensionEffect(:final modeId):
         // Como el estado mismo, solo se anota: sus efectos se aplican si el
         // estado está activo, con el nivel de esta fuente.

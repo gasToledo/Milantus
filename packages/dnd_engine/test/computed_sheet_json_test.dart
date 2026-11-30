@@ -176,6 +176,7 @@ void main() {
       extraDamage: [WeaponExtraDamage(dice: '1d8', type: 'radiant')],
       mastery: 'sap',
       range: (30, 120),
+      reach: 5,
       modeBonuses: [ModeDamageBonus(modeId: 'rage', name: 'Furia', amount: 2)],
     );
     expect(camposDe(Attack).difference(ataque.toJson().keys.toSet()), isEmpty,

@@ -118,6 +118,11 @@ ComputedSheet applyWildShape(ComputedSheet base, Creature beast) {
             weaponId: beast.id,
             name: a.name,
             attackBonus: a.attackBonus!,
+            // El perfil trae el número cerrado: no hay partes que mostrar.
+            attackParts: [
+              AttackPart(
+                  kind: 'creature', amount: a.attackBonus!, source: beast.name),
+            ],
             damage: a.damage ?? '',
             damageType: a.damageType ?? '',
             damageTypeOptions: extraTypes.isEmpty

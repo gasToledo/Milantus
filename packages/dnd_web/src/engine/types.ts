@@ -52,6 +52,20 @@ export interface ModeDamageBonus {
   amount: number;
 }
 
+/** Un renglón de la cuenta de un ataque (`AttackPart` en Dart). */
+export interface AttackPart {
+  kind: 'ability' | 'proficiency' | 'magic' | 'feature' | 'exhaustion' | 'creature' | 'dice' | 'extra';
+  /** 0 en `dice` y `extra`. */
+  amount: number;
+  /** Nombre de la fuente, o el id de la característica en `ability`. */
+  source: string;
+  reason?: 'finesse' | 'ranged' | 'melee' | 'feature' | 'offHand' | 'simple' | 'martial' | 'weapon' | 'unarmed';
+  /** Solo en `dice` y `extra`. */
+  dice?: string;
+  /** Solo en `extra`: id de tipo de daño, o varios separados por `|`. */
+  type?: string;
+}
+
 export interface Attack {
   weaponId: string;
   baseWeaponId: string;
@@ -78,6 +92,14 @@ export interface Attack {
   modeBonuses: ModeDamageBonus[];
   /** Alcance normal y largo, en pies. Ausente en los cuerpo a cuerpo. */
   range?: [number, number];
+  /** Suman exactamente `attackBonus`. */
+  attackParts: AttackPart[];
+  /** El dado primero, después lo que se suma y los `extraDamage`. Vacía en las bestias. */
+  damageParts: AttackPart[];
+  /** Vacío en las bestias y sin daño. */
+  critDamageText: string;
+  /** Alcance cuerpo a cuerpo, en pies. Ausente a distancia y en las bestias. */
+  reach?: number;
 }
 
 /** Cuándo se cambian los conjuros preparados; el motor lo carga por clase. */

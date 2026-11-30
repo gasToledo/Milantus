@@ -623,6 +623,47 @@ class WeaponExtraDamage {
   Map<String, dynamic> toJson() => {'dice': dice, 'type': type};
 }
 
+/// Un renglón de la cuenta de un ataque: de dónde sale cada número. Lo arma
+/// el motor para que la ficha lo explique sin sumar nada.
+class AttackPart {
+  /// 'ability' | 'proficiency' | 'magic' | 'feature' | 'exhaustion' |
+  /// 'creature' | 'dice' | 'extra'
+  final String kind;
+
+  /// Lo que suma; 0 en 'dice' y 'extra'.
+  final int amount;
+
+  /// Nombre de la fuente, o el id de la característica en 'ability'.
+  final String source;
+
+  /// Por qué aplica, solo en 'ability' y 'proficiency'.
+  final String? reason;
+
+  /// Solo en 'dice' y 'extra'.
+  final String? dice;
+
+  /// Solo en 'extra': id de tipo de daño, o varios separados por `|`.
+  final String? type;
+
+  const AttackPart({
+    required this.kind,
+    this.amount = 0,
+    this.source = '',
+    this.reason,
+    this.dice,
+    this.type,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind,
+        'amount': amount,
+        'source': source,
+        if (reason != null) 'reason': reason,
+        if (dice != null) 'dice': dice,
+        if (type != null) 'type': type,
+      };
+}
+
 class Attack {
   final String weaponId;
   final String baseWeaponId;
@@ -671,6 +712,17 @@ class Attack {
   /// Arcana.
   final (int, int)? range;
 
+  /// Las partes de [attackBonus]: suman exactamente eso.
+  final List<AttackPart> attackParts;
+
+  /// Las partes de [damage] (el dado primero; los `amount` suman su
+  /// modificador) y los [extraDamage]. Vacía en los ataques de bestia, cuyo
+  /// perfil trae el daño ya cerrado.
+  final List<AttackPart> damageParts;
+
+  /// Alcance cuerpo a cuerpo en pies; null a distancia y en las bestias.
+  final int? reach;
+
   const Attack({
     required this.weaponId,
     String? baseWeaponId,
@@ -691,6 +743,9 @@ class Attack {
     this.critRange = 20,
     this.modeBonuses = const [],
     this.range,
+    this.attackParts = const [],
+    this.damageParts = const [],
+    this.reach,
   })  : baseWeaponId = baseWeaponId ?? weaponId,
         damageTypeOptions = damageTypeOptions ?? const [];
 
@@ -708,9 +763,26 @@ class Attack {
 
   String get damageText => [
         '$damage ${DamageType.labelFor(damageType)}'.trim(),
-        for (final extra in extraDamage)
-          '${extra.dice} ${extra.type.split('|').map(DamageType.labelFor).join(localized(' o ', ' or '))}',
+        for (final extra in extraDamage) _extraText(extra.dice, extra.type),
       ].join(' + ');
+
+  /// Lo que se tira en un crítico: cada dado dos veces, lo que se suma igual.
+  /// Sin el tipo del daño principal, que ya está en [damageText]; los extras
+  /// llevan el suyo porque cada uno puede ser distinto. Vacío sin desglose
+  /// (bestias) o sin daño.
+  String get critDamageText => damageParts.isEmpty
+      ? ''
+      : [
+          if (damage.isNotEmpty) _doubleDice(damage),
+          for (final extra in extraDamage)
+            _extraText(_doubleDice(extra.dice), extra.type),
+        ].join(' + ');
+
+  static String _extraText(String dice, String type) =>
+      '$dice ${type.split('|').map(DamageType.labelFor).join(localized(' o ', ' or '))}';
+
+  static String _doubleDice(String text) => text.replaceAllMapped(
+      RegExp(r'(\d+)d(\d+)'), (m) => '${int.parse(m[1]!) * 2}d${m[2]}');
 
   /// Copia con los campos indicados reemplazados.
   ///
@@ -737,6 +809,9 @@ class Attack {
     int? critRange,
     List<ModeDamageBonus>? modeBonuses,
     Object? range = _unset,
+    List<AttackPart>? attackParts,
+    List<AttackPart>? damageParts,
+    Object? reach = _unset,
   }) =>
       Attack(
         weaponId: weaponId ?? this.weaponId,
@@ -760,6 +835,9 @@ class Attack {
         critRange: critRange ?? this.critRange,
         modeBonuses: modeBonuses ?? this.modeBonuses,
         range: identical(range, _unset) ? this.range : range as (int, int)?,
+        attackParts: attackParts ?? this.attackParts,
+        damageParts: damageParts ?? this.damageParts,
+        reach: identical(reach, _unset) ? this.reach : reach as int?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -785,6 +863,10 @@ class Attack {
         'critRange': critRange,
         'modeBonuses': [for (final b in modeBonuses) b.toJson()],
         if (range != null) 'range': [range!.$1, range!.$2],
+        'attackParts': [for (final p in attackParts) p.toJson()],
+        'damageParts': [for (final p in damageParts) p.toJson()],
+        'critDamageText': critDamageText,
+        if (reach != null) 'reach': reach,
       };
 }
 

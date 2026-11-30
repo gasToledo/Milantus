@@ -829,6 +829,7 @@ class CharacterCompiler {
           profBonus,
           builder,
           magicBonus: resolved.magicBonus,
+          magicSource: resolved.item?.name,
           weaponId: resolved.item == null ? w.id : resolved.entry.entryId,
           sourceEntryId: resolved.entry.entryId,
           name: resolved.name,
@@ -884,6 +885,7 @@ class CharacterCompiler {
               profBonus,
               builder,
               magicBonus: g.bonus,
+              magicSource: g.name,
               extraAbilities: g.abilityOptions,
               conditionsMet: conditionsMet,
               ruleModes: ruleModes,
@@ -1897,6 +1899,7 @@ class CharacterCompiler {
   Attack _attack(Character c, Weapon w, Map<Ability, int> mods, int profBonus,
       SheetBuilder b,
       {int magicBonus = 0,
+      String? magicSource,
       String? weaponId,
       String? sourceEntryId,
       String? name,
@@ -1933,7 +1936,7 @@ class CharacterCompiler {
     final byAbility = <int>[];
     void apply(int i) {
       final rule = b.weaponRules[i];
-      context.apply(rule, mods);
+      context.apply(rule, mods, b.weaponRuleSources[i]);
       final mode = ruleModes[i];
       if (mode != null && rule.damageBonus != 0) {
         context.modeNames[mode.id] = mode.name;
@@ -1973,11 +1976,54 @@ class CharacterCompiler {
     final proficient = context.proficient;
     // El bono mágico suma al ataque y al daño. Vive en el arma y no como
     // efecto porque ningún efecto sabe decir "solo esta arma".
-    final attackBonus = abilityMod +
-        (proficient ? profBonus : 0) +
-        w.magicBonus +
-        magicBonus +
-        context.attackBonus;
+    final baseAbility = w.isFinesse
+        ? abilityUsed == Ability.strength || abilityUsed == Ability.dexterity
+        : abilityUsed == (w.isRanged ? Ability.dexterity : Ability.strength);
+    final abilityReason = !baseAbility
+        ? 'feature'
+        : w.isFinesse
+            ? 'finesse'
+            : w.isRanged
+                ? 'ranged'
+                : 'melee';
+    final magicParts = [
+      if (w.magicBonus != 0)
+        AttackPart(kind: 'magic', amount: w.magicBonus, source: w.name),
+      if (magicBonus != 0)
+        AttackPart(
+            kind: 'magic', amount: magicBonus, source: magicSource ?? w.name),
+    ];
+    AttackPart? proficiencyPart;
+    if (proficient) {
+      // La regla solo se nombra si sin ella no había competencia.
+      final reason = unarmed
+          ? 'unarmed'
+          : !w.isProficientWith(b.weaponProficiencies)
+              ? 'feature'
+              : (w.category == 'simple' || w.category == 'martial') &&
+                      b.weaponProficiencies.contains(w.category)
+                  ? w.category
+                  : 'weapon';
+      proficiencyPart = AttackPart(
+        kind: 'proficiency',
+        amount: profBonus,
+        source: reason == 'feature' ? context.proficiencySource : '',
+        reason: reason,
+      );
+    }
+    // El total es la suma de las partes y no al revés: así el desglose no
+    // puede decir otra cosa que el número.
+    final attackParts = [
+      AttackPart(
+          kind: 'ability',
+          amount: abilityMod,
+          source: abilityUsed.name,
+          reason: abilityReason),
+      if (proficiencyPart != null) proficiencyPart,
+      ...magicParts,
+      ...context.attackParts,
+    ];
+    final attackBonus = attackParts.fold(0, (sum, p) => sum + p.amount);
 
     final weaponDice = (twoHanded && w.versatileDice != null)
         ? w.versatileDice!
@@ -2011,6 +2057,26 @@ class CharacterCompiler {
         ? AttackAction.bonusAction
         : AttackAction.action;
 
+    final damageParts = [
+      AttackPart(
+          kind: 'dice',
+          source: dice == weaponDice ? '' : context.damageDieSource,
+          dice: dice),
+      AttackPart(
+          kind: 'ability',
+          amount: damageMod,
+          source: abilityUsed.name,
+          reason: damageMod != abilityMod ? 'offHand' : abilityReason),
+      ...magicParts,
+      ...context.damageParts,
+      for (final (i, e) in context.extraDamage.indexed)
+        AttackPart(
+            kind: 'extra',
+            source: context.extraSources[i],
+            dice: e.dice,
+            type: e.type),
+    ];
+
     return Attack(
       weaponId: weaponId ?? w.id,
       baseWeaponId: w.id,
@@ -2019,8 +2085,15 @@ class CharacterCompiler {
       attackBonus: attackBonus,
       proficient: proficient,
       abilityUsed: abilityUsed,
-      damage: _damageString(
-          dice, damageMod + w.magicBonus + magicBonus + context.damageBonus),
+      damage:
+          _damageString(dice, damageParts.fold(0, (sum, p) => sum + p.amount)),
+      attackParts: List.unmodifiable(attackParts),
+      damageParts: List.unmodifiable(damageParts),
+      reach: w.isRanged
+          ? null
+          : w.properties.contains('reach')
+              ? 10
+              : 5,
       damageType: w.damageType,
       damageTypeOptions: List.unmodifiable(context.damageTypeOptions),
       extraDamage: List.unmodifiable(context.extraDamage),
@@ -2050,6 +2123,9 @@ class CharacterCompiler {
         (final dice?, final type?) => a.copyWith(extraDamage: [
             ...a.extraDamage,
             WeaponExtraDamage(dice: dice, type: type),
+          ], damageParts: [
+            ...a.damageParts,
+            AttackPart(kind: 'extra', source: g.name, dice: dice, type: type),
           ]),
         _ => a,
       };
@@ -2165,13 +2241,18 @@ class _WeaponAttackContext {
   final List<String> damageTypeOptions;
   bool spellcastingFocus = false;
   int extraAttacks;
-  int attackBonus = 0;
-  int damageBonus = 0;
+  final List<AttackPart> attackParts = [];
+  final List<AttackPart> damageParts = [];
+  String proficiencySource = '';
   String? damageDie;
+  String damageDieSource = '';
   int critRange = 20;
   final Map<String, int> modeDamage = {};
   final Map<String, String> modeNames = {};
   final List<WeaponExtraDamage> extraDamage = [];
+
+  /// La fuente de cada [extraDamage], en el mismo orden.
+  final List<String> extraSources = [];
 
   _WeaponAttackContext({
     required this.proficient,
@@ -2181,7 +2262,10 @@ class _WeaponAttackContext {
   })  : abilityOptions = abilityOptions.toSet().toList(),
         damageTypeOptions = damageTypeOptions.toSet().toList();
 
-  void apply(WeaponRuleEffect rule, Map<Ability, int> mods) {
+  void apply(WeaponRuleEffect rule, Map<Ability, int> mods, String source) {
+    if (rule.grantsProficiency && proficiencySource.isEmpty) {
+      proficiencySource = source;
+    }
     proficient = proficient || rule.grantsProficiency;
     for (final ability in rule.abilityOptions) {
       if (!abilityOptions.contains(ability)) abilityOptions.add(ability);
@@ -2191,9 +2275,16 @@ class _WeaponAttackContext {
     }
     spellcastingFocus = spellcastingFocus || rule.spellcastingFocus;
     extraAttacks = max(extraAttacks, rule.extraAttacks);
-    attackBonus += rule.attackBonus;
-    if (rule.attackBonusAbility case final a?) attackBonus += max(1, mods[a]!);
-    damageBonus += rule.damageBonus;
+    void part(List<AttackPart> parts, int amount) {
+      if (amount == 0) return;
+      parts.add(AttackPart(kind: 'feature', amount: amount, source: source));
+    }
+
+    part(attackParts, rule.attackBonus);
+    if (rule.attackBonusAbility case final a?) {
+      part(attackParts, max(1, mods[a]!));
+    }
+    part(damageParts, rule.damageBonus);
     // Los tramos de Artes Marciales llegan como reglas sueltas por nivel: se
     // queda la que da el dado mayor.
     critRange = min(critRange, rule.critRange ?? 20);
@@ -2201,11 +2292,13 @@ class _WeaponAttackContext {
     if (die != null &&
         (damageDie == null || _diceMax(die) > _diceMax(damageDie!))) {
       damageDie = die;
+      damageDieSource = source;
     }
     final dice = rule.extraDamageDice;
     final type = rule.extraDamageType;
     if (dice != null && type != null) {
       extraDamage.add(WeaponExtraDamage(dice: dice, type: type));
+      extraSources.add(source);
     }
   }
 }
