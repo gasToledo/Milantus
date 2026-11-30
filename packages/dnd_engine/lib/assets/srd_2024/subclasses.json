@@ -1978,7 +1978,12 @@
         "name": "Mente de Hierro",
         "description": "Ganás competencia con salvaciones de Sabiduría (o de Inteligencia/Carisma si ya la tenés).",
         "effects": [
-          { "type": "savingThrowProficiency", "ability": "wisdom" }
+          { "type": "savingThrowProficiency", "ability": "wisdom" },
+          {
+            "type": "passiveTrait",
+            "name": "Mente de Hierro",
+            "description": "Ganás competencia con salvaciones de Sabiduría (o de Inteligencia/Carisma si ya la tenés)."
+          }
         ]
       },
       {

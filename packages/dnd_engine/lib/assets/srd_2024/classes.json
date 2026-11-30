@@ -190,6 +190,11 @@
           {
             "type": "extraAttack",
             "extra": 1
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Ataque Adicional",
+            "description": "Podés atacar dos veces al realizar la acción de Ataque."
           }
         ]
       },
@@ -273,6 +278,11 @@
           {
             "type": "extraAttack",
             "extra": 2
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Dos Ataques Adicionales",
+            "description": "Al realizar la acción de Ataque hacés tres ataques en vez de uno."
           }
         ]
       },
@@ -323,6 +333,11 @@
           {
             "type": "extraAttack",
             "extra": 3
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Tres Ataques Adicionales",
+            "description": "Al realizar la acción de Ataque hacés cuatro ataques en vez de uno."
           }
         ]
       }
@@ -561,6 +576,11 @@
             "type": "unarmoredDefense",
             "ability": "constitution",
             "allowShield": true
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Defensa sin Armadura",
+            "description": "Sin armadura, tu CA es 10 + mod. de Destreza + mod. de Constitución. Podés usar escudo."
           }
         ]
       },
@@ -678,6 +698,11 @@
           {
             "type": "extraAttack",
             "extra": 1
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Ataque Adicional",
+            "description": "Podés atacar dos veces al realizar la acción de Ataque."
           }
         ]
       },
@@ -1733,6 +1758,11 @@
           {
             "type": "unarmoredDefense",
             "ability": "wisdom"
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Defensa sin Armadura",
+            "description": "Sin armadura ni escudo, tu CA es 10 + mod. de Destreza + mod. de Sabiduría."
           }
         ]
       },
@@ -1812,6 +1842,11 @@
           {
             "type": "extraAttack",
             "extra": 1
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Ataque Adicional",
+            "description": "Podés atacar dos veces al realizar la acción de Ataque."
           }
         ]
       },
@@ -4387,6 +4422,11 @@
           {
             "type": "extraAttack",
             "extra": 1
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Ataque Adicional",
+            "description": "Podés atacar dos veces al realizar la acción de Ataque."
           }
         ]
       },
@@ -4758,6 +4798,11 @@
           {
             "type": "extraAttack",
             "extra": 1
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Ataque Adicional",
+            "description": "Podés atacar dos veces al realizar la acción de Ataque."
           }
         ]
       },

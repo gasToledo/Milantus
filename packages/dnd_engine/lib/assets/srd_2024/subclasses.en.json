@@ -912,7 +912,7 @@
     "features.8.effects.1.description": "Free castings of Misty Step."
   },
   "gloom-stalker": {
-    "_es": "cc3a6a60",
+    "_es": "b827860b",
     "name": "Gloom Stalker",
     "features.0.name": "Dread Ambusher / Umbral Sight",
     "features.0.effects.1.name": "Dread Ambusher: Ambusher's Leap",
@@ -944,7 +944,9 @@
     "features.7.description": "When you miss an attack, you can use your shadowy magic to make another attack.",
     "features.7.effects.0.description": "After missing an attack, an extra attack with Psychic damage.",
     "features.8.description": "As a Reaction, you impose Disadvantage on the attack and then teleport 30 feet, whether it hits or misses.",
-    "features.8.effects.0.description": "When a creature makes an attack roll against you, you can take a Reaction to impose Disadvantage on it. Whether the attack hits or misses, you can then teleport up to 30 feet to an unoccupied space you can see."
+    "features.8.effects.0.description": "When a creature makes an attack roll against you, you can take a Reaction to impose Disadvantage on it. Whether the attack hits or misses, you can then teleport up to 30 feet to an unoccupied space you can see.",
+    "features.6.effects.1.name": "Iron Mind",
+    "features.6.effects.1.description": "You gain proficiency in Wisdom saving throws (or Intelligence/Charisma if you already have it)."
   },
   "thief": {
     "_es": "57395332",

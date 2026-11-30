@@ -1,6 +1,6 @@
 {
   "fighter": {
-    "_es": "5a8da48c",
+    "_es": "16b2a3b2",
     "name": "Fighter",
     "features.0.name": "Fighting Style",
     "features.0.effects.0.name": "Fighting Style",
@@ -71,10 +71,16 @@
     "features.12.effects.2.effects.0.name": "Indomitable",
     "features.12.effects.2.effects.0.description": "Indomitable uses.",
     "features.12.effects.3.effects.0.name": "Indomitable",
-    "features.12.effects.3.effects.0.description": "Indomitable uses."
+    "features.12.effects.3.effects.0.description": "Indomitable uses.",
+    "features.10.effects.1.name": "Extra Attack",
+    "features.10.effects.1.description": "You can attack twice when you take the Attack action.",
+    "features.14.effects.1.name": "Two Extra Attacks",
+    "features.14.effects.1.description": "When you take the Attack action, you make three attacks instead of one.",
+    "features.18.effects.1.name": "Three Extra Attacks",
+    "features.18.effects.1.description": "When you take the Attack action, you make four attacks instead of one."
   },
   "barbarian": {
-    "_es": "34e9b2a6",
+    "_es": "03416076",
     "name": "Barbarian",
     "features.0.name": "Rage",
     "features.0.effects.0.name": "Rage",
@@ -167,7 +173,11 @@
     "features.22.effects.0.description": "You gain an Epic Boon feat or another feat for which you qualify.",
     "features.23.description": "Your Strength and Constitution scores increase by 4, to a maximum of 25.",
     "features.23.effects.2.description": "You embody primal power: your Strength and Constitution scores increase by 4, to a maximum of 25.",
-    "features.0.effects.2.name": "Rage"
+    "features.0.effects.2.name": "Rage",
+    "features.9.effects.1.name": "Extra Attack",
+    "features.9.effects.1.description": "You can attack twice when you take the Attack action.",
+    "features.1.effects.1.name": "Unarmored Defense",
+    "features.1.effects.1.description": "While you aren't wearing armor, your AC is 10 + Dexterity modifier + Constitution modifier. You can use a Shield."
   },
   "rogue": {
     "_es": "a233df6a",
@@ -247,7 +257,7 @@
     "features.16.effects.1.description": "Stroke of Luck use."
   },
   "monk": {
-    "_es": "02bf4701",
+    "_es": "878ff09e",
     "name": "Monk",
     "features.0.name": "Martial Arts",
     "features.0.effects.0.name": "Martial Arts",
@@ -334,7 +344,11 @@
     "features.22.description": "You gain an Epic Boon feat; Boon of Irresistible Offense is recommended.",
     "features.22.effects.0.description": "You gain an Epic Boon feat or another feat for which you qualify.",
     "features.23.description": "Your Dexterity and Wisdom scores increase by 4, to a maximum of 25.",
-    "features.23.effects.2.description": "You have taken your body and mind to another level: your Dexterity and Wisdom scores increase by 4, to a maximum of 25."
+    "features.23.effects.2.description": "You have taken your body and mind to another level: your Dexterity and Wisdom scores increase by 4, to a maximum of 25.",
+    "features.7.effects.1.name": "Extra Attack",
+    "features.7.effects.1.description": "You can attack twice when you take the Attack action.",
+    "features.1.effects.1.name": "Unarmored Defense",
+    "features.1.effects.1.description": "Without armor or a Shield, your AC is 10 + Dexterity modifier + Wisdom modifier."
   },
   "wizard": {
     "_es": "8fa81e6b",
@@ -707,7 +721,7 @@
     "features.14.effects.1.name": "Mystic Arcanum (level 9)"
   },
   "paladin": {
-    "_es": "7dca2cc6",
+    "_es": "c37d5384",
     "name": "Paladin",
     "features.0.name": "Spellcasting",
     "features.0.effects.1.name": "Celestial Spirit",
@@ -771,10 +785,12 @@
     "features.14.description": "Your Aura of Protection becomes a 30-foot Emanation.",
     "features.14.effects.0.description": "Your Aura of Protection grows from a 10-foot to a 30-foot Emanation.",
     "features.15.description": "You gain an Epic Boon feat; Boon of Truesight is recommended.",
-    "features.15.effects.0.description": "You gain an Epic Boon feat or another feat for which you qualify."
+    "features.15.effects.0.description": "You gain an Epic Boon feat or another feat for which you qualify.",
+    "features.7.effects.1.name": "Extra Attack",
+    "features.7.effects.1.description": "You can attack twice when you take the Attack action."
   },
   "ranger": {
-    "_es": "d293a51f",
+    "_es": "7d5b12a1",
     "name": "Ranger",
     "features.0.name": "Spellcasting",
     "features.0.effects.1.name": "Bestial Spirit",
@@ -836,7 +852,9 @@
     "features.13.description": "You gain an Epic Boon feat; Boon of Dimensional Travel is recommended.",
     "features.13.effects.0.description": "You gain an Epic Boon feat or another feat for which you qualify.",
     "features.14.description": "Hunter's Mark's extra damage goes from a d6 to a d10.",
-    "features.14.effects.0.description": "Your Hunter's Mark damage die is a d10 instead of a d6."
+    "features.14.effects.0.description": "Your Hunter's Mark damage die is a d10 instead of a d6.",
+    "features.5.effects.1.name": "Extra Attack",
+    "features.5.effects.1.description": "You can attack twice when you take the Attack action."
   },
   "artificer": {
     "_es": "0e5a3601",
