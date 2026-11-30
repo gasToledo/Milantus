@@ -257,6 +257,10 @@ const es = {
       { title: 'Todos tus PNJ, en un lugar', body: 'Acá viven todos tus PNJ, aparezcan en la campaña que aparezcan. Uno mismo puede estar en varias, y en cada una lleva sus propios puntos de golpe y su estado. Los encontrás por nombre, o filtrándolos por campaña y por tags.' },
       { title: 'Compartilos con otros DM', body: '¿Armaste un PNJ que te encanta? Exportalo a un archivo y pasáselo a otro DM, o importá los que te compartan a vos. Quien lo recibe se queda con su propia copia.' },
     ],
+    scenarios: [
+      { title: 'Los lugares de tu mundo', body: 'Acá guardás los lugares donde pasa tu historia: la taberna, la mina abandonada, la capital del reino. Cada uno lleva una portada, una descripción y quiénes se encuentran ahí, de tu mesa o de tus PNJ. Los encontrás por nombre o filtrándolos por campaña.' },
+      { title: 'Siempre a mano', body: 'Un escenario se usa en el resto del Modo DM: nombralo con @ en una nota del Registro, elegilo como lugar de un combate o vinculalo a un hito del guion.' },
+    ],
     homebrew: [
       { title: 'Tu propio contenido', body: 'Homebrew es todo lo que inventás vos: una especie nueva, un conjuro propio, el arma legendaria de tu campaña o un monstruo que no está en ningún libro. Acá lo cargás llenando un formulario, sin programar nada.' },
       { title: 'Se juega como el contenido oficial', body: 'Lo que creás se usa igual que el contenido del manual: aparece al crear personajes, en el Bestiario y en tus combates. Para compartirlo con tu grupo, exportalo a un archivo y que cada uno lo importe en su cuenta.' },
@@ -3030,7 +3034,7 @@ const en: Texts = {
     dmScript: [
       { title: 'The chapter script', body: 'Plan the chapter before you play it: a line of milestones, the key moments you expect to happen. If the group can take different directions, add a fork with up to four paths. Your players never see the script.' },
       { title: 'The notes of each milestone', body: 'Read aloud is what you read to them word for word; Lore, history of the world you can tell them; Secret, a hidden truth revealed if they uncover it; Check, a test you ask them for, with its DC; Reaction, how an NPC or the place responds to what they do; and Idea, a reminder for yourself. Drag them to reorder them.' },
-      { title: 'Everything at hand', body: 'Link to the milestone what you’ll need: NPCs, the scenario, items, the scene’s music and a prepared combat with its creatures. At the table, a tap opens what’s linked or starts that combat.' },
+      { title: 'Everything at hand', body: 'Link to the milestone what you’ll need: NPCs, the location, items, the scene’s music and a prepared combat with its creatures. At the table, a tap opens what’s linked or starts that combat.' },
       { title: 'Edit and In play', body: 'In Edit you build the script; In play you follow it while they play: mark each milestone reached, choose which path they took, write notes that go to the Log, and share a Read aloud, a Lore or a Secret with your players.' },
     ],
     dmNpcs: [
@@ -3049,6 +3053,10 @@ const en: Texts = {
     npcLibrary: [
       { title: 'All your NPCs, in one place', body: 'All your NPCs live here, whatever campaign they show up in. The same one can be in several, and in each it keeps its own hit points and status. Find them by name, or filter them by campaign and by tags.' },
       { title: 'Share them with other DMs', body: 'Made an NPC you love? Export it to a file and send it to another DM, or import the ones others share with you. Whoever gets it keeps their own copy.' },
+    ],
+    scenarios: [
+      { title: 'The places of your world', body: 'This is where you keep the places where your story happens: the tavern, the abandoned mine, the kingdom’s capital. Each one has a cover, a description and who can be found there, from your table or your NPCs. Find them by name or filter them by campaign.' },
+      { title: 'Always at hand', body: 'A location is used across DM Mode: mention it with @ in a Log note, pick it as a combat’s place or link it to a script milestone.' },
     ],
     homebrew: [
       { title: 'Your own content', body: 'Homebrew is anything you make up: a new species, your own spell, your campaign’s legendary weapon or a monster that’s in no book. You add it here by filling in a form, no coding needed.' },

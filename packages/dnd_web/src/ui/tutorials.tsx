@@ -11,6 +11,8 @@ import {
   IdCard,
   Link,
   ListChecks,
+  // Con alias: `Map` taparía el de JavaScript.
+  Map as MapIcon,
   MessageSquareQuote,
   Music,
   Pencil,
@@ -52,6 +54,7 @@ export type Tutorial =
   | 'dmCombat'
   | 'bestiary'
   | 'npcLibrary'
+  | 'scenarios'
   | 'homebrew'
   | 'quiz';
 
@@ -67,6 +70,7 @@ const ICONS: Record<Tutorial, LucideIcon[]> = {
   dmCombat: [Flame, Repeat, Music],
   bestiary: [PawPrint, Pencil],
   npcLibrary: [Users, ArrowLeftRight],
+  scenarios: [MapIcon, Link],
   homebrew: [Sparkles, Share],
   quiz: [GraduationCap, ListChecks],
 };

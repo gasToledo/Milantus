@@ -109,6 +109,7 @@ export function DmPage({ view, account }: { view: DmView; account: Account }) {
     // por campaña salen de los vínculos de cada PNJ.
     body = view.npcId === null ? <NpcLibraryView campaigns={list} /> : <NpcDetailView key={view.npcId} npcId={view.npcId} />;
   } else if (view.kind === 'scenarios') {
+    if (view.scenarioId === null) tutorial = 'scenarios';
     body = <ScenarioLibraryView key={view.scenarioId} scenarioId={view.scenarioId} />;
   } else if (view.kind === 'scripts') {
     // También en el editor: es donde se eligen las notas que explica.
