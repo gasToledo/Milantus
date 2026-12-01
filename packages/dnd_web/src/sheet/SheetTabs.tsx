@@ -5,7 +5,7 @@ import { LinkTabs, TabPanel } from '../ui/disclosure';
 import { CampaignTab } from './CampaignTab';
 import { CharacterTab } from './CharacterTab';
 import { CombatTab } from './CombatTab';
-import { DiaryTab } from './DiaryTab';
+import { BackgroundCard, DiaryTab } from './DiaryTab';
 import { InventoryTab } from './InventoryTab';
 import { SheetHeader } from './SheetHeader';
 import { TAB_ICONS, tabLabel } from './SheetPanel';
@@ -70,5 +70,7 @@ function TabBody({ tab, model }: { tab: SheetTab; model: SheetModel }) {
       return <CampaignTab model={model} />;
     case 'diario':
       return <DiaryTab model={model} />;
+    case 'trasfondo':
+      return <BackgroundCard model={model} />;
   }
 }

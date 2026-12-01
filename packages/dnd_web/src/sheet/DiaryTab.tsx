@@ -59,7 +59,6 @@ const domainOf = (url: string): string => {
 export function DiaryTab({ model }: { model: SheetModel }) {
   const t = useTexts();
   const { character } = model;
-  const background = character.background?.trim() ?? '';
   const write = model.write;
   const edit = useMemo<DiaryEditor | undefined>(
     () =>
@@ -96,16 +95,7 @@ export function DiaryTab({ model }: { model: SheetModel }) {
           notify={model.write.notify}
         />
       ) : (
-        <Card id="background" title={t.diaryBackground} icon={ScrollText}>
-          {background ? (
-            <BackgroundText text={background} label={t.diaryBackground} />
-          ) : (
-            <div className="max-w-[620px]">
-              <p className="font-display text-[16px] text-on-surface">{t.diaryUnknownOrigin}</p>
-              <p className="mt-1 text-on-surface-variant">{t.diaryUnknownOriginBody(character.name)}</p>
-            </div>
-          )}
-        </Card>
+        <BackgroundCard model={model} />
       )}
       <DiaryEntries
         entries={character.diary ?? []}
@@ -114,6 +104,26 @@ export function DiaryTab({ model }: { model: SheetModel }) {
         edit={edit}
       />
     </div>
+  );
+}
+
+/** El trasfondo de solo lectura: en el Diario de una ficha ajena y, solo, en
+ *  la pestaña Trasfondo de la ficha de un miembro de la Mesa. */
+export function BackgroundCard({ model }: { model: SheetModel }) {
+  const t = useTexts();
+  const { character } = model;
+  const background = character.background?.trim() ?? '';
+  return (
+    <Card id="background" title={t.diaryBackground} icon={ScrollText}>
+      {background ? (
+        <BackgroundText text={background} label={t.diaryBackground} />
+      ) : (
+        <div className="max-w-[620px]">
+          <p className="font-display text-[16px] text-on-surface">{t.diaryUnknownOrigin}</p>
+          <p className="mt-1 text-on-surface-variant">{t.diaryUnknownOriginBody(character.name)}</p>
+        </div>
+      )}
+    </Card>
   );
 }
 

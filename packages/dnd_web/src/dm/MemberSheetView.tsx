@@ -14,7 +14,7 @@ import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
 /**
  * La ficha completa de un jugador de la Mesa, de solo lectura: la misma ficha
  * que ve el jugador, con las pestañas que
- * sirven en combate. El DM no escribe la ficha de otra cuenta: no hay ningún
+ * sirven en combate y el trasfondo (`MEMBER_SHEET_TABS`). El DM no escribe la ficha de otra cuenta: no hay ningún
  * control, y la ficha se lee de la misma consulta que la Mesa (`GET
  * /api/campaigns/:id/members`), sin otra puerta entre cuentas.
  *

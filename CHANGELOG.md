@@ -1828,3 +1828,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.12.0] - 2026-12-01
+
+### Nuevo
+
+- La ficha de un jugador en la Mesa del DM suma la pestaña Trasfondo, con el
+  trasfondo que el jugador escribió en su Diario. Las entradas del Diario
+  siguen siendo solo del jugador.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

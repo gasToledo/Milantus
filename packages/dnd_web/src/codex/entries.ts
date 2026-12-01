@@ -13,7 +13,7 @@ import {
 } from '../engine';
 import type { Lang, Texts } from '../i18n/texts';
 import { describeEffectParts } from './effectText';
-import type { CodexCategory, SheetTab } from '../router';
+import type { CodexCategory, OwnSheetTab } from '../router';
 
 export interface CodexFact {
   label: string;
@@ -46,7 +46,7 @@ export interface CodexDetail {
   guide?: {
     paragraphs: string[];
     steps?: { title: string; text: string }[];
-    tabs?: Record<SheetTab, string>;
+    tabs?: Record<OwnSheetTab, string>;
     tip?: string;
   };
 }
@@ -126,7 +126,7 @@ function guideEntries(t: Texts): CodexEntry[] {
       title: string;
       body?: string[];
       steps?: { title: string; text: string }[];
-      tabs?: Record<SheetTab, string>;
+      tabs?: Record<OwnSheetTab, string>;
       tip?: string;
     } = t.guides[key];
     return {

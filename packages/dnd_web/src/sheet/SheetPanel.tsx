@@ -6,6 +6,7 @@ import {
   Flag,
   Image,
   Printer,
+  ScrollText,
   Share2,
   Swords,
   User,
@@ -30,6 +31,8 @@ export const TAB_ICONS: Record<SheetTab, LucideIcon> = {
   inventario: Backpack,
   campana: Flag,
   diario: BookOpen,
+  // El mismo ícono que la tarjeta del trasfondo en el Diario.
+  trasfondo: ScrollText,
 };
 
 /**
@@ -141,5 +144,7 @@ export function tabLabel(t: Texts, tab: SheetTab): string {
       return t.navCampaign;
     case 'diario':
       return t.navDiary;
+    case 'trasfondo':
+      return t.diaryBackground;
   }
 }

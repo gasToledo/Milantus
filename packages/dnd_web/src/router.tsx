@@ -18,7 +18,11 @@ import { withPageFade } from './ui/pageFade';
  *  en español porque es lo que se lee en la barra de direcciones, y sin tilde
  *  (`campana`) para que no viaje como `%C3%B1`. */
 export const SHEET_TABS = ['personaje', 'combate', 'inventario', 'campana', 'diario'] as const;
-export type SheetTab = (typeof SHEET_TABS)[number];
+/** Las de la ficha propia, que el Códice explica una por una. */
+export type OwnSheetTab = (typeof SHEET_TABS)[number];
+/** `trasfondo` es solo de la ficha de un miembro: el trasfondo del Diario sin
+ *  sus entradas, que son del jugador. */
+export type SheetTab = OwnSheetTab | 'trasfondo';
 
 /** Las categorías del Códice, con el segmento de su URL (en español y sin
  *  tildes, como las pestañas de la ficha). */
@@ -47,8 +51,6 @@ export type DmSection = (typeof DM_SECTIONS)[number];
 /** Las categorías del Códice que pueden tener homebrew (los objetos se parten
  *  en mágicos y equipo, como en el Códice). Las criaturas no son del Códice:
  *  van aparte (`creatures`). */
-/** Las pestañas de la ficha de un miembro de la Mesa: lo que sirve en combate.
- *  Inventario, campañas y diario son del jugador. */
 /** Las pantallas de edición de la ficha de un PNJ: las mismas que las de la
  *  ficha propia, bajo `/dm/pnj/:pnj/ficha/`. */
 export type NpcSheetScreen =
@@ -58,7 +60,10 @@ export type NpcSheetScreen =
   | { name: 'choices' }
   | { name: 'forms' };
 
-export const MEMBER_SHEET_TABS = ['personaje', 'combate'] as const satisfies readonly SheetTab[];
+/** Las pestañas de la ficha de un miembro de la Mesa: lo que sirve en combate
+ *  y el trasfondo, para que el DM sepa con quién juega. Inventario, campañas y
+ *  las entradas del Diario son del jugador. */
+export const MEMBER_SHEET_TABS = ['personaje', 'combate', 'trasfondo'] as const satisfies readonly SheetTab[];
 
 /** Las de un PNJ con ficha: sin campañas «de jugador» ni Diario, porque su
  *  trasfondo y sus notas son de la ficha del PNJ. */
