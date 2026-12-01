@@ -9,7 +9,15 @@ import { signed } from '../sheet/format';
 import { isFallen, type RosterEntry } from '../dashboard/roster';
 import { vtName } from '../ui/listTransition';
 import { Link } from '../router';
-import { companionsView, conditionTiers, type Catalog, type CharacterJson, type CompanionInstanceView } from '../engine';
+import {
+  companionsView,
+  computeSheet,
+  conditionTiers,
+  type Catalog,
+  type CharacterJson,
+  type CompanionInstanceView,
+  type ComputedSheet,
+} from '../engine';
 import { useHpPulse } from '../ui/hpPulse';
 import { prefersReducedMotion } from '../ui/motion';
 import { cx } from '../ui/cx';
@@ -117,6 +125,25 @@ function useListMotion<T>(
         ? 'breaking leaving'
         : state.leaving.includes(x) && 'leaving';
   return { gone: [...state.broken, ...state.leaving], phase, removing: justRemoved, fresh: state.fresh };
+}
+
+/** Lo que muestran las cuatro placas de [s], como texto para compararlas. Con
+ *  varias lanzadoras hay una CD por clase: se muestran todas, sin repetir, y
+ *  la placa no elige cuál es «la» del personaje. */
+function plaqueValues(s: ComputedSheet, none: string): Record<'ac' | 'initiative' | 'dc' | 'passive', string> {
+  const dcs = [
+    ...new Set(
+      (s.spellcastingBlocks.length > 0 ? s.spellcastingBlocks.map((b) => b.spellcasting) : s.spellcasting ? [s.spellcasting] : []).map(
+        (c) => c.saveDc,
+      ),
+    ),
+  ];
+  return {
+    ac: String(s.armorClass),
+    initiative: signed(s.initiative),
+    dc: dcs.length > 0 ? dcs.join(' / ') : none,
+    passive: String(s.passivePerception),
+  };
 }
 
 /** Lo que dura la ruptura de la concentración (`.breaking`). */
@@ -268,20 +295,50 @@ export function MemberCard({
     .map((c) => (entry.classes.length > 1 ? `${c.name} ${c.level}` : c.name))
     .join(' · ');
 
-  // Con varias lanzadoras hay una CD por clase: se muestran todas, sin
-  // repetir, y la placa no elige cuál es «la» del personaje.
-  const dcs = sheet
-    ? [
-        ...new Set(
-          (sheet.spellcastingBlocks.length > 0
-            ? sheet.spellcastingBlocks.map((b) => b.spellcasting)
-            : sheet.spellcasting
-              ? [sheet.spellcasting]
-              : []
-          ).map((s) => s.saveDc),
-        ),
-      ]
-    : [];
+  // La Forma Salvaje: `entry.sheet` es el personaje sin la forma (lo que
+  // muestra el dashboard), pero el DM necesita la CA, la iniciativa y la
+  // pasiva de la bestia. El motor arma la ficha con la forma puesta; nivel y
+  // PG siguen saliendo del personaje.
+  const formId = character.combat?.wildShapeCreatureId ?? null;
+  const formSheet = useMemo(() => {
+    if (!formId) return null;
+    try {
+      return computeSheet(character as unknown as CharacterJson, catalog);
+    } catch {
+      return null;
+    }
+  }, [formId, character, catalog]);
+  const own = sheet ? plaqueValues(sheet, t.dmNoValue) : null;
+  const plaques = formSheet ? plaqueValues(formSheet, t.dmNoValue) : own;
+  const changedIds = formSheet && own && plaques ? (Object.keys(own) as (keyof typeof own)[]).filter((k) => own[k] !== plaques[k]) : [];
+  // El latido de las placas que cambian, solo al ponerse o sacarse la forma
+  // en vivo (al montar la tarjeta no late). Al volver laten las mismas que
+  // cambiaron al transformarse: ya no hay ficha de la bestia para comparar.
+  const [flip, setFlip] = useState({ on: formId !== null, ids: changedIds, tick: 0 });
+  if (flip.on !== (formId !== null)) {
+    setFlip({ on: formId !== null, ids: formId !== null ? changedIds : flip.ids, tick: flip.tick + 1 });
+  } else if (formId !== null && flip.ids.join() !== changedIds.join()) {
+    setFlip({ ...flip, ids: changedIds });
+  }
+  const plaque = (id: keyof NonNullable<typeof own>, short: string, full: string) => (
+    <StatPlaque
+      dense
+      id={id}
+      changed={changedIds.includes(id)}
+      label={
+        <>
+          <Abbr short={short} full={full} />
+          {changedIds.includes(id) && <span className="sr-only">{t.dmFromBeast}</span>}
+        </>
+      }
+      value={
+        // `key`: cada giro vuelve a disparar el latido, después del giro.
+        <span key={flip.tick} className={cx('inline-block', flip.tick > 0 && flip.ids.includes(id) && 'change-pulse [animation-delay:240ms]')}>
+          {plaques![id]}
+        </span>
+      }
+    />
+  );
 
   const conditions = character.combat?.conditions ?? [];
   const exhaustion = character.combat?.exhaustion ?? 0;
@@ -332,6 +389,9 @@ export function MemberCard({
     conc.removing ? BREAK_MS : 0,
     (k) => k.c.concentration,
   );
+  // La franja de la forma, primera de la lista: entra y sale con la opacidad.
+  const form = useListMotion(formId ? [formId] : [], (id) => id);
+  const shownForm = [...(formId ? [formId] : []), ...form.gone];
   const shownConc = [...conc.gone, ...(concentrating ? [concentrating] : [])];
   const shownModes = [...modes, ...modeMotion.gone].sort((a, b) => modeOrder.indexOf(a.id) - modeOrder.indexOf(b.id));
 
@@ -361,21 +421,36 @@ export function MemberCard({
             (`overflow-hidden`). El envoltorio mide lo mismo que el círculo,
             así que el anillo lo calza con `inset-0` y el sello cae a -3 px:
             los -2 y -5 px de la lámina, medidos desde adentro del aro. */}
-        <div className="relative shrink-0">
-          <Medallion
-            name={character.name}
-            accent={entry.accent}
-            size={54}
-            muted={fallen}
-            portrait={portrait}
-            ring={cantAct ? 'var(--crimson)' : undefined}
-          />
+        {/* El medallón gira con la Forma Salvaje (`.ws-flip`, `index.css`): el
+            frente es el personaje y el dorso, la huella sobre oro. */}
+        <div className={cx('ws-flip relative size-[54px] shrink-0', formId && 'ws-beast')}>
+          <div className="ws-flip-in relative size-full">
+            <div className="ws-face ws-front absolute inset-0">
+              <Medallion
+                name={character.name}
+                accent={entry.accent}
+                size={54}
+                muted={fallen}
+                portrait={portrait}
+                ring={cantAct ? 'var(--crimson)' : undefined}
+              />
+            </div>
+            <div
+              aria-hidden="true"
+              className={cx(
+                'ws-face ws-back absolute inset-0 flex items-center justify-center rounded-full border-2 bg-gold-soft text-gold',
+                cantAct ? 'border-crimson' : 'border-gold',
+              )}
+            >
+              <PawPrint size={26} strokeWidth={1.8} />
+            </div>
+          </div>
           {cantAct && (
             <>
-              <span aria-hidden="true" className="seal-ring absolute inset-0 rounded-full border-2 border-crimson" />
+              <span aria-hidden="true" className="seal-ring absolute inset-0 z-[2] rounded-full border-2 border-crimson" />
               <span
                 aria-hidden="true"
-                className="seal absolute -right-[3px] -bottom-[3px] flex size-[22px] items-center justify-center rounded-full border-2 border-surface bg-crimson text-on-primary"
+                className="seal absolute -right-[3px] -bottom-[3px] z-[2] flex size-[22px] items-center justify-center rounded-full border-2 border-surface bg-crimson text-on-primary"
               >
                 <Ban size={12} strokeWidth={3} />
               </span>
@@ -437,8 +512,23 @@ export function MemberCard({
         )}
       </div>
 
-      {shownModes.length + shownConc.length > 0 && (
+      {shownForm.length + shownModes.length + shownConc.length > 0 && (
         <ul className="mt-3 flex flex-col gap-1.5" aria-label={t.dmActiveModes}>
+          {shownForm.map((id) => (
+            // La misma franja que un estado, con la huella y sin resumen ni ignición.
+            <li
+              key={id}
+              className={cx(
+                'mode-strip mode-enter flex min-h-10 items-center gap-2.5 rounded-[var(--radius-nav)] border border-gold bg-gold-soft px-3 py-[7px]',
+                form.gone.includes(id) && 'leaving',
+              )}
+            >
+              <PawPrint size={18} aria-hidden="true" className="shrink-0 text-gold" />
+              <p className="min-w-0 flex-1 text-[13.5px] leading-[1.3] font-semibold text-gold">
+                {t.wsTileTitle(nameOf(catalog.creatures, id) ?? id)}
+              </p>
+            </li>
+          ))}
           {shownModes.map((m) => {
             const summary = summaryOf(t, m);
             return (
@@ -507,15 +597,10 @@ export function MemberCard({
           </div>
 
           <dl className="mt-3.5 grid grid-cols-4 gap-2">
-            <StatPlaque dense id="ac" label={<Abbr short={t.acShort} full={t.acFull} />} value={sheet.armorClass} />
-            <StatPlaque dense id="initiative" label={<Abbr short={t.initiativeShort} full={t.initiative} />} value={signed(sheet.initiative)} />
-            <StatPlaque
-              dense
-              id="dc"
-              label={<Abbr short={t.dmSpellDcShort} full={t.spellSaveDc} />}
-              value={dcs.length > 0 ? dcs.join(' / ') : t.dmNoValue}
-            />
-            <StatPlaque dense id="passive" label={<Abbr short={t.dmPassiveShort} full={t.passivePerception} />} value={sheet.passivePerception} />
+            {plaque('ac', t.acShort, t.acFull)}
+            {plaque('initiative', t.initiativeShort, t.initiative)}
+            {plaque('dc', t.dmSpellDcShort, t.spellSaveDc)}
+            {plaque('passive', t.dmPassiveShort, t.passivePerception)}
           </dl>
         </>
       )}

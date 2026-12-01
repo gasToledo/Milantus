@@ -1175,6 +1175,44 @@ body {
     rotate: 0deg;
   }
 }
+/* El medallón de la Mesa con la Forma Salvaje (lámina «Movimiento al
+   transformarse y volver»): gira 480 ms sobre su eje y muestra el dorso, la
+   huella sobre oro; al volver gira al revés. Las transiciones corren solo en
+   un cambio: cargar la Mesa con alguien ya transformado no gira. Con
+   «reducir movimiento», las caras se funden con la opacidad, sin giro. */
+.ws-flip {
+  perspective: 300px;
+}
+.ws-face {
+  transition:
+    opacity 180ms ease-out,
+    border-color 180ms ease-out;
+}
+.ws-back {
+  opacity: 0;
+}
+.ws-beast .ws-front {
+  opacity: 0;
+}
+.ws-beast .ws-back {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce']) .ws-flip-in {
+    transform-style: preserve-3d;
+    transition: rotate 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :root:not([data-motion='reduce']) .ws-face {
+    backface-visibility: hidden;
+    opacity: 1;
+  }
+  :root:not([data-motion='reduce']) .ws-back {
+    rotate: y 180deg;
+  }
+  :root:not([data-motion='reduce']) .ws-beast .ws-flip-in {
+    rotate: y 180deg;
+  }
+}
 @keyframes seal-pop {
   from {
     opacity: 0;

@@ -116,6 +116,7 @@ export function StatPlaque({
   valueClassName = 'text-gold',
   className,
   style,
+  changed = false,
 }: {
   id?: string;
   /** Texto, o un nodo cuando el rótulo visible es una abreviatura y el lector
@@ -127,10 +128,18 @@ export function StatPlaque({
   /** Para animar la placa desde afuera (la presentación al crear). */
   className?: string;
   style?: CSSProperties;
+  /** Borde dorado: el valor no es el de siempre (la bestia de la Forma
+   *  Salvaje, en la Mesa). Quien lo usa dice el porqué en el rótulo. */
+  changed?: boolean;
 }) {
   return (
     <div
-      className={cx('plaque flex min-w-0 flex-col items-center text-center', dense ? 'px-2 py-1.5' : 'px-3 py-2.5', className)}
+      className={cx(
+        'plaque flex min-w-0 flex-col items-center text-center transition-[border-color] duration-[180ms] ease-out',
+        dense ? 'px-2 py-1.5' : 'px-3 py-2.5',
+        changed && 'border-gold',
+        className,
+      )}
       style={style}
       data-stat={id}
     >
