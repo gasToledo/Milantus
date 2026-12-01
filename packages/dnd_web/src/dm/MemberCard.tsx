@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Ban, EllipsisVertical, Flame, Gift, PawPrint, Sparkles, UserMinus, Zap } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
-import { HP_CRITICAL_RATIO, hpTone, Pill, StatPlaque, ThinBar } from '../ui/data';
+import { HP_CRITICAL_RATIO, hpTone, Pill, Pips, StatPlaque, ThinBar } from '../ui/data';
 import { useTexts } from '../i18n/context';
 import { labelOf } from '../i18n/texts';
 import { Medallion } from '../ui/Medallion';
@@ -22,6 +22,7 @@ import { useHpPulse } from '../ui/hpPulse';
 import { prefersReducedMotion } from '../ui/motion';
 import { cx } from '../ui/cx';
 import { summaryOf, titleOf } from '../sheet/ActiveModes';
+import { DeathStable } from '../sheet/CombatTab';
 import type { ActiveMode } from '../engine';
 import { nameOf } from '../api/catalog';
 
@@ -354,6 +355,35 @@ export function MemberCard({
   // acto, mientras la pill todavía sale. Un caído ya está gris y manda.
   const cantAct = !fallen && conditions.some((c) => tiers.out.includes(c));
 
+  // Las salvaciones de muerte, solo de un caído. Estable ya no tira: la banda
+  // dice «Estable» en lugar de los puntos. Con tres fallos está sin vida.
+  const stable = fallen && (character.combat?.stable ?? false);
+  const successes = character.combat?.deathSuccesses ?? 0;
+  const failures = character.combat?.deathFailures ?? 0;
+  const dead = fallen && failures >= 3;
+  const band = useListMotion(fallen ? ['saves'] : [], (k) => k);
+  // Lo que cambió en vivo (al montar no late nada): los puntos recién
+  // llenados hacen `pip-pop` y, al pasar a sin vida, se abre el anillo
+  // `toll`. La `key` de cada grupo vuelve a disparar el latido.
+  const [saves, setSaves] = useState({ successes, failures, dead, popS: [] as number[], popF: [] as number[], toll: false, tick: 0 });
+  if (saves.successes !== successes || saves.failures !== failures || saves.dead !== dead) {
+    const filled = (before: number, now: number) => Array.from({ length: Math.max(0, now - before) }, (_, i) => before + i + 1);
+    setSaves({
+      successes,
+      failures,
+      dead,
+      popS: filled(saves.successes, successes),
+      popF: filled(saves.failures, failures),
+      toll: dead && !saves.dead,
+      tick: saves.tick + 1,
+    });
+  }
+  const pips = (pop: number[], max: number, left: number, label: string, tone?: 'crimson') => (
+    <span key={saves.tick} className={cx(...pop.map((n) => `pip-pop-${n}`))}>
+      <Pips max={max} left={left} label={label} tone={tone} />
+    </span>
+  );
+
   // Los estados activables prendidos, en el orden del motor. Uno que se apaga
   // sale con el título y el resumen que tenía (`gone` guarda el objeto).
   const modes = sheet?.activeModes.filter((m) => m.active) ?? [];
@@ -432,14 +462,14 @@ export function MemberCard({
                 size={54}
                 muted={fallen}
                 portrait={portrait}
-                ring={cantAct ? 'var(--crimson)' : undefined}
+                ring={cantAct || dead ? 'var(--crimson)' : undefined}
               />
             </div>
             <div
               aria-hidden="true"
               className={cx(
                 'ws-face ws-back absolute inset-0 flex items-center justify-center rounded-full border-2 bg-gold-soft text-gold',
-                cantAct ? 'border-crimson' : 'border-gold',
+                cantAct || dead ? 'border-crimson' : 'border-gold',
               )}
             >
               <PawPrint size={26} strokeWidth={1.8} />
@@ -456,6 +486,8 @@ export function MemberCard({
               </span>
             </>
           )}
+          {/* Al tercer fallo, en vivo: un anillo carmesí lento sale del medallón. */}
+          {dead && saves.toll && <span aria-hidden="true" className="toll absolute -inset-[2px] z-[2] rounded-full border-2 border-crimson" />}
         </div>
         <div className="min-w-0 flex-1">
           <h2 className={`font-display truncate text-[18px] leading-tight ${fallen ? 'text-on-surface-variant' : 'text-on-surface'}`}>
@@ -570,7 +602,7 @@ export function MemberCard({
         <>
           <div className="mt-3.5 flex items-baseline justify-between gap-2">
             <p className={`min-w-0 truncate text-[10px] tracking-[1.2px] uppercase ${fallen || critical ? 'font-semibold text-crimson' : 'text-text-muted'}`}>
-              {fallen ? t.hpLabelFallen : critical ? t.hpLabelCritical : t.hpLabelNormal}
+              {dead ? t.dmHpLifeless : fallen ? t.hpLabelFallen : critical ? t.hpLabelCritical : t.hpLabelNormal}
             </p>
             <p className="num text-[14px]" data-stat="hp">
               <span className={fallen || critical ? 'text-crimson' : 'text-on-surface'}>{hp}</span>
@@ -595,6 +627,32 @@ export function MemberCard({
               temp={fallen ? 0 : tempHp}
             />
           </div>
+          {(fallen || band.gone.length > 0) && (
+            <div
+              role="group"
+              aria-label={t.deathSaves}
+              className={cx(
+                'death-band mt-2.5 flex min-h-[34px] items-center justify-between gap-3 rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 py-1.5',
+                band.gone.length > 0 && 'leaving',
+              )}
+            >
+              {stable ? (
+                // Al tercer éxito en vivo entra con la opacidad, como la banda.
+                <DeathStable className="death-band" />
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="plaque-label">{t.dmDeathSuccessesShort}</span>
+                    {pips(saves.popS, 3, successes, t.deathSuccesses(successes))}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="plaque-label">{t.dmDeathFailuresShort}</span>
+                    {pips(saves.popF, 3, failures, t.deathFailures(failures), 'crimson')}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           <dl className="mt-3.5 grid grid-cols-4 gap-2">
             {plaque('ac', t.acShort, t.acFull)}
@@ -607,7 +665,8 @@ export function MemberCard({
 
       {/* Solo si hay algo: la grilla de la Mesa ya no estira las tarjetas de
           una fila al alto de la mayor, y reservar el lugar no sirve de nada. */}
-      {shown.length > 0 && (
+      {/* Sin vida no hay condiciones que leer. */}
+      {shown.length > 0 && !dead && (
         <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t.conditionsHeading}>
           {shown.map((c) => {
             const leaving = gone.includes(c);
