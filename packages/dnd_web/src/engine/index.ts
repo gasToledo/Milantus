@@ -1294,7 +1294,7 @@ export function musicSource(url: string): MusicSource | null {
 /** Una acción de partida sobre la ficha propia (`SheetActions` del motor). */
 export type SheetAction =
   | { type: 'damage' | 'heal' | 'tempHp'; amount: number }
-  | { type: 'deathSave'; success: boolean }
+  | { type: 'deathSave'; success: boolean; natural?: boolean }
   | { type: 'rename'; name: string }
   | { type: 'spendSlot' | 'recoverSlot'; level: number; pact: boolean }
   | { type: 'spendResource' | 'recoverResource'; resource: string; amount?: number }
@@ -1360,7 +1360,7 @@ export type SheetAction =
 /** Lo que cuenta el motor de una acción, para el aviso. Cada campo existe
  *  solo en la acción que lo da (ver `SheetActions.apply`). */
 export interface SheetOutcome {
-  deathSave?: 'stable' | 'dead' | null;
+  deathSave?: 'stable' | 'dead' | 'revived' | null;
   healed?: number;
   restored?: string[];
   exhaustion?: number | null;

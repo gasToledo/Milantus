@@ -37,6 +37,8 @@ class CombatOps {
     final next = absorbDamage(c.currentHp, c.tempHp, amount);
     c.currentHp = next.hp;
     c.tempHp = next.tempHp;
+    // Un estable que recibe daño en 0 PG vuelve a tirar.
+    if (amount > 0 && c.currentHp <= 0) c.stable = false;
     // A 0 PG quedás Inconsciente, que incluye Incapacitado. Va acá y no en
     // la pantalla porque el daño entra por varios lados y una revisión por
     // cada uno es una revisión que alguno se olvida.
@@ -50,6 +52,7 @@ class CombatOps {
     if (c.currentHp <= 0) {
       c.deathSuccesses = 0;
       c.deathFailures = 0;
+      c.stable = false;
     }
     c.currentHp = min(maxHp, c.currentHp + amount);
   }
@@ -562,17 +565,35 @@ class CombatOps {
   static void leaveWildShape(CombatState c) => c.wildShapeCreatureId = null;
 
   /// Marca una salvación de muerte (éxito o fallo). Devuelve un resultado:
-  /// 'stable' a 3 éxitos, 'dead' a 3 fallos, o null si sigue en juego.
-  static String? recordDeathSave(CombatState c, {required bool success}) {
+  /// 'stable' a 3 éxitos (sigue con 0 PG y queda [CombatState.stable]), 'dead' a 3 fallos, 'revived' con
+  /// un 20 natural, o null si sigue en juego.
+  ///
+  /// [natural] es el 20 o el 1 del dado (SRD 5.2.1, «Salvaciones de
+  /// muerte»): un 20 natural le devuelve 1 PG y lo despierta; un 1 natural
+  /// cuenta como dos fallos.
+  static String? recordDeathSave(
+    CombatState c, {
+    required bool success,
+    bool natural = false,
+  }) {
+    if (success && natural) {
+      c.currentHp = 1;
+      c.deathSuccesses = 0;
+      c.deathFailures = 0;
+      c.stable = false;
+      c.conditions.remove('unconscious');
+      return 'revived';
+    }
     if (success) {
       c.deathSuccesses = min(3, c.deathSuccesses + 1);
       if (c.deathSuccesses >= 3) {
         c.deathSuccesses = 0;
         c.deathFailures = 0;
+        c.stable = true;
         return 'stable';
       }
     } else {
-      c.deathFailures = min(3, c.deathFailures + 1);
+      c.deathFailures = min(3, c.deathFailures + (natural ? 2 : 1));
       if (c.deathFailures >= 3) return 'dead';
     }
     return null;

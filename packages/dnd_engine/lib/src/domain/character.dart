@@ -176,6 +176,10 @@ class CombatState {
   int deathSuccesses;
   int deathFailures;
 
+  /// Estable a 0 PG: llegó a tres éxitos y ya no tira. Se apaga al recuperar
+  /// PG o al recibir daño en 0 PG (vuelve a tirar).
+  bool stable;
+
   /// Dados de golpe gastados, agrupados por tamaño (`8` = d8, etc.). La
   /// clave `0` solo se usa al leer un documento legado sin clase disponible.
   final Map<int, int> hitDiceUsed;
@@ -227,6 +231,7 @@ class CombatState {
     this.tempHp = 0,
     this.deathSuccesses = 0,
     this.deathFailures = 0,
+    this.stable = false,
     Object? hitDiceUsed = 0,
     this.exhaustion = 0,
     this.heroicInspiration = false,
@@ -251,6 +256,7 @@ class CombatState {
         'tempHp': tempHp,
         'deathSuccesses': deathSuccesses,
         'deathFailures': deathFailures,
+        'stable': stable,
         'hitDiceUsed': {
           for (final e in hitDiceUsed.entries) '${e.key}': e.value,
         },
@@ -275,6 +281,11 @@ class CombatState {
         tempHp: j['tempHp'] as int? ?? 0,
         deathSuccesses: j['deathSuccesses'] as int? ?? 0,
         deathFailures: j['deathFailures'] as int? ?? 0,
+        // Sin migración, por el mismo motivo que `heroicInspiration`: `false`
+        // es lo correcto para un documento viejo (nadie estaba marcado
+        // estable), y subir el esquema por un bool dejaría a una pestaña
+        // vieja sin poder abrir el personaje.
+        stable: j['stable'] as bool? ?? false,
         hitDiceUsed: j['hitDiceUsed'],
         // Se normaliza al leer: un documento importado o tocado a mano puede
         // traer 9 o un negativo, y la ficha no tiene forma de mostrar eso.

@@ -117,6 +117,25 @@ void main() {
       expect(CombatOps.recordDeathSave(c, success: true), isNull);
       expect(CombatOps.recordDeathSave(c, success: true), 'stable');
       expect(c.deathSuccesses, 0);
+      expect(c.stable, isTrue);
+    });
+
+    test('curarse deja de estar estable', () {
+      final c = CombatState(currentHp: 0, stable: true);
+      CombatOps.applyHealing(c, 12, 3);
+      expect(c.stable, isFalse);
+    });
+
+    test('recibir daño en 0 PG deja de estar estable', () {
+      final c = CombatState(currentHp: 0, stable: true);
+      CombatOps.applyDamage(c, 2);
+      expect(c.stable, isFalse);
+    });
+
+    test('estable se guarda y un documento sin el campo lee false', () {
+      final json = CombatState(currentHp: 0, stable: true).toJson();
+      expect(CombatState.fromJson(json).stable, isTrue);
+      expect(CombatState.fromJson(json..remove('stable')).stable, isFalse);
     });
 
     test('3 fallos es muerte', () {
@@ -124,6 +143,39 @@ void main() {
       CombatOps.recordDeathSave(c, success: false);
       CombatOps.recordDeathSave(c, success: false);
       expect(CombatOps.recordDeathSave(c, success: false), 'dead');
+    });
+
+    test('el 20 natural deja 1 PG, los contadores en cero y lo despierta', () {
+      final c = CombatState(currentHp: 0)
+        ..deathSuccesses = 1
+        ..deathFailures = 2
+        ..conditions.add('unconscious');
+      expect(
+        CombatOps.recordDeathSave(c, success: true, natural: true),
+        'revived',
+      );
+      expect(c.currentHp, 1);
+      expect(c.deathSuccesses, 0);
+      expect(c.deathFailures, 0);
+      expect(c.conditions, isNot(contains('unconscious')));
+    });
+
+    test('el 1 natural suma dos fallos', () {
+      final c = CombatState(currentHp: 0);
+      expect(
+        CombatOps.recordDeathSave(c, success: false, natural: true),
+        isNull,
+      );
+      expect(c.deathFailures, 2);
+    });
+
+    test('el 1 natural con un fallo previo mata', () {
+      final c = CombatState(currentHp: 0)..deathFailures = 1;
+      expect(
+        CombatOps.recordDeathSave(c, success: false, natural: true),
+        'dead',
+      );
+      expect(c.deathFailures, 3);
     });
   });
 

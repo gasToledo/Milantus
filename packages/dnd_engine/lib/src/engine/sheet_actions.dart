@@ -48,8 +48,9 @@ class SheetActions {
   /// una en `outcome`:
   ///
   /// - `damage`, `heal`, `tempHp` con `amount`.
-  /// - `deathSave` con `success`; `outcome.deathSave` es `stable`, `dead` o
-  ///   `null`.
+  /// - `deathSave` con `success` y `natural` (el 20 o el 1 del dado);
+  ///   `outcome.deathSave` es `stable`, `dead`, `revived` (20 natural: vuelve
+  ///   con 1 PG) o `null`.
   /// - `spendSlot`, `recoverSlot` con `level` y `pact`.
   /// - `spendResource`, `recoverResource` con `resource` (la clave del
   ///   recurso) y `amount` (1 si falta).
@@ -207,6 +208,7 @@ class SheetActions {
         outcome['deathSave'] = CombatOps.recordDeathSave(
           combat,
           success: action['success'] == true,
+          natural: action['natural'] == true,
         );
       case 'spendSlot' || 'recoverSlot':
         final level = (action['level'] as num).toInt();

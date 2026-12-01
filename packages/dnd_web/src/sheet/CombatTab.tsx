@@ -241,33 +241,63 @@ function DeathSaves({ model }: { model: SheetModel }) {
   const { character, write } = model;
   const successes = character.combat?.deathSuccesses ?? 0;
   const failures = character.combat?.deathFailures ?? 0;
-  const mark = (success: boolean) => {
-    const r = write!.act({ type: 'deathSave', success });
+  // `natural`: el 20 del dado lo levanta con 1 PG y el 1 cuenta dos fallos.
+  // La regla es del motor; acá solo se dice qué salió.
+  const mark = (success: boolean, natural = false) => {
+    const r = write!.act({ type: 'deathSave', success, natural });
     if (r?.outcome.deathSave === 'stable') write!.notify(t.stabilized, { tone: 'success' });
+    if (r?.outcome.deathSave === 'revived') write!.notify(t.revivedWithOne, { tone: 'success' });
     if (r?.outcome.deathSave === 'dead') write!.notify(t.characterDied, { tone: 'error' });
   };
   return (
     <div className="step-in mt-4" data-death-saves>
       <Eyebrow>{t.deathSaves}</Eyebrow>
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="flex items-center gap-2" data-field="death-successes">
-          <Pips max={3} left={successes} label={t.deathSuccesses(successes)} />
-          {write && (
-            <Button tone="secondary" onClick={() => mark(true)}>
-              {t.deathSuccessPlus}
-            </Button>
-          )}
-        </span>
-        <span className="flex items-center gap-2" data-field="death-failures">
-          <Pips max={3} left={failures} label={t.deathFailures(failures)} tone="crimson" />
-          {write && (
-            <Button tone="secondary" onClick={() => mark(false)}>
-              {t.deathFailurePlus}
-            </Button>
-          )}
-        </span>
-      </div>
+      {/* Estable ya no tira: en lugar de los puntos y los botones, el tilde.
+          Se apaga al curarse o al recibir daño (`CombatOps`). */}
+      {character.combat?.stable ? (
+        <DeathStable className="mt-2" />
+      ) : (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="flex items-center gap-2" data-field="death-successes">
+            <Pips max={3} left={successes} label={t.deathSuccesses(successes)} />
+            {write && (
+              <>
+                <Button tone="secondary" onClick={() => mark(true)}>
+                  {t.deathSuccessPlus}
+                </Button>
+                <Button tone="secondary" onClick={() => mark(true, true)}>
+                  {t.deathNat20Plus}
+                </Button>
+              </>
+            )}
+          </span>
+          <span className="flex items-center gap-2" data-field="death-failures">
+            <Pips max={3} left={failures} label={t.deathFailures(failures)} tone="crimson" />
+            {write && (
+              <>
+                <Button tone="secondary" onClick={() => mark(false)}>
+                  {t.deathFailurePlus}
+                </Button>
+                <Button tone="secondary" onClick={() => mark(false, true)}>
+                  {t.deathNat1Plus}
+                </Button>
+              </>
+            )}
+          </span>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** «Estable» con su tilde: lo usan la ficha y la Mesa. */
+export function DeathStable({ className }: { className?: string }) {
+  const t = useTexts();
+  return (
+    <span className={cx('flex items-center gap-2 text-[13px] font-medium text-verdant', className)}>
+      <Check size={16} aria-hidden="true" />
+      {t.deathStable}
+    </span>
   );
 }
 

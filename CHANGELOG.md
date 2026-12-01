@@ -1768,3 +1768,21 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.9.0] - 2026-12-01
+
+### Nuevo
+
+- En las salvaciones de muerte, «20 natural» levanta al personaje con 1 PG y
+  «1 natural» cuenta como dos fallos.
+- Con tres éxitos, la ficha muestra «Estable» en lugar de los puntos: el
+  personaje ya no tira hasta que se cura o recibe daño.
+
+### Modificado
+
+- El motor aplica el 20 y el 1 naturales y guarda si el personaje está
+  estable (`dnd_engine`). Las fichas guardadas antes se leen como no estables.
+
+### Eliminado
+
+- Sin cambios.

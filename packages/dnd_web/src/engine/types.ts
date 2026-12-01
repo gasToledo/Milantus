@@ -478,6 +478,8 @@ export interface CharacterFields {
     tempHp?: number;
     deathSuccesses?: number;
     deathFailures?: number;
+    /** Estable a 0 PG tras tres éxitos: ya no tira. */
+    stable?: boolean;
     /** Clave del recurso (`CharacterResource.key`) → usos gastados. */
     resourceUsage?: Record<string, number>;
     /** Nivel (como texto) → espacios gastados. */
