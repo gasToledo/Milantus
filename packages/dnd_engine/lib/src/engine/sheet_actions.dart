@@ -67,6 +67,10 @@ class SheetActions {
   ///   `outcome.dismissed` son los compañeros que dependían de la concentración
   ///   anterior y se fueron.
   /// - `endConcentration`; `outcome.dismissed` como en `concentrate`.
+  /// - `concentrationSave` con `success`: resuelve la próxima salvación de
+  ///   CON por concentración. Fallarla termina la concentración y
+  ///   `outcome.dismissed` son los compañeros que se fueron. Sin pendientes
+  ///   no toca la ficha.
   /// - `setCondition` con `condition` (el id del estado) y `value`; uno que
   ///   incapacita termina la concentración y los modos, y `outcome.dismissed`
   ///   son los compañeros que se fueron con ella.
@@ -449,6 +453,12 @@ class SheetActions {
         } else {
           CombatOps.endConcentration(combat);
         }
+      case 'concentrationSave':
+        final success = action['success'] == true;
+        if (!success && combat.concentrationSaves.isNotEmpty) {
+          outcome['dismissed'] = _concentrationCompanions(combat, repo);
+        }
+        CombatOps.resolveConcentrationSave(combat, success: success);
       case 'setCondition':
         final condition = action['condition'] as String;
         final on = action['value'] == true;

@@ -51,6 +51,8 @@ import { useHpPulse } from '../ui/hpPulse';
 import { buildEntries } from './notebook';
 import { npcTypeLine } from './npcs/npc';
 import { prefersReducedMotion } from '../ui/motion';
+import { nameOf } from '../api/catalog';
+import { ConcSavePill } from './ConcSavePill';
 
 /** Las seis columnas de la planilla de la lámina, **las mismas armando y en
  *  curso**, para que no cambie de forma al empezar: iniciativa, combatiente, PG,
@@ -839,6 +841,8 @@ function LedgerRow({ row, catalog, active, acted, preparing, showXp, sideControl
               {adv === 'advantage' ? t.encAdvantage : t.encDisadvantage}
             </span>
           )}
+          {/* La salvación de concentración que debe, como la ventaja: rellena. */}
+          {player && <ConcSavePill saves={row.member?.character.combat?.concentrationSaves ?? []} />}
         </div>
         <div className="mt-[3px] flex min-w-0 items-center gap-1.5">
           {!player &&
@@ -929,7 +933,9 @@ function metaOf({ c, member, npc, detail }: Row, down: boolean, catalog: Catalog
     // final, y en combate es lo que le cambia los números (`_playerStates`).
     const beastId = member.character.combat?.wildShapeCreatureId;
     const beast = beastId ? catalog.creatures.find((k) => k.id === beastId) : undefined;
+    const concentrating = member.character.combat?.concentratingOn;
     const states = [
+      ...(concentrating ? [t.concentrating(nameOf(catalog.spells, concentrating) ?? concentrating)] : []),
       ...(beast ? [t.wildShapeAs(String(beast.name))] : []),
       ...(member.sheet?.activeModes ?? [])
         .filter((m) => m.active)

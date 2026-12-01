@@ -39,6 +39,12 @@ class CombatOps {
     c.tempHp = next.tempHp;
     // Un estable que recibe daño en 0 PG vuelve a tirar.
     if (amount > 0 && c.currentHp <= 0) c.stable = false;
+    // Concentrado y en pie: cada daño pide su salvación de CON (SRD 5.2.1,
+    // Glosario «Concentración»). Lo absorbido por PG temporales también es
+    // daño. A 0 PG no hay tirada: incapacitar ya corta la concentración.
+    if (amount > 0 && c.concentratingOn != null && c.currentHp > 0) {
+      c.concentrationSaves.add(concentrationSaveDc(amount));
+    }
     // A 0 PG quedás Inconsciente, que incluye Incapacitado. Va acá y no en
     // la pantalla porque el daño entra por varios lados y una revisión por
     // cada uno es una revisión que alguno se olvida.
@@ -205,17 +211,37 @@ class CombatOps {
     return max(0, available - used);
   }
 
+  /// La CD de la salvación por concentración tras recibir [damage]: 10 o la
+  /// mitad del daño (para abajo), la mayor, hasta 30. Las tiradas no se
+  /// suman: cada daño tiene la suya.
+  static int concentrationSaveDc(int damage) => min(30, max(10, damage ~/ 2));
+
+  /// Resuelve la próxima salvación de concentración. Superarla la saca de la
+  /// cola; fallarla termina la concentración (y con ella la cola y los
+  /// compañeros que sostenía). Sin pendientes no hace nada y devuelve false.
+  static bool resolveConcentrationSave(CombatState c, {required bool success}) {
+    if (c.concentrationSaves.isEmpty) return false;
+    if (success) {
+      c.concentrationSaves.removeAt(0);
+    } else {
+      endConcentration(c);
+    }
+    return true;
+  }
+
   /// Inicia (o reemplaza) la concentración en un conjuro. Reemplazarla rompe la
   /// anterior, así que se lleva puestos a los compañeros que la sostenían.
   static void startConcentration(CombatState c, String spell) {
     _dismissConcentrationCompanions(c);
     c.concentratingOn = spell;
+    c.concentrationSaves.clear();
   }
 
   /// Termina la concentración actual y despide a lo que dependía de ella.
   static void endConcentration(CombatState c) {
     _dismissConcentrationCompanions(c);
     c.concentratingOn = null;
+    c.concentrationSaves.clear();
   }
 
   /// Los compañeros que sostiene un conjuro de concentración desaparecen con

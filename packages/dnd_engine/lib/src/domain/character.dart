@@ -214,6 +214,11 @@ class CombatState {
   /// Conjuro en el que se está concentrando (nombre), o null.
   String? concentratingOn;
 
+  /// Las CD de las salvaciones de Constitución que debe por concentración,
+  /// una por cada daño recibido y en el orden en que llegaron. La primera es
+  /// la próxima. Se vacía al terminar o cambiar la concentración.
+  final List<int> concentrationSaves;
+
   /// Compañeros invocados ahora mismo. Es una lista y no un mapa por opción
   /// porque el Artillero de nivel 15 tiene dos cañones a la vez.
   final List<CompanionInstance> companions;
@@ -245,6 +250,7 @@ class CombatState {
     Map<int, int>? spellSlotsUsed,
     Map<int, int>? pactSlotsUsed,
     this.concentratingOn,
+    List<int>? concentrationSaves,
     List<CompanionInstance>? companions,
     this.wildShapeCreatureId,
     Map<String, String?>? activeModes,
@@ -254,6 +260,7 @@ class CombatState {
         resourceUsage = resourceUsage ?? {},
         spellSlotsUsed = spellSlotsUsed ?? {},
         pactSlotsUsed = pactSlotsUsed ?? {},
+        concentrationSaves = concentrationSaves ?? [],
         companions = companions ?? [];
 
   Map<String, dynamic> toJson() => {
@@ -277,6 +284,7 @@ class CombatState {
           for (final e in pactSlotsUsed.entries) '${e.key}': e.value
         },
         'concentratingOn': concentratingOn,
+        'concentrationSaves': concentrationSaves,
         'companions': [for (final c in companions) c.toJson()],
         'wildShapeCreatureId': wildShapeCreatureId,
         'activeModes': activeModes,
@@ -317,6 +325,12 @@ class CombatState {
         spellSlotsUsed: _slotMap(j['spellSlotsUsed']),
         pactSlotsUsed: _slotMap(j['pactSlotsUsed']),
         concentratingOn: j['concentratingOn'] as String?,
+        // Sin migración, igual que `stable`: un documento viejo no debía
+        // ninguna tirada.
+        concentrationSaves: [
+          for (final d in (j['concentrationSaves'] as List? ?? const []))
+            if (d is int) d,
+        ],
         companions: [
           for (final c in (j['companions'] as List? ?? const []))
             CompanionInstance.fromJson((c as Map).cast<String, dynamic>()),

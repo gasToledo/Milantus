@@ -1,5 +1,5 @@
 import { Ban, Bed, BookOpen, Check, ChevronRight, Coffee, Crosshair, Dices, Heart, Info, Minus, Music, Plus, RefreshCw, Shield, ShieldHalf, Star, TriangleAlert, Zap } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { nameOf } from '../api/catalog';
 import { catalogLabel, type Advantage, type CharacterResource, type InnateSpell, type SpellcastingBlock } from '../engine';
 import { useLang, useTexts } from '../i18n/context';
@@ -13,6 +13,8 @@ import { Card } from '../ui/Card';
 import { Eyebrow, hpTone, Pill, Pips, ShieldBadge, SpendRecoverButtons, StatPlaque, ThinBar } from '../ui/data';
 import { cx } from '../ui/cx';
 import { useHpPulse } from '../ui/hpPulse';
+import { useListMotion } from '../ui/listMotion';
+import { prefersReducedMotion } from '../ui/motion';
 import { ArrangeableColumns } from './ArrangeableColumns';
 import { AttackDialog } from './AttackDialog';
 import { COMBAT_DEFAULT } from './cardLayout';
@@ -105,6 +107,7 @@ function HitPointsCard({ model }: { model: SheetModel }) {
         />
       </div>
       {model.write && <HitPointControls model={model} />}
+      {model.write && <ConcentrationSavePanel model={model} />}
       {current <= 0 && <DeathSaves model={model} />}
       <dl className="mt-3 divide-y divide-hairline border-t border-hairline text-[13px]">
         {Object.entries(sheet.hitDiceBySize).map(([size, total]) => (
@@ -227,6 +230,115 @@ function HitPointControls({ model }: { model: SheetModel }) {
       dataControls="hit-points"
       onRun={(type, amount) => model.write!.act({ type, amount })}
     />
+  );
+}
+
+/**
+ * La salvación de CON que pide el daño estando concentrado (lámina «Ficha: el
+ * daño pide la salvación de concentración»): debajo de lo que la provocó, y
+ * no se va sola. La CD y la cola son del motor; el bono, de `computeSheet`.
+ * Una tirada por cada daño: con más de una dice «1 de N» y, al superar una, la
+ * CD late y pasa a la siguiente. Fallarla termina la concentración.
+ */
+function ConcentrationSavePanel({ model }: { model: SheetModel }) {
+  const t = useTexts();
+  const { character, sheet, write } = model;
+  const saves = character.combat?.concentrationSaves ?? [];
+  const motion = useListMotion(saves.length > 0 ? ['save'] : [], (k) => k, 0, undefined, 200);
+  // La última cola que hubo, para salir con ella; y el latido de la CD.
+  const sig = saves.join(',');
+  const [view, setView] = useState({ sig, saves, bump: 0 });
+  if (view.sig !== sig) {
+    setView({
+      sig,
+      saves: saves.length > 0 ? saves : view.saves,
+      bump: saves.length > 0 && saves.length < view.saves.length ? view.bump + 1 : view.bump,
+    });
+  }
+  if (saves.length === 0 && motion.gone.length === 0) return null;
+  const shown = saves.length > 0 ? saves : view.saves;
+  const resolve = (success: boolean) => write!.act({ type: 'concentrationSave', success });
+  return (
+    <section
+      aria-live="polite"
+      aria-label={t.concSaveRegion}
+      data-field="concentration-save"
+      className={cx(
+        'conc-save mt-2.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2.5 rounded-[var(--radius-card)] border border-gold bg-gold-soft p-3',
+        saves.length === 0 && 'leaving',
+      )}
+    >
+      <div className="min-w-0">
+        <p className="text-[14px] font-medium text-on-surface">
+          {t.concSaveTitle}
+          {shown.length > 1 && t.concSaveQueue(shown.length)}
+        </p>
+        <p className="mt-[3px] text-[12.5px] text-on-surface-variant">
+          {t.concSaveBonus} <b className="text-on-surface tabular-nums">{signed(sheet.savingThrows.constitution ?? 0)}</b>
+        </p>
+      </div>
+      <div className="row-span-2 min-w-16 rounded-[var(--radius-card)] bg-plaque px-2.5 py-1.5 text-center">
+        <span className="block text-[10px] tracking-[1.2px] text-text-muted uppercase">{t.concSaveDc}</span>
+        {/* `key`: cada CD nueva vuelve a disparar el latido. */}
+        <span key={view.bump} className={cx('font-display mt-0.5 block text-[26px] leading-none text-gold', view.bump > 0 && 'dc-bump')}>
+          {shown[0]}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button tone="success" onClick={() => resolve(true)}>
+          {t.concSavePassed}
+        </Button>
+        <Button tone="danger" onClick={() => resolve(false)}>
+          {t.concSaveFailed}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/** La línea de la concentración en la tarjeta de conjuros, con «Terminar».
+ *  Al superar una salvación el rayo se pone verde 400 ms; al terminar (a mano,
+ *  por una salvación fallida o por caer) se rompe con el gesto de la Mesa. */
+function ConcentrationLine({ model }: { model: SheetModel }) {
+  const t = useTexts();
+  const { character, write } = model;
+  const current = character.combat?.concentratingOn ?? null;
+  const pending = character.combat?.concentrationSaves?.length ?? 0;
+  const motion = useListMotion(current ? [current] : [], (c) => c, 300);
+  // Una salvación superada: la misma concentración, una tirada menos.
+  const [seen, setSeen] = useState({ current, pending, kept: false });
+  if (seen.current !== current || seen.pending !== pending) {
+    const passed = current !== null && current === seen.current && pending < seen.pending && !prefersReducedMotion();
+    setSeen({ current, pending, kept: passed || (seen.kept && current === seen.current) });
+  }
+  useEffect(() => {
+    if (!seen.kept) return;
+    const id = setTimeout(() => setSeen((s) => ({ ...s, kept: false })), 400);
+    return () => clearTimeout(id);
+  }, [seen.kept, seen.pending]);
+  const lines = [...motion.gone, ...(current ? [current] : [])];
+  if (lines.length === 0) return null;
+  return (
+    <>
+      {lines.map((spell) => (
+        <div
+          key={spell}
+          className={cx(
+            'conc-line flex items-center gap-2 rounded-[var(--radius-nav)] border border-gold px-3 py-2 text-[13px]',
+            motion.phase(spell),
+            spell === current && seen.kept && 'kept',
+          )}
+        >
+          <Zap size={18} aria-hidden="true" className="shrink-0 text-gold" />
+          <span className="conc-text min-w-0 flex-1">{t.spellsConcentratingOn(spell)}</span>
+          {spell === current && (
+            <Button tone="secondary" onClick={() => write!.act({ type: 'endConcentration' })}>
+              {t.spellsEndConcentration}
+            </Button>
+          )}
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -602,15 +714,7 @@ function SpellsCard({ model }: { model: SheetModel }) {
             <span className="min-w-0 flex-1">{t.wsNoCast(form.name)}</span>
           </div>
         )}
-        {write && previous && (
-          <div className="flex items-center gap-2 rounded-[var(--radius-nav)] border border-gold px-3 py-2 text-[13px]">
-            <Zap size={18} aria-hidden="true" className="shrink-0 text-gold" />
-            <span className="min-w-0 flex-1">{t.spellsConcentratingOn(previous)}</span>
-            <Button tone="secondary" onClick={() => write.act({ type: 'endConcentration' })}>
-              {t.spellsEndConcentration}
-            </Button>
-          </div>
-        )}
+        {write && <ConcentrationLine model={model} />}
         {blocks.map((b) => {
           const sc = b.spellcasting;
           const prepared = spellIdsFor(b.classId).size;

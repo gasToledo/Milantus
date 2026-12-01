@@ -1804,3 +1804,27 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.11.0] - 2026-12-01
+
+### Nuevo
+
+- Recibir daño concentrado pide la salvación de Constitución: la ficha muestra
+  la CD (10 o la mitad del daño, la mayor, hasta 30), el bono y «La superé» /
+  «La fallé». Cada daño es una tirada aparte y fallarla termina la
+  concentración.
+- La Mesa y el Combate del DM muestran la tirada que debe cada jugador, con la
+  próxima CD y cuántas le quedan. El Combate suma la concentración a la línea
+  del jugador.
+
+### Modificado
+
+- El motor anota las salvaciones de concentración pendientes y las vacía al
+  terminar o cambiar la concentración (`dnd_engine`). Las fichas guardadas
+  antes se leen sin tiradas pendientes.
+- La línea de concentración de la ficha se rompe al terminarla, como en la
+  Mesa.
+
+### Eliminado
+
+- Sin cambios.

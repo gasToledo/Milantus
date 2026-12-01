@@ -492,6 +492,8 @@ export interface CharacterFields {
     heroicInspiration?: boolean;
     /** El dado de Inspiración Bárdica que recibió (6, 8, 10 o 12). */
     bardicInspirationDie?: number | null;
+    /** Las CD de las salvaciones de CON por concentración que debe, en orden. */
+    concentrationSaves?: number[];
     concentratingOn?: string | null;
     /** `CompanionInstance.toJson`: lo que se va con la concentración. */
     companions?: { creatureId: string; concentration?: boolean }[];

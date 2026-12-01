@@ -179,6 +179,74 @@ void main() {
     });
   });
 
+  group('Salvación de concentración', () {
+    CombatState concentrado() =>
+        CombatState(currentHp: 30, concentratingOn: 'Bendición');
+
+    test('la CD es 10 o la mitad del daño, la mayor, hasta 30', () {
+      final c = concentrado()..currentHp = 200;
+      CombatOps.applyDamage(c, 7);
+      CombatOps.applyDamage(c, 26);
+      CombatOps.applyDamage(c, 90);
+      expect(c.concentrationSaves, [10, 13, 30]);
+    });
+
+    test('el daño que absorben los PG temporales también pide tirada', () {
+      final c = concentrado()..tempHp = 10;
+      CombatOps.applyDamage(c, 4);
+      expect(c.concentrationSaves, [10]);
+    });
+
+    test('a 0 PG no hay tirada: la concentración ya terminó', () {
+      final c = concentrado();
+      CombatOps.applyDamage(c, 40);
+      expect(c.concentratingOn, isNull);
+      expect(c.concentrationSaves, isEmpty);
+    });
+
+    test('sin concentración el daño no pide tirada', () {
+      final c = CombatState(currentHp: 30);
+      CombatOps.applyDamage(c, 8);
+      expect(c.concentrationSaves, isEmpty);
+    });
+
+    test('superarla pasa a la siguiente, en orden', () {
+      final c = concentrado()..concentrationSaves.addAll([12, 10]);
+      expect(CombatOps.resolveConcentrationSave(c, success: true), isTrue);
+      expect(c.concentrationSaves, [10]);
+      expect(c.concentratingOn, 'Bendición');
+    });
+
+    test('fallarla termina la concentración y vacía la cola', () {
+      final c = concentrado()..concentrationSaves.addAll([12, 10]);
+      CombatOps.resolveConcentrationSave(c, success: false);
+      expect(c.concentratingOn, isNull);
+      expect(c.concentrationSaves, isEmpty);
+    });
+
+    test('terminar o cambiar la concentración vacía la cola', () {
+      final c = concentrado()..concentrationSaves.add(12);
+      CombatOps.startConcentration(c, 'Volar');
+      expect(c.concentrationSaves, isEmpty);
+      c.concentrationSaves.add(12);
+      CombatOps.endConcentration(c);
+      expect(c.concentrationSaves, isEmpty);
+    });
+
+    test('sin pendientes no hace nada', () {
+      final c = concentrado();
+      expect(CombatOps.resolveConcentrationSave(c, success: false), isFalse);
+      expect(c.concentratingOn, 'Bendición');
+    });
+
+    test('se guarda y un documento sin el campo no debe tiradas', () {
+      final json = (concentrado()..concentrationSaves.add(15)).toJson();
+      expect(CombatState.fromJson(json).concentrationSaves, [15]);
+      json.remove('concentrationSaves');
+      expect(CombatState.fromJson(json).concentrationSaves, isEmpty);
+    });
+  });
+
   group('Inspiración Bárdica', () {
     test('se anota un dado y se gasta', () {
       final c = CombatState();

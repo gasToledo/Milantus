@@ -10,7 +10,7 @@ import { cx } from './cx';
  * `secondary`: filete y texto, para lo que acompaña.
  * `danger`: el carmesí, solo para el camino irreversible (`diseno-web.md` §8).
  */
-export type ButtonTone = 'primary' | 'soft' | 'secondary' | 'danger';
+export type ButtonTone = 'primary' | 'soft' | 'secondary' | 'danger' | 'success';
 
 // El `secondary` dora el filete al pasar: su fondo `plaque` solo apenas se
 // distingue del `scaffold` de la barra y el botón parecía no responder.
@@ -19,6 +19,8 @@ const TONES: Record<ButtonTone, string> = {
   soft: 'border border-gold bg-gold-soft text-gold font-medium hover:bg-plaque',
   secondary: 'border border-hairline text-on-surface hover:border-gold hover:bg-plaque',
   danger: 'border border-crimson text-crimson hover:bg-plaque',
+  // Lo que salió bien (superar una salvación): el verde de la regla cumplida.
+  success: 'border border-verdant text-verdant hover:bg-plaque',
 };
 
 // Al apretar se hunde 1 px, como `.pick`; con «reducir movimiento», no.
