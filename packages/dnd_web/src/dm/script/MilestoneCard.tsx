@@ -126,8 +126,6 @@ function LinkChip({ milestone, link, api }: { milestone: string; link: DmScriptL
   );
   // En juego tocar el chip abre lo vinculado: no hay nada que editar.
   if (api.play) {
-    // ponytail: el chip de música no hace nada en juego. La escena actual vive
-    // adentro de `MusicPlayer`; para ponerla desde acá hay que subir ese estado.
     return open && !missing ? (
       <button type="button" data-link={link.type} onClick={open} className={cx('pick', className)}>
         {content}

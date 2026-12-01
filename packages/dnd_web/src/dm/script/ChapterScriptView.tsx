@@ -32,10 +32,12 @@ export function ChapterScriptView({
   campaign,
   chapterId,
   onMusicOffer,
+  onPlayScene,
 }: {
   campaign: DmCampaign;
   chapterId: string;
   onMusicOffer: (campaignId: string, show: boolean) => void;
+  onPlayScene: (campaignId: string, sceneId: string) => void;
 }) {
   const t = useTexts();
   const lang = useLang();
@@ -167,6 +169,7 @@ export function ChapterScriptView({
           npcHp,
           notify,
           onMusicOffer,
+          playScene: (sceneId) => onPlayScene(campaign.id, sceneId),
         }}
         onDuplicated={async () => {
           await client.invalidateQueries({ queryKey: queryKeys.chapterScript(campaign.id, chapterId) });

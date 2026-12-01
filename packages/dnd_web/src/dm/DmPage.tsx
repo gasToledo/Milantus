@@ -70,13 +70,19 @@ export function DmPage({ view, account }: { view: DmView; account: Account }) {
   // La música es de la última campaña abierta, no de la URL: abrir el
   // Bestiario o la Biblioteca (que no son de una campaña) no la corta.
   const currentId = current?.campaign.id;
-  const [music, setMusic] = useState<{ campaignId: string; offer: boolean } | null>(null);
+  // `scene` es el pedido de poner una escena desde un chip del guion: un objeto
+  // nuevo por toque, así tocar dos veces la misma la vuelve a pedir. Cambiar de
+  // campaña lo descarta, para que volver no la ponga sola.
+  const [music, setMusic] = useState<{ campaignId: string; offer: boolean; scene?: { id: string } } | null>(null);
   useEffect(() => {
     if (currentId) setMusic((old) => old?.campaignId === currentId ? old : { campaignId: currentId, offer: false });
   }, [currentId]);
   const onMusicOffer = useCallback((campaignId: string, show: boolean) => {
     // Un guardado de la campaña anterior puede confirmarse después de salir.
-    setMusic((old) => old?.campaignId === campaignId && old.offer !== show ? { campaignId, offer: show } : old);
+    setMusic((old) => old?.campaignId === campaignId && old.offer !== show ? { ...old, offer: show } : old);
+  }, []);
+  const onPlayScene = useCallback((campaignId: string, sceneId: string) => {
+    setMusic((old) => (old?.campaignId === campaignId ? { ...old, scene: { id: sceneId } } : old));
   }, []);
   // El editor de un bloque registra acá cómo salir (preguntando si hay cambios)
   // para el «volver» del panel, que vive fuera de él.
@@ -169,7 +175,7 @@ export function DmPage({ view, account }: { view: DmView; account: Account }) {
   } else if (view.kind === 'chapter' && view.tab === 'guion') {
     tutorial = 'dmScript';
     // La clave es del capítulo: qué hitos están desplegados es de cada guion.
-    body = <ChapterScriptView key={`${view.id}:${view.chapterId}`} campaign={current.campaign} chapterId={view.chapterId} onMusicOffer={onMusicOffer} />;
+    body = <ChapterScriptView key={`${view.id}:${view.chapterId}`} campaign={current.campaign} chapterId={view.chapterId} onMusicOffer={onMusicOffer} onPlayScene={onPlayScene} />;
   } else if (view.kind === 'chapter' || view.kind === 'looseEntries') {
     if (view.kind === 'chapter') tutorial = 'dmNotebook';
     // La clave es de la campaña y no del capítulo: al pasar una nota a otro, la
@@ -216,6 +222,7 @@ export function DmPage({ view, account }: { view: DmView; account: Account }) {
             scenes={musicCampaign.musicScenes ?? []}
             offerCombat={music?.campaignId === musicCampaign.id && music.offer}
             onDismissOffer={() => onMusicOffer(musicCampaign.id, false)}
+            request={music?.campaignId === musicCampaign.id ? (music.scene ?? null) : null}
           />
         )}
       </Shell>

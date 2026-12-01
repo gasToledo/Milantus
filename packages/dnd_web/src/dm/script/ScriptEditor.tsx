@@ -53,6 +53,8 @@ export interface ScriptChapter {
   npcHp: ReadonlyMap<string, string>;
   notify: Notify;
   onMusicOffer: (campaignId: string, show: boolean) => void;
+  /** La pone en el reproductor de la campaña (`MusicPlayer`). */
+  playScene: (sceneId: string) => void;
 }
 
 export type ScriptMode = 'edit' | 'play';
@@ -252,7 +254,7 @@ export function ScriptEditor({
             );
           };
         case 'music':
-          return null;
+          return chapter ? () => chapter.playScene(link.sceneId) : null;
       }
     },
     toggle: (id) =>

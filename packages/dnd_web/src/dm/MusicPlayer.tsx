@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, EllipsisVertical, ExternalLink, ListMusic, Music, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import type { DmCampaign, MusicScene } from '../api/client';
@@ -43,11 +43,13 @@ type Notice = { kind: 'deleted'; scene: MusicScene; index: number } | { kind: 'e
  * El enlace lo interpreta el motor (`musicSource`): esta pantalla nunca arma la
  * dirección del iframe con lo que pegó el DM.
  */
-export function MusicPlayer({ campaignId, scenes, offerCombat, onDismissOffer }: {
+export function MusicPlayer({ campaignId, scenes, offerCombat, onDismissOffer, request }: {
   campaignId: string;
   scenes: readonly MusicScene[];
   offerCombat: boolean;
   onDismissOffer: () => void;
+  /** Una escena pedida desde afuera (el chip de un hito del guion). */
+  request: { id: string } | null;
 }) {
   const t = useTexts();
   const client = useQueryClient();
@@ -217,6 +219,13 @@ export function MusicPlayer({ campaignId, scenes, offerCombat, onDismissOffer }:
     // Con algo sonando, la lista se pliega: lo que importa es el video.
     setShowList(false);
   };
+  const playRequested = useEffectEvent((id: string) => {
+    const scene = scenes.find((s) => s.id === id);
+    if (scene) play(scene);
+  });
+  useEffect(() => {
+    if (request) playRequested(request.id);
+  }, [request]);
 
   // Al desplegar o minimizar, lo que tenía el foco desaparece o queda inerte:
   // pasa al panel (no a su primer botón, que abriría su tooltip) o a la pill. Solo si el foco estaba en el

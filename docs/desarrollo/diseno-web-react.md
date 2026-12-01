@@ -462,8 +462,8 @@ inexistente son la misma pantalla). Desde 6b escribe campañas y la Mesa y desde
   toma ícono, rótulo y borde del color de su tipo (`kinds.ts`). En `edit`,
   «Agregar al hito» es un solo menú con los tipos de nota y de vínculo, los
   chips abren un menú (abrir o quitar) y los pasos se arrastran; en `play` el
-  guion es de solo lectura, el chip abre lo vinculado (el de música no hace
-  nada) y el hito actual suma «Escribir nota» y «Marcar alcanzado». Un guion
+  guion es de solo lectura, el chip abre lo vinculado (el de música pone la
+  escena en el reproductor) y el hito actual suma «Escribir nota» y «Marcar alcanzado». Un guion
   usado en más de una campaña avisa y ofrece «Duplicar» (solo en `edit`). En el
   teléfono el capítulo es solo en juego: sin riel, filas compactas y los PNJ del
   hito actual como filas. Las láminas están en el tablero de Design:
