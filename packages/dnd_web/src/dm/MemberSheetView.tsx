@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { DmCampaign } from '../api/client';
-import { useCampaignMembers, useSheetCatalog } from '../api/queries';
+import { membersPollMs, useCampaignMembers, useSheetCatalog } from '../api/queries';
 import { useLang, useTexts } from '../i18n/context';
 import { dmCampaignHref, dmMemberHref, Link, MEMBER_SHEET_TABS, navigate, type SheetTab } from '../router';
 import { computeModel } from '../sheet/compute';
@@ -32,7 +32,8 @@ export function MemberSheetView({
 }) {
   const t = useTexts();
   const lang = useLang();
-  const members = useCampaignMembers(campaign.id);
+  // La ficha del jugador se relee sola, como la Mesa: sin F5 para ver lo que anotó.
+  const members = useCampaignMembers(campaign.id, { every: membersPollMs(false) });
   const catalog = useSheetCatalog(lang);
 
   useEffect(() => {

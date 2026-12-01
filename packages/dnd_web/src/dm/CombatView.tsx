@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, BookOpen, CheckCheck, Dices, ExternalLink, FileText, Flame, Plus, Shield, SkipForward, Tag, X } from 'lucide-react';
-import { useCampaignChapters, useCampaignEncounter, useCampaignMembers, useCampaignNotebook, useCampaignNpcs, useRosterSettings, useSheetCatalog } from '../api/queries';
+import { membersPollMs, useCampaignChapters, useCampaignEncounter, useCampaignMembers, useCampaignNotebook, useCampaignNpcs, useRosterSettings, useSheetCatalog } from '../api/queries';
 import type { DmCampaign } from '../api/client';
 import { TurnProfile } from './combat/TurnProfile';
 import { asProfile } from '../bestiary/creature';
@@ -102,7 +102,7 @@ export function CombatView({ campaign, onMusicOffer }: { campaign: DmCampaign; o
   const t = useTexts();
   const lang = useLang();
   const encounter = useCampaignEncounter(campaign.id);
-  const members = useCampaignMembers(campaign.id, { live: !!encounter.data });
+  const members = useCampaignMembers(campaign.id, { every: encounter.data ? membersPollMs(true) : undefined });
   const npcs = useCampaignNpcs(campaign.id);
   const chapters = useCampaignChapters(campaign.id);
   // Sin datos no se avisa: un aviso falso sobre una lista que no cargó es peor que ninguno.

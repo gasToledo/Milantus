@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import { deleteCampaignLink, grantHeroicInspiration } from '../api/client';
-import { queryKeys, useCampaignChapters, useCampaignEncounter, useCampaignMembers, useSheetCatalog } from '../api/queries';
+import { membersPollMs, queryKeys, useCampaignChapters, useCampaignEncounter, useCampaignMembers, useSheetCatalog } from '../api/queries';
 import type { CampaignMember, DmCampaign } from '../api/client';
 import { useListTransition } from '../ui/listTransition';
 import { movedOrder, toRosterEntry } from '../dashboard/roster';
@@ -33,9 +33,9 @@ import { MemberCard } from './MemberCard';
 export function MesaView({ campaign }: { campaign: DmCampaign }) {
   const t = useTexts();
   const lang = useLang();
-  // Con un combate abierto los PG de la Mesa se releen solos (ver `useCampaignMembers`).
+  // Las fichas se releen solas, más seguido con un combate abierto (ver `useCampaignMembers`).
   const encounter = useCampaignEncounter(campaign.id);
-  const members = useCampaignMembers(campaign.id, { live: !!encounter.data });
+  const members = useCampaignMembers(campaign.id, { every: membersPollMs(!!encounter.data) });
   const catalog = useSheetCatalog(lang);
   // Solo para decir en qué capítulo va la mesa: si falla, la cabecera calla.
   const chapters = useCampaignChapters(campaign.id);

@@ -143,17 +143,24 @@ export const useDmCampaigns = ({ enabled = true }: { enabled?: boolean } = {}) =
   useQuery({ queryKey: queryKeys.dmCampaigns, queryFn: ({ signal }) => fetchDmCampaigns(signal), enabled });
 
 /** La Mesa: las fichas vinculadas a [campaignId], leídas en vivo del jugador.
- *  Con [live] se vuelven a leer cada 5 s: con un combate abierto el jugador
- *  anota su daño en su ficha y el DM lo tiene que ver sin recargar.
- *  `refetchIntervalInBackground` queda apagado:
- *  con la pestaña oculta no se pide nada. */
-export const useCampaignMembers = (campaignId: string, { live = false }: { live?: boolean } = {}) =>
+ *  Con [every] se vuelven a leer cada tantos ms: el jugador anota daño,
+ *  condiciones y estados en su ficha y el DM lo tiene que ver sin recargar
+ *  (5 s en combate, más espaciado fuera de él; lo elige quien muestra).
+ *  `refetchIntervalInBackground` queda apagado: con la pestaña oculta no se
+ *  pide nada, y al volver a ella `refetchOnWindowFocus` la pone al día. */
+export const useCampaignMembers = (campaignId: string, { every }: { every?: number } = {}) =>
   useQuery({
     queryKey: queryKeys.campaignMembers(campaignId),
     queryFn: ({ signal }) => fetchCampaignMembers(campaignId, signal),
-    refetchInterval: live ? 5_000 : false,
+    refetchInterval: every ?? false,
     refetchIntervalInBackground: false,
+    refetchOnWindowFocus: every !== undefined,
   });
+
+/** Cada cuánto se releen las fichas de la Mesa: en combate el DM sigue los PG
+ *  golpe a golpe; fuera de él alcanza con ver una condición o un estado sin
+ *  tocar F5. */
+export const membersPollMs = (inCombat: boolean) => (inCombat ? 5_000 : 10_000);
 
 /** Los capítulos de la campaña, con el objetivo que solo ve su DM. */
 export const useCampaignChapters = (campaignId: string) =>
@@ -187,7 +194,7 @@ export const useScript = (id: string) =>
 /**
  * El combate abierto de la campaña (`null` si no hay). No se sondea: lo escribe
  * solo el DM, y sondearlo pisaría lo que está tecleando; lo que cambia solo son
- * los PG de los jugadores (`useCampaignMembers` con `live`).
+ * los PG de los jugadores (`useCampaignMembers` con `membersPollMs`).
  */
 export const useCampaignEncounter = (campaignId: string) =>
   useQuery({

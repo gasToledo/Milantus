@@ -468,11 +468,12 @@ para "esto pasó mientras no mirabas" y se entrega una sola vez; el turno es
 "esto es verdad ahora", y si viajara por la misma vía se acumularían avisos de
 rondas viejas sin vencer nunca.
 
-Del lado del DM pasa lo mismo con los PG de los jugadores: mientras hay
-combate abierto, `_CampaignDetail` vuelve a pedir `listCampaignMembers` cada 5
-segundos —sin importar qué pestaña esté mirando el DM—, porque el vínculo es
-referencia viva y el jugador puede anotarse el daño con la pestaña de Mesa al
-frente.
+Del lado del DM pasa lo mismo con las fichas de los jugadores: la Mesa y la
+ficha de un miembro vuelven a pedir los miembros (`useCampaignMembers` con
+`membersPollMs`) cada 5 segundos con combate abierto y cada 10 sin él, porque el
+vínculo es referencia viva y el jugador anota daño, condiciones y estados en su
+ficha. El Combate solo sondea con un combate abierto. Con la pestaña oculta se
+pausa y al volver se pone al día.
 
 ### Los PG que el DM no toca
 
