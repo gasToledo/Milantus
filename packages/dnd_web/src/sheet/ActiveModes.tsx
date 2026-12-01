@@ -14,7 +14,7 @@ import { ABILITIES } from './vocabulary';
  * resistencias que trajo, el daño, las ventajas. Todo sale del `ActiveMode`
  * que arma el motor; acá no se deduce.
  */
-function summaryOf(t: ReturnType<typeof useTexts>, m: ActiveMode): string {
+export function summaryOf(t: ReturnType<typeof useTexts>, m: ActiveMode): string {
   const types = m.resistances.map((r) => labelOf(t.damageTypes, r).toLowerCase());
   const abilities = new Set(m.advantages.flatMap((a) => a.abilities));
   return [
@@ -34,7 +34,7 @@ function summaryOf(t: ReturnType<typeof useTexts>, m: ActiveMode): string {
 
 /** Con la variante al lado («Furia · Oso») dice de dónde salen las
  *  resistencias de la línea de abajo. */
-function titleOf(m: ActiveMode): string {
+export function titleOf(m: ActiveMode): string {
   const chosen = (m.activeVariant ?? '').split(',');
   return [m.name, ...m.variants.filter((v) => chosen.includes(v.id)).map((v) => v.name)].join(' · ');
 }

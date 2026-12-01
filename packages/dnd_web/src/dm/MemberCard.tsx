@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Ban, EllipsisVertical, Gift, Sparkles, UserMinus } from 'lucide-react';
+import { Ban, EllipsisVertical, Flame, Gift, Sparkles, UserMinus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
 import { HP_CRITICAL_RATIO, hpTone, Pill, StatPlaque, ThinBar } from '../ui/data';
 import { useTexts } from '../i18n/context';
@@ -11,30 +11,54 @@ import { vtName } from '../ui/listTransition';
 import { Link } from '../router';
 import { conditionTiers } from '../engine';
 import { prefersReducedMotion } from '../ui/motion';
+import { cx } from '../ui/cx';
+import { summaryOf, titleOf } from '../sheet/ActiveModes';
+import type { ActiveMode } from '../engine';
 
-/** Lo que dura la salida de una condición (`.cond-pill.leaving`, `index.css`). */
+/** Lo que dura la salida de una condición o de un estado
+ *  (`.leaving`, `index.css`). */
 const LEAVE_MS = 180;
+/** Lo que dura la ignición de un estado (`.mode-ignite`), como en
+ *  `ActiveModeTile`. */
+const IGNITE_MS = 700;
 
 /**
- * Las claves que se muestran: las de ahora más las recién quitadas, que se
- * sostienen [LEAVE_MS] con `leaving` para que salgan como entraron (lámina
- * «Movimiento: marcar y quitar»). Con «reducir movimiento» salen en el acto.
- * Se deriva en el render y no en un efecto para que la quitada no desaparezca
- * un cuadro antes de volver con `leaving`.
+ * Lo que entra y sale de una lista de la tarjeta (láminas «Movimiento: marcar y
+ * quitar» y «Movimiento al prender y apagar estados»). `gone`: lo recién
+ * quitado, que se sostiene [LEAVE_MS] con `leaving` para que salga como entró;
+ * con «reducir movimiento» sale en el acto. `fresh`: las claves recién
+ * llegadas, [IGNITE_MS], para la ignición; lo que ya estaba al montarse la
+ * tarjeta no cuenta, como el `wasActive` de la ficha. Se deriva en el render y
+ * no en un efecto para que lo quitado no desaparezca un cuadro antes de volver
+ * con `leaving`.
  */
-function useLeaving(keys: string[]): string[] {
+function useListMotion<T>(items: T[], keyOf: (item: T) => string): { gone: T[]; fresh: string[] } {
+  const keys = items.map(keyOf);
   const sig = keys.join('|');
-  const [state, setState] = useState({ sig, keys, gone: [] as string[] });
+  const [state, setState] = useState({ sig, items, gone: [] as T[], fresh: [] as string[] });
   if (state.sig !== sig) {
-    const removed = [...state.gone, ...state.keys].filter((k) => !keys.includes(k));
-    setState({ sig, keys, gone: prefersReducedMotion() ? [] : [...new Set(removed)] });
+    const before = state.items.map(keyOf);
+    const removed = [...state.gone, ...state.items].filter(
+      (x, i, all) => !keys.includes(keyOf(x)) && all.findIndex((y) => keyOf(y) === keyOf(x)) === i,
+    );
+    setState({
+      sig,
+      items,
+      gone: prefersReducedMotion() ? [] : removed,
+      fresh: [...state.fresh.filter((k) => keys.includes(k)), ...keys.filter((k) => !before.includes(k) && !state.fresh.includes(k))],
+    });
   }
   useEffect(() => {
     if (state.gone.length === 0) return;
     const id = setTimeout(() => setState((s) => ({ ...s, gone: [] })), LEAVE_MS);
     return () => clearTimeout(id);
   }, [state.gone]);
-  return state.gone;
+  useEffect(() => {
+    if (state.fresh.length === 0) return;
+    const id = setTimeout(() => setState((s) => ({ ...s, fresh: [] })), IGNITE_MS);
+    return () => clearTimeout(id);
+  }, [state.fresh]);
+  return { gone: state.gone, fresh: state.fresh };
 }
 
 /**
@@ -107,7 +131,7 @@ export function MemberCard({
   const [lastExhaustion, setLastExhaustion] = useState(exhaustion);
   if (exhaustion > 0 && exhaustion !== lastExhaustion) setLastExhaustion(exhaustion);
   const current = exhaustion > 0 ? [...conditions, 'exhaustion'] : conditions;
-  const gone = useLeaving(current);
+  const { gone } = useListMotion(current, (c) => c);
   // Siempre el mismo orden, nunca el de marcado: «no puede actuar», «con
   // trabas» (un id que el motor no clasifica va al final de ese grupo), el
   // Agotamiento y lo leve. `sort` es estable: los desconocidos quedan como
@@ -125,6 +149,14 @@ export function MemberCard({
   // El sello mira solo lo marcado ahora: al quitar la condición se va en el
   // acto, mientras la pill todavía sale. Un caído ya está gris y manda.
   const cantAct = !fallen && conditions.some((c) => tiers.out.includes(c));
+
+  // Los estados activables prendidos, en el orden del motor. Uno que se apaga
+  // sale con el título y el resumen que tenía (`gone` guarda el objeto).
+  const modes = sheet?.activeModes.filter((m) => m.active) ?? [];
+  const modeMotion = useListMotion(modes, (m: ActiveMode) => m.id);
+  // La que se apaga sale desde su lugar, no desde el final.
+  const modeOrder = sheet?.activeModes.map((m) => m.id) ?? [];
+  const shownModes = [...modes, ...modeMotion.gone].sort((a, b) => modeOrder.indexOf(a.id) - modeOrder.indexOf(b.id));
 
   return (
     // `roster-card`: la misma tarjeta de personaje que el dashboard, con su
@@ -227,6 +259,33 @@ export function MemberCard({
           </DropdownMenu>
         )}
       </div>
+
+      {shownModes.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-1.5" aria-label={t.dmActiveModes}>
+          {shownModes.map((m) => {
+            const summary = summaryOf(t, m);
+            return (
+              // `mode-strip` y `mode-ignite` son los de la ficha; la llama queda
+              // quieta (sin `mode-on`): con varias tarjetas prendidas, el latido
+              // distrae. El anillo sale del centro de la llama de 18 px.
+              <li
+                key={m.id}
+                className={cx(
+                  'mode-strip mode-enter flex min-h-10 items-center gap-2.5 rounded-[var(--radius-nav)] border border-gold bg-gold-soft px-3 py-[7px] [--mode-ring-x:21px]',
+                  modeMotion.fresh.includes(m.id) && 'mode-ignite',
+                  modeMotion.gone.includes(m) && 'leaving',
+                )}
+              >
+                <Flame size={18} aria-hidden="true" className="mode-flame shrink-0 text-gold" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] leading-[1.3] font-semibold text-gold">{titleOf(m)}</p>
+                  {summary && <p className="mt-px truncate text-[12px] leading-[1.3] text-on-surface-variant">{summary}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {sheet && (
         <>

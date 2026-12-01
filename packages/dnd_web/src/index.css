@@ -961,7 +961,9 @@ body {
   content: '';
   position: absolute;
   top: 50%;
-  left: 27px;
+  /* El centro de la llama: 27 px en la ficha (ícono de 22 a 16 px del borde),
+     21 px en la franja de la Mesa (`MemberCard`). */
+  left: var(--mode-ring-x, 27px);
   width: 24px;
   aspect-ratio: 1;
   border: 2px solid var(--gold);
@@ -1048,18 +1050,23 @@ body {
    abre un anillo carmesí (600 ms). Con «reducir movimiento» no hay escala ni
    sello animado: la regla general deja además la opacidad en el acto. Solo en
    `.cond-pill` y no en `Pill`, para que el resto de las pills no animen al
-   montarse. */
-.cond-pill {
+   montarse. La franja de un estado activable de la Mesa (`.mode-enter`,
+   lámina «Movimiento al prender y apagar estados») entra y sale igual, solo
+   con la opacidad: su escala la pone la ignición. */
+.cond-pill,
+.mode-enter {
   transition:
     opacity 180ms ease-out,
     scale 180ms ease-out;
 }
 @starting-style {
-  .cond-pill {
+  .cond-pill,
+  .mode-enter {
     opacity: 0;
   }
 }
-.cond-pill.leaving {
+.cond-pill.leaving,
+.mode-enter.leaving {
   opacity: 0;
 }
 .seal-ring {
