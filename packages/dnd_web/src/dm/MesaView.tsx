@@ -136,6 +136,7 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
             <MemberCard
               key={memberId}
               entry={entry}
+              spells={catalog.data?.spells ?? []}
               href={dmMemberHref(campaign.id, memberId)}
               portrait={memberPortrait(campaign.id, memberId, entry.character)}
               reorder={{

@@ -1089,6 +1089,70 @@ body {
     animation: seal-ring 600ms ease-out both;
   }
 }
+/* La concentración de la Mesa (lámina «Movimiento al concentrarse y perder la
+   concentración»): entra con la opacidad, como las pills. Al romperse,
+   `.breaking` pasa el borde, el rayo y un tachado a carmesí en 180 ms y, con
+   movimiento, el rayo se sacude; después `.leaving` la apaga y la sube 4 px.
+   Con «reducir movimiento», la regla general deja los cambios en el acto. */
+.conc-line {
+  transition:
+    opacity 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out;
+}
+.conc-line svg {
+  transition: color 180ms ease-out;
+}
+.conc-line .conc-text {
+  text-decoration: line-through transparent;
+  transition: text-decoration-color 180ms ease-out;
+}
+@starting-style {
+  .conc-line {
+    opacity: 0;
+  }
+}
+.conc-line.breaking {
+  border-color: var(--crimson);
+  color: var(--on-surface-variant);
+}
+.conc-line.breaking svg {
+  color: var(--crimson);
+}
+.conc-line.breaking .conc-text {
+  text-decoration-color: var(--crimson);
+}
+.conc-line.leaving {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce']) .conc-line.breaking svg {
+    animation: zap-crack 280ms ease-out;
+  }
+  :root:not([data-motion='reduce']) .conc-line.leaving {
+    translate: 0 -4px;
+    transition:
+      opacity 180ms ease-out,
+      translate 180ms ease-out;
+  }
+}
+@keyframes zap-crack {
+  0% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -14deg;
+  }
+  50% {
+    rotate: 12deg;
+  }
+  75% {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
 @keyframes seal-pop {
   from {
     opacity: 0;

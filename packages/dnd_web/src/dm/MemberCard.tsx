@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Ban, EllipsisVertical, Flame, Gift, Sparkles, UserMinus } from 'lucide-react';
+import { Ban, EllipsisVertical, Flame, Gift, Sparkles, UserMinus, Zap } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
 import { HP_CRITICAL_RATIO, hpTone, Pill, StatPlaque, ThinBar } from '../ui/data';
 import { useTexts } from '../i18n/context';
@@ -13,52 +13,70 @@ import { conditionTiers } from '../engine';
 import { prefersReducedMotion } from '../ui/motion';
 import { cx } from '../ui/cx';
 import { summaryOf, titleOf } from '../sheet/ActiveModes';
-import type { ActiveMode } from '../engine';
+import type { ActiveMode, JsonObject } from '../engine';
+import { nameOf } from '../api/catalog';
 
-/** Lo que dura la salida de una condición o de un estado
+/** Lo que dura la salida de una condición, un estado o la concentración
  *  (`.leaving`, `index.css`). */
 const LEAVE_MS = 180;
 /** Lo que dura la ignición de un estado (`.mode-ignite`), como en
  *  `ActiveModeTile`. */
 const IGNITE_MS = 700;
+/** La ruptura de la concentración con «reducir movimiento»: sin el rayo que se
+ *  sacude, alcanza para leer el carmesí y el tachado (lámina «Movimiento al
+ *  concentrarse y perder la concentración»). */
+const BREAK_REDUCED_MS = 120;
 
 /**
  * Lo que entra y sale de una lista de la tarjeta (láminas «Movimiento: marcar y
- * quitar» y «Movimiento al prender y apagar estados»). `gone`: lo recién
- * quitado, que se sostiene [LEAVE_MS] con `leaving` para que salga como entró;
- * con «reducir movimiento» sale en el acto. `fresh`: las claves recién
- * llegadas, [IGNITE_MS], para la ignición; lo que ya estaba al montarse la
- * tarjeta no cuenta, como el `wasActive` de la ficha. Se deriva en el render y
- * no en un efecto para que lo quitado no desaparezca un cuadro antes de volver
- * con `leaving`.
+ * quitar», «Movimiento al prender y apagar estados» y «Movimiento al
+ * concentrarse y perder la concentración»). `gone`: lo recién quitado, que se
+ * sostiene [LEAVE_MS] con `leaving` para que salga como entró; con «reducir
+ * movimiento» sale en el acto. Con [breakMs], antes de salir pasa ese tiempo
+ * `breaking` ([BREAK_REDUCED_MS] con «reducir movimiento», y después sale en
+ * el acto). `fresh`: las claves recién llegadas, [IGNITE_MS], para la
+ * ignición; lo que ya estaba al montarse la tarjeta no cuenta, como el
+ * `wasActive` de la ficha. Se deriva en el render y no en un efecto para que
+ * lo quitado no desaparezca un cuadro antes de volver con `leaving`.
  */
-function useListMotion<T>(items: T[], keyOf: (item: T) => string): { gone: T[]; fresh: string[] } {
+function useListMotion<T>(
+  items: T[],
+  keyOf: (item: T) => string,
+  breakMs = 0,
+): { gone: T[]; breaking: boolean; fresh: string[] } {
   const keys = items.map(keyOf);
   const sig = keys.join('|');
-  const [state, setState] = useState({ sig, items, gone: [] as T[], fresh: [] as string[] });
+  const [state, setState] = useState({ sig, items, gone: [] as T[], breaking: false, fresh: [] as string[] });
   if (state.sig !== sig) {
     const before = state.items.map(keyOf);
+    const justRemoved = state.items.some((x) => !keys.includes(keyOf(x)));
     const removed = [...state.gone, ...state.items].filter(
       (x, i, all) => !keys.includes(keyOf(x)) && all.findIndex((y) => keyOf(y) === keyOf(x)) === i,
     );
     setState({
       sig,
       items,
-      gone: prefersReducedMotion() ? [] : removed,
+      gone: breakMs === 0 && prefersReducedMotion() ? [] : removed,
+      breaking: breakMs > 0 && justRemoved ? true : state.breaking,
       fresh: [...state.fresh.filter((k) => keys.includes(k)), ...keys.filter((k) => !before.includes(k) && !state.fresh.includes(k))],
     });
   }
   useEffect(() => {
     if (state.gone.length === 0) return;
-    const id = setTimeout(() => setState((s) => ({ ...s, gone: [] })), LEAVE_MS);
+    const reduced = prefersReducedMotion();
+    const ms = state.breaking ? (reduced ? BREAK_REDUCED_MS : breakMs) : LEAVE_MS;
+    const id = setTimeout(
+      () => setState((s) => (s.breaking && !reduced ? { ...s, breaking: false } : { ...s, gone: [], breaking: false })),
+      ms,
+    );
     return () => clearTimeout(id);
-  }, [state.gone]);
+  }, [state.gone, state.breaking, breakMs]);
   useEffect(() => {
     if (state.fresh.length === 0) return;
     const id = setTimeout(() => setState((s) => ({ ...s, fresh: [] })), IGNITE_MS);
     return () => clearTimeout(id);
   }, [state.fresh]);
-  return { gone: state.gone, fresh: state.fresh };
+  return { gone: state.gone, breaking: state.breaking, fresh: state.fresh };
 }
 
 /**
@@ -77,12 +95,15 @@ function useListMotion<T>(items: T[], keyOf: (item: T) => string): { gone: T[]; 
  */
 export function MemberCard({
   entry,
+  spells,
   href,
   portrait,
   actions,
   reorder,
 }: {
   entry: RosterEntry;
+  /** El catálogo de conjuros, para nombrar el de la concentración. */
+  spells: JsonObject[];
   href: string;
   portrait: string | null;
   actions?: { onGiveItem: () => void; onGrantInspiration: () => void; onRemove: () => void };
@@ -156,6 +177,13 @@ export function MemberCard({
   const modeMotion = useListMotion(modes, (m: ActiveMode) => m.id);
   // La que se apaga sale desde su lugar, no desde el final.
   const modeOrder = sheet?.activeModes.map((m) => m.id) ?? [];
+  // La concentración es estado crudo de la ficha, no un resultado de reglas.
+  // Al terminar o cambiar de conjuro, la vieja se rompe (300 ms) y sale
+  // mientras la nueva entra: cada conjuro es su propio nodo (`key`). La Mesa
+  // no sabe por qué se cortó, así que se ve igual por cualquier motivo.
+  const concentrating = character.combat?.concentratingOn ?? null;
+  const conc = useListMotion(concentrating ? [concentrating] : [], (c) => c, 300);
+  const shownConc = [...conc.gone, ...(concentrating ? [concentrating] : [])];
   const shownModes = [...modes, ...modeMotion.gone].sort((a, b) => modeOrder.indexOf(a.id) - modeOrder.indexOf(b.id));
 
   return (
@@ -260,7 +288,7 @@ export function MemberCard({
         )}
       </div>
 
-      {shownModes.length > 0 && (
+      {shownModes.length + shownConc.length > 0 && (
         <ul className="mt-3 flex flex-col gap-1.5" aria-label={t.dmActiveModes}>
           {shownModes.map((m) => {
             const summary = summaryOf(t, m);
@@ -284,6 +312,18 @@ export function MemberCard({
               </li>
             );
           })}
+          {shownConc.map((c) => (
+            <li
+              key={c}
+              className={cx(
+                'conc-line flex min-h-[34px] min-w-0 items-center gap-2.5 rounded-[var(--radius-nav)] border border-gold px-3 py-[5px] text-[13px] leading-[1.3] text-on-surface',
+                conc.gone.includes(c) && (conc.breaking ? 'breaking' : 'breaking leaving'),
+              )}
+            >
+              <Zap size={16} aria-hidden="true" className="shrink-0 text-gold" />
+              <span className="conc-text min-w-0 truncate">{t.concentrating(nameOf(spells, c) ?? c)}</span>
+            </li>
+          ))}
         </ul>
       )}
 
