@@ -416,6 +416,30 @@ class CombatOps {
     'unconscious',
   };
 
+  /// Los estados del glosario por gravedad, para que la mesa lea primero lo
+  /// que más pesa. `out` son los que incluyen Incapacitado (SRD 5.2.1): sin
+  /// acciones ni reacciones. `minor` no toca ninguna tirada de combate. Cada
+  /// lista va en orden fijo: el cliente las muestra así y no en el de marcado.
+  static const conditionTiers = <String, List<String>>{
+    'out': [
+      'unconscious',
+      'petrified',
+      'paralyzed',
+      'stunned',
+      'incapacitated'
+    ],
+    'hindered': [
+      'restrained',
+      'grappled',
+      'prone',
+      'blinded',
+      'frightened',
+      'charmed',
+      'poisoned',
+    ],
+    'minor': ['deafened'],
+  };
+
   static bool isIncapacitated(CombatState c) =>
       c.conditions.any(incapacitatingConditions.contains);
 

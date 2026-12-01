@@ -277,6 +277,10 @@ String catalogLabelOrder(String kind) => jsonEncode(switch (kind) {
       _ => const <String>[],
     });
 
+/// Los estados por gravedad (`CombatOps.conditionTiers`), como objeto JSON
+/// `{out, hindered, minor}`: la clasificación es una regla del motor.
+String conditionTiers() => jsonEncode(CombatOps.conditionTiers);
+
 /// Un precio de tabla guardado en cobre (`formatCost`): la cuenta de qué
 /// denominación lo expresa sin fracción es del motor; las abreviaturas las pone
 /// el cliente ([labelsJson]: `{"cp": "pc", …}`), porque en inglés «pp» es
@@ -1823,6 +1827,7 @@ void main() {
   motor['canLevelUp'] = canLevelUp.toJS;
   motor['catalogLabel'] = catalogLabel.toJS;
   motor['catalogLabelOrder'] = catalogLabelOrder.toJS;
+  motor['conditionTiers'] = conditionTiers.toJS;
   motor['formatCost'] = formatCostFor.toJS;
   motor['trade'] = trade.toJS;
   motor['levelUp'] = levelUp.toJS;

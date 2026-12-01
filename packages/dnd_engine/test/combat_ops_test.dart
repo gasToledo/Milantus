@@ -73,6 +73,14 @@ void main() {
     expect(c.spellSlotsUsed, {2: 1});
   });
 
+  test('cada estado está en un solo nivel de gravedad y «out» es Incapacitado',
+      () {
+    final tiers = CombatOps.conditionTiers.values.expand((l) => l).toList();
+    expect(tiers, unorderedEquals(conditionIds));
+    expect(CombatOps.conditionTiers['out']!.toSet(),
+        CombatOps.incapacitatingConditions);
+  });
+
   group('Daño y curación', () {
     test('el daño consume primero PG temporales', () {
       final c = CombatState(currentHp: 12, tempHp: 5);
