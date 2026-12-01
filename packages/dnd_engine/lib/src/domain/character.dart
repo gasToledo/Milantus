@@ -180,6 +180,10 @@ class CombatState {
   /// PG o al recibir daño en 0 PG (vuelve a tirar).
   bool stable;
 
+  /// El dado de Inspiración Bárdica que recibió (6, 8, 10 o 12), o null. Uno
+  /// solo a la vez (SRD 5.2.1, Bardo): se gasta al tirarlo y dura una hora.
+  int? bardicInspirationDie;
+
   /// Dados de golpe gastados, agrupados por tamaño (`8` = d8, etc.). La
   /// clave `0` solo se usa al leer un documento legado sin clase disponible.
   final Map<int, int> hitDiceUsed;
@@ -232,6 +236,7 @@ class CombatState {
     this.deathSuccesses = 0,
     this.deathFailures = 0,
     this.stable = false,
+    this.bardicInspirationDie,
     Object? hitDiceUsed = 0,
     this.exhaustion = 0,
     this.heroicInspiration = false,
@@ -257,6 +262,7 @@ class CombatState {
         'deathSuccesses': deathSuccesses,
         'deathFailures': deathFailures,
         'stable': stable,
+        'bardicInspirationDie': bardicInspirationDie,
         'hitDiceUsed': {
           for (final e in hitDiceUsed.entries) '${e.key}': e.value,
         },
@@ -286,6 +292,8 @@ class CombatState {
         // estable), y subir el esquema por un bool dejaría a una pestaña
         // vieja sin poder abrir el personaje.
         stable: j['stable'] as bool? ?? false,
+        // Sin migración, igual que `stable`: un documento viejo no tenía dado.
+        bardicInspirationDie: j['bardicInspirationDie'] as int?,
         hitDiceUsed: j['hitDiceUsed'],
         // Se normaliza al leer: un documento importado o tocado a mano puede
         // traer 9 o un negativo, y la ficha no tiene forma de mostrar eso.

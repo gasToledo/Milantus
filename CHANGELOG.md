@@ -1786,3 +1786,21 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.10.0] - 2026-12-01
+
+### Nuevo
+
+- La ficha anota la Inspiración Bárdica que da un bardo: se elige el dado
+  (d6, d8, d10 o d12) y tocarla lo gasta. Es uno solo a la vez y los
+  descansos lo borran, porque dura una hora.
+
+### Modificado
+
+- El motor guarda el dado de Inspiración Bárdica y rechaza los que no son de
+  la tabla del bardo (`dnd_engine`). Las fichas guardadas antes se leen sin
+  dado.
+
+### Eliminado
+
+- Sin cambios.

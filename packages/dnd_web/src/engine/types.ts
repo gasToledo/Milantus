@@ -490,6 +490,8 @@ export interface CharacterFields {
     conditions?: string[];
     exhaustion?: number;
     heroicInspiration?: boolean;
+    /** El dado de Inspiración Bárdica que recibió (6, 8, 10 o 12). */
+    bardicInspirationDie?: number | null;
     concentratingOn?: string | null;
     /** `CompanionInstance.toJson`: lo que se va con la concentración. */
     companions?: { creatureId: string; concentration?: boolean }[];

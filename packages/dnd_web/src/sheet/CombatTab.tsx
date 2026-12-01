@@ -1,11 +1,11 @@
-import { Ban, Bed, BookOpen, Check, ChevronRight, Coffee, Crosshair, Dices, Heart, Info, Minus, Plus, RefreshCw, Shield, ShieldHalf, Star, TriangleAlert, Zap } from 'lucide-react';
+import { Ban, Bed, BookOpen, Check, ChevronRight, Coffee, Crosshair, Dices, Heart, Info, Minus, Music, Plus, RefreshCw, Shield, ShieldHalf, Star, TriangleAlert, Zap } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { nameOf } from '../api/catalog';
 import { catalogLabel, type Advantage, type CharacterResource, type InnateSpell, type SpellcastingBlock } from '../engine';
 import { useLang, useTexts } from '../i18n/context';
 import { innateUseLabel, labelOf, type Lang, type Texts } from '../i18n/texts';
 import { AppDialog } from '../ui/AppDialog';
-import { Select, Tooltip } from '../ui/primitives';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Select, Tooltip } from '../ui/primitives';
 import { useRosterSettings } from '../api/queries';
 import { ActionIcon } from '../ui/ActionIcon';
 import { Button, ButtonLink } from '../ui/Button';
@@ -118,9 +118,13 @@ function HitPointsCard({ model }: { model: SheetModel }) {
             <span className="sr-only">{t.yes}</span>
           </Line>
         )}
+        {!model.write && character.combat?.bardicInspirationDie && (
+          <Line label={t.bardicInspiration}>d{character.combat.bardicInspirationDie}</Line>
+        )}
       </dl>
       {model.write && <HitDieButton model={model} />}
       {model.write && <InspirationToggle model={model} />}
+      {model.write && <BardicInspirationToggle model={model} />}
     </Card>
   );
 }
@@ -146,6 +150,47 @@ function InspirationToggle({ model }: { model: SheetModel }) {
       <Star size={20} aria-hidden="true" fill={has ? 'currentColor' : 'none'} className="shrink-0" />
       <span className="min-w-0 flex-1 font-medium">{t.heroicInspiration}</span>
     </button>
+  );
+}
+
+/** La Inspiración Bárdica que le dio un bardo: un solo dado a la vez. Sin
+ *  dado, la fila abre los cuatro de la tabla; con dado se dora como la
+ *  Heroica y tocarla lo gasta. Qué dado vale lo decide el motor. */
+function BardicInspirationToggle({ model }: { model: SheetModel }) {
+  const t = useTexts();
+  const { character, write } = model;
+  const die = character.combat?.bardicInspirationDie ?? null;
+  const row = 'pick mt-3 flex w-full items-center gap-2.5 rounded-[var(--radius-card)] border px-3 py-2 text-left';
+  if (die) {
+    return (
+      <button
+        type="button"
+        aria-pressed
+        title={t.bardicSpend}
+        onClick={() => write!.act({ type: 'bardicInspiration', die: null })}
+        className={`${row} border-gold bg-gold-soft text-gold`}
+      >
+        <Music size={20} aria-hidden="true" className="shrink-0" />
+        <span className="min-w-0 flex-1 font-medium">{t.bardicWithDie(die)}</span>
+      </button>
+    );
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" aria-pressed={false} className={`${row} border-hairline bg-plaque text-text-muted`}>
+          <Music size={20} aria-hidden="true" className="shrink-0" />
+          <span className="min-w-0 flex-1 font-medium">{t.bardicInspiration}</span>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        {([6, 8, 10, 12] as const).map((n) => (
+          <DropdownMenuItem key={n} onSelect={() => write!.act({ type: 'bardicInspiration', die: n })}>
+            {t.bardicDieOption(n)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

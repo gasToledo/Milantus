@@ -1300,6 +1300,7 @@ export type SheetAction =
   | { type: 'spendResource' | 'recoverResource'; resource: string; amount?: number }
   | { type: 'spendHitDie' | 'shortRest' | 'longRest' | 'endConcentration' }
   | { type: 'heroicInspiration'; value: boolean }
+  | { type: 'bardicInspiration'; die: 6 | 8 | 10 | 12 | null }
   | { type: 'setCondition'; condition: string; value: boolean }
   | { type: 'setExhaustion'; value: number }
   | { type: 'activateMode'; mode: string; variant?: string; variants?: string[] }

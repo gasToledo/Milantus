@@ -179,6 +179,38 @@ void main() {
     });
   });
 
+  group('Inspiración Bárdica', () {
+    test('se anota un dado y se gasta', () {
+      final c = CombatState();
+      expect(CombatOps.setBardicInspiration(c, 8), isTrue);
+      expect(c.bardicInspirationDie, 8);
+      expect(CombatOps.setBardicInspiration(c, null), isTrue);
+      expect(c.bardicInspirationDie, isNull);
+    });
+
+    test('un dado que no es de la tabla no cambia nada', () {
+      final c = CombatState(bardicInspirationDie: 6);
+      expect(CombatOps.setBardicInspiration(c, 7), isFalse);
+      expect(c.bardicInspirationDie, 6);
+    });
+
+    test('los dos descansos lo borran', () {
+      final corto = CombatState(bardicInspirationDie: 10);
+      CombatOps.shortRest(corto, const []);
+      expect(corto.bardicInspirationDie, isNull);
+      final largo = CombatState(bardicInspirationDie: 10);
+      CombatOps.longRest(largo, 10, const [], 1);
+      expect(largo.bardicInspirationDie, isNull);
+    });
+
+    test('se guarda y un documento sin el campo lee null', () {
+      final json = CombatState(bardicInspirationDie: 12).toJson();
+      expect(CombatState.fromJson(json).bardicInspirationDie, 12);
+      json.remove('bardicInspirationDie');
+      expect(CombatState.fromJson(json).bardicInspirationDie, isNull);
+    });
+  });
+
   group('Descansos', () {
     final resources = [
       const CharacterResource(

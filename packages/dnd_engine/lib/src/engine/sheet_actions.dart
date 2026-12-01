@@ -60,6 +60,9 @@ class SheetActions {
   ///   `inspirationGained`, `itemsRecharged` y `companionsGone` (los nombres
   ///   de los compañeros que se van con el descanso).
   /// - `heroicInspiration` con `value`: marcarla o gastarla a mano.
+  /// - `bardicInspiration` con `die` (6, 8, 10 o 12): anota el dado que
+  ///   recibió; con `die` null lo gasta. Otro número no toca la ficha y
+  ///   `outcome.bardicInspiration` es false.
   /// - `concentrate` con `spell` (el nombre, como lo guarda Flutter);
   ///   `outcome.dismissed` son los compañeros que dependían de la concentración
   ///   anterior y se fueron.
@@ -426,6 +429,11 @@ class SheetActions {
           ..['companionsGone'] = gone;
       case 'heroicInspiration':
         combat.heroicInspiration = action['value'] == true;
+      case 'bardicInspiration':
+        outcome['bardicInspiration'] = CombatOps.setBardicInspiration(
+          combat,
+          (action['die'] as num?)?.toInt(),
+        );
       case 'concentrate' || 'endConcentration':
         final spell = action['spell'] as String?;
         // Volver a tocar el conjuro en que ya te concentrás no cambia nada en

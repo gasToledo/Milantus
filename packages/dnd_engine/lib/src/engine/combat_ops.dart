@@ -83,8 +83,21 @@ class CombatOps {
       c.pactSlotsUsed.clear();
     }
     // Un descanso corto dura una hora y ningún estado activable pasa de diez
-    // minutos: si seguía prendido, ya terminó.
+    // minutos: si seguía prendido, ya terminó. La Inspiración Bárdica dura
+    // una hora: tampoco sobrevive.
     c.activeModes.clear();
+    c.bardicInspirationDie = null;
+  }
+
+  /// Los dados de Inspiración Bárdica (tabla «Rasgos de bardo», SRD 5.2.1).
+  static const bardicInspirationDice = {6, 8, 10, 12};
+
+  /// Anota el dado de Inspiración Bárdica que recibió, o lo gasta con null.
+  /// Un dado que no es de la tabla no toca nada y devuelve false.
+  static bool setBardicInspiration(CombatState c, int? die) {
+    if (die != null && !bardicInspirationDice.contains(die)) return false;
+    c.bardicInspirationDie = die;
+    return true;
   }
 
   /// Descanso largo: PG al máximo, se limpian PG temporales y salvaciones de
@@ -113,6 +126,7 @@ class CombatOps {
     c.tempHp = 0;
     c.deathSuccesses = 0;
     c.deathFailures = 0;
+    c.bardicInspirationDie = null;
     if (c.exhaustion > 0) c.exhaustion -= 1;
     // Se gana, no se acumula: nunca hay más de una, así que quien ya la tenía
     // la desperdicia. Por eso es una asignación y no un contador.
