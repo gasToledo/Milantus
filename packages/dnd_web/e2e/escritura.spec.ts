@@ -744,9 +744,14 @@ test('Mesa: crear campaña, sumar con un código, conceder, echar y borrar sin t
   // El jugador es la cuenta que solo se usa por API: sus avisos no aparecen en
   // ninguna pantalla ni chocan con las pruebas que corren en paralelo.
   const comoJugador = { headers: { cookie: `dnd_session=${TOKEN_SOLO_API}` } };
+  // Sin Inspiración Heroica: con ella, «Conceder» queda apagado en el menú, y
+  // la de Ilse depende de lo que dejaron las pruebas anteriores.
+  const base = await ilse(request);
   const creado = await request.post('/api/characters', {
     ...comoJugador,
-    data: { character: { ...(await ilse(request)), id: 'pj-de-la-mesa', name: 'Pj de la Mesa' } },
+    data: {
+      character: { ...base, combat: { ...base.combat, heroicInspiration: false }, id: 'pj-de-la-mesa', name: 'Pj de la Mesa' },
+    },
   });
   const pjId = ((await creado.json()) as { character: { id: string } }).character.id;
   const { code } = (await (await request.post(`/api/characters/${pjId}/share`, comoJugador)).json()) as { code: string };

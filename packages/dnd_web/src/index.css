@@ -1251,6 +1251,67 @@ body {
     scale: 2.6;
   }
 }
+/* La Inspiración Heroica en la Mesa (lámina «Movimiento al ganar y gastar la
+   Inspiración»): al ganarla en vivo la estrella cae con un rebote (420 ms) y
+   suelta cinco chispas; al gastarla sube 6 px y se desvanece (240 ms). Con
+   «reducir movimiento», solo la opacidad. */
+.hero-star {
+  transition:
+    opacity 240ms ease-out,
+    translate 240ms ease-out;
+}
+@starting-style {
+  .hero-star {
+    opacity: 0;
+  }
+}
+.hero-star.leaving {
+  opacity: 0;
+}
+.hero-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduce']) .hero-star.fresh {
+    animation: star-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :root:not([data-motion='reduce']) .hero-star.fresh .hero-spark {
+    animation: spark-fly 520ms 160ms ease-out both;
+  }
+  :root:not([data-motion='reduce']) .hero-star.leaving {
+    translate: 0 -6px;
+  }
+}
+@keyframes star-pop {
+  0% {
+    scale: 0.2;
+  }
+  60% {
+    scale: 1.35;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes spark-fly {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+  }
+}
 @keyframes seal-pop {
   from {
     opacity: 0;

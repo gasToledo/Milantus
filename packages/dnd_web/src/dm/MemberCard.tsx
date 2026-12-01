@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Ban, EllipsisVertical, Flame, Gift, PawPrint, Sparkles, UserMinus, Zap } from 'lucide-react';
+import { Ban, EllipsisVertical, Flame, Gift, Music, PawPrint, Sparkles, Star, UserMinus, Zap } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
 import { HP_CRITICAL_RATIO, hpTone, Pill, Pips, StatPlaque, ThinBar } from '../ui/data';
 import { useTexts } from '../i18n/context';
@@ -58,6 +58,7 @@ function useListMotion<T>(
   keyOf: (item: T) => string,
   breakMs = 0,
   breaks: (item: T) => boolean = () => true,
+  leaveMs = LEAVE_MS,
 ): { gone: T[]; phase: (item: T) => string | false; removing: boolean; fresh: string[] } {
   const keys = items.map(keyOf);
   const sig = keys.join('|');
@@ -110,10 +111,10 @@ function useListMotion<T>(
     const done = state.leaving;
     const id = setTimeout(
       () => setState((s) => ({ ...s, leaving: s.leaving.filter((x) => !done.includes(x)), scarred: s.scarred.filter((x) => !done.includes(x)) })),
-      LEAVE_MS,
+      leaveMs,
     );
     return () => clearTimeout(id);
-  }, [state.leaving]);
+  }, [state.leaving, leaveMs]);
   useEffect(() => {
     if (state.fresh.length === 0) return;
     const id = setTimeout(() => setState((s) => ({ ...s, fresh: [] })), IGNITE_MS);
@@ -146,6 +147,16 @@ function plaqueValues(s: ComputedSheet, none: string): Record<'ac' | 'initiative
     passive: String(s.passivePerception),
   };
 }
+
+/** Hacia dónde salen las cinco chispas de la estrella (lámina «Movimiento al
+ *  ganar y gastar la Inspiración»), en px desde su centro. */
+const SPARKS: [number, number][] = [
+  [0, -18],
+  [16, -8],
+  [14, 12],
+  [-15, -10],
+  [-12, 13],
+];
 
 /** Lo que dura la ruptura de la concentración (`.breaking`). */
 const BREAK_MS = 300;
@@ -397,6 +408,15 @@ export function MemberCard({
   const concentrating = character.combat?.concentratingOn ?? null;
   const conc = useListMotion(concentrating ? [concentrating] : [], (c) => c, BREAK_MS);
 
+  // La Inspiración Heroica: una estrella sobre el medallón, que cae con
+  // chispas solo al ganarla en vivo (`fresh`) y sube al gastarla (240 ms).
+  const heroic = Boolean(character.combat?.heroicInspiration);
+  const star = useListMotion(heroic ? ['star'] : [], (k) => k, 0, undefined, 240);
+  // La Inspiración Bárdica: un dado a la vez, en la lista de estados.
+  const bardDie = character.combat?.bardicInspirationDie ?? null;
+  const bard = useListMotion(bardDie ? [String(bardDie)] : [], (k) => k);
+  const shownBard = [...bard.gone, ...(bardDie ? [String(bardDie)] : [])];
+
   // Los compañeros en juego, del motor. Los que perdieron su forma (`gone`) y
   // los huérfanos son trámite del jugador en su ficha: la Mesa no los muestra.
   const companions = useMemo(
@@ -487,6 +507,22 @@ export function MemberCard({
             </>
           )}
           {/* Al tercer fallo, en vivo: un anillo carmesí lento sale del medallón. */}
+          {(heroic || star.gone.length > 0) && (
+            // Espejo del sello: arriba a la derecha, sobre las dos caras.
+            <span
+              aria-hidden="true"
+              className={cx(
+                'hero-star absolute -top-[3px] -right-[3px] z-[2] flex size-[22px] items-center justify-center rounded-full border-2 border-surface bg-gold text-on-primary',
+                star.fresh.length > 0 && 'fresh',
+                star.gone.length > 0 && 'leaving',
+              )}
+            >
+              <Star size={12} fill="currentColor" strokeWidth={0} />
+              {SPARKS.map(([dx, dy]) => (
+                <span key={`${dx}:${dy}`} className="hero-spark" style={{ '--dx': `${dx}px`, '--dy': `${dy}px` } as CSSProperties} />
+              ))}
+            </span>
+          )}
           {dead && saves.toll && <span aria-hidden="true" className="toll absolute -inset-[2px] z-[2] rounded-full border-2 border-crimson" />}
         </div>
         <div className="min-w-0 flex-1">
@@ -496,6 +532,7 @@ export function MemberCard({
             <Link href={href} draggable={false} className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] after:content-['']">
               {character.name}
             </Link>
+            {heroic && <span className="sr-only">{t.dmHasHeroicInspiration}</span>}
           </h2>
           <p className="mt-0.5 truncate text-[12.5px] text-on-surface-variant">
             {[entry.raceName, classes].filter(Boolean).join(' · ')}
@@ -530,9 +567,17 @@ export function MemberCard({
                 <Gift size={15} aria-hidden="true" className="text-gold" />
                 {t.dmGiveItemMenu}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={actions.onGrantInspiration}>
-                <Sparkles size={15} aria-hidden="true" className="text-gold" />
-                {t.dmGrantInspiration}
+              {/* Nunca hay más de una: si ya la tiene, concederla no cambiaría nada. */}
+              <DropdownMenuItem
+                onSelect={actions.onGrantInspiration}
+                disabled={heroic}
+                className={heroic ? 'text-text-muted data-[disabled]:opacity-100' : undefined}
+              >
+                <Sparkles size={15} aria-hidden="true" className={heroic ? undefined : 'text-gold'} />
+                <span>
+                  {t.dmGrantInspiration}
+                  {heroic && <small className="mt-px block text-[12px] text-text-muted">{t.dmInspirationAlready}</small>}
+                </span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={actions.onRemove} className="text-crimson">
@@ -544,7 +589,7 @@ export function MemberCard({
         )}
       </div>
 
-      {shownForm.length + shownModes.length + shownConc.length > 0 && (
+      {shownForm.length + shownModes.length + shownConc.length + shownBard.length > 0 && (
         <ul className="mt-3 flex flex-col gap-1.5" aria-label={t.dmActiveModes}>
           {shownForm.map((id) => (
             // La misma franja que un estado, con la huella y sin resumen ni ignición.
@@ -593,6 +638,21 @@ export function MemberCard({
             >
               <Zap size={16} aria-hidden="true" className="shrink-0 text-gold" />
               <span className="conc-text min-w-0 truncate">{t.concentrating(nameOf(catalog.spells, c) ?? c)}</span>
+            </li>
+          ))}
+          {shownBard.map((d) => (
+            // La misma forma que la concentración: borde dorado, sin relleno.
+            <li
+              key={d}
+              className={cx(
+                'mode-enter flex min-h-[34px] min-w-0 items-center gap-2.5 rounded-[var(--radius-nav)] border border-gold px-3 py-[5px] text-[13px] leading-[1.3] text-on-surface',
+                bard.gone.includes(d) && 'leaving',
+              )}
+            >
+              <Music size={16} aria-hidden="true" className="shrink-0 text-gold" />
+              <span className="min-w-0 truncate">
+                {t.bardicInspiration} · <b className="font-bold text-gold tabular-nums">d{d}</b>
+              </span>
             </li>
           ))}
         </ul>
