@@ -217,12 +217,16 @@ export function Pill({
   children,
   highlighted = true,
   danger = false,
+  solid = false,
   as: Tag = 'span',
   className,
 }: {
   children: ReactNode;
   highlighted?: boolean;
   danger?: boolean;
+  /** Solo con `danger`: rellena de carmesí, para lo más grave (un jugador
+   *  que no puede actuar, en la Mesa). */
+  solid?: boolean;
   as?: 'span' | 'li';
   className?: string;
 }) {
@@ -231,7 +235,9 @@ export function Pill({
       className={cx(
         'inline-flex items-center gap-1 rounded-[var(--radius-pill)] border px-[9px] py-[2px] text-[11px]',
         danger
-          ? 'border-crimson text-crimson'
+          ? solid
+            ? 'border-crimson bg-crimson font-medium text-on-primary'
+            : 'border-crimson text-crimson'
           : highlighted
             ? 'border-hairline bg-gold-soft text-gold'
             : 'border-hairline bg-plaque text-on-surface-variant',

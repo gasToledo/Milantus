@@ -21,6 +21,7 @@ interface DartEngine {
   canLevelUp(characterJson: string): boolean;
   catalogLabel(kind: string, id: string): string;
   catalogLabelOrder(kind: string): string;
+  conditionTiers(): string;
   formatCost(cp: number, labelsJson: string): string;
   trade(requestJson: string, labelsJson: string): string;
   levelUp(characterJson: string, catalogJson: string, draftJson: string): string;
@@ -347,6 +348,13 @@ export function catalogLabel(kind: CatalogLabelKind, id: string): string {
 /** El orden de las claves de una tabla de rótulos, el de los filtros. */
 export function catalogLabelOrder(kind: 'rarity' | 'featCategory' | 'itemCategory'): string[] {
   return JSON.parse(engine().catalogLabelOrder(kind)) as string[];
+}
+
+/** Los estados del glosario por gravedad, cada lista en su orden fijo:
+ *  `out` no puede actuar (incluye Incapacitado), `hindered` actúa con trabas,
+ *  `minor` no toca las tiradas de combate. */
+export function conditionTiers(): { out: string[]; hindered: string[]; minor: string[] } {
+  return JSON.parse(engine().conditionTiers()) as { out: string[]; hindered: string[]; minor: string[] };
 }
 
 /** Un precio en cobre con la denominación que lo expresa sin fracción

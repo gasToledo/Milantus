@@ -28,6 +28,7 @@ export function Medallion({
   muted = false,
   portrait = null,
   viewable = false,
+  ring,
 }: {
   name: string;
   accent: string | null;
@@ -40,6 +41,9 @@ export function Medallion({
   /** Si tocarlo abre el retrato entero. No en una tarjeta que ya es un
    *  enlace: serían dos destinos en el mismo lugar. */
   viewable?: boolean;
+  /** Otro color solo para el aro (el carmesí de «no puede actuar» en la
+   *  Mesa); el degradado sigue con el de la clase. */
+  ring?: string;
 }) {
   const t = useTexts();
   // La dirección que falló, no un booleano: si el retrato cambia, se vuelve a
@@ -58,6 +62,8 @@ export function Medallion({
   // se hunde hacia la placa. `color-mix` lo aclara sin inventar un color.
   const style = {
     '--accent': accent ?? 'var(--gold)',
+    '--ring': ring,
+    transition: 'border-color 180ms ease-out',
     width: size,
     height: size,
     fontSize: Math.round(size * 0.44),
@@ -68,7 +74,7 @@ export function Medallion({
     <div
       aria-hidden="true"
       style={style}
-      className={`font-display relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--accent)] text-on-surface ${
+      className={`font-display relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--ring,var(--accent))] text-on-surface ${
         muted ? 'opacity-55 grayscale' : ''
       }`}
     >

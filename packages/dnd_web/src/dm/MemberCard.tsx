@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
-import { EllipsisVertical, Gift, Sparkles, UserMinus } from 'lucide-react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Ban, EllipsisVertical, Gift, Sparkles, UserMinus } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
 import { HP_CRITICAL_RATIO, hpTone, Pill, StatPlaque, ThinBar } from '../ui/data';
 import { useTexts } from '../i18n/context';
@@ -9,6 +9,33 @@ import { signed } from '../sheet/format';
 import { isFallen, type RosterEntry } from '../dashboard/roster';
 import { vtName } from '../ui/listTransition';
 import { Link } from '../router';
+import { conditionTiers } from '../engine';
+import { prefersReducedMotion } from '../ui/motion';
+
+/** Lo que dura la salida de una condición (`.cond-pill.leaving`, `index.css`). */
+const LEAVE_MS = 180;
+
+/**
+ * Las claves que se muestran: las de ahora más las recién quitadas, que se
+ * sostienen [LEAVE_MS] con `leaving` para que salgan como entraron (lámina
+ * «Movimiento: marcar y quitar»). Con «reducir movimiento» salen en el acto.
+ * Se deriva en el render y no en un efecto para que la quitada no desaparezca
+ * un cuadro antes de volver con `leaving`.
+ */
+function useLeaving(keys: string[]): string[] {
+  const sig = keys.join('|');
+  const [state, setState] = useState({ sig, keys, gone: [] as string[] });
+  if (state.sig !== sig) {
+    const removed = [...state.gone, ...state.keys].filter((k) => !keys.includes(k));
+    setState({ sig, keys, gone: prefersReducedMotion() ? [] : [...new Set(removed)] });
+  }
+  useEffect(() => {
+    if (state.gone.length === 0) return;
+    const id = setTimeout(() => setState((s) => ({ ...s, gone: [] })), LEAVE_MS);
+    return () => clearTimeout(id);
+  }, [state.gone]);
+  return state.gone;
+}
 
 /**
  * Un jugador de la mesa, para leerlo de un vistazo: identidad, PG, cuatro
@@ -74,6 +101,30 @@ export function MemberCard({
 
   const conditions = character.combat?.conditions ?? [];
   const exhaustion = character.combat?.exhaustion ?? 0;
+  // La gravedad es una regla del motor: la UI solo la ordena y la pinta.
+  const tiers = useMemo(() => conditionTiers(), []);
+  // El nivel del Agotamiento que sale: mientras se va sigue diciendo el último.
+  const [lastExhaustion, setLastExhaustion] = useState(exhaustion);
+  if (exhaustion > 0 && exhaustion !== lastExhaustion) setLastExhaustion(exhaustion);
+  const current = exhaustion > 0 ? [...conditions, 'exhaustion'] : conditions;
+  const gone = useLeaving(current);
+  // Siempre el mismo orden, nunca el de marcado: «no puede actuar», «con
+  // trabas» (un id que el motor no clasifica va al final de ese grupo), el
+  // Agotamiento y lo leve. `sort` es estable: los desconocidos quedan como
+  // se marcaron.
+  const rank = (id: string) => {
+    if (id === 'exhaustion') return 300;
+    const out = tiers.out.indexOf(id);
+    if (out >= 0) return out;
+    const hindered = tiers.hindered.indexOf(id);
+    if (hindered >= 0) return 100 + hindered;
+    const minor = tiers.minor.indexOf(id);
+    return minor >= 0 ? 400 + minor : 200;
+  };
+  const shown = [...current, ...gone].sort((a, b) => rank(a) - rank(b));
+  // El sello mira solo lo marcado ahora: al quitar la condición se va en el
+  // acto, mientras la pill todavía sale. Un caído ya está gris y manda.
+  const cantAct = !fallen && conditions.some((c) => tiers.out.includes(c));
 
   return (
     // `roster-card`: la misma tarjeta de personaje que el dashboard, con su
@@ -97,7 +148,31 @@ export function MemberCard({
       style={{ viewTransitionName: vtName('mc', character.id), ...(reorder?.item.style as CSSProperties | undefined) }}
     >
       <div className="flex items-center gap-3">
-        <Medallion name={character.name} accent={entry.accent} size={54} muted={fallen} portrait={portrait} />
+        {/* El sello va afuera del medallón, que recorta lo que se le sale
+            (`overflow-hidden`). El envoltorio mide lo mismo que el círculo,
+            así que el anillo lo calza con `inset-0` y el sello cae a -3 px:
+            los -2 y -5 px de la lámina, medidos desde adentro del aro. */}
+        <div className="relative shrink-0">
+          <Medallion
+            name={character.name}
+            accent={entry.accent}
+            size={54}
+            muted={fallen}
+            portrait={portrait}
+            ring={cantAct ? 'var(--crimson)' : undefined}
+          />
+          {cantAct && (
+            <>
+              <span aria-hidden="true" className="seal-ring absolute inset-0 rounded-full border-2 border-crimson" />
+              <span
+                aria-hidden="true"
+                className="seal absolute -right-[3px] -bottom-[3px] flex size-[22px] items-center justify-center rounded-full border-2 border-surface bg-crimson text-on-primary"
+              >
+                <Ban size={12} strokeWidth={3} />
+              </span>
+            </>
+          )}
+        </div>
         <div className="min-w-0 flex-1">
           <h2 className={`font-display truncate text-[18px] leading-tight ${fallen ? 'text-on-surface-variant' : 'text-on-surface'}`}>
             {/* El enlace cubre la tarjeta entera (como en el dashboard) y su
@@ -200,16 +275,29 @@ export function MemberCard({
       {/* Los estados van en la misma tarjeta, aunque estén vacíos, para que
           las tarjetas de una fila no cambien de alto según quién está sano. */}
       <ul className="mt-3 flex min-h-6 flex-wrap gap-1.5" aria-label={t.conditionsHeading}>
-        {conditions.map((c) => (
-          <Pill key={c} as="li" danger>
-            {labelOf(t.conditions, c)}
-          </Pill>
-        ))}
-        {exhaustion > 0 && (
-          <Pill as="li" danger>
-            {t.exhaustion(exhaustion)}
-          </Pill>
-        )}
+        {shown.map((c) => {
+          const leaving = gone.includes(c) ? ' leaving' : '';
+          if (c === 'exhaustion') {
+            const level = exhaustion || lastExhaustion;
+            return (
+              <Pill key={c} as="li" danger className={`cond-pill gap-1.5${leaving}`}>
+                {t.exhaustion(level)}
+                <span aria-hidden="true" className="inline-flex gap-0.5">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <span key={i} className={`size-[5px] rounded-full border border-current ${i <= level ? 'bg-current' : 'opacity-55'}`} />
+                  ))}
+                </span>
+              </Pill>
+            );
+          }
+          const out = tiers.out.includes(c);
+          return (
+            <Pill key={c} as="li" danger={!tiers.minor.includes(c)} solid={out} highlighted={false} className={`cond-pill${leaving}`}>
+              {labelOf(t.conditions, c)}
+              {out && <span className="sr-only">{t.dmConditionOut}</span>}
+            </Pill>
+          );
+        })}
       </ul>
     </li>
   );
