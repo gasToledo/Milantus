@@ -771,6 +771,48 @@ body {
   animation: step-in 160ms ease-out;
 }
 
+/* El cuerpo de una pestaña de la ficha: como `.step-in`, pero más largo y con
+   más recorrido, porque reemplaza la pantalla casi entera y 4 px se leían como
+   un salto. */
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.tab-in {
+  animation: tab-in 220ms ease-out;
+}
+
+/* La banda táctica se pliega al ir a una pestaña sin ella y se despliega al
+   volver (`SheetHeader`, FOLD_MS). La fila de la grilla va de 1fr a 0fr, así
+   no hace falta medir su alto; el margen negativo se come el `gap-4` de `SheetTabs`,
+   que si no saltaría al desmontarse. El relleno de adentro le deja lugar al
+   anillo de foco de las placas, que `overflow: hidden` recortaría. */
+.band-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.band-fold-in {
+  min-height: 0;
+  overflow: hidden;
+  margin: -4px;
+  padding: 4px;
+}
+@keyframes band-fold {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: -1rem;
+  }
+}
+.band-fold.unfolding {
+  animation: band-fold 240ms ease-out reverse;
+}
+.band-fold.leaving {
+  animation: band-fold 240ms ease-in both;
+}
+
 /* El contenido de un paso del creador entra desde el lado hacia donde se fue:
    de la derecha al avanzar, de la izquierda al volver. Se hace con la animación
    de entrada y no con View Transitions: se ve igual y no pide soporte del

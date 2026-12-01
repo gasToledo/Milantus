@@ -6,7 +6,9 @@ import { labelOf } from '../i18n/texts';
 import { RenameDialog } from '../dashboard/RenameDialog';
 import { ClassOrnament } from '../ui/ClassOrnament';
 import { hpTone, Pill, SectionRule, StatTile, ThinBar } from '../ui/data';
+import { cx } from '../ui/cx';
 import { useHpPulse } from '../ui/hpPulse';
+import { useListMotion } from '../ui/listMotion';
 import { Tooltip } from '../ui/primitives';
 import { BreakdownDialog } from './BreakdownDialog';
 import { signed } from './format';
@@ -16,6 +18,9 @@ import { WildShapeTile } from './WildShape';
 import { classesOf, type SheetModel } from './model';
 import { advantageSources } from './rows';
 import { resolveSheetStyle } from './sheetStyle';
+
+/** Lo que tarda la banda en plegarse o desplegarse (`.band-fold`, `index.css`). */
+const FOLD_MS = 240;
 
 /**
  * La cabecera de la ficha: nombre (el `h1` de la pantalla) con especie y
@@ -59,7 +64,9 @@ export function SheetHeader({
   // salir. Se decide cuando la banda aparece (no cuando se monta la cabecera,
   // que también está en las pestañas sin banda) y se anota después de pintar.
   const [animatedBands] = useState(() => new Set<string>());
-  const still = useMemo(() => showBand && animatedBands.has(character.id), [animatedBands, showBand, character.id]);
+  // Mientras se pliega (`!showBand`) los adornos se quedan quietos: no vuelven
+  // a dibujarse en una banda que se va.
+  const still = useMemo(() => !showBand || animatedBands.has(character.id), [animatedBands, showBand, character.id]);
   useEffect(() => {
     if (showBand) animatedBands.add(character.id);
   }, [animatedBands, showBand, character.id]);
@@ -82,6 +89,11 @@ export function SheetHeader({
           ),
         }
       : {};
+  // La banda se pliega al ir a una pestaña sin ella (Diario, Trasfondo) y se
+  // despliega al volver, en vez de saltar. Sigue montada mientras se pliega
+  // (`gone`); al abrir la ficha no se despliega (`fresh` no cuenta lo que ya
+  // estaba al montarse).
+  const fold = useListMotion(showBand ? ['band'] : [], (k) => k, 0, undefined, FOLD_MS);
   const origin = [nameOf(catalog.races, character.raceId), nameOf(catalog.backgrounds, character.backgroundId)]
     .filter(Boolean)
     .join(' · ');
@@ -133,7 +145,9 @@ export function SheetHeader({
         />
       )}
 
-      {showBand && (
+      {(showBand || fold.gone.length > 0) && (
+      <div className={cx('band-fold', !showBand && 'leaving', showBand && fold.fresh.length > 0 && 'unfolding')} inert={!showBand}>
+      <div className="band-fold-in">
       <section key={character.id} aria-label={t.tacticalBand} className="tactical-band">
         <dl>
           <StatTile
@@ -229,6 +243,8 @@ export function SheetHeader({
             ))}
         </dl>
       </section>
+      </div>
+      </div>
       )}
 
       {initiativeOpen && <BreakdownDialog model={model} target="initiative" onClose={() => setInitiativeOpen(false)} />}
