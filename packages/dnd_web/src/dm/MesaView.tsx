@@ -130,13 +130,13 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
       <>
         <ul
           aria-label={t.dmTableCount(entries.length)}
-          className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))]"
+          className="grid items-start gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))]"
         >
           {entries.map(({ memberId, entry }) => (
             <MemberCard
               key={memberId}
               entry={entry}
-              spells={catalog.data?.spells ?? []}
+              catalog={catalog.data!}
               href={dmMemberHref(campaign.id, memberId)}
               portrait={memberPortrait(campaign.id, memberId, entry.character)}
               reorder={{

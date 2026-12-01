@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Ban, EllipsisVertical, Flame, Gift, Sparkles, UserMinus, Zap } from 'lucide-react';
+import { Ban, EllipsisVertical, Flame, Gift, PawPrint, Sparkles, UserMinus, Zap } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
 import { HP_CRITICAL_RATIO, hpTone, Pill, StatPlaque, ThinBar } from '../ui/data';
 import { useTexts } from '../i18n/context';
@@ -9,11 +9,12 @@ import { signed } from '../sheet/format';
 import { isFallen, type RosterEntry } from '../dashboard/roster';
 import { vtName } from '../ui/listTransition';
 import { Link } from '../router';
-import { conditionTiers } from '../engine';
+import { companionsView, conditionTiers, type Catalog, type CharacterJson, type CompanionInstanceView } from '../engine';
+import { useHpPulse } from '../ui/hpPulse';
 import { prefersReducedMotion } from '../ui/motion';
 import { cx } from '../ui/cx';
 import { summaryOf, titleOf } from '../sheet/ActiveModes';
-import type { ActiveMode, JsonObject } from '../engine';
+import type { ActiveMode } from '../engine';
 import { nameOf } from '../api/catalog';
 
 /** Lo que dura la salida de una condición, un estado o la concentración
@@ -31,52 +32,190 @@ const BREAK_REDUCED_MS = 120;
  * Lo que entra y sale de una lista de la tarjeta (láminas «Movimiento: marcar y
  * quitar», «Movimiento al prender y apagar estados» y «Movimiento al
  * concentrarse y perder la concentración»). `gone`: lo recién quitado, que se
+ * sigue dibujando hasta irse; `phase` da su clase. Lo que sale sin más se
  * sostiene [LEAVE_MS] con `leaving` para que salga como entró; con «reducir
- * movimiento» sale en el acto. Con [breakMs], antes de salir pasa ese tiempo
- * `breaking` ([BREAK_REDUCED_MS] con «reducir movimiento», y después sale en
- * el acto). `fresh`: las claves recién llegadas, [IGNITE_MS], para la
- * ignición; lo que ya estaba al montarse la tarjeta no cuenta, como el
- * `wasActive` de la ficha. Se deriva en el render y no en un efecto para que
- * lo quitado no desaparezca un cuadro antes de volver con `leaving`.
+ * movimiento», en el acto. Con [breakMs], lo que [breaks] elige pasa antes ese
+ * tiempo `breaking` ([BREAK_REDUCED_MS] con «reducir movimiento», y después
+ * sale en el acto) y sale carmesí; el resto de la misma lectura sale a su
+ * ritmo. [breakMs] vale lo que se pidió en la lectura que quitó algo.
+ * `removing` es true solo en esa lectura: otra lista la usa para romperse a
+ * la par. `fresh`: las claves recién llegadas, [IGNITE_MS], para la ignición;
+ * lo que ya estaba al montarse la tarjeta no cuenta, como el `wasActive` de
+ * la ficha. Se deriva en el render y no en un efecto para que lo quitado no
+ * desaparezca un cuadro antes de volver con `leaving`.
  */
 function useListMotion<T>(
   items: T[],
   keyOf: (item: T) => string,
   breakMs = 0,
-): { gone: T[]; breaking: boolean; fresh: string[] } {
+  breaks: (item: T) => boolean = () => true,
+): { gone: T[]; phase: (item: T) => string | false; removing: boolean; fresh: string[] } {
   const keys = items.map(keyOf);
   const sig = keys.join('|');
-  const [state, setState] = useState({ sig, items, gone: [] as T[], breaking: false, fresh: [] as string[] });
+  const [state, setState] = useState({
+    sig,
+    items,
+    // Rotos todavía en `breaking`; los que salen (`leaving`) y, de ellos, los
+    // que vienen de romperse y salen carmesí.
+    broken: [] as T[],
+    leaving: [] as T[],
+    scarred: [] as T[],
+    breakFor: 0,
+    fresh: [] as string[],
+  });
+  const justRemoved = state.sig !== sig && state.items.some((x) => !keys.includes(keyOf(x)));
   if (state.sig !== sig) {
     const before = state.items.map(keyOf);
-    const justRemoved = state.items.some((x) => !keys.includes(keyOf(x)));
-    const removed = [...state.gone, ...state.items].filter(
-      (x, i, all) => !keys.includes(keyOf(x)) && all.findIndex((y) => keyOf(y) === keyOf(x)) === i,
-    );
+    const isGone = (x: T) => !keys.includes(keyOf(x));
+    const newly = state.items.filter(isGone);
+    const broken = breakMs > 0 ? newly.filter(breaks) : [];
+    const plain = newly.filter((x) => !broken.includes(x));
     setState({
       sig,
       items,
-      gone: breakMs === 0 && prefersReducedMotion() ? [] : removed,
-      breaking: breakMs > 0 && justRemoved ? true : state.breaking,
+      broken: [...state.broken.filter(isGone), ...broken],
+      leaving: [...state.leaving.filter(isGone), ...(prefersReducedMotion() ? [] : plain)],
+      scarred: state.scarred.filter(isGone),
+      breakFor: broken.length > 0 ? breakMs : state.breakFor,
       fresh: [...state.fresh.filter((k) => keys.includes(k)), ...keys.filter((k) => !before.includes(k) && !state.fresh.includes(k))],
     });
   }
   useEffect(() => {
-    if (state.gone.length === 0) return;
+    if (state.broken.length === 0) return;
     const reduced = prefersReducedMotion();
-    const ms = state.breaking ? (reduced ? BREAK_REDUCED_MS : breakMs) : LEAVE_MS;
+    const done = state.broken;
     const id = setTimeout(
-      () => setState((s) => (s.breaking && !reduced ? { ...s, breaking: false } : { ...s, gone: [], breaking: false })),
-      ms,
+      () =>
+        setState((s) => ({
+          ...s,
+          broken: s.broken.filter((x) => !done.includes(x)),
+          leaving: reduced ? s.leaving : [...s.leaving, ...done],
+          scarred: reduced ? s.scarred : [...s.scarred, ...done],
+        })),
+      reduced ? BREAK_REDUCED_MS : state.breakFor,
     );
     return () => clearTimeout(id);
-  }, [state.gone, state.breaking, breakMs]);
+  }, [state.broken, state.breakFor]);
+  useEffect(() => {
+    if (state.leaving.length === 0) return;
+    const done = state.leaving;
+    const id = setTimeout(
+      () => setState((s) => ({ ...s, leaving: s.leaving.filter((x) => !done.includes(x)), scarred: s.scarred.filter((x) => !done.includes(x)) })),
+      LEAVE_MS,
+    );
+    return () => clearTimeout(id);
+  }, [state.leaving]);
   useEffect(() => {
     if (state.fresh.length === 0) return;
     const id = setTimeout(() => setState((s) => ({ ...s, fresh: [] })), IGNITE_MS);
     return () => clearTimeout(id);
   }, [state.fresh]);
-  return { gone: state.gone, breaking: state.breaking, fresh: state.fresh };
+  const phase = (x: T) =>
+    state.broken.includes(x)
+      ? 'breaking'
+      : state.scarred.includes(x)
+        ? 'breaking leaving'
+        : state.leaving.includes(x) && 'leaving';
+  return { gone: [...state.broken, ...state.leaving], phase, removing: justRemoved, fresh: state.fresh };
+}
+
+/** Lo que dura la ruptura de la concentración (`.breaking`). */
+const BREAK_MS = 300;
+
+type Tiers = ReturnType<typeof conditionTiers>;
+
+/** El lugar de una condición en la fila: siempre el mismo, nunca el de
+ *  marcado. «No puede actuar», «con trabas» (un id que el motor no clasifica
+ *  va al final de ese grupo), el Agotamiento y lo leve. Con `sort`, que es
+ *  estable, los desconocidos quedan como se marcaron. */
+function conditionRank(tiers: Tiers, id: string): number {
+  if (id === 'exhaustion') return 300;
+  const out = tiers.out.indexOf(id);
+  if (out >= 0) return out;
+  const hindered = tiers.hindered.indexOf(id);
+  if (hindered >= 0) return 100 + hindered;
+  const minor = tiers.minor.indexOf(id);
+  return minor >= 0 ? 400 + minor : 200;
+}
+
+/** Una condición con el estilo de su nivel: rellena si no puede actuar, con
+ *  borde carmesí si actúa con trabas, neutra si es leve. La del jugador y la
+ *  de sus compañeros son la misma pill. */
+function ConditionPill({ id, tiers, leaving = false }: { id: string; tiers: Tiers; leaving?: boolean }) {
+  const t = useTexts();
+  const out = tiers.out.includes(id);
+  return (
+    <Pill as="li" danger={!tiers.minor.includes(id)} solid={out} highlighted={false} className={cx('cond-pill', leaving && 'leaving')}>
+      {labelOf(t.conditions, id)}
+      {out && <span className="sr-only">{t.dmConditionOut}</span>}
+    </Pill>
+  );
+}
+
+/** Un compañero en juego: nombre, CA, PG con su barra y sus condiciones. La
+ *  CA y los PG máximos son del motor (`companionsView`); la fila no recalcula
+ *  nada. [phase] es la salida: `breaking` si se cortó la concentración que lo
+ *  sostenía, `leaving` al irse. */
+function CompanionRow({ c, tiers, phase }: { c: CompanionInstanceView; tiers: Tiers; phase: string | false }) {
+  const t = useTexts();
+  const max = c.maxHp ?? 0;
+  const ratio = max === 0 ? 0 : Math.min(1, Math.max(0, c.currentHp / max));
+  // Solo al bajar: un golpe late en carmesí; la `key` lo vuelve a disparar.
+  const pulse = useHpPulse(c.currentHp);
+  return (
+    <li className={cx('comp-row rounded-[var(--radius-nav)] border border-hairline bg-plaque px-2.5 pt-[7px] pb-2', phase)}>
+      <div className="flex items-center gap-2">
+        <PawPrint size={14} aria-hidden="true" className="shrink-0 text-text-muted" />
+        <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] leading-[1.3] font-medium">
+          <span className="conc-text min-w-0 truncate">{c.name}</span>
+          {c.concentration && (
+            <>
+              <Zap size={12} aria-hidden="true" className="shrink-0 text-gold" />
+              <span className="sr-only">{t.dmCompanionConcentration}</span>
+            </>
+          )}
+        </p>
+        <p className="shrink-0 text-[12px] text-on-surface-variant">{t.compAc(c.armorClass ?? '')}</p>
+        <p className="num shrink-0 text-[13px] whitespace-nowrap">
+          <span
+            key={pulse.key}
+            className={cx('inline-block', ratio <= HP_CRITICAL_RATIO ? 'text-crimson' : 'text-on-surface', pulse.className === 'hp-pulse-down' && pulse.className)}
+          >
+            {c.currentHp}
+          </span>
+          <span className="text-[12px] font-normal text-text-muted"> {t.compHpMax(max)}</span>
+          {/* Los temporales en oro junto a la cifra, como en la ficha. */}
+          {c.tempHp > 0 && (
+            <span key={c.tempHp} className="step-in ml-1 inline-block text-gold">
+              <span aria-hidden="true">+{c.tempHp}</span>
+              <span className="sr-only">{t.encTempAria(c.tempHp)}</span>
+            </span>
+          )}
+        </p>
+      </div>
+      <div className="mt-[5px]">
+        <ThinBar
+          value={c.currentHp}
+          max={max}
+          label={t.compHpLabel(c.name)}
+          valueText={t.hpValueText(c.currentHp, max)}
+          colorClassName={hpTone(ratio).bar}
+          height={4}
+          temp={c.tempHp}
+          trackClassName="bg-surface"
+        />
+      </div>
+      {c.conditions.length > 0 && (
+        <ul className="mt-1.5 flex flex-wrap gap-1" aria-label={t.conditionsHeading}>
+          {[...c.conditions]
+            .sort((a, b) => conditionRank(tiers, a) - conditionRank(tiers, b))
+            .map((id) => (
+              <ConditionPill key={id} id={id} tiers={tiers} />
+            ))}
+        </ul>
+      )}
+    </li>
+  );
 }
 
 /**
@@ -95,15 +234,15 @@ function useListMotion<T>(
  */
 export function MemberCard({
   entry,
-  spells,
+  catalog,
   href,
   portrait,
   actions,
   reorder,
 }: {
   entry: RosterEntry;
-  /** El catálogo de conjuros, para nombrar el de la concentración. */
-  spells: JsonObject[];
+  /** Para nombrar el conjuro de la concentración y armar los compañeros. */
+  catalog: Catalog;
   href: string;
   portrait: string | null;
   actions?: { onGiveItem: () => void; onGrantInspiration: () => void; onRemove: () => void };
@@ -153,20 +292,7 @@ export function MemberCard({
   if (exhaustion > 0 && exhaustion !== lastExhaustion) setLastExhaustion(exhaustion);
   const current = exhaustion > 0 ? [...conditions, 'exhaustion'] : conditions;
   const { gone } = useListMotion(current, (c) => c);
-  // Siempre el mismo orden, nunca el de marcado: «no puede actuar», «con
-  // trabas» (un id que el motor no clasifica va al final de ese grupo), el
-  // Agotamiento y lo leve. `sort` es estable: los desconocidos quedan como
-  // se marcaron.
-  const rank = (id: string) => {
-    if (id === 'exhaustion') return 300;
-    const out = tiers.out.indexOf(id);
-    if (out >= 0) return out;
-    const hindered = tiers.hindered.indexOf(id);
-    if (hindered >= 0) return 100 + hindered;
-    const minor = tiers.minor.indexOf(id);
-    return minor >= 0 ? 400 + minor : 200;
-  };
-  const shown = [...current, ...gone].sort((a, b) => rank(a) - rank(b));
+  const shown = [...current, ...gone].sort((a, b) => conditionRank(tiers, a) - conditionRank(tiers, b));
   // El sello mira solo lo marcado ahora: al quitar la condición se va en el
   // acto, mientras la pill todavía sale. Un caído ya está gris y manda.
   const cantAct = !fallen && conditions.some((c) => tiers.out.includes(c));
@@ -182,7 +308,30 @@ export function MemberCard({
   // mientras la nueva entra: cada conjuro es su propio nodo (`key`). La Mesa
   // no sabe por qué se cortó, así que se ve igual por cualquier motivo.
   const concentrating = character.combat?.concentratingOn ?? null;
-  const conc = useListMotion(concentrating ? [concentrating] : [], (c) => c, 300);
+  const conc = useListMotion(concentrating ? [concentrating] : [], (c) => c, BREAK_MS);
+
+  // Los compañeros en juego, del motor. Los que perdieron su forma (`gone`) y
+  // los huérfanos son trámite del jugador en su ficha: la Mesa no los muestra.
+  const companions = useMemo(
+    () => companionsView(character as unknown as CharacterJson, catalog).instances.filter((c) => !c.gone),
+    [character, catalog],
+  );
+  // ponytail: la clave es opción, forma y número de aparición entre iguales
+  // (dos Cañones Arcanos). Si se va el primero de dos iguales, se anima la
+  // salida del segundo. Sale cuando el motor le dé un id a cada instancia.
+  // La clave viaja con la fila: la que sale conserva la suya.
+  const keyed = companions.map((c, i) => ({
+    c,
+    key: `${c.optionId}:${c.creatureId}:${companions.slice(0, i).filter((o) => o.optionId === c.optionId && o.creatureId === c.creatureId).length}`,
+  }));
+  // Si en la misma lectura se cortó la concentración, los que dependían de
+  // ella se rompen a la par de la línea; despedido o destruido, solo salen.
+  const comp = useListMotion(
+    keyed,
+    (k) => k.key,
+    conc.removing ? BREAK_MS : 0,
+    (k) => k.c.concentration,
+  );
   const shownConc = [...conc.gone, ...(concentrating ? [concentrating] : [])];
   const shownModes = [...modes, ...modeMotion.gone].sort((a, b) => modeOrder.indexOf(a.id) - modeOrder.indexOf(b.id));
 
@@ -317,11 +466,11 @@ export function MemberCard({
               key={c}
               className={cx(
                 'conc-line flex min-h-[34px] min-w-0 items-center gap-2.5 rounded-[var(--radius-nav)] border border-gold px-3 py-[5px] text-[13px] leading-[1.3] text-on-surface',
-                conc.gone.includes(c) && (conc.breaking ? 'breaking' : 'breaking leaving'),
+                conc.phase(c),
               )}
             >
               <Zap size={16} aria-hidden="true" className="shrink-0 text-gold" />
-              <span className="conc-text min-w-0 truncate">{t.concentrating(nameOf(spells, c) ?? c)}</span>
+              <span className="conc-text min-w-0 truncate">{t.concentrating(nameOf(catalog.spells, c) ?? c)}</span>
             </li>
           ))}
         </ul>
@@ -371,33 +520,40 @@ export function MemberCard({
         </>
       )}
 
-      {/* Los estados van en la misma tarjeta, aunque estén vacíos, para que
-          las tarjetas de una fila no cambien de alto según quién está sano. */}
-      <ul className="mt-3 flex min-h-6 flex-wrap gap-1.5" aria-label={t.conditionsHeading}>
-        {shown.map((c) => {
-          const leaving = gone.includes(c) ? ' leaving' : '';
-          if (c === 'exhaustion') {
-            const level = exhaustion || lastExhaustion;
-            return (
-              <Pill key={c} as="li" danger className={`cond-pill gap-1.5${leaving}`}>
-                {t.exhaustion(level)}
-                <span aria-hidden="true" className="inline-flex gap-0.5">
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <span key={i} className={`size-[5px] rounded-full border border-current ${i <= level ? 'bg-current' : 'opacity-55'}`} />
-                  ))}
-                </span>
-              </Pill>
-            );
-          }
-          const out = tiers.out.includes(c);
-          return (
-            <Pill key={c} as="li" danger={!tiers.minor.includes(c)} solid={out} highlighted={false} className={`cond-pill${leaving}`}>
-              {labelOf(t.conditions, c)}
-              {out && <span className="sr-only">{t.dmConditionOut}</span>}
-            </Pill>
-          );
-        })}
-      </ul>
+      {/* Solo si hay algo: la grilla de la Mesa ya no estira las tarjetas de
+          una fila al alto de la mayor, y reservar el lugar no sirve de nada. */}
+      {shown.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t.conditionsHeading}>
+          {shown.map((c) => {
+            const leaving = gone.includes(c);
+            if (c === 'exhaustion') {
+              const level = exhaustion || lastExhaustion;
+              return (
+                <Pill key={c} as="li" danger className={cx('cond-pill gap-1.5', leaving && 'leaving')}>
+                  {t.exhaustion(level)}
+                  <span aria-hidden="true" className="inline-flex gap-0.5">
+                    {[1, 2, 3, 4, 5, 6].map((i) => (
+                      <span key={i} className={`size-[5px] rounded-full border border-current ${i <= level ? 'bg-current' : 'opacity-55'}`} />
+                    ))}
+                  </span>
+                </Pill>
+              );
+            }
+            return <ConditionPill key={c} id={c} tiers={tiers} leaving={leaving} />;
+          })}
+        </ul>
+      )}
+
+      {/* Los compañeros, todos a la vista: no hay pliegue aunque sean tres. */}
+      {keyed.length + comp.gone.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-1.5 border-t border-hairline pt-3" aria-label={t.compTitle}>
+          {[...keyed, ...comp.gone]
+            .sort((a, b) => a.c.index - b.c.index)
+            .map((k) => (
+              <CompanionRow key={k.key} c={k.c} tiers={tiers} phase={comp.phase(k)} />
+            ))}
+        </ul>
+      )}
     </li>
   );
 }

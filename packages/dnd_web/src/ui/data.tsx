@@ -304,6 +304,7 @@ export function ThinBar({
   colorClassName = 'bg-gold',
   height = 5,
   temp = 0,
+  trackClassName = 'bg-hairline',
 }: {
   value: number;
   max: number;
@@ -312,6 +313,9 @@ export function ThinBar({
   colorClassName?: string;
   height?: number;
   temp?: number;
+  /** El riel: `bg-surface` sobre una placa, donde el `hairline` no se ve
+   *  (la fila de un compañero en la Mesa). */
+  trackClassName?: string;
 }) {
   const total = max + Math.max(0, temp);
   const share = (n: number) => (total <= 0 ? 0 : Math.min(1, Math.max(0, n / total)));
@@ -324,7 +328,7 @@ export function ThinBar({
       aria-valuemax={max}
       aria-valuenow={Math.max(0, Math.min(value, max))}
       aria-valuetext={valueText}
-      className="flex w-full overflow-hidden bg-hairline"
+      className={cx('flex w-full overflow-hidden', trackClassName)}
       style={{ height, borderRadius: height / 2 }}
     >
       <div className={cx('thin-bar-fill h-full', colorClassName)} style={{ width: `${ratio * 100}%`, borderRadius: height / 2 }} />

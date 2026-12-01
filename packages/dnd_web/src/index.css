@@ -1090,46 +1090,68 @@ body {
   }
 }
 /* La concentración de la Mesa (lámina «Movimiento al concentrarse y perder la
-   concentración»): entra con la opacidad, como las pills. Al romperse,
+   concentración») y sus compañeros (`.comp-row`, lámina «Movimiento al
+   invocar, herir y perder compañeros», que además entran bajando 4 px y se
+   rompen a la par de la línea): entra con la opacidad, como las pills. Al romperse,
    `.breaking` pasa el borde, el rayo y un tachado a carmesí en 180 ms y, con
    movimiento, el rayo se sacude; después `.leaving` la apaga y la sube 4 px.
    Con «reducir movimiento», la regla general deja los cambios en el acto. */
-.conc-line {
+.conc-line,
+.comp-row {
   transition:
     opacity 180ms ease-out,
     border-color 180ms ease-out,
     color 180ms ease-out;
 }
-.conc-line svg {
+.conc-line svg,
+.comp-row svg {
   transition: color 180ms ease-out;
 }
-.conc-line .conc-text {
+.conc-line .conc-text,
+.comp-row .conc-text {
   text-decoration: line-through transparent;
   transition: text-decoration-color 180ms ease-out;
 }
 @starting-style {
-  .conc-line {
+  .conc-line,
+  .comp-row {
     opacity: 0;
   }
 }
-.conc-line.breaking {
+.conc-line.breaking,
+.comp-row.breaking {
   border-color: var(--crimson);
   color: var(--on-surface-variant);
 }
-.conc-line.breaking svg {
+.conc-line.breaking svg,
+.comp-row.breaking svg {
   color: var(--crimson);
 }
-.conc-line.breaking .conc-text {
+.conc-line.breaking .conc-text,
+.comp-row.breaking .conc-text {
   text-decoration-color: var(--crimson);
 }
-.conc-line.leaving {
+.conc-line.leaving,
+.comp-row.leaving {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    :root:not([data-motion='reduce']) .comp-row {
+      translate: 0 -4px;
+    }
+  }
+  :root:not([data-motion='reduce']) .comp-row {
+    transition:
+      opacity 180ms ease-out,
+      translate 180ms ease-out,
+      border-color 180ms ease-out;
+  }
   :root:not([data-motion='reduce']) .conc-line.breaking svg {
     animation: zap-crack 280ms ease-out;
   }
-  :root:not([data-motion='reduce']) .conc-line.leaving {
+  :root:not([data-motion='reduce']) .conc-line.leaving,
+  :root:not([data-motion='reduce']) .comp-row.leaving {
     translate: 0 -4px;
     transition:
       opacity 180ms ease-out,
