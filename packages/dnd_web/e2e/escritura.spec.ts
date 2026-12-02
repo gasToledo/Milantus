@@ -72,7 +72,7 @@ test('Canalizar Divinidad aparece en De rasgos y sus opciones gastan la misma re
   await magic.locator('[data-tab="innate"]').click();
   const panel = magic.locator('[data-spell-group="innate"]');
   for (const name of ['Chispa Divina', 'Expulsar Muertos Vivientes', 'Resplandor del Alba']) {
-    await panel.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+    await panel.getByRole('button', { name: new RegExp(`^Acción ?${name}`) }).click();
     await expect(panel.getByRole('button', { name: `Usar ${name}`, exact: true })).toBeEnabled();
   }
   for (const name of ['Chispa Divina', 'Expulsar Muertos Vivientes']) {
@@ -84,7 +84,7 @@ test('Canalizar Divinidad aparece en De rasgos y sus opciones gastan la misma re
   expect((await ilse(request, id)).combat).toMatchObject({ resourceUsage: { channel_divinity: 2 } });
   await page.reload();
   await magic.locator('[data-tab="innate"]').click();
-  await panel.getByRole('button', { name: /^Chispa Divina/ }).click();
+  await panel.getByRole('button', { name: /^Acción ?Chispa Divina/ }).click();
   await expect(panel.getByRole('button', { name: 'Usar Chispa Divina', exact: true })).toBeDisabled();
   const deleted = await request.delete(`/api/characters/${id}`, { headers: { cookie: `dnd_session=${TOKEN_ESCRITURA}` } });
   expect(deleted.ok()).toBe(true);

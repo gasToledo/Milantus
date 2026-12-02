@@ -106,10 +106,10 @@ void main() {
     ));
     expect(sheet.resources.map((r) => r.key),
         containsAll(['cleric:channel_divinity', 'paladin:channel_divinity']));
-    final abilities = sheet.passives.where((p) => p.resourceKey != null);
-    expect(abilities, hasLength(3));
-    expect(abilities.map((p) => p.resourceKey),
-        everyElement('cleric:channel_divinity'));
+    Iterable<String> options(String key) =>
+        sheet.passives.where((p) => p.resourceKey == key).map((p) => p.name);
+    expect(options('cleric:channel_divinity'), hasLength(3));
+    expect(options('paladin:channel_divinity'), ['Sentidos Divinos']);
     expect(sheet.toJson()['passives'],
         contains(containsPair('resourceKey', 'cleric:channel_divinity')));
   });

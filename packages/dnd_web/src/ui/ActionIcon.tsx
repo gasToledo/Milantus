@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 
-export type ActionKind = 'action' | 'bonus' | 'reaction' | 'long';
+export type ActionKind = 'action' | 'bonus' | 'reaction' | 'long' | 'none';
 
 /* Un color por tipo, además de la forma: verde la acción, ámbar la adicional,
-   violeta la reacción, cielo lo que lleva minutos u horas. Ninguno es el
+   violeta la reacción, cielo lo que lleva minutos u horas; hueco y apagado lo
+   que no gasta acción propia. Ninguno es el
    carmesí (daño) ni el oro (números e información). La forma sigue diciendo lo
    mismo sin color. */
 const ICON: Record<ActionKind, { color: string; shape: ReactNode }> = {
@@ -23,6 +24,10 @@ const ICON: Record<ActionKind, { color: string; shape: ReactNode }> = {
     shape: (
       <path d="M4.5 2.5H11.5M4.5 13.5H11.5M5.2 2.5C5.2 6 10.8 6 10.8 8S5.2 10 5.2 13.5M10.8 2.5C10.8 6 5.2 6 5.2 8S10.8 10 10.8 13.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     ),
+  },
+  none: {
+    color: 'text-text-muted',
+    shape: <path d="M8 3L13 8L8 13L3 8Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />,
   },
 };
 

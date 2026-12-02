@@ -50,7 +50,10 @@ Las procedencias persistidas son:
   homebrew antiguo cuando corresponda.
 - Una opción mágica de una reserva compartida usa `passiveTrait.resourceId`.
   El motor entrega su `resourceKey` con la clase correspondiente y la ficha
-  la muestra también en Magia → De rasgos, gastando esa misma reserva.
+  la muestra también en Magia → De rasgos, gastando esa misma reserva. Declara
+  además `castingTimes`, en el vocabulario de los conjuros («Sin acción…» si no
+  gasta ninguna), de donde salen sus íconos. Si la opción es un estado
+  (Arma Sagrada), va solo como `activeMode`.
 - Los conjuros oficiales declaran `concentration` y `ritual` explícitamente.
   La concentración se indica con la bandera, sin repetirla en `duration`.
   `components` incluye el detalle material, su valor mínimo y el consumo

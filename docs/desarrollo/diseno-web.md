@@ -157,7 +157,7 @@ Viven en `src/index.css` como variables CSS y como utilidades de Tailwind
 | `act-action` | `#6FA85C` | 55 % + `on-surface` | Ícono de Acción (círculo) |
 | `act-bonus` | `#D9834A` | 55 % + `on-surface` | Ícono de Acción adicional (triángulo) |
 | `act-reaction` | `#A78BD6` | 55 % + `on-surface` | Ícono de Reacción (flecha que vuelve) |
-| `act-long` | `#5FA3C7` | 55 % + `on-surface` | Ícono de tiempo largo (reloj de arena) |
+| `act-long` | `#5FA3C7` | 55 % + `on-surface` | Ícono de tiempo largo (reloj de arena). «Sin acción» es un rombo hueco en `text-muted` |
 | `n-voz` | `#EFE7DA` | 55 % + `on-surface` | Nota del guion: Leer en voz alta |
 | `n-lore` | `#5FA3C7` | 55 % + `on-surface` | Nota del guion: Lore |
 | `n-secreto` | `#A78BD6` | 55 % + `on-surface` | Nota del guion: Secreto |

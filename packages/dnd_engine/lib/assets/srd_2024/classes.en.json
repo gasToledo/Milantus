@@ -721,7 +721,7 @@
     "features.14.effects.1.name": "Mystic Arcanum (level 9)"
   },
   "paladin": {
-    "_es": "c37d5384",
+    "_es": "f1263e13",
     "name": "Paladin",
     "features.0.name": "Spellcasting",
     "features.0.effects.1.name": "Celestial Spirit",
@@ -765,7 +765,9 @@
     "features.3.description": "You adopt a fighting style as a Fighting Style feat.",
     "features.4.description": "You always have Divine Smite prepared and can cast it for free once per Long Rest.",
     "features.4.effects.2.description": "You always have the Divine Smite spell prepared. In addition, you can cast it **without expending a spell slot**, and you must finish a Long Rest before you can cast it this way again; once the free use is spent, the spell remains available with normal slots. In 2024 it is a spell: after you hit with a weapon attack, you cast it as a Bonus Action to deal 2d8 Radiant damage (+1d8 per higher slot level, and +1d8 against Undead and Fiends).",
-    "features.5.description": "You channel divine power for your oath's effects.",
+    "features.5.description": "You expend a use for Divine Sense or for one of your oath's effects.",
+    "features.5.effects.1.name": "Divine Sense",
+    "features.5.effects.1.description": "As a Bonus Action, you expend one use of Channel Divinity. For 10 minutes, or until you have the Incapacitated condition, you know the location and creature type of any Celestial, Fiend, or Undead within 60 feet. Within the same radius, you also detect any place or object that has been consecrated or desecrated, as with the Hallow spell.",
     "features.5.effects.0.description": "Channel Divinity uses for your oath. You regain one use on a Short Rest and all of them on a Long Rest.",
     "features.6.description": "Your Channel Divinity uses increase to 3.",
     "features.6.effects.0.description": "Channel Divinity uses for your oath. You regain one use on a Short Rest and all of them on a Long Rest.",

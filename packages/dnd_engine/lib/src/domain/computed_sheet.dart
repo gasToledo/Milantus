@@ -29,12 +29,17 @@ class PassiveTrait {
 
   /// Reserva compartida de esta opción mágica; incluye la clase si hace falta.
   final String? resourceKey;
-  const PassiveTrait(this.name, [this.description = '', this.resourceKey]);
+
+  /// Cómo se usa (`PassiveTraitEffect.castingTimes`).
+  final List<String> castingTimes;
+  const PassiveTrait(this.name,
+      [this.description = '', this.resourceKey, this.castingTimes = const []]);
 
   Map<String, dynamic> toJson() => {
         'name': name,
         'description': description,
         if (resourceKey != null) 'resourceKey': resourceKey,
+        if (castingTimes.isNotEmpty) 'castingTimes': castingTimes,
       };
 }
 

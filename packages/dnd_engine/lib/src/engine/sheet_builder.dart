@@ -470,7 +470,8 @@ class SheetBuilder {
       case PassiveTraitEffect(
           :final name,
           :final description,
-          :final resourceId
+          :final resourceId,
+          :final castingTimes
         ):
         passives.add(PassiveTrait(
             name,
@@ -479,7 +480,8 @@ class SheetBuilder {
                 ? null
                 : sourceClassId == null
                     ? resourceId
-                    : '$sourceClassId:$resourceId'));
+                    : '$sourceClassId:$resourceId',
+            castingTimes));
       case GrantFeatEffect():
         // La dote concreta ya está resuelta en Character.featIds y sus efectos
         // se aplican por separado; este efecto solo informa al wizard.

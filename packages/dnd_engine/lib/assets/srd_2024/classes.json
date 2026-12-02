@@ -2682,12 +2682,14 @@
             "type": "passiveTrait",
             "name": "Chispa Divina",
             "resourceId": "channel_divinity",
+            "castingTimes": ["Acción"],
             "description": "Como acción de magia gastás un uso de Canalizar Divinidad y mostrás tu símbolo sagrado a otra criatura que veas a 30 pies o menos. Tirás 1d8 + tu modificador de Sabiduría: curás esos PG o causás daño necrótico o radiante (elegís), con salvación de Constitución contra tu CD de conjuros de Clérigo para recibir la mitad (redondeada hacia abajo). Los dados aumentan con el nivel de Clérigo: 2d8 al 7, 3d8 al 13 y 4d8 al 18."
           },
           {
             "type": "passiveTrait",
             "name": "Expulsar Muertos Vivientes",
             "resourceId": "channel_divinity",
+            "castingTimes": ["Acción"],
             "description": "Como acción de magia gastás un uso de Canalizar Divinidad y presentás tu símbolo sagrado. Los muertos vivientes que elijas a 30 pies o menos hacen una salvación de Sabiduría contra tu CD de conjuros de Clérigo. Si fallan, quedan asustados e incapacitados durante 1 minuto e intentan alejarse de vos. Termina antes si reciben daño, quedás incapacitado o morís."
           }
         ]
@@ -4385,7 +4387,7 @@
       {
         "level": 3,
         "name": "Canalizar Divinidad",
-        "description": "Canalizás poder divino para efectos de tu juramento.",
+        "description": "Gastás un uso para Sentidos Divinos o para un efecto de tu juramento.",
         "effects": [
           {
             "type": "resource",
@@ -4395,6 +4397,13 @@
             "recharge": "long",
             "shortRestRecovery": 1,
             "description": "Usos de Canalizar Divinidad según tu juramento. Recuperás uno tras un descanso corto y todos tras un descanso largo."
+          },
+          {
+            "type": "passiveTrait",
+            "name": "Sentidos Divinos",
+            "resourceId": "channel_divinity",
+            "castingTimes": ["Acción Adicional"],
+            "description": "Como acción adicional gastás un uso de Canalizar Divinidad. Durante 10 minutos, o hasta que quedes incapacitado, conocés la ubicación y el tipo de los celestiales, infernales y muertos vivientes a 60 pies o menos. En el mismo radio detectás los lugares y objetos consagrados o profanados, como con el conjuro Consagrar."
           }
         ]
       },
@@ -4487,6 +4496,8 @@
           {
             "type": "passiveTrait",
             "name": "Abjurar de los Enemigos",
+            "resourceId": "channel_divinity",
+            "castingTimes": ["Acción"],
             "description": "Como acción de magia gastás un uso de Canalizar Divinidad y hacés objetivo a tantas criaturas visibles a 60 pies como tu mod. de Carisma (mínimo 1). Cada una hace una salvación de Sabiduría o queda asustada 1 minuto, o hasta recibir daño. Mientras esté así, en su turno solo puede moverse, hacer una acción o una acción adicional."
           }
         ]

@@ -95,6 +95,10 @@ sealed class Effect {
           name: json['name'] as String,
           description: json['description'] as String? ?? '',
           resourceId: json['resourceId'] as String?,
+          castingTimes: [
+            for (final t in json['castingTimes'] as List? ?? const [])
+              t as String,
+          ],
         ),
       'grantFeat' => GrantFeatEffect(featId: json['featId'] as String?),
       'weaponMasterySlots' => WeaponMasterySlotsEffect(json['count'] as int),
@@ -770,14 +774,24 @@ class PassiveTraitEffect extends Effect {
 
   /// Una opción mágica de una reserva compartida, visible también en Magia.
   final String? resourceId;
+
+  /// Cómo se usa la opción, en el mismo vocabulario en español que
+  /// `Spell.castingTime`. Es una lista porque Golpe Guiado no gasta acción en
+  /// el ataque propio y gasta la reacción en el ajeno. No se deduce de la
+  /// prosa: varias no lo dicen, y en inglés cambia.
+  final List<String> castingTimes;
   const PassiveTraitEffect(
-      {required this.name, this.description = '', this.resourceId});
+      {required this.name,
+      this.description = '',
+      this.resourceId,
+      this.castingTimes = const []});
   @override
   Map<String, dynamic> toJson() => {
         'type': 'passiveTrait',
         'name': name,
         'description': description,
         if (resourceId != null) 'resourceId': resourceId,
+        if (castingTimes.isNotEmpty) 'castingTimes': castingTimes,
       };
 }
 

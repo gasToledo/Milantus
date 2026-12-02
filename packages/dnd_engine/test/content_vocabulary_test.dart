@@ -30,6 +30,30 @@ void main() {
     expect(faltan.toSet(), isEmpty);
   });
 
+  test('toda opción de una reserva dice cómo se usa, con su inglés', () {
+    final problemas = <String>[];
+    void revisar(Object? nodo) {
+      if (nodo is List) nodo.forEach(revisar);
+      if (nodo is! Map) return;
+      if (nodo['type'] == 'passiveTrait' && nodo['resourceId'] != null) {
+        final tiempos = nodo['castingTimes'] as List? ?? const [];
+        if (tiempos.isEmpty) problemas.add('${nodo['name']}: sin castingTimes');
+        for (final t in tiempos) {
+          if (vocabularyEnglish(VocabularyField.castingTime, t as String) ==
+              null) {
+            problemas.add('${nodo['name']}: $t');
+          }
+        }
+      }
+      nodo.values.forEach(revisar);
+    }
+
+    for (final c in ['classes', 'subclasses', 'feats', 'races', 'lineages']) {
+      revisar(_catalogo(c));
+    }
+    expect(problemas, isEmpty);
+  });
+
   test('los patrones con número', () {
     expect(vocabularyEnglish(VocabularyField.range, '120 pies'), '120 feet');
     expect(vocabularyEnglish(VocabularyField.range, '1 milla'), '1 mile');

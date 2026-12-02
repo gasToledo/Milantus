@@ -56,5 +56,7 @@ export function actionKindOfCastingTime(castingTime: string | undefined): Action
   if (!castingTime) return null;
   if (castingTime === 'Acción') return 'action';
   if (castingTime === 'Acción Adicional') return 'bonus';
+  // Solo las opciones de una reserva (Castigo Inspirador): ningún conjuro.
+  if (castingTime.startsWith('Sin acción')) return 'none';
   return isReactionSpell({ castingTime }) ? 'reaction' : 'long';
 }

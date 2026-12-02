@@ -261,7 +261,7 @@ export interface ComputedSheet {
   attunementSlots: number;
   attacksPerAction: number;
   attacks: Attack[];
-  passives: { name: string; description: string; resourceKey?: string }[];
+  passives: { name: string; description: string; resourceKey?: string; castingTimes?: string[] }[];
   resources: CharacterResource[];
   companions: JsonObject[];
   innateSpells: InnateSpell[];

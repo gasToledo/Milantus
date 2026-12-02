@@ -8,7 +8,7 @@ import { Eyebrow } from '../ui/data';
 import { Accordion } from '../ui/disclosure';
 import { signed } from './format';
 import { HigherLevelNote } from './HigherLevelNote';
-import { actionKindOfCastingTime } from './vocabulary';
+import { actionKindOfCastingTime, isReactionSpell } from './vocabulary';
 import { prefersReducedMotion } from '../ui/motion';
 
 /** La aptitud con que se lanza: la de la clase o la de un conjuro innato. */
@@ -39,6 +39,7 @@ export interface ResourceAbility {
   description: string;
   resourceKey: string;
   resourceName: string;
+  castingTimes?: string[];
   left: number;
   max: number;
 }
@@ -156,7 +157,9 @@ export function SpellList({
   const cantrips = resolve([...cantripIds, ...extraCantrips.map((s) => s.id)]);
   const always = alwaysAll.filter((s) => (s.level ?? 0) > 0);
   const classReactions = resolve(classReactionIds);
-  const reactionCount = innateReactions.length + classReactions.length;
+  // Como un conjuro de reacción, la opción sigue también en «De rasgos».
+  const reactionAbilities = abilities.filter((a) => a.castingTimes?.some((castingTime) => isReactionSpell({ castingTime })));
+  const reactionCount = innateReactions.length + classReactions.length + reactionAbilities.length;
   const spells = resolve([...chosen].filter((id) => !alwaysSet.has(id)));
 
   const tabs: { key: TabKey; title: string; count: string }[] = [];
@@ -302,6 +305,22 @@ export function SpellList({
       ) : null,
     };
   };
+  const abilityRow = (a: ResourceAbility, index: number) => ({
+    id: `ability-${index}-${a.name}`,
+    title: (
+      <SpellTitle spell={undefined} name={a.name} note={`${a.resourceName} · ${t.poolValue(a.left, a.max)}`} castingTimes={a.castingTimes} />
+    ),
+    content: (
+      <div data-resource-ability={a.resourceKey}>
+        <p>{a.description}</p>
+        {onUseAbility && (
+          <Button className="mt-2" tone="secondary" disabled={a.left === 0} onClick={() => onUseAbility(a.resourceKey)}>
+            {t.spendResource(a.name)}
+          </Button>
+        )}
+      </div>
+    ),
+  });
   if (tab === 'cantrips') {
     const list = <Accordion headingLevel={4} items={cantrips.map(classRow)} />;
     // Sin extras la lista habla sola; con extras hay que decir de dónde salen.
@@ -323,7 +342,7 @@ export function SpellList({
     panel = (
       <div className="flex flex-col gap-3">
         <About line={t.spellsAboutReactions} />
-        <Accordion headingLevel={4} items={[...innateReactions.map(innateRow), ...classReactions.map(classRow)]} />
+        <Accordion headingLevel={4} items={[...innateReactions.map(innateRow), ...classReactions.map(classRow), ...reactionAbilities.map(abilityRow)]} />
       </div>
     );
   } else {
@@ -334,20 +353,7 @@ export function SpellList({
           headingLevel={4}
           items={[
             ...innate.map(innateRow),
-            ...abilities.map((a, index) => ({
-              id: `ability-${index}-${a.name}`,
-              title: <SpellTitle spell={undefined} name={a.name} note={`${a.resourceName} · ${t.poolValue(a.left, a.max)}`} />,
-              content: (
-                <div data-resource-ability={a.resourceKey}>
-                  <p>{a.description}</p>
-                  {onUseAbility && (
-                    <Button className="mt-2" tone="secondary" disabled={a.left === 0} onClick={() => onUseAbility(a.resourceKey)}>
-                      {t.spendResource(a.name)}
-                    </Button>
-                  )}
-                </div>
-              ),
-            })),
+            ...abilities.map(abilityRow),
           ]}
         />
       </div>
@@ -411,7 +417,10 @@ function SpellTitle({
   note,
   hideLevel,
   bonus,
+  castingTimes = spell?.castingTime ? [spell.castingTime] : [],
 }: {
+  /** Cómo se usa, con un ícono cada uno; si falta, el del conjuro. */
+  castingTimes?: string[];
   /** Lo que se suma al daño, después de la escuela. */
   bonus?: string;
   spell: SpellJson | undefined;
@@ -433,10 +442,11 @@ function SpellTitle({
   ]
     .filter(Boolean)
     .join(' · ');
-  const kind = actionKindOfCastingTime(spell?.castingTime);
   return (
     <span className="flex items-center gap-2.5">
-      {kind && <ActionIcon kind={kind} label={vocabularyLabel('castingTime', spell!.castingTime!)} />}
+      {castingTimes.map((time) => (
+        <ActionIcon key={time} kind={actionKindOfCastingTime(time) ?? 'long'} label={vocabularyLabel('castingTime', time)} />
+      ))}
       <span className="flex min-w-0 flex-col">
         <span className="flex flex-wrap items-center gap-1.5">
           <span>{name ?? spell?.name ?? spell?.id}</span>

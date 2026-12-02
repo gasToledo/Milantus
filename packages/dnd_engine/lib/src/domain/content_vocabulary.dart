@@ -47,6 +47,12 @@ const _english = <VocabularyField, Map<String, String>>{
     'Reacción, que realizás al recibir daño de una criatura que ves':
         'Reaction, which you take in response to taking damage from a '
             'creature you can see',
+    // Opciones de una reserva (`PassiveTraitEffect.castingTimes`).
+    'Sin acción para tu ataque': 'No action for your attack',
+    'Reacción para el ataque de otra criatura':
+        "Reaction for another creature's attack",
+    'Sin acción, después de Castigo Divino': 'No action, after Divine Smite',
+    'Sin acción, al Atacar': 'No action, as part of the Attack action',
   },
   VocabularyField.duration: {
     'Instantánea': 'Instantaneous',
