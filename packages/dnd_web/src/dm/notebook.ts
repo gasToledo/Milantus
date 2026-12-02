@@ -31,6 +31,8 @@ export interface Entry {
   markdown: boolean;
   body: string;
   rounds?: number;
+  /** Una subida de nivel que guardó la ficha de antes y después. */
+  hasDetail?: boolean;
   /** La nota original, solo en las entradas `note`: editarla la reenvía entera. */
   note?: DmNote;
 }
@@ -160,6 +162,7 @@ export function buildEntries(
         markdown: false,
         // «Pícaro 3»; si la clase ya no está en el catálogo, queda el id.
         body: `${nameOf(catalog.classes, u.classId) ?? u.classId} ${u.classLevel}`,
+        hasDetail: u.hasDetail === true,
       }),
     ),
   ];

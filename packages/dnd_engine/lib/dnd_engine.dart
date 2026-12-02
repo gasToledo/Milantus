@@ -44,6 +44,7 @@ export 'src/engine/encounter_npc.dart';
 export 'src/engine/initiative.dart';
 export 'src/engine/combat_ops.dart';
 export 'src/engine/level_up.dart';
+export 'src/engine/level_up_audit.dart';
 export 'src/engine/character_creation.dart';
 export 'src/engine/sheet_actions.dart';
 export 'src/engine/character_choices.dart';

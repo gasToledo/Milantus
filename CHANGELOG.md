@@ -1844,3 +1844,23 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.13.0] - 2026-12-02
+
+### Nuevo
+
+- El aviso de subida de nivel del Registro se abre y muestra al DM los cambios:
+  el dado de golpe, la subclase, la dote o mejora, los conjuros que entraron y
+  salieron, los rasgos nuevos y los números que cambiaron en la ficha. Los
+  avisos anteriores a esta versión no lo tienen.
+- El servidor guarda con cada subida la ficha de antes y de después, sin el
+  Diario, el trasfondo, los retratos ni las monedas (`dnd_server`), y el motor
+  las compara (`dnd_engine`).
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

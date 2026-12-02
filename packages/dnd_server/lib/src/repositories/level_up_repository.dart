@@ -21,6 +21,10 @@ class LevelUpLog {
   final int classLevel;
   final DateTime at;
 
+  /// Si se guardó la ficha de antes y después: los avisos anteriores a esa
+  /// foto no la tienen.
+  final bool hasDetail;
+
   const LevelUpLog({
     required this.id,
     required this.chapterId,
@@ -30,6 +34,7 @@ class LevelUpLog {
     required this.classId,
     required this.classLevel,
     required this.at,
+    this.hasDetail = false,
   });
 
   Map<String, dynamic> toJson() => {
@@ -41,8 +46,15 @@ class LevelUpLog {
     'classId': classId,
     'classLevel': classLevel,
     'at': at.toUtc().toIso8601String(),
+    if (hasDetail) 'hasDetail': true,
   };
 }
+
+/// La ficha antes y después de una subida (`levelUpSnapshot` del motor).
+typedef LevelUpSheets = ({
+  Map<String, dynamic> before,
+  Map<String, dynamic> after,
+});
 
 /// Las subidas de nivel de los personajes vinculados a una campaña, vistas
 /// por su DM.
@@ -62,7 +74,16 @@ abstract class LevelUpRepository {
     required String classId,
     required int classLevel,
     String? milestoneId,
+    LevelUpSheets? sheets,
   });
+
+  /// Las fichas de la subida [id], o `null` si no es de esta campaña de
+  /// [dmUserId], no existe o no las guardó: los tres casos responden igual.
+  Future<LevelUpSheets?> sheetsFor(
+    String dmUserId,
+    String campaignId,
+    String id,
+  );
 
   /// De la más nueva a la más vieja. Vacío si la campaña no es de [dmUserId],
   /// sin distinguirlo de una campaña donde nadie subió de nivel.
@@ -94,14 +115,17 @@ class PostgresLevelUpRepository implements LevelUpRepository {
     required String classId,
     required int classLevel,
     String? milestoneId,
+    LevelUpSheets? sheets,
   }) async {
     await _session.execute(
       Sql.named('''
         INSERT INTO level_up_logs (dm_user_id, campaign_id, chapter_id,
                                    character_name, level, class_id,
-                                   class_level, milestone_id)
+                                   class_level, milestone_id, sheet_before,
+                                   sheet_after)
         VALUES (@dmUserId, @campaignId, @chapterId, @characterName, @level,
-                @classId, @classLevel, @milestoneId)
+                @classId, @classLevel, @milestoneId, @sheetBefore,
+                @sheetAfter)
       '''),
       parameters: {
         'dmUserId': TypedValue(Type.uuid, dmUserId),
@@ -112,7 +136,39 @@ class PostgresLevelUpRepository implements LevelUpRepository {
         'classId': TypedValue(Type.text, classId),
         'classLevel': TypedValue(Type.integer, classLevel),
         'milestoneId': TypedValue(Type.text, milestoneId),
+        'sheetBefore': TypedValue(Type.jsonb, sheets?.before),
+        'sheetAfter': TypedValue(Type.jsonb, sheets?.after),
       },
+    );
+  }
+
+  @override
+  Future<LevelUpSheets?> sheetsFor(
+    String dmUserId,
+    String campaignId,
+    String id,
+  ) async {
+    // El id es BIGINT: uno que no es número no existe, y no llega a la base.
+    final number = int.tryParse(id);
+    if (number == null) return null;
+    final result = await _session.execute(
+      Sql.named('''
+        SELECT sheet_before, sheet_after
+        FROM level_up_logs
+        WHERE dm_user_id = @dmUserId AND campaign_id = @campaignId
+          AND id = @id AND sheet_before IS NOT NULL
+      '''),
+      parameters: {
+        'dmUserId': TypedValue(Type.uuid, dmUserId),
+        'campaignId': TypedValue(Type.text, campaignId),
+        'id': TypedValue(Type.bigInteger, number),
+      },
+    );
+    if (result.isEmpty) return null;
+    final columns = result.first.toColumnMap();
+    return (
+      before: (columns['sheet_before'] as Map).cast<String, dynamic>(),
+      after: (columns['sheet_after'] as Map).cast<String, dynamic>(),
     );
   }
 
@@ -154,7 +210,8 @@ class PostgresLevelUpRepository implements LevelUpRepository {
     final result = await _session.execute(
       Sql.named('''
         SELECT id, chapter_id, milestone_id, character_name, level, class_id,
-               class_level, created_at
+               class_level, created_at,
+               sheet_before IS NOT NULL AS has_detail
         FROM level_up_logs
         WHERE dm_user_id = @dmUserId AND campaign_id = @campaignId
         ORDER BY created_at DESC, id DESC
@@ -175,6 +232,7 @@ class PostgresLevelUpRepository implements LevelUpRepository {
           classId: columns['class_id'] as String,
           classLevel: columns['class_level'] as int,
           at: columns['created_at'] as DateTime,
+          hasDetail: columns['has_detail'] == true,
         ),
     ];
   }

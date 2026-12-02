@@ -643,6 +643,21 @@ String levelUp(String characterJson, String catalogJson, String draftJson) {
   });
 }
 
+/// Qué cambió en una subida de nivel (`levelUpAudit`), a partir de las dos
+/// fichas que el servidor guardó con el aviso.
+String levelUpAuditJs(
+  String beforeJson,
+  String afterJson,
+  String catalogJson,
+) =>
+    jsonEncode(
+      levelUpAudit(
+        Character.fromJson(jsonDecode(beforeJson) as Map<String, dynamic>),
+        Character.fromJson(jsonDecode(afterJson) as Map<String, dynamic>),
+        _repoPara(catalogJson),
+      ),
+    );
+
 /// Una tirada de un dado de [sides] caras (la de PG al subir de nivel): la
 /// hace el motor, como el dado de golpe del paso 4.
 int rollDie(int sides) => Dice().rollHitDie(sides);
@@ -1831,6 +1846,7 @@ void main() {
   motor['formatCost'] = formatCostFor.toJS;
   motor['trade'] = trade.toJS;
   motor['levelUp'] = levelUp.toJS;
+  motor['levelUpAudit'] = levelUpAuditJs.toJS;
   motor['rollDie'] = rollDie.toJS;
   motor['coinParts'] = coinParts.toJS;
   motor['formatAmount'] = formatAmountFor.toJS;

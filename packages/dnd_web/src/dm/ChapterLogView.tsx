@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { EllipsisVertical, Eye, FolderInput, Lock, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { ChevronRight, EllipsisVertical, Eye, FolderInput, Lock, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import {
   queryKeys,
   useCampaignChapters,
@@ -36,6 +36,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
 import { ChapterMenu, chapterStatusLabel } from './ChapterMenu';
 import { DmHeader } from './DmHeader';
+import { LevelUpDetailDialog } from './LevelUpDetailDialog';
 import { NoteEditorDialog } from './NoteEditorDialog';
 import { useMentionReader } from './mentions/reader';
 import { buildEntries, groupByMilestone, inChapterOrder, matches, stamp, type Entry, type EntryKind, type MilestoneGroup } from './notebook';
@@ -76,6 +77,7 @@ export function ChapterLogView({ campaign, chapterId }: { campaign: DmCampaign; 
   const [editing, setEditing] = useState<DmNote | 'new' | null>(null);
   const [deleting, setDeleting] = useState<DmNote | null>(null);
   const [moving, setMoving] = useState<Entry | null>(null);
+  const [detail, setDetail] = useState<Entry | null>(null);
   const [toast, setToast] = useState<{ key: number; tone: ToastTone; message: string } | null>(null);
   const notify = (tone: ToastTone, message: string) => setToast((prev) => ({ key: (prev?.key ?? 0) + 1, tone, message }));
   // A quiénes enlaza una mención: la mesa, los PNJ y los escenarios (ver
@@ -313,6 +315,9 @@ ${shownKeys}`, { retry: true, scroll: true });
                     className={cx(
                       'card border-l-[3px] px-[18px] py-3.5',
                       ACCENT[e.kind].border,
+                      // La tarjeta entera abre los cambios: el botón del título
+                      // se estira sobre ella, y el ⋮ queda por encima.
+                      e.hasDetail && 'group/detail relative hover:border-gold hover:border-l-verdant',
                       // Sostenerla no puede seleccionar el texto ni abrir el menú
                       // del teléfono. Las clases del arrastre son las de la Mesa.
                       arrangeable && 'select-none [-webkit-touch-callout:none]',
@@ -334,7 +339,19 @@ ${shownKeys}`, { retry: true, scroll: true });
                       </span>
                       {/* `tabIndex`: el foco viene acá al guardar la nota. */}
                       <h2 tabIndex={-1} className="font-display min-w-0 flex-1 text-[17px] break-words text-on-surface outline-none">
-                        {e.title}
+                        {e.hasDetail ? (
+                          <button
+                            type="button"
+                            data-action="level-up-detail"
+                            data-reorder-grab
+                            onClick={() => setDetail(e)}
+                            className="text-left outline-none after:absolute after:inset-0 after:rounded-[var(--radius-card)] focus-visible:after:outline-2 focus-visible:after:outline-offset-1 focus-visible:after:outline-gold"
+                          >
+                            {e.title}
+                          </button>
+                        ) : (
+                          e.title
+                        )}
                       </h2>
                       {e.note && (
                         // Quién la ve: solo las notas llevan visibilidad; los
@@ -390,7 +407,7 @@ ${shownKeys}`, { retry: true, scroll: true });
                                 type="button"
                                 aria-label={e.kind === 'fight' ? t.dmFightActions : t.dmLevelUpActions}
                                 data-action="entry-actions"
-                                className="-my-2 -mr-2 inline-flex size-10 shrink-0 items-center justify-center self-center rounded-[var(--radius-nav)] text-text-muted hover:text-gold data-[state=open]:bg-gold-soft data-[state=open]:text-gold"
+                                className="relative z-1 -my-2 -mr-2 inline-flex size-10 shrink-0 items-center justify-center self-center rounded-[var(--radius-nav)] text-text-muted hover:text-gold data-[state=open]:bg-gold-soft data-[state=open]:text-gold"
                               >
                                 <EllipsisVertical size={18} aria-hidden="true" />
                               </button>
@@ -406,7 +423,15 @@ ${shownKeys}`, { retry: true, scroll: true });
                       )}
                     </div>
                     <div className="mt-1.5 text-[13.5px] leading-relaxed text-on-surface-variant">
-                      {e.markdown ? (
+                      {e.hasDetail ? (
+                        <p className="flex items-center gap-2.5">
+                          <span className="flex-1">{withMentions(e.body, mentions)}</span>
+                          <span aria-hidden="true" className="flex items-center gap-1 text-[12.5px] group-focus-within/detail:text-gold group-hover/detail:text-gold">
+                            {t.dmLevelUpSee}
+                            <ChevronRight size={15} />
+                          </span>
+                        </p>
+                      ) : e.markdown ? (
                         <MarkdownText text={e.body} mentions={mentions} />
                       ) : (
                         e.body.split('\n\n').map((p, i) => (
@@ -510,6 +535,9 @@ ${shownKeys}`, { retry: true, scroll: true });
           }}
           onClose={() => setMoving(null)}
         />
+      )}
+      {detail && (
+        <LevelUpDetailDialog campaignId={campaign.id} entry={detail} when={stamp(detail.at, Date.now(), t)} onClose={() => setDetail(null)} />
       )}
       {toast && <Toast key={toast.key} tone={toast.tone} message={toast.message} open onOpenChange={(open) => !open && setToast(null)} />}
       {panel}

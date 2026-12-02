@@ -500,6 +500,14 @@ export interface DmLevelUp {
   classId: string;
   classLevel: number;
   at: string;
+  /** Si se guardó la ficha de antes y después. Los avisos viejos no la tienen. */
+  hasDetail?: boolean;
+}
+
+/** La ficha antes y después de una subida, sin lo privado del jugador. */
+export interface DmLevelUpSheets {
+  before: CharacterJson;
+  after: CharacterJson;
 }
 
 export interface DmNotebook {
@@ -512,6 +520,13 @@ export interface DmNotebook {
  *  combates y las subidas de nivel se intercalan por capítulo. */
 export async function fetchCampaignNotebook(campaignId: string, signal: AbortSignal): Promise<DmNotebook> {
   return getJson<DmNotebook>(`/api/campaigns/${encodeURIComponent(campaignId)}/notebook`, signal);
+}
+
+export async function fetchLevelUpSheets(campaignId: string, entryId: string, signal: AbortSignal): Promise<DmLevelUpSheets> {
+  return getJson<DmLevelUpSheets>(
+    `/api/campaigns/${encodeURIComponent(campaignId)}/level-ups/${encodeURIComponent(entryId)}`,
+    signal,
+  );
 }
 
 /** Un vínculo de un hito (`ScriptLink.toJson`). `id` es el del vínculo, no el

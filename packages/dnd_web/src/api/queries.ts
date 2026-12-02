@@ -18,6 +18,7 @@ import {
   fetchCampaignEncounter,
   fetchCampaignMembers,
   fetchCampaignNotebook,
+  fetchLevelUpSheets,
   fetchChapterScript,
   fetchCampaignNpcs,
   fetchDmCampaigns,
@@ -66,6 +67,7 @@ export const queryKeys = {
   dmCampaigns: ['dm', 'campaigns'] as const,
   campaignMembers: (campaignId: string) => ['dm', 'campaigns', campaignId, 'members'] as const,
   campaignNotebook: (campaignId: string) => ['dm', 'campaigns', campaignId, 'notebook'] as const,
+  levelUpSheets: (campaignId: string, entryId: string) => ['dm', 'campaigns', campaignId, 'levelUp', entryId] as const,
   campaignChapters: (campaignId: string) => ['dm', 'campaigns', campaignId, 'chapters'] as const,
   chapterScript: (campaignId: string, chapterId: string) => ['dm', 'campaigns', campaignId, 'script', chapterId] as const,
   scripts: ['dm', 'scripts'] as const,
@@ -174,6 +176,14 @@ export const useCampaignNotebook = (campaignId: string) =>
   useQuery({
     queryKey: queryKeys.campaignNotebook(campaignId),
     queryFn: ({ signal }) => fetchCampaignNotebook(campaignId, signal),
+  });
+
+/** Las dos fichas de una subida de nivel. Son una foto: no cambian nunca. */
+export const useLevelUpSheets = (campaignId: string, entryId: string) =>
+  useQuery({
+    queryKey: queryKeys.levelUpSheets(campaignId, entryId),
+    queryFn: ({ signal }) => fetchLevelUpSheets(campaignId, entryId, signal),
+    staleTime: Infinity,
   });
 
 /** El guion de un capítulo. Con `chapterId: null` («Sin capítulo») no pide nada. */

@@ -324,6 +324,10 @@ Handler buildHandler({
         ),
       ),
     )
+    ..get(
+      '/api/campaigns/<id>/level-ups/<entryId>',
+      authenticated((request) => _getLevelUpHandler(request, levelUps)),
+    )
     ..put(
       '/api/campaigns/<id>/level-ups/<entryId>/chapter',
       authenticated(
@@ -984,6 +988,12 @@ Future<Response> _upsertCharacterHandler(
       ownerUserId: request.userId,
       characterId: id,
     );
+    // La foto va en la misma transacción que la ficha: después ya no hay de
+    // dónde sacar la de antes.
+    final sheets = (
+      before: levelUpSnapshot(previous),
+      after: levelUpSnapshot(character),
+    );
     for (final share in shares) {
       // El `dmUserId` no es de quien pide: sale de una fila de
       // `campaign_members` que la consulta de arriba ya filtró por el dueño
@@ -1013,6 +1023,7 @@ Future<Response> _upsertCharacterHandler(
           level: level,
           classId: gained.last,
           classLevel: gained.where((c) => c == gained.last).length,
+          sheets: sheets,
         );
       }
     }
@@ -1572,6 +1583,24 @@ Future<Response> _listNotebookHandler(
     'encounterLogs': [for (final l in logs) l.toJson()],
     'levelUps': [for (final u in ups) u.toJson()],
   });
+}
+
+/// La ficha antes y después de una subida del Registro. Va aparte del Cuaderno
+/// porque pesa dos fichas y se mira de a una.
+Future<Response> _getLevelUpHandler(
+  Request request,
+  LevelUpRepository levelUps,
+) async {
+  final sheets = await levelUps.sheetsFor(
+    request.userId,
+    requireSafePathSegment(request.params['id']!, label: 'id de campaña'),
+    requireSafePathSegment(
+      request.params['entryId']!,
+      label: 'id de la entrada',
+    ),
+  );
+  if (sheets == null) return _notFound('entry_not_found');
+  return _jsonOk({'before': sheets.before, 'after': sheets.after});
 }
 
 /// Una nota tiene que colgar de un capítulo **de esta campaña**. La clave

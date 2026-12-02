@@ -554,4 +554,20 @@ ALTER TABLE encounter_logs ADD COLUMN milestone_id TEXT;
 ALTER TABLE level_up_logs ADD COLUMN milestone_id TEXT;
 ''',
   ),
+  Migration(
+    id: '0018_level_up_snapshots',
+    sql: '''
+-- La ficha antes y después de la subida (`levelUpSnapshot` del motor), para que
+-- el DM pueda ver qué eligió el jugador. Se copian en el momento: la ficha
+-- viva sigue cambiando y ya no diría qué pasó en esta subida.
+--
+-- NULL en las filas anteriores: lo que se eligió entonces no quedó anotado en
+-- ningún lado, y la pantalla no las ofrece. Las dos van juntas o no van.
+-- Dos niveles ganados en un mismo guardado llevan la misma pareja.
+ALTER TABLE level_up_logs
+  ADD COLUMN sheet_before JSONB,
+  ADD COLUMN sheet_after JSONB,
+  ADD CHECK ((sheet_before IS NULL) = (sheet_after IS NULL));
+''',
+  ),
 ];

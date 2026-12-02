@@ -291,6 +291,16 @@ y el Registro la muestra como entrada de la app: solo una suelta tiene menú,
 para colgarla de un capítulo. Es un registro de lo
 que pasó: si después el nivel baja, las filas no se borran.
 
+Con cada fila va la foto de la ficha antes y después (`levelUpSnapshot` del
+motor), escrita en la misma transacción que el `PUT`: después ya no hay de dónde
+sacar la de antes. La foto no lleva Diario, trasfondo, personalidad, retratos,
+monedas, aspecto, combate ni notas de los objetos. El inventario sí va, porque un
+objeto mágico mueve los números. `GET /api/campaigns/<id>/level-ups/<entryId>`
+la devuelve solo al DM de la campaña (404 para el resto, y para un aviso sin
+foto), y el cliente la compara con `levelUpAudit`. Varios niveles en un guardado
+comparten la misma pareja. Los avisos viejos no tienen foto y no se abren
+(`hasDetail`).
+
 ## El Registro
 
 Cada capítulo tiene su página de Registro, y la página «Sin capítulo» junta los
@@ -873,6 +883,8 @@ El subgrupo `campaña vista por el jugador` agrega:
 El subgrupo `cuaderno` (con `subidas de nivel`) agrega que el Registro de una
 campaña ajena no se ve ni se toca, que una nota exige título y un capítulo
 existente, y que el combate cerrado aparece pero el descartado no deja entrada.
+Que la foto de una subida no lleve lo privado y no la lea otra cuenta también
+está ahí.
 `Conceder Inspiración Heroica` fija que el aviso le llega al dueño, que no toca
 la ficha y que un DM ajeno recibe 404.
 

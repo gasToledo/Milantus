@@ -4893,6 +4893,40 @@ void main() {
           },
         );
 
+        // La única puerta a la ficha de otra cuenta por acá es la fila que el
+        // servidor escribió: ni otro DM ni el propio jugador la leen.
+        test('el DM ve la ficha de antes y después, sin lo privado', () async {
+          final t = await linkedTable('foto');
+          await saveSheet(t.owner, ['fighter', 'fighter']);
+          final entry = (await levelUpsOf(t.dm)).single as Map;
+          expect(entry['hasDetail'], isTrue);
+          final path = '/api/campaigns/tumba/level-ups/${entry['id']}';
+
+          final res = await send('GET', path, token: t.dm);
+          expect(res['status'], 200);
+          final body = res['body'] as Map;
+          expect((body['before'] as Map)['classHistory'], ['fighter']);
+          expect((body['after'] as Map)['classHistory'], [
+            'fighter',
+            'fighter',
+          ]);
+          expect((body['after'] as Map).containsKey('diary'), isFalse);
+
+          final other = await login('nivel-foto-otro');
+          await createCampaign(other, 'tumba');
+          for (final token in [other, t.owner]) {
+            expect((await send('GET', path, token: token))['status'], 404);
+          }
+          expect(
+            (await send(
+              'GET',
+              '/api/campaigns/tumba/level-ups/no-existe',
+              token: t.dm,
+            ))['status'],
+            404,
+          );
+        });
+
         test('guardar sin subir de nivel no anota nada', () async {
           final t = await linkedTable('igual', chapterState: 'active');
 

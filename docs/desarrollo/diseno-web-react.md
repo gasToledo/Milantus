@@ -449,7 +449,9 @@ inexistente son la misma pantalla). Desde 6b escribe campañas y la Mesa y desde
   capítulo y sin búsqueda, las entradas se mueven tomándolas enteras
   (`useHoldDrag` con `scroller`, clases de la Mesa), solo dentro de su grupo. La
   página no scrollea: solo la lista de entradas, con el alto
-  medido desde donde empieza (como el Códice);
+  medido desde donde empieza (como el Códice). Una subida de nivel con foto
+  (`hasDetail`) abre `LevelUpDetailDialog`: el botón del título se estira sobre
+  la tarjeta y lleva `data-reorder-grab` para poder arrastrarla;
   `inChapterOrder` aplica `entryOrder` y deja lo no ordenado al final, por
   fecha. En «Sin capítulo», combates y subidas suman el ⋮ con «Mover a
   capítulo…» (`MoveToChapterDialog`: abre sin nada elegido).

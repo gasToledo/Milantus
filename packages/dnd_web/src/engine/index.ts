@@ -25,6 +25,7 @@ interface DartEngine {
   formatCost(cp: number, labelsJson: string): string;
   trade(requestJson: string, labelsJson: string): string;
   levelUp(characterJson: string, catalogJson: string, draftJson: string): string;
+  levelUpAudit(beforeJson: string, afterJson: string, catalogJson: string): string;
   creation(catalogJson: string, draftJson: string, actionJson: string, seed?: number): string;
   creationConfirm(catalogJson: string, draftJson: string, unnamed: string, replacingJson?: string): string;
   demoCharacter(): string;
@@ -509,6 +510,64 @@ export function levelUpView(character: CharacterJson, catalog: Catalog, draft: L
   return JSON.parse(
     engine().levelUp(JSON.stringify(character), catalogJson(catalog), JSON.stringify(draft)),
   ) as LevelUpView;
+}
+
+/** Una línea de una elección de la subida. `level` es el nivel en que pasó, y
+ *  solo viene si la subida junta varios. */
+export interface LevelUpAuditLine {
+  kind: 'roll' | 'value' | 'increase' | 'add' | 'remove';
+  text?: string;
+  roll?: number;
+  die?: number;
+  average?: number;
+  amount?: number;
+  spellLevel?: number;
+  level?: number;
+}
+
+/** `name` es el del cupo, o el de la clase si el personaje tiene varias. */
+export interface LevelUpAuditRow {
+  key: 'hp' | 'subclass' | 'feat' | 'asi' | 'choice' | 'cantrips' | 'prepared' | 'known' | 'mastery' | 'forms' | 'plans';
+  name?: string;
+  lines: LevelUpAuditLine[];
+}
+
+export interface LevelUpAuditNumber {
+  key:
+    | 'maxHp'
+    | 'hitDice'
+    | 'ability'
+    | 'proficiency'
+    | 'spellDc'
+    | 'spellAttack'
+    | 'slots'
+    | 'pactSlots'
+    | 'preparedCount'
+    | 'armorClass'
+    | 'speed'
+    | 'attacks'
+    | 'masterySlots'
+    | 'formCount'
+    | 'resource';
+  name?: string;
+  /** El nivel de los espacios de conjuro. */
+  level?: number;
+  from: string;
+  to: string;
+}
+
+/** Qué cambió en una subida de nivel (`levelUpAudit` del motor). */
+export interface LevelUpAudit {
+  fromLevel: number;
+  toLevel: number;
+  chosen: LevelUpAuditRow[];
+  features: string[];
+  numbers: LevelUpAuditNumber[];
+}
+
+/** Compara las dos fichas que el servidor guardó con el aviso de subida. */
+export function levelUpAudit(before: CharacterJson, after: CharacterJson, catalog: Catalog): LevelUpAudit {
+  return JSON.parse(engine().levelUpAudit(JSON.stringify(before), JSON.stringify(after), catalogJson(catalog))) as LevelUpAudit;
 }
 
 /** Lo que el editor de conjuros de la ficha lee del motor (`spellEdit`): la

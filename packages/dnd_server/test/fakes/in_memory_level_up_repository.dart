@@ -16,6 +16,10 @@ class InMemoryLevelUpRepository implements LevelUpRepository {
 
   final List<({String dmUserId, String campaignId, LevelUpLog log})> _rows = [];
 
+  /// Las fichas por id de fila: en la base son columnas de la misma fila, y acá
+  /// van aparte para que mover una entrada de capítulo no tenga que copiarlas.
+  final Map<String, LevelUpSheets> _sheets = {};
+
   /// Como la secuencia real: un rollback no devuelve los ids que gastó.
   int _nextId = 0;
 
@@ -37,12 +41,15 @@ class InMemoryLevelUpRepository implements LevelUpRepository {
     required String classId,
     required int classLevel,
     String? milestoneId,
+    LevelUpSheets? sheets,
   }) async {
+    final id = '${++_nextId}';
+    if (sheets != null) _sheets[id] = sheets;
     _rows.add((
       dmUserId: dmUserId,
       campaignId: campaignId,
       log: LevelUpLog(
-        id: '${++_nextId}',
+        id: id,
         chapterId: chapterId,
         milestoneId: milestoneId,
         characterName: characterName,
@@ -50,6 +57,7 @@ class InMemoryLevelUpRepository implements LevelUpRepository {
         classId: classId,
         classLevel: classLevel,
         at: DateTime.now().toUtc(),
+        hasDetail: sheets != null,
       ),
     ));
   }
@@ -84,10 +92,27 @@ class InMemoryLevelUpRepository implements LevelUpRepository {
         classId: r.log.classId,
         classLevel: r.log.classLevel,
         at: r.log.at,
+        hasDetail: r.log.hasDetail,
       ),
     );
     return true;
   }
+
+  /// Reproduce el `WHERE` real: el dueño, la campaña y que tenga la foto.
+  @override
+  Future<LevelUpSheets?> sheetsFor(
+    String dmUserId,
+    String campaignId,
+    String id,
+  ) async =>
+      _rows.any(
+        (r) =>
+            r.dmUserId == dmUserId &&
+            r.campaignId == campaignId &&
+            r.log.id == id,
+      )
+      ? _sheets[id]
+      : null;
 
   /// Del más nuevo al más viejo: el orden de alta invertido reproduce el
   /// `ORDER BY created_at DESC, id DESC` real sin depender del reloj.
