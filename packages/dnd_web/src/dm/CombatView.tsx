@@ -330,7 +330,7 @@ export function CombatView({ campaign, onMusicOffer }: { campaign: DmCampaign; o
           {past.length === 0 ? (
             <p className="text-[14px] text-text-muted">{t.encNoPast}</p>
           ) : (
-            <ul className="flex max-w-[900px] flex-col gap-2.5">
+            <ul className="flex flex-col gap-2.5">
               {past.map((e) => (
                 <li key={e.key} className="card px-4 py-3" data-log={e.key}>
                   <p className="font-display text-[16px] text-on-surface">{e.title}</p>
