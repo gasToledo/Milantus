@@ -12,7 +12,7 @@ import { stamp } from '../dm/notebook';
 import { MarkdownText } from '../ui/MarkdownText';
 // El jugador no abre fichas del DM: las menciones se leen como nombres.
 import { withoutMentionMarks } from '../ui/mentions';
-import { Eyebrow, Pill, READ_PROSE, SectionHeading } from '../ui/data';
+import { Eyebrow, Pill, SectionHeading } from '../ui/data';
 import { cx } from '../ui/cx';
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
 import type { SheetModel } from './model';
@@ -113,7 +113,7 @@ export function CampaignBlock({ pc, catalog, me }: { pc: PlayerCampaign; catalog
           <Pill highlighted={state === 'active'}>{t.campaignStates[state]}</Pill>
         </div>
         {campaign.premise && (
-          <p className={cx('mt-2.5 leading-[1.55] whitespace-pre-line text-on-surface-variant', READ_PROSE)}>
+          <p className="mt-2.5 leading-[1.55] whitespace-pre-line text-on-surface-variant text-pretty">
             {campaign.premise}
           </p>
         )}
@@ -139,7 +139,7 @@ export function CampaignBlock({ pc, catalog, me }: { pc: PlayerCampaign; catalog
               {current.name}
             </h2>
             {current.summary?.trim() && (
-              <p className={cx('mt-1.5 text-[14px] leading-[1.55] whitespace-pre-line text-on-surface-variant', READ_PROSE)}>
+              <p className="mt-1.5 text-[14px] leading-[1.55] whitespace-pre-line text-on-surface-variant text-pretty">
                 {withoutMentionMarks(current.summary)}
               </p>
             )}

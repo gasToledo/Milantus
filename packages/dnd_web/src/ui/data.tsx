@@ -197,7 +197,8 @@ export function SectionHeading({ children }: { children: ReactNode }) {
 /** El ancho de cada bloque de una ficha de lectura (Códice, perfil de
  *  criatura): uno solo, para que filetes y placas terminen en el mismo borde. */
 export const READ_BLOCK = 'max-w-[760px]';
-/** El largo de línea de la prosa de lectura, sin palabras sueltas al final. */
+/** El largo de línea de la prosa de lectura, sin palabras sueltas al final.
+ *  Nunca dentro de una tarjeta: ahí el texto va a todo el ancho (lo cuida el lint). */
 export const READ_PROSE = 'max-w-[68ch] text-pretty';
 
 /** Regla ornamental: filete con un rombo dorado de 7 px al centro. Decorativa:

@@ -40,4 +40,25 @@ export default tseslint.config(
       'react-hooks/gating': 'off',
     },
   },
+  {
+    // El texto de una tarjeta va a todo su ancho: con la medida de lectura se
+    // corta a la mitad y parece que falta algo. Volvió tres veces, por eso la
+    // cuida el lint y no la memoria de quien revisa.
+    files: ['src/**'],
+    ignores: ['src/codex/CodexPage.tsx', 'src/bestiary/CreatureProfile.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/ui/data'],
+              importNames: ['READ_PROSE', 'READ_BLOCK'],
+              message: 'La medida de lectura es solo del Códice y del perfil de criatura: en una tarjeta el texto va a todo el ancho.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

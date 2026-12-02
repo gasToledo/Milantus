@@ -118,7 +118,7 @@ export function BackgroundCard({ model }: { model: SheetModel }) {
       {background ? (
         <BackgroundText text={background} label={t.diaryBackground} />
       ) : (
-        <div className="max-w-[620px]">
+        <div>
           <p className="font-display text-[16px] text-on-surface">{t.diaryUnknownOrigin}</p>
           <p className="mt-1 text-on-surface-variant">{t.diaryUnknownOriginBody(character.name)}</p>
         </div>
@@ -302,7 +302,7 @@ export function BackgroundEditor({
       ) : saved.trim() ? (
         <BackgroundText text={saved.trim()} label={t.diaryBackground} />
       ) : (
-        <div className="max-w-[620px]">
+        <div>
           <p className="font-display text-[16px] text-on-surface-variant italic">{t.diaryUnknownOrigin}</p>
           <p className="mt-1 text-on-surface-variant">{t.diaryUnknownOriginBody(ownerName)}</p>
           <div className="mt-4 flex flex-wrap gap-2.5">
