@@ -257,12 +257,12 @@ export function NpcDetailView({ npcId }: { npcId: string }) {
           </ul>
           {/* La voz va bajo el nombre y no en una tarjeta: es lo primero que el
               DM necesita para interpretarlo, y como cita no pide rótulo. */}
-          <div className="mt-1 flex max-w-[620px] items-start gap-1">
-            <blockquote className="flex min-w-0 flex-1 gap-2" aria-label={t.npcSpeech} data-field="speech">
+          <div className="mt-1 flex items-start gap-1">
+            <blockquote className="flex min-w-0 gap-2" aria-label={t.npcSpeech} data-field="speech">
               <span aria-hidden="true" className="font-display text-[34px] leading-[0.9] text-gold">
                 “
               </span>
-              <span className={cx('pt-1.5 text-[16px] leading-normal italic', speech ? 'text-on-surface' : 'text-text-muted')}>
+              <span className={cx('min-w-0 pt-1.5 text-[16px] leading-normal break-words text-pretty italic', speech ? 'text-on-surface' : 'text-text-muted')}>
                 {speech || t.npcSpeechEmpty}
               </span>
             </blockquote>
