@@ -427,6 +427,15 @@ inexistente son la misma pantalla). Desde 6b escribe campañas y la Mesa y desde
   la lista, la tarjeta «Sin capítulo» (`data-field="loose-entries"`) aparece solo
   con entradas sueltas. La página del capítulo tiene las pestañas Guion y
   Registro (`ChapterTabs`) y el mismo ⋮ en las dos (`ChapterMenu`).
+- Inventario tiene dos vistas, elegidas con `SlidingPick` (`InventoryTab.tsx`,
+  el selector deslizante que también es «Todos / Mágicos») y recordadas en
+  `localStorage` (`milantus.v2.inventoryView`; por defecto, la lista).
+  `EquipmentView` (`sheet/EquipmentView.tsx`) dibuja «Equipo»: las casillas
+  (`.pick` con `aria-pressed`, `data-entry`), el retrato con la CA, la mochila
+  en grilla y el detalle, panel fijo desde 900 px y hoja inferior debajo. La
+  bolsa, los filtros, las acciones y los diálogos son los de `InventoryTab`: no
+  se duplican. `.gold-ink` (`index.css`) es la cifra chica en oro sobre placa,
+  oscurecida en el tema claro.
 - **Escritura de 6c**: `ChapterEditorDialog` (solo nombre y objetivo; el estado no se edita: guarda
   `{ ...capítulo, cambios }`, conserva el botín que traía y nunca manda `completed`),
   `NoteEditorDialog` (`Select` de capítulo con el rótulo adentro), `ItemPicker`

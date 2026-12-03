@@ -297,6 +297,15 @@ body {
   background-color: var(--gold-soft);
 }
 
+/* La cifra chica en oro sobre placa no llega al contraste en el tema claro
+   (`diseno-web.md` §11.3): ahí se oscurece hacia el texto. */
+:root[data-theme='light'] .gold-ink {
+  color: color-mix(in oklab, var(--gold) 60%, var(--on-surface));
+}
+.gold-ink {
+  color: var(--gold);
+}
+
 /* El foco siempre se ve: el oro de la marca sobre cualquier fondo del tema. */
 :focus-visible {
   outline: 2px solid var(--gold);

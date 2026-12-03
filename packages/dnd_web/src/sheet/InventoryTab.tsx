@@ -14,6 +14,7 @@ import { ItemGrants } from './ItemGrants';
 import { InfoName } from './InfoName';
 import { signed } from './format';
 import { EffectTargetDialog } from './EffectTargetDialog';
+import { EquipmentView } from './EquipmentView';
 import { BaseDialog } from './MagicItemPlans';
 import { coinLabels, ItemCatalogDialog, TradeDialog, type CatalogRow, type Trade } from './ItemCatalog';
 import type { SheetModel } from './model';
@@ -35,11 +36,11 @@ const GROUP_ORDER = [
   'gear',
   'missing',
 ] as const;
-type Group = (typeof GROUP_ORDER)[number];
+export type Group = (typeof GROUP_ORDER)[number];
 
 /** La familia de una línea. Es agrupación y
  *  no regla: qué es arma, armadura o mágico ya lo resolvió el motor. */
-function groupOf(line: InventoryLine): Group {
+export function groupOf(line: InventoryLine): Group {
   if (line.kind === null) return 'missing';
   if (line.kind === 'weapon' || line.kind === 'armor') return line.kind;
   const family = line.family;
@@ -52,7 +53,20 @@ const COINS = ['pp', 'gp', 'ep', 'sp', 'cp'] as const;
 type Filter = 'all' | 'magic';
 
 /** El diálogo de una línea que está abierto: cantidad exacta o nota. */
-type Ask = { kind: 'quantity' | 'note' | 'sell' | 'base'; line: InventoryLine };
+export type Ask = { kind: 'quantity' | 'note' | 'sell' | 'base'; line: InventoryLine };
+
+type View = 'list' | 'gear';
+
+/** La vista elegida es de este dispositivo. Sin `localStorage`, o con un valor
+ *  que no es, la lista. */
+const VIEW_KEY = 'milantus.v2.inventoryView';
+function storedView(): View {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === 'gear' ? 'gear' : 'list';
+  } catch {
+    return 'list';
+  }
+}
 
 /** La fecha del asiento en «Cuentas», local y no UTC: a la noche, UTC ya es
  *  mañana. */
@@ -131,6 +145,15 @@ export function InventoryTab({ model }: { model: SheetModel }) {
   const plans = useMemo(() => magicPlansView(character as unknown as CharacterJson, catalog), [character, catalog]);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [view, setView] = useState<View>(storedView);
+  const chooseView = (v: View) => {
+    setView(v);
+    try {
+      window.localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      // Bloqueado: la elección dura lo que la pantalla.
+    }
+  };
 
   const number = useMemo(() => new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }), [lang]);
   const attuned = lines.filter((l) => l.attuned).length;
@@ -148,248 +171,311 @@ export function InventoryTab({ model }: { model: SheetModel }) {
     (g) => g.lines.length > 0,
   );
 
+  const bag = (
+    <Card id="bag" title={t.bagHeading} icon={Backpack}>
+      <div className="flex flex-wrap gap-x-7 gap-y-5">
+        <div className="min-w-0 flex-[2_1_320px]">
+          <Eyebrow className="mb-2">{t.coinsHeading}</Eyebrow>
+          <dl className="grid grid-cols-5 gap-2">
+            {COINS.map((c) => {
+              const n = character.coins?.[c] ?? 0;
+              return (
+                // Escribibles, avisan como lo que se toca: el borde se dora al
+                // pasar y mientras se escribe.
+                <div
+                  key={c}
+                  className={cx('plaque px-1.5 pt-3 pb-2.5 text-center', write && 'transition-colors duration-[120ms] ease-out focus-within:border-gold hover:border-gold')}
+                  data-coin={c}
+                >
+                  <dt className="text-[10px] tracking-[1.2px] text-text-muted uppercase">
+                    <span aria-hidden="true">{t.coins[c].abbr}</span>
+                    <span className="sr-only">{t.coins[c].name}</span>
+                  </dt>
+                  {/* Las que están en cero se atenúan: lo que hay se ve primero. */}
+                  {/* `key`: un valor nuevo entra con su fundido. */}
+                  <dd key={n} className={cx('font-display step-in mt-[7px] text-[22px] leading-none tabular-nums', n > 0 ? 'text-gold' : 'text-text-muted')}>
+                    {write ? (
+                      <CoinInput
+                        // La clave reinicia el campo cuando el motor guarda
+                        // otra cantidad (un descanso, otra pestaña).
+                        key={n}
+                        value={n}
+                        label={t.invCoinField(t.coins[c].name)}
+                        onCommit={(v) => write.act({ type: 'setCoins', coins: { ...character.coins, [c]: v } })}
+                      />
+                    ) : (
+                      n
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+
+        <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-3.5">
+          <div data-stat="load">
+            <div className="flex items-baseline justify-between gap-2.5">
+              <Eyebrow>{t.loadHeading}</Eyebrow>
+              <span className="num text-[14px]" data-field="value">
+                {number.format(sheet.carriedWeight)}
+                <span className="font-normal text-text-muted">
+                  {' / '}
+                  {number.format(sheet.carryingCapacity)} {t.pounds}
+                </span>
+              </span>
+            </div>
+            <div className="mt-2">
+              <ThinBar
+                value={sheet.carriedWeight}
+                max={sheet.carryingCapacity}
+                label={t.loadHeading}
+                valueText={t.loadLabel(number.format(sheet.carriedWeight), number.format(sheet.carryingCapacity))}
+                colorClassName={sheet.isEncumbered ? 'bg-crimson' : 'bg-gold'}
+                height={6}
+              />
+            </div>
+          </div>
+          {sheet.attunementSlots > 0 && (
+            <div className="flex items-center justify-between gap-2.5">
+              <Eyebrow>{t.attunementHeading}</Eyebrow>
+              <Pips
+                max={sheet.attunementSlots}
+                left={Math.min(attuned, sheet.attunementSlots)}
+                label={t.attunementLabel(attuned, sheet.attunementSlots)}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+  const actions = (
+    <>
+      {write && (
+        <Button
+          tone="soft"
+          icon={Plus}
+          onClick={() => {
+            setAdded(0);
+            setCatalogOpen(true);
+          }}
+        >
+          {t.catalogAddTitle}
+        </Button>
+      )}
+      {write && plans && (
+        <ButtonLink tone="soft" internal href={write.routes.plans()} data-action="magic-plans">
+          {t.invPlansButton(plans.chosen.length, plans.count)}
+        </ButtonLink>
+      )}
+      {write &&
+        sheet.targetChoiceSlots.map((slot) => (
+          <Button key={slot.groupId} tone="soft" data-action={`target-${slot.groupId}`} onClick={() => setTargetGroup(slot.groupId)}>
+            {t.invTargetButton(slot.name, slot.chosenEntryIds.length, slot.count)}
+          </Button>
+        ))}
+    </>
+  );
+  const search = (
+    <div role="search" className="relative min-w-[min(180px,100%)] flex-[0_1_240px]">
+      <label htmlFor="pack-search" className="sr-only">
+        {t.packSearchLabel}
+      </label>
+      <input
+        id="pack-search"
+        type="search"
+        autoComplete="off"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t.packSearchHint}
+        className="h-9 w-full rounded-[var(--radius-pill)] border border-hairline bg-plaque px-4 pr-9 text-[13px] text-on-surface placeholder:text-text-muted"
+      />
+      {query !== '' && (
+        <Tooltip content={t.rosterClearSearch}>
+          <button
+            type="button"
+            aria-label={t.rosterClearSearch}
+            onClick={() => setQuery('')}
+            className="absolute inset-y-0 right-1 flex w-8 items-center justify-center text-text-muted transition-colors duration-[120ms] ease-out hover:text-on-surface"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </Tooltip>
+      )}
+    </div>
+  );
+  const noMatch = (
+    <div className="pb-2.5">
+      <AppEmptyState
+        kind="no-match"
+        message={needle ? t.packNoMatch(query.trim()) : t.packNoMatchHint}
+        hint={needle ? t.packNoMatchHint : undefined}
+        actions={
+          <Button
+            tone="secondary"
+            onClick={() => {
+              setQuery('');
+              setFilter('all');
+            }}
+          >
+            {t.packShowAll}
+          </Button>
+        }
+      />
+    </div>
+  );
+  const canTransmute = (line: InventoryLine) => plans !== null && line.replica && plans.chosen.some((c) => c.id !== line.itemId);
+
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex justify-end">
+        <SlidingPick
+          value={view}
+          onChange={chooseView}
+          label={t.invViewLabel}
+          options={[
+            ['list', t.invViewList],
+            ['gear', t.invViewGear],
+          ]}
+          className="max-sm:flex-1"
+          buttonClassName="px-3.5 py-[7px] max-sm:min-h-[38px] max-sm:flex-1"
+        />
+      </div>
       <ItemGrants model={model} />
-      <Card id="bag" title={t.bagHeading} icon={Backpack}>
-        <div className="flex flex-wrap gap-x-7 gap-y-5">
-          <div className="min-w-0 flex-[2_1_320px]">
-            <Eyebrow className="mb-2">{t.coinsHeading}</Eyebrow>
-            <dl className="grid grid-cols-5 gap-2">
-              {COINS.map((c) => {
-                const n = character.coins?.[c] ?? 0;
-                return (
-                  // Escribibles, avisan como lo que se toca: el borde se dora al
-                  // pasar y mientras se escribe.
-                  <div
-                    key={c}
-                    className={cx('plaque px-1.5 pt-3 pb-2.5 text-center', write && 'transition-colors duration-[120ms] ease-out focus-within:border-gold hover:border-gold')}
-                    data-coin={c}
-                  >
-                    <dt className="text-[10px] tracking-[1.2px] text-text-muted uppercase">
-                      <span aria-hidden="true">{t.coins[c].abbr}</span>
-                      <span className="sr-only">{t.coins[c].name}</span>
-                    </dt>
-                    {/* Las que están en cero se atenúan: lo que hay se ve primero. */}
-                    {/* `key`: un valor nuevo entra con su fundido. */}
-                    <dd key={n} className={cx('font-display step-in mt-[7px] text-[22px] leading-none tabular-nums', n > 0 ? 'text-gold' : 'text-text-muted')}>
-                      {write ? (
-                        <CoinInput
-                          // La clave reinicia el campo cuando el motor guarda
-                          // otra cantidad (un descanso, otra pestaña).
-                          key={n}
-                          value={n}
-                          label={t.invCoinField(t.coins[c].name)}
-                          onCommit={(v) => write.act({ type: 'setCoins', coins: { ...character.coins, [c]: v } })}
-                        />
-                      ) : (
-                        n
-                      )}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
-
-          <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-3.5">
-            <div data-stat="load">
-              <div className="flex items-baseline justify-between gap-2.5">
-                <Eyebrow>{t.loadHeading}</Eyebrow>
-                <span className="num text-[14px]" data-field="value">
-                  {number.format(sheet.carriedWeight)}
-                  <span className="font-normal text-text-muted">
-                    {' / '}
-                    {number.format(sheet.carryingCapacity)} {t.pounds}
-                  </span>
-                </span>
+      {view === 'gear' ? (
+        <EquipmentView
+          model={model}
+          lines={lines}
+          // En el orden en que se ve la grilla: de ahí sale lo elegido al abrir.
+          rest={GROUP_ORDER.flatMap((g) => rest.filter((l) => groupOf(l) === g))}
+          pack={GROUP_ORDER.flatMap((g) => visible.filter((l) => groupOf(l) === g))}
+          bag={bag}
+          actions={actions}
+          controls={
+            rest.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 [&>[role=search]]:flex-[1_1_160px]">
+                {search}
+                <PackFilter filter={filter} onChange={setFilter} buttonClassName="px-3.5 py-[7px]" />
               </div>
-              <div className="mt-2">
-                <ThinBar
-                  value={sheet.carriedWeight}
-                  max={sheet.carryingCapacity}
-                  label={t.loadHeading}
-                  valueText={t.loadLabel(number.format(sheet.carriedWeight), number.format(sheet.carryingCapacity))}
-                  colorClassName={sheet.isEncumbered ? 'bg-crimson' : 'bg-gold'}
-                  height={6}
-                />
+            )
+          }
+          emptyPack={
+            lines.length === 0 ? (
+              <AppEmptyState kind="empty" message={t.packEmpty} />
+            ) : rest.length === 0 ? (
+              <p className="text-[13px] text-text-muted">{t.packAllInUse}</p>
+            ) : visible.length === 0 ? (
+              noMatch
+            ) : null
+          }
+          format={number.format}
+          canTransmute={canTransmute}
+          onTransmute={setTransmuting}
+          onAsk={(kind, line) => setAsk({ kind, line })}
+        />
+      ) : (
+        <>
+          {bag}
+          <section aria-labelledby="h-pack" className="card @container min-w-0 px-5 pt-[18px] pb-2.5" data-card="pack">
+            <div className="mb-4 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <h2 id="h-pack" className="flex min-w-0 flex-[1_1_140px] items-center gap-2">
+                  <Backpack size={18} aria-hidden="true" className="shrink-0 text-gold" />
+                  <span className="font-display text-[16px] text-on-surface">{t.packHeading}</span>
+                  <span className="text-[12px] text-text-muted tabular-nums">{t.itemsCount(lines.length)}</span>
+                </h2>
+                {actions}
               </div>
             </div>
-            {sheet.attunementSlots > 0 && (
-              <div className="flex items-center justify-between gap-2.5">
-                <Eyebrow>{t.attunementHeading}</Eyebrow>
-                <Pips
-                  max={sheet.attunementSlots}
-                  left={Math.min(attuned, sheet.attunementSlots)}
-                  label={t.attunementLabel(attuned, sheet.attunementSlots)}
-                />
+
+            {lines.length === 0 ? (
+              <div className="pb-2.5">
+                <AppEmptyState kind="empty" message={t.packEmpty} />
               </div>
-            )}
-          </div>
-        </div>
-      </Card>
-
-      <section aria-labelledby="h-pack" className="card @container min-w-0 px-5 pt-[18px] pb-2.5" data-card="pack">
-        <div className="mb-4 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <h2 id="h-pack" className="flex min-w-0 flex-[1_1_140px] items-center gap-2">
-              <Backpack size={18} aria-hidden="true" className="shrink-0 text-gold" />
-              <span className="font-display text-[16px] text-on-surface">{t.packHeading}</span>
-              <span className="text-[12px] text-text-muted tabular-nums">{t.itemsCount(lines.length)}</span>
-            </h2>
-            {write && (
-              <Button
-                tone="soft"
-                icon={Plus}
-                onClick={() => {
-                  setAdded(0);
-                  setCatalogOpen(true);
-                }}
-              >
-                {t.catalogAddTitle}
-              </Button>
-            )}
-            {write && plans && (
-              <ButtonLink tone="soft" internal href={write.routes.plans()} data-action="magic-plans">
-                {t.invPlansButton(plans.chosen.length, plans.count)}
-              </ButtonLink>
-            )}
-            {write &&
-              sheet.targetChoiceSlots.map((slot) => (
-                <Button key={slot.groupId} tone="soft" data-action={`target-${slot.groupId}`} onClick={() => setTargetGroup(slot.groupId)}>
-                  {t.invTargetButton(slot.name, slot.chosenEntryIds.length, slot.count)}
-                </Button>
-              ))}
-          </div>
-        </div>
-
-        {lines.length === 0 ? (
-          <div className="pb-2.5">
-            <AppEmptyState kind="empty" message={t.packEmpty} />
-          </div>
-        ) : (
-          <>
-            {/* Lo que el personaje lleva puesto o sintonizado, aparte y arriba:
-                es lo que se mira en el turno (con qué pega, cuánta CA). Los
-                números son del motor (`sheet.attacks`, `sheet.armorClass`). */}
-            {inUse.length > 0 && (
-              <section aria-labelledby="h-in-use" className="pb-2">
-                <h3 id="h-in-use" className="mb-2.5 flex items-center gap-3">
-                  <span className="eyebrow shrink-0">{t.invInUse}</span>
-                  <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
-                </h3>
-                <ul className="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))]">
-                  {inUse.map((line) => (
-                    <InUseCard
-                      key={line.entryId}
-                      line={line}
-                      model={model}
-                      write={write}
-                      canTransmute={plans !== null && plans.chosen.some((c) => c.id !== line.itemId)}
-                      onTransmute={() => setTransmuting(line)}
-                      onAsk={(kind) => setAsk({ kind, line })}
-                    />
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            <section aria-labelledby="h-in-pack" className="pt-3">
-              {/* Buscar y filtrar miran solo la mochila: lo que está en uso
-                  siempre está a la vista. */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                <h3 id="h-in-pack" className="flex min-w-[160px] flex-[1_1_160px] items-center gap-3">
-                  <span className="eyebrow shrink-0">{t.invInPack}</span>
-                  <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
-                </h3>
-                {rest.length > 0 && (
-                  <>
-                    <div role="search" className="relative min-w-[min(180px,100%)] flex-[0_1_240px]">
-                      <label htmlFor="pack-search" className="sr-only">
-                        {t.packSearchLabel}
-                      </label>
-                      <input
-                        id="pack-search"
-                        type="search"
-                        autoComplete="off"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder={t.packSearchHint}
-                        className="h-9 w-full rounded-[var(--radius-pill)] border border-hairline bg-plaque px-4 pr-9 text-[13px] text-on-surface placeholder:text-text-muted"
-                      />
-                      {query !== '' && (
-                        <Tooltip content={t.rosterClearSearch}>
-                          <button
-                            type="button"
-                            aria-label={t.rosterClearSearch}
-                            onClick={() => setQuery('')}
-                            className="absolute inset-y-0 right-1 flex w-8 items-center justify-center text-text-muted transition-colors duration-[120ms] ease-out hover:text-on-surface"
-                          >
-                            <X size={16} aria-hidden="true" />
-                          </button>
-                        </Tooltip>
-                      )}
-                    </div>
-                    <PackFilter filter={filter} onChange={setFilter} />
-                  </>
+            ) : (
+              <>
+                {/* Lo que el personaje lleva puesto o sintonizado, aparte y arriba:
+                    es lo que se mira en el turno (con qué pega, cuánta CA). Los
+                    números son del motor (`sheet.attacks`, `sheet.armorClass`). */}
+                {inUse.length > 0 && (
+                  <section aria-labelledby="h-in-use" className="pb-2">
+                    <h3 id="h-in-use" className="mb-2.5 flex items-center gap-3">
+                      <span className="eyebrow shrink-0">{t.invInUse}</span>
+                      <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
+                    </h3>
+                    <ul className="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))]">
+                      {inUse.map((line) => (
+                        <InUseCard
+                          key={line.entryId}
+                          line={line}
+                          model={model}
+                          write={write}
+                          canTransmute={plans !== null && plans.chosen.some((c) => c.id !== line.itemId)}
+                          onTransmute={() => setTransmuting(line)}
+                          onAsk={(kind) => setAsk({ kind, line })}
+                        />
+                      ))}
+                    </ul>
+                  </section>
                 )}
-              </div>
 
-              {rest.length === 0 ? (
-                <p className="py-4 text-[13px] text-text-muted">{t.packAllInUse}</p>
-              ) : visible.length === 0 ? (
-                <div className="pb-2.5">
-                  <AppEmptyState
-                    kind="no-match"
-                    message={needle ? t.packNoMatch(query.trim()) : t.packNoMatchHint}
-                    hint={needle ? t.packNoMatchHint : undefined}
-                    actions={
-                      <Button
-                        tone="secondary"
-                        onClick={() => {
-                          setQuery('');
-                          setFilter('all');
-                        }}
-                      >
-                        {t.packShowAll}
-                      </Button>
-                    }
-                  />
-                </div>
-              ) : (
-                // Una lista por familia, sin encabezado de columnas: cada fila
-                // dice su cantidad (×20) y su peso, y lo demás va en el ⋮.
-                <div data-field="pack">
-                  {groups.map(({ group, lines: rows }) => (
-                    <div key={group} data-group={group}>
-                      <p className="flex items-baseline gap-2 px-2 pt-4 pb-1.5 text-[12.5px] text-on-surface-variant">
-                        {t.itemGroups[group]}
-                        <span className="text-[12px] text-text-muted tabular-nums">{rows.length}</span>
-                      </p>
-                      <ul>
-                        {rows.map((line) => (
-                          <PackRow
-                            key={line.entryId}
-                            line={line}
-                            group={group}
-                            t={t}
-                            format={number.format}
-                            write={write}
-                            slotLabels={sheet.targetChoiceSlots.filter((s) => s.chosenEntryIds.includes(line.entryId)).map((s) => s.name)}
-                            canTransmute={plans !== null && plans.chosen.some((c) => c.id !== line.itemId)}
-                            onTransmute={() => setTransmuting(line)}
-                            onAsk={(kind) => setAsk({ kind, line })}
-                          />
-                        ))}
-                      </ul>
+                <section aria-labelledby="h-in-pack" className="pt-3">
+                  {/* Buscar y filtrar miran solo la mochila: lo que está en uso
+                      siempre está a la vista. */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                    <h3 id="h-in-pack" className="flex min-w-[160px] flex-[1_1_160px] items-center gap-3">
+                      <span className="eyebrow shrink-0">{t.invInPack}</span>
+                      <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
+                    </h3>
+                    {rest.length > 0 && (
+                      <>
+                        {search}
+                        <PackFilter filter={filter} onChange={setFilter} />
+                      </>
+                    )}
+                  </div>
+
+                  {rest.length === 0 ? (
+                    <p className="py-4 text-[13px] text-text-muted">{t.packAllInUse}</p>
+                  ) : visible.length === 0 ? (
+                    noMatch
+                  ) : (
+                    // Una lista por familia, sin encabezado de columnas: cada fila
+                    // dice su cantidad (×20) y su peso, y lo demás va en el ⋮.
+                    <div data-field="pack">
+                      {groups.map(({ group, lines: rows }) => (
+                        <div key={group} data-group={group}>
+                          <p className="flex items-baseline gap-2 px-2 pt-4 pb-1.5 text-[12.5px] text-on-surface-variant">
+                            {t.itemGroups[group]}
+                            <span className="text-[12px] text-text-muted tabular-nums">{rows.length}</span>
+                          </p>
+                          <ul>
+                            {rows.map((line) => (
+                              <PackRow
+                                key={line.entryId}
+                                line={line}
+                                group={group}
+                                t={t}
+                                format={number.format}
+                                write={write}
+                                slotLabels={sheet.targetChoiceSlots.filter((s) => s.chosenEntryIds.includes(line.entryId)).map((s) => s.name)}
+                                canTransmute={plans !== null && plans.chosen.some((c) => c.id !== line.itemId)}
+                                onTransmute={() => setTransmuting(line)}
+                                onAsk={(kind) => setAsk({ kind, line })}
+                              />
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </>
-        )}
-      </section>
+                  )}
+                </section>
+              </>
+            )}
+          </section>
+        </>
+      )}
       {ask && write && (ask.kind === 'quantity' || ask.kind === 'note') && <EntryDialog ask={ask} write={write} onClose={() => setAsk(null)} />}
       {ask && write && ask.kind === 'sell' && (
         <TradeDialog
@@ -476,26 +562,70 @@ export function InventoryTab({ model }: { model: SheetModel }) {
   );
 }
 
-/** Todo / Mágico, como el selector Jugador/DM: el fondo dorado es
+function PackFilter({
+  filter,
+  onChange,
+  buttonClassName = 'px-3 py-[5px]',
+}: {
+  filter: Filter;
+  onChange: (f: Filter) => void;
+  buttonClassName?: string;
+}) {
+  const t = useTexts();
+  return (
+    <SlidingPick
+      value={filter}
+      onChange={onChange}
+      label={t.packFilterLabel}
+      options={[
+        ['all', t.packFilters.all],
+        ['magic', t.packFilters.magic],
+      ]}
+      buttonClassName={buttonClassName}
+    />
+  );
+}
+
+/** Lista/Equipo y Todo/Mágico, como el selector Jugador/DM: el fondo dorado es
  *  una pieza aparte que se desliza al botón elegido. Los botones miden
  *  distinto, así que se mide el elegido y el fondo recorre `left` y `width`
  *  con una transición (el selector no se desmonta). Sin transición la primera
  *  vez, para que no entre deslizándose desde la izquierda. */
-function PackFilter({ filter, onChange }: { filter: Filter; onChange: (f: Filter) => void }) {
+function SlidingPick<T extends string>({
+  value,
+  onChange,
+  label,
+  options,
+  className,
+  buttonClassName,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+  options: [T, string][];
+  className?: string;
+  buttonClassName: string;
+}) {
   const t = useTexts();
   const group = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ left: number; width: number; animate: boolean } | null>(null);
   useLayoutEffect(() => {
-    const on = group.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!on) return;
-    setPill((prev) => ({ left: on.offsetLeft, width: on.offsetWidth, animate: prev !== null }));
-  }, [filter, t]);
+    const measure = (animate: boolean) => {
+      const on = group.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (on) setPill((prev) => ({ left: on.offsetLeft, width: on.offsetWidth, animate: animate && prev !== null }));
+    };
+    measure(true);
+    // A todo el ancho, los botones cambian de medida con la ventana.
+    const again = () => measure(false);
+    window.addEventListener('resize', again);
+    return () => window.removeEventListener('resize', again);
+  }, [value, t]);
   return (
     <div
       ref={group}
       role="group"
-      aria-label={t.packFilterLabel}
-      className="relative flex gap-1 rounded-[var(--radius-pill)] border border-hairline bg-plaque p-[3px]"
+      aria-label={label}
+      className={cx('relative flex gap-1 rounded-[var(--radius-pill)] border border-hairline bg-plaque p-[3px]', className)}
     >
       {pill && (
         <span
@@ -507,18 +637,19 @@ function PackFilter({ filter, onChange }: { filter: Filter; onChange: (f: Filter
           style={{ left: pill.left, width: pill.width }}
         />
       )}
-      {(['all', 'magic'] as const).map((f) => (
+      {options.map(([id, text]) => (
         <button
-          key={f}
+          key={id}
           type="button"
-          aria-pressed={filter === f}
-          onClick={() => onChange(f)}
+          aria-pressed={value === id}
+          onClick={() => onChange(id)}
           className={cx(
-            'relative rounded-[var(--radius-pill)] px-3 py-[5px] text-[12px] transition-colors duration-[120ms] ease-out',
-            filter === f ? 'font-semibold text-gold' : 'text-on-surface-variant hover:text-on-surface',
+            'relative rounded-[var(--radius-pill)] text-[12px] transition-colors duration-[120ms] ease-out',
+            buttonClassName,
+            value === id ? 'font-semibold text-gold' : 'text-on-surface-variant hover:text-on-surface',
           )}
         >
-          {t.packFilters[f]}
+          {text}
         </button>
       ))}
     </div>
@@ -689,7 +820,7 @@ function PackRow({
 }
 
 /** Una marca chica junto al nombre (réplica, homebrew). */
-function MiniTag({ children }: { children: ReactNode }) {
+export function MiniTag({ children }: { children: ReactNode }) {
   return (
     <span className="rounded-[var(--radius-pill)] border border-hairline px-1.5 text-[10px] text-on-surface-variant">{children}</span>
   );
@@ -716,7 +847,7 @@ function EquipToggle({ line, t, write }: { line: InventoryLine; t: Texts; write:
 
 /** Las cargas de un objeto: los puntos y, en la ficha propia, gastar y
  *  recuperar. Con máximo 0 (cargas tiradas al aparecer) no hay techo. */
-function Charges({ line, t, write }: { line: InventoryLine; t: Texts; write: SheetWriter | undefined }) {
+export function Charges({ line, t, write }: { line: InventoryLine; t: Texts; write: SheetWriter | undefined }) {
   const max = line.maxCharges;
   if (max === null) return null;
   const charges = line.charges ?? max;
@@ -820,7 +951,7 @@ function InUseCard({
 /** Las acciones secundarias de una línea, en menú como pide §8.7. Equipar y
  *  la cantidad quedan en la fila porque son las
  *  frecuentes. Quitar no pregunta: avisa con «Deshacer». */
-function ItemMenu({
+export function ItemMenu({
   line,
   t,
   write,

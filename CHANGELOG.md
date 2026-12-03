@@ -1864,3 +1864,21 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.14.0] - 2026-12-03
+
+### Nuevo
+
+- La pestaña Inventario suma la vista «Equipo», opcional: la armadura, el
+  retrato con la CA, el escudo y las armas a mano; lo sintonizado y lo que está
+  en uso; la mochila en casillas, y el detalle de lo elegido al costado (en el
+  teléfono, en una hoja inferior). La lista sigue siendo la vista de siempre y
+  la elección queda guardada en el dispositivo.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.
