@@ -53,7 +53,7 @@ const COINS = ['pp', 'gp', 'ep', 'sp', 'cp'] as const;
 type Filter = 'all' | 'magic';
 
 /** El diálogo de una línea que está abierto: cantidad exacta o nota. */
-export type Ask = { kind: 'quantity' | 'note' | 'sell' | 'base'; line: InventoryLine };
+export type Ask = { kind: 'quantity' | 'note' | 'name' | 'sell' | 'base'; line: InventoryLine };
 
 type View = 'list' | 'gear';
 
@@ -165,7 +165,7 @@ export function InventoryTab({ model }: { model: SheetModel }) {
   const rest = lines.filter((l) => !isInUse(l));
   const needle = query.trim().toLowerCase();
   const visible = rest.filter(
-    (l) => (needle === '' || l.name.toLowerCase().includes(needle)) && (filter === 'all' || l.magic),
+    (l) => (needle === '' || [l.name, l.catalogName].some((n) => n.toLowerCase().includes(needle))) && (filter === 'all' || l.magic),
   );
   const groups = GROUP_ORDER.map((g) => ({ group: g, lines: visible.filter((l) => groupOf(l) === g) })).filter(
     (g) => g.lines.length > 0,
@@ -476,7 +476,7 @@ export function InventoryTab({ model }: { model: SheetModel }) {
           </section>
         </>
       )}
-      {ask && write && (ask.kind === 'quantity' || ask.kind === 'note') && <EntryDialog ask={ask} write={write} onClose={() => setAsk(null)} />}
+      {ask && write && (ask.kind === 'quantity' || ask.kind === 'note' || ask.kind === 'name') && <EntryDialog ask={ask} write={write} onClose={() => setAsk(null)} />}
       {ask && write && ask.kind === 'sell' && (
         <TradeDialog
           buying={false}
@@ -684,27 +684,32 @@ function CoinInput({ value, label, onCommit }: { value: number; label: string; o
   );
 }
 
-/** Cantidad exacta o nota de una línea. */
+/** El tope del motor (`InventoryEntry.maxCustomNameLength`), que igual recorta. */
+const NAME_MAX = 40;
+
+/** Cantidad exacta, nota o nombre propio de una línea. */
 function EntryDialog({ ask, write, onClose }: { ask: Ask; write: SheetWriter; onClose: () => void }) {
   const t = useTexts();
   const { kind, line } = ask;
-  const [value, setValue] = useState(kind === 'quantity' ? String(line.quantity) : line.note);
+  const [value, setValue] = useState(kind === 'quantity' ? String(line.quantity) : kind === 'name' ? line.customName : line.note);
   const confirm = () => {
     if (kind === 'note') {
       write.act({ type: 'note', entry: line.entryId, text: value.trim() });
+    } else if (kind === 'name') {
+      write.act({ type: 'renameItem', entry: line.entryId, text: value.trim() });
     } else {
       const n = Number.parseInt(value, 10);
       if (n >= 1) write.act({ type: 'setQuantity', entry: line.entryId, value: n });
     }
     onClose();
   };
-  const label = kind === 'note' ? t.invNoteLabel : line.bundleSize > 1 ? t.invBundlesOf(line.bundleSize) : t.invUnits;
+  const label = kind === 'note' ? t.invNoteLabel : kind === 'name' ? t.invNameLabel : line.bundleSize > 1 ? t.invBundlesOf(line.bundleSize) : t.invUnits;
   const field = 'mt-2 w-full rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 text-[14px] text-on-surface';
   return (
     <AppDialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title={kind === 'note' ? t.invNoteTitle : t.invQuantityTitle}
+      title={kind === 'note' ? t.invNoteTitle : kind === 'name' ? t.invNameTitle : t.invQuantityTitle}
       actions={[{ label: t.cancel }, { label: t.commonSave, primary: true, onSelect: confirm }]}
     >
       <form
@@ -725,6 +730,26 @@ function EntryDialog({ ask, write, onClose }: { ask: Ask; write: SheetWriter; on
             onChange={(e) => setValue(e.target.value)}
             className={cx(field, 'py-2')}
           />
+        ) : kind === 'name' ? (
+          <>
+            <span className="relative block">
+              {/* Vacío deja ver el nombre del catálogo, que es el que vuelve. */}
+              <input
+                id="entry-value"
+                type="text"
+                autoFocus
+                maxLength={NAME_MAX}
+                placeholder={line.catalogName}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                className={cx(field, 'h-11 pr-16')}
+              />
+              <span className="absolute right-3 bottom-3.5 text-[12px] leading-4 text-text-muted tabular-nums" aria-hidden="true">
+                {value.length} / {NAME_MAX}
+              </span>
+            </span>
+            {line.quantity > 1 && <p className="mt-2 text-[12px] text-text-muted">{t.invNamePile(line.quantity - 1)}</p>}
+          </>
         ) : (
           <input
             id="entry-value"
@@ -766,7 +791,7 @@ function PackRow({
   onAsk: (kind: Ask['kind']) => void;
 }) {
   const entry = line.entryId;
-  const notes = [...slotLabels, line.needsBase ? t.invNoBase : null, line.note || null].filter(Boolean);
+  const notes = [line.customName ? line.catalogName : null, ...slotLabels, line.needsBase ? t.invNoBase : null, line.note || null].filter(Boolean);
   return (
     // Se resalta al pasar: ayuda a seguir con la vista la fila entera.
     <li
@@ -927,6 +952,7 @@ function InUseCard({
           {line.name}
         </span>
       </InfoName>
+      {line.customName && <span className="-mt-[3px] text-[12px] text-text-muted">{line.catalogName}</span>}
       {attack && (
         <span className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="num text-[20px] leading-none text-gold">
@@ -993,6 +1019,7 @@ export function ItemMenu({
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={() => onAsk('quantity')}>{t.invExactQuantity}</DropdownMenuItem>
+        {line.nameable && <DropdownMenuItem onSelect={() => onAsk('name')}>{t.invName}</DropdownMenuItem>}
         <DropdownMenuItem onSelect={() => onAsk('note')}>{t.invNote}</DropdownMenuItem>
         {line.requiresAttunement &&
           toggle(line.attuned ? t.invUnattune : t.invAttune, line.attuned, () =>

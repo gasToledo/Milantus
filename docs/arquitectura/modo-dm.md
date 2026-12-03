@@ -487,7 +487,8 @@ pausa y al volver se pone al día.
 
 La ficha de un miembro muestra Personaje, Combate, Inventario y Trasfondo
 (`MEMBER_SHEET_TABS`), siempre de solo lectura. Las monedas se ven; las notas de
-los objetos no, porque el jugador las escribió para sí. Eso último es qué se
+los objetos no, porque el jugador las escribió para sí. El nombre propio de un
+objeto sí se ve: es como se lo llama en la mesa. Lo de las notas es qué se
 muestra y no una barrera: la consulta de miembros trae la ficha entera.
 
 ### El homebrew de los jugadores

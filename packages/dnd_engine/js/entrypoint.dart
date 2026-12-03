@@ -184,6 +184,10 @@ Map<String, dynamic> _inventoryLine(
     'entryId': e.entryId,
     'itemId': e.itemId,
     'name': entry == null ? e.itemId : resolved.name,
+    // Con `customName` es el nombre propio, y `catalogName` dice qué es.
+    'customName': e.customName,
+    'catalogName': entry == null ? e.itemId : resolved.catalogName,
+    'nameable': InventoryOps.isNameable(e, repo),
     'kind': entry == null
         ? null
         : resolved.weapon != null

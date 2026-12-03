@@ -352,6 +352,65 @@ void main() {
     });
   });
 
+  group('nombre propio', () {
+    test('el arma se muestra con su nombre y pega igual', () {
+      final dagger = InventoryEntry(
+          entryId: 'a', itemId: 'dagger', equipped: true, quantity: 1);
+      final before = _guerrera(inventory: [dagger]);
+      final after = Character.fromJson(
+          InventoryOps.rename(before, 'a', ' Susurro ', repo).toJson());
+
+      Attack attackOf(Character c) => CharacterCompiler(repo)
+          .compile(c)
+          .attacks
+          .firstWhere((a) => a.sourceEntryId == 'a');
+      expect(attackOf(after).name, 'Susurro');
+      expect(attackOf(after).catalogName, repo.weapon('dagger')!.name);
+      expect(attackOf(after).damageText, attackOf(before).damageText);
+      expect(attackOf(after).attackBonus, attackOf(before).attackBonus);
+
+      // Comprar otra no la junta con la que tiene nombre.
+      final more = InventoryOps.add(
+          InventoryOps.setEquipped(after, 'a', false, repo), 'dagger');
+      expect(more.inventory, hasLength(2));
+      // Vacío lo quita.
+      expect(
+          InventoryOps.rename(after, 'a', '', repo).inventory.single.customName,
+          isEmpty);
+    });
+
+    test('de un montón se nombra uno y no cambia lo que está en la mano', () {
+      for (final (id, quantity) in [('dagger', 2), ('javelin', 8)]) {
+        final c = _guerrera(inventory: [
+          InventoryEntry(
+              entryId: 'a', itemId: id, equipped: true, quantity: quantity),
+        ]);
+        final named = InventoryOps.rename(c, 'a', 'Mordisco', repo);
+
+        expect(
+            [for (final e in named.inventory) e.quantity], [1, quantity - 1]);
+        expect(named.inventory.first.entryId, 'a');
+        expect(named.inventory.last.entryId, isNot('a'));
+        expect(named.inventory.last.customName, isEmpty);
+        expect(InventoryOps.wielded(named, repo),
+            hasLength(InventoryOps.wielded(c, repo).length));
+      }
+    });
+
+    test('solo armas, armaduras y escudos', () {
+      final c = _guerrera(inventory: const [
+        InventoryEntry(entryId: 'a', itemId: 'torch'),
+        InventoryEntry(entryId: 'b', itemId: 'shield'),
+      ]);
+      String nameOf(String id) => InventoryOps.rename(c, id, 'X', repo)
+          .inventory
+          .firstWhere((e) => e.entryId == id)
+          .customName;
+      expect(nameOf('a'), isEmpty);
+      expect(nameOf('b'), 'X');
+    });
+  });
+
   group('alta y baja', () {
     test('agregar dos veces junta la cantidad en una sola línea', () {
       var c = _guerrera();

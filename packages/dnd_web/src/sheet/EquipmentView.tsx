@@ -457,7 +457,9 @@ function ItemDetail({
         </span>
         <div className="min-w-0 flex-1">
           {sheetMode ? <Dialog.Title asChild>{title}</Dialog.Title> : title}
-          <p className="mt-[3px] text-[12.5px] text-on-surface-variant">{off ? `${type} · ${t.invOffHand.toLowerCase()}` : type}</p>
+          <p className="mt-[3px] text-[12.5px] text-on-surface-variant">
+            {[line.customName && line.catalogName, type, off && t.invOffHand.toLowerCase()].filter(Boolean).join(' · ')}
+          </p>
           {(line.replica || line.homebrew) && (
             <span className="mt-1 flex flex-wrap gap-1.5">
               {line.replica && <MiniTag>{t.invReplica}</MiniTag>}

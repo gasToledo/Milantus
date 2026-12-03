@@ -1368,7 +1368,7 @@ export type SheetAction =
   | { type: 'concentrate'; spell: string }
   | { type: 'equip' | 'attune'; entry: string; value: boolean }
   | { type: 'setQuantity' | 'setCharges'; entry: string; value: number }
-  | { type: 'note'; entry: string; text: string }
+  | { type: 'note' | 'renameItem'; entry: string; text: string }
   | { type: 'offHand' | 'twoHanded' | 'removeItem'; entry: string }
   | { type: 'setCoins'; coins: Record<string, number> }
   | { type: 'addItem'; item: string; base?: string }

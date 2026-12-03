@@ -48,7 +48,12 @@ class ResolvedInventoryEntry {
   double get weight => weapon?.weight ?? armor?.weight ?? item?.weight ?? 0;
   int get costCp =>
       (item?.costCp ?? 0) + (weapon?.costCp ?? armor?.costCp ?? 0);
-  String get name {
+
+  /// Como se muestra: el nombre propio si lo tiene.
+  String get name => entry.customName.isEmpty ? catalogName : entry.customName;
+
+  /// Qué es, según el catálogo, tenga o no nombre propio.
+  String get catalogName {
     if (item == null) return weapon?.name ?? armor?.name ?? entry.itemId;
     final base = weapon?.name ?? armor?.name;
     return base == null ? item!.name : '${item!.name} ($base)';
@@ -202,6 +207,58 @@ class InventoryOps {
         ],
       );
 
+  /// Si [e] puede llevar nombre propio: armas, armaduras y escudos, también
+  /// la plantilla mágica a la que le falta la base.
+  static bool isNameable(InventoryEntry e, ContentRepository repo) {
+    final resolved = resolve(e, repo);
+    return resolved.weapon != null ||
+        resolved.armor != null ||
+        resolved.item?.baseItemKind != null;
+  }
+
+  /// Le pone nombre propio a la línea, o se lo quita con un texto vacío.
+  ///
+  /// De un montón se nombra un solo ejemplar: conserva el `entryId`, que es el
+  /// que miran los vínculos (arma de pacto), y el resto pasa a otra línea. Ese
+  /// resto queda sin sintonizar —la sintonía era una— y equipado solo si ya
+  /// estaba en la otra mano: dos armas ligeras. Con cualquier otro montón,
+  /// dejarlo equipado sumaría un arma en la mano o una segunda armadura.
+  ///
+  /// ponytail: de tres ligeras o más, las que sobran se desequipan todas y el
+  /// jugador vuelve a equipar; la salida es partir el montón en tres líneas.
+  static Character rename(
+    Character c,
+    String entryId,
+    String raw,
+    ContentRepository repo,
+  ) {
+    final index = c.inventory.indexWhere((e) => e.entryId == entryId);
+    if (index < 0 || !isNameable(c.inventory[index], repo)) return c;
+    final entry = c.inventory[index];
+    final name = InventoryEntry.cleanCustomName(raw);
+    if (name == entry.customName) return c;
+    final split = name.isNotEmpty && entry.quantity > 1;
+    return c.copyWith(
+      inventory: [
+        for (final (i, e) in c.inventory.indexed)
+          if (i != index)
+            e
+          else ...[
+            e.copyWith(customName: name, quantity: split ? 1 : null),
+            if (split)
+              e.copyWith(
+                entryId: _uniqueEntryId(c, e.itemId),
+                quantity: e.quantity - 1,
+                attuned: false,
+                equipped: e.equipped &&
+                    e.quantity == 2 &&
+                    resolve(e, repo).weapon?.isLight == true,
+              ),
+          ],
+      ],
+    );
+  }
+
   /// Anota las cargas de una línea, entre 0 y el máximo del catálogo. Con
   /// máximo 0 el objeto se tiró al aparecer («1d8 + 1 cargas») y no hay techo
   /// que imponer: quien sabe cuántas tiene es la mesa.
@@ -273,7 +330,8 @@ class InventoryOps {
             e.origin == null &&
             !e.equipped &&
             !e.attuned &&
-            e.note.isEmpty)
+            e.note.isEmpty &&
+            e.customName.isEmpty)
         : -1;
     if (index < 0) {
       final next = c.inventory.length;
@@ -729,20 +787,7 @@ class InventoryOps {
     }
     final next = c.copyWith(inventory: [
       for (final e in c.inventory)
-        if (e.entryId == entryId)
-          InventoryEntry(
-            entryId: e.entryId,
-            itemId: e.itemId,
-            baseItemId: baseItemId,
-            origin: e.origin,
-            quantity: e.quantity,
-            equipped: e.equipped,
-            attuned: e.attuned,
-            charges: e.charges,
-            note: e.note,
-          )
-        else
-          e,
+        if (e.entryId == entryId) e.copyWith(baseItemId: baseItemId) else e,
     ]);
     return entry.equipped ? setEquipped(next, entryId, true, repo) : next;
   }

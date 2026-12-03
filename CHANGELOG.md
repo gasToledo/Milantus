@@ -1928,3 +1928,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.16.0] - 2026-12-03
+
+### Nuevo
+
+- Las armas, armaduras y escudos del inventario pueden llevar un nombre propio
+  («Nombre…» en el menú del objeto). Debajo se lee qué objeto es, también en los
+  ataques, y el buscador lo encuentra por los dos. De un montón se nombra uno.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

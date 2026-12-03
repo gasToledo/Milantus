@@ -564,6 +564,7 @@ function AttacksCard({ model }: { model: SheetModel }) {
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium break-words">{a.name}</span>
+                    {a.catalogName && <span className="mt-0.5 block text-[12px] text-text-muted">{a.catalogName}</span>}
                     <span className="mt-0.5 block text-[12px] text-text-muted">{note}</span>
                     {marks.length > 0 && <span className="mt-1 flex flex-wrap items-center gap-1.5">{marks}</span>}
                   </span>

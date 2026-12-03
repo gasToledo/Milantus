@@ -387,6 +387,17 @@ class InventoryEntry {
   /// le dio el alcalde o en el libro que sacó de la biblioteca.
   final String note;
 
+  /// El nombre propio que le puso el jugador («Quiebracráneos»), o vacío. Es
+  /// del ejemplar: el objeto sigue siendo el del catálogo, así que ninguna
+  /// regla lo mira.
+  final String customName;
+
+  static const maxCustomNameLength = 40;
+
+  /// Recorta por carácter y no por unidad UTF-16, que partiría un emoji.
+  static String cleanCustomName(String raw) =>
+      String.fromCharCodes(raw.trim().runes.take(maxCustomNameLength)).trim();
+
   const InventoryEntry({
     this.entryId = '',
     required this.itemId,
@@ -397,6 +408,7 @@ class InventoryEntry {
     this.attuned = false,
     this.charges,
     this.note = '',
+    this.customName = '',
   });
 
   InventoryEntry copyWith({
@@ -408,6 +420,7 @@ class InventoryEntry {
     bool? attuned,
     int? charges,
     String? note,
+    String? customName,
   }) =>
       InventoryEntry(
         entryId: entryId ?? this.entryId,
@@ -421,6 +434,7 @@ class InventoryEntry {
         attuned: attuned ?? this.attuned,
         charges: charges ?? this.charges,
         note: note ?? this.note,
+        customName: customName ?? this.customName,
       );
 
   Map<String, dynamic> toJson() => {
@@ -433,6 +447,7 @@ class InventoryEntry {
         if (attuned) 'attuned': true,
         if (charges != null) 'charges': charges,
         if (note.isNotEmpty) 'note': note,
+        if (customName.isNotEmpty) 'customName': customName,
       };
 
   factory InventoryEntry.fromJson(Map<String, dynamic> j) => InventoryEntry(
@@ -448,6 +463,8 @@ class InventoryEntry {
         // Un negativo importado no se propaga: sin cargas es 0, no −2.
         charges: (j['charges'] as int?)?.clamp(0, 1 << 30),
         note: j['note'] as String? ?? '',
+        // Se recorta también al leer: es lo que ve el DM de otra cuenta.
+        customName: cleanCustomName(j['customName'] as String? ?? ''),
       );
 }
 
@@ -604,7 +621,7 @@ const Object _unset = Object();
 /// Personaje con todas las **elecciones resueltas**. Es la fuente de verdad y
 /// también, serializado, el formato de exportación individual.
 class Character {
-  static const int currentSchemaVersion = 27;
+  static const int currentSchemaVersion = 28;
 
   final String id;
   String name;
@@ -1653,6 +1670,13 @@ class Character {
           // motor anterior rechace esta ficha en vez de guardarla de vuelta
           // sin el estilo.
           version = 27;
+          migrated['schemaVersion'] = version;
+        case 27:
+          // `customName` (el nombre propio de un objeto del inventario) es
+          // opcional y sin él vale el del catálogo: no hay nada que migrar. El
+          // número sube para que un motor anterior rechace esta ficha en vez de
+          // guardarla de vuelta sin los nombres.
+          version = 28;
           migrated['schemaVersion'] = version;
       }
     }

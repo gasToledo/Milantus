@@ -674,6 +674,9 @@ class Attack {
   final String baseWeaponId;
   final String? sourceEntryId;
   final String name;
+
+  /// Qué arma es según el catálogo, solo si [name] es un nombre propio.
+  final String? catalogName;
   final int attackBonus;
   final bool proficient;
   final Ability abilityUsed;
@@ -733,6 +736,7 @@ class Attack {
     String? baseWeaponId,
     this.sourceEntryId,
     required this.name,
+    this.catalogName,
     required this.attackBonus,
     this.proficient = false,
     this.abilityUsed = Ability.strength,
@@ -799,6 +803,7 @@ class Attack {
     String? baseWeaponId,
     Object? sourceEntryId = _unset,
     String? name,
+    Object? catalogName = _unset,
     int? attackBonus,
     bool? proficient,
     Ability? abilityUsed,
@@ -825,6 +830,9 @@ class Attack {
             ? this.sourceEntryId
             : sourceEntryId as String?,
         name: name ?? this.name,
+        catalogName: identical(catalogName, _unset)
+            ? this.catalogName
+            : catalogName as String?,
         attackBonus: attackBonus ?? this.attackBonus,
         proficient: proficient ?? this.proficient,
         abilityUsed: abilityUsed ?? this.abilityUsed,
@@ -850,6 +858,7 @@ class Attack {
         'baseWeaponId': baseWeaponId,
         if (sourceEntryId != null) 'sourceEntryId': sourceEntryId,
         'name': name,
+        if (catalogName != null) 'catalogName': catalogName,
         'attackBonus': attackBonus,
         'proficient': proficient,
         'abilityUsed': abilityUsed.name,

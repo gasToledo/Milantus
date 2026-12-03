@@ -168,6 +168,7 @@ void main() {
     // de campos se hace sobre un ataque que las trae todas.
     const ataque = Attack(
       weaponId: 'longsword',
+      catalogName: 'Espada larga',
       sourceEntryId: 'espada',
       name: 'Espada',
       attackBonus: 5,

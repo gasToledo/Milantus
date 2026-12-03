@@ -72,6 +72,8 @@ export interface Attack {
   /** Ausente en los ataques que no vienen de un objeto del inventario. */
   sourceEntryId?: string;
   name: string;
+  /** Qué arma es, solo si `name` es un nombre propio. */
+  catalogName?: string;
   attackBonus: number;
   proficient: boolean;
   abilityUsed: AbilityId;
@@ -337,6 +339,12 @@ export interface InventoryLine {
   entryId: string;
   itemId: string;
   name: string;
+  /** El nombre propio (vacío si no tiene); con él, `name` es ese y
+   *  `catalogName` dice qué objeto es. */
+  customName: string;
+  catalogName: string;
+  /** Si admite nombre propio: armas, armaduras y escudos. */
+  nameable: boolean;
   /** Una plantilla que pide objeto base y no lo tiene (ver `setItemBase`). */
   needsBase: boolean;
   /** `null`: el id no está en el catálogo (homebrew que no se cargó). */

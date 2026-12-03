@@ -79,7 +79,8 @@ class SheetActions {
   ///   es false si no se pudo (sin usos, armadura pesada) y la ficha vuelve
   ///   intacta. `deactivateMode` con `mode`.
   /// - Mochila, todas con `entry` (el `entryId`): `equip` y `attune` con
-  ///   `value`; `setQuantity` y `setCharges` con `value`; `note` con `text`;
+  ///   `value`; `setQuantity` y `setCharges` con `value`; `note` y `renameItem` (nombre
+  ///   propio; vacío lo quita) con `text`;
   ///   `offHand` y `twoHanded` alternan la marca del arma; `removeItem` saca
   ///   la línea entera.
   /// - `setCoins` con `coins` (denominación → cantidad).
@@ -528,6 +529,13 @@ class SheetActions {
           c,
           action['entry'] as String,
           (e) => e.copyWith(note: action['text'] as String? ?? ''),
+        );
+      case 'renameItem':
+        c = InventoryOps.rename(
+          c,
+          action['entry'] as String,
+          action['text'] as String? ?? '',
+          repo,
         );
       case 'offHand':
         c = InventoryOps.toggleOffHand(c, action['entry'] as String, repo);
