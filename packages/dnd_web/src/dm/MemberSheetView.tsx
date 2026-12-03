@@ -6,15 +6,27 @@ import { useLang, useTexts } from '../i18n/context';
 import { dmCampaignHref, dmMemberHref, Link, MEMBER_SHEET_TABS, navigate, type SheetTab } from '../router';
 import { computeModel } from '../sheet/compute';
 import { SheetTabs } from '../sheet/SheetTabs';
-import { accentFor } from '../sheet/model';
+import { accentFor, type SheetModel } from '../sheet/model';
 import { Medallion } from '../ui/Medallion';
 import { memberPortrait } from '../ui/portrait';
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
 
 /**
+ * Las notas de los objetos son del jugador: las escribió sin que el DM las
+ * leyera. Se sacan después de calcular, ya sobre la ficha migrada. Es qué se
+ * muestra y no una barrera: la consulta de la Mesa trae la ficha entera.
+ */
+function withoutItemNotes(model: SheetModel): SheetModel {
+  const { inventory } = model.character as unknown as { inventory?: { note?: string }[] };
+  if (!inventory) return model;
+  const character = { ...model.character, inventory: inventory.map((e) => ({ ...e, note: '' })) };
+  return { ...model, character };
+}
+
+/**
  * La ficha completa de un jugador de la Mesa, de solo lectura: la misma ficha
  * que ve el jugador, con las pestañas que
- * sirven en combate y el trasfondo (`MEMBER_SHEET_TABS`). El DM no escribe la ficha de otra cuenta: no hay ningún
+ * sirven en combate, el inventario y el trasfondo (`MEMBER_SHEET_TABS`). El DM no escribe la ficha de otra cuenta: no hay ningún
  * control, y la ficha se lee de la misma consulta que la Mesa (`GET
  * /api/campaigns/:id/members`), sin otra puerta entre cuentas.
  *
@@ -42,7 +54,11 @@ export function MemberSheetView({
 
   const raw = members.data?.find((m) => m.memberId === memberId)?.character ?? null;
   // El catálogo del DM (SRD más **su** homebrew), el mismo de la Mesa.
-  const computed = useMemo(() => (raw && catalog.data ? computeModel(raw, catalog.data) : null), [raw, catalog.data]);
+  const computed = useMemo(() => {
+    if (!raw || !catalog.data) return null;
+    const c = computeModel(raw, catalog.data);
+    return c.ok ? { ...c, model: withoutItemNotes(c.model) } : c;
+  }, [raw, catalog.data]);
 
   const back = (
     <Link back

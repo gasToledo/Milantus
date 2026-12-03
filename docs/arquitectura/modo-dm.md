@@ -485,6 +485,11 @@ vínculo es referencia viva y el jugador anota daño, condiciones y estados en s
 ficha. El Combate solo sondea con un combate abierto. Con la pestaña oculta se
 pausa y al volver se pone al día.
 
+La ficha de un miembro muestra Personaje, Combate, Inventario y Trasfondo
+(`MEMBER_SHEET_TABS`), siempre de solo lectura. Las monedas se ven; las notas de
+los objetos no, porque el jugador las escribió para sí. Eso último es qué se
+muestra y no una barrera: la consulta de miembros trae la ficha entera.
+
 ### Los PG que el DM no toca
 
 El DM **no** escribe la ficha del jugador en ningún momento — es una decisión

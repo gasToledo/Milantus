@@ -1882,3 +1882,18 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.15.0] - 2026-12-03
+
+### Nuevo
+
+- El DM ve el inventario de cada jugador en su ficha de la Mesa, en solo
+  lectura y con las dos vistas. Las notas de los objetos no se muestran.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

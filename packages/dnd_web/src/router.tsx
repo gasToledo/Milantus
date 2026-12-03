@@ -60,10 +60,11 @@ export type NpcSheetScreen =
   | { name: 'choices' }
   | { name: 'forms' };
 
-/** Las pestañas de la ficha de un miembro de la Mesa: lo que sirve en combate
- *  y el trasfondo, para que el DM sepa con quién juega. Inventario, campañas y
- *  las entradas del Diario son del jugador. */
-export const MEMBER_SHEET_TABS = ['personaje', 'combate', 'trasfondo'] as const satisfies readonly SheetTab[];
+/** Las pestañas de la ficha de un miembro de la Mesa: lo que sirve en
+ *  combate, lo que lleva encima y el trasfondo, para que el DM sepa con quién
+ *  juega. Campañas y las entradas del Diario son del jugador, y también las
+ *  notas de sus objetos (ver `MemberSheetView`). */
+export const MEMBER_SHEET_TABS = ['personaje', 'combate', 'inventario', 'trasfondo'] as const satisfies readonly SheetTab[];
 
 /** Las de un PNJ con ficha: sin campañas «de jugador» ni Diario, porque su
  *  trasfondo y sus notas son de la ficha del PNJ. */
