@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import { deleteCampaignLink, grantHeroicInspiration } from '../api/client';
-import { membersPollMs, queryKeys, useCampaignChapters, useCampaignEncounter, useCampaignMembers, useSheetCatalog } from '../api/queries';
+import { membersPollMs, queryKeys, useCampaignChapters, useCampaignEncounter, useCampaignMembers, useSheetCatalog, useTableCatalog } from '../api/queries';
 import type { CampaignMember, DmCampaign } from '../api/client';
 import { useListTransition } from '../ui/listTransition';
 import { movedOrder, toRosterEntry } from '../dashboard/roster';
@@ -26,9 +26,7 @@ import { MemberCard } from './MemberCard';
  * compartió el jugador) y echarlo cortan o crean el vínculo; conceder
  * Inspiración Heroica es un aviso. Ninguna acción escribe una ficha ajena. Cada ficha
  * se lee en vivo de la cuenta del jugador y se calcula con el motor y el
- * catálogo del DM (SRD más **su** homebrew): un objeto propio del
- * jugador que el DM no tiene no se resuelve, y la tarjeta lo dice con la CA
- * que da el motor, no con una inventada.
+ * catálogo del DM más el homebrew que la ficha usa (`useTableCatalog`).
  */
 export function MesaView({ campaign }: { campaign: DmCampaign }) {
   const t = useTexts();
@@ -37,6 +35,7 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
   const encounter = useCampaignEncounter(campaign.id);
   const members = useCampaignMembers(campaign.id, { every: membersPollMs(!!encounter.data) });
   const catalog = useSheetCatalog(lang);
+  const tableCatalog = useTableCatalog(catalog.data, members.data);
   // Solo para decir en qué capítulo va la mesa: si falla, la cabecera calla.
   const chapters = useCampaignChapters(campaign.id);
   const client = useQueryClient();
@@ -75,8 +74,8 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
 
   const memberOrder = campaign.memberOrder;
   const entries = useMemo(() => {
-    if (!members.data || !catalog.data) return null;
-    const cat = catalog.data;
+    if (!members.data || !tableCatalog) return null;
+    const cat = tableCatalog;
     // El vínculo no guarda cuándo se creó la ficha: `createdAt` no se usa acá.
     const all = members.data.map((m) => ({ memberId: m.memberId, entry: toRosterEntry(m.character, '', cat) }));
     // El orden del DM; lo que no figura va al final en el orden del servidor, y
@@ -86,7 +85,7 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
       return i < 0 ? Number.MAX_SAFE_INTEGER : i;
     };
     return [...all].sort((a, b) => rank(a.memberId) - rank(b.memberId));
-  }, [members.data, catalog.data, memberOrder]);
+  }, [members.data, tableCatalog, memberOrder]);
 
   const ids = useMemo(() => (entries ?? []).map((e) => e.memberId), [entries]);
   // Sumar o echar a alguien se anima como la lista del dashboard.
@@ -136,7 +135,7 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
             <MemberCard
               key={memberId}
               entry={entry}
-              catalog={catalog.data!}
+              catalog={tableCatalog!}
               href={dmMemberHref(campaign.id, memberId)}
               portrait={memberPortrait(campaign.id, memberId, entry.character)}
               reorder={{

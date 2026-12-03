@@ -219,7 +219,7 @@ Handler buildHandler({
     ..get(
       '/api/campaigns/<id>/members',
       authenticated(
-        (request) => _listCampaignMembersHandler(request, campaigns),
+        (request) => _listCampaignMembersHandler(request, campaigns, homebrew),
       ),
     )
     ..post(
@@ -1216,6 +1216,7 @@ Future<Response> _deleteCampaignHandler(
 Future<Response> _listCampaignMembersHandler(
   Request request,
   CampaignRepository campaigns,
+  HomebrewRepository homebrew,
 ) async {
   final campaignId = requireSafePathSegment(
     request.params['id']!,
@@ -1225,10 +1226,26 @@ Future<Response> _listCampaignMembersHandler(
     return _notFound('campaign_not_found');
   }
   final members = await campaigns.listMembers(request.userId, campaignId);
+  // Se lee la cuenta del jugador y no la de quien pide: es correcto solo porque
+  // `ownerUserId` salió de las filas de `campaign_members` que autorizó
+  // `listMembers`, nunca de la petición. Del homebrew de esa cuenta viaja solo
+  // el que la ficha usa: sin él, el DM la calcula mal (la copia de un regalo
+  // suyo tiene un id que su catálogo no conoce).
+  final byOwner = {
+    for (final owner in {for (final m in members) m.ownerUserId})
+      owner: await homebrew.listForUser(owner),
+  };
   return _jsonOk({
     'members': [
       for (final member in members)
-        {'memberId': member.memberId, 'character': member.character.toJson()},
+        {
+          'memberId': member.memberId,
+          'character': member.character.toJson(),
+          'homebrew': homebrewUsedBy(
+            member.character,
+            byOwner[member.ownerUserId]!,
+          ),
+        },
     ],
   });
 }

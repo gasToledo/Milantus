@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { DmCampaign } from '../api/client';
-import { membersPollMs, useCampaignMembers, useSheetCatalog } from '../api/queries';
+import { membersPollMs, useCampaignMembers, useSheetCatalog, useTableCatalog } from '../api/queries';
 import { useLang, useTexts } from '../i18n/context';
 import { dmCampaignHref, dmMemberHref, Link, MEMBER_SHEET_TABS, navigate, type SheetTab } from '../router';
 import { computeModel } from '../sheet/compute';
@@ -47,18 +47,19 @@ export function MemberSheetView({
   // La ficha del jugador se relee sola, como la Mesa: sin F5 para ver lo que anotó.
   const members = useCampaignMembers(campaign.id, { every: membersPollMs(false) });
   const catalog = useSheetCatalog(lang);
+  const tableCatalog = useTableCatalog(catalog.data, members.data);
 
   useEffect(() => {
     if (tab === null) navigate(dmMemberHref(campaign.id, memberId), { replace: true });
   }, [campaign.id, memberId, tab]);
 
   const raw = members.data?.find((m) => m.memberId === memberId)?.character ?? null;
-  // El catálogo del DM (SRD más **su** homebrew), el mismo de la Mesa.
+  // El catálogo del DM más el homebrew que la ficha usa, el mismo de la Mesa.
   const computed = useMemo(() => {
-    if (!raw || !catalog.data) return null;
-    const c = computeModel(raw, catalog.data);
+    if (!raw || !tableCatalog) return null;
+    const c = computeModel(raw, tableCatalog);
     return c.ok ? { ...c, model: withoutItemNotes(c.model) } : c;
-  }, [raw, catalog.data]);
+  }, [raw, tableCatalog]);
 
   const back = (
     <Link back

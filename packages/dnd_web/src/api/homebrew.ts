@@ -55,6 +55,32 @@ export function mergeHomebrew(official: Catalog, homebrew: HomebrewContent): Cat
   return merged;
 }
 
+/**
+ * El catálogo del DM con el homebrew que usan sus jugadores. Al revés que
+ * `mergeHomebrew`, **lo que ya está gana**: lo de otra cuenta completa lo que
+ * falta y nunca pisa una entrada oficial ni una del DM. Sin nada que sumar
+ * devuelve el mismo objeto, que el motor reconoce por identidad.
+ *
+ * ponytail: un solo catálogo para toda la mesa, porque el motor guarda el
+ * último que vio y uno por jugador lo haría releer 1,5 MB por ficha. Si dos
+ * cuentas tienen el mismo id con otro contenido, gana el primero; la salida es
+ * un catálogo por miembro.
+ */
+export function withTableHomebrew(base: Catalog, shared: readonly HomebrewContent[]): Catalog {
+  let out = base;
+  for (const category of CATEGORIES) {
+    const known = new Set(base[category].map((e) => e.id));
+    const extra: JsonObject[] = [];
+    for (const e of shared.flatMap((h) => h[category] ?? [])) {
+      if (!isValidEntry(e) || known.has(e.id)) continue;
+      known.add(e.id);
+      extra.push(e);
+    }
+    if (extra.length > 0) out = { ...out, [category]: [...base[category], ...extra] };
+  }
+  return out;
+}
+
 /** El fallo de una escritura: un 400 trae el mensaje del servidor (`{ error }`,
  *  el que dejó el motor al validar), que la pantalla muestra tal cual. */
 async function writeFailure(response: Response, path: string): Promise<ApiError> {

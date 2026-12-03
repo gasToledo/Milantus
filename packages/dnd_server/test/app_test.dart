@@ -2647,6 +2647,54 @@ void main() {
       },
     );
 
+    test(
+      'el DM recibe el homebrew que la ficha usa, y ningún otro de esa cuenta',
+      () async {
+        final link = await linkCharacter('member-homebrew');
+        for (final id in ['hoja', 'secreto']) {
+          await send(
+            'PUT',
+            '/api/homebrew/items/$id',
+            token: link.owner,
+            body: _homebrewItem(id, id),
+          );
+        }
+        // El mismo id en la cuenta de otro jugador no se cruza.
+        await send(
+          'PUT',
+          '/api/homebrew/items/hoja',
+          token: await login('member-homebrew-otro'),
+          body: _homebrewItem('hoja', 'Ajena'),
+        );
+        await send(
+          'PUT',
+          '/api/characters/sagan',
+          token: link.owner,
+          body: {
+            'character': {
+              ...characterJson('sagan'),
+              'schemaVersion': Character.currentSchemaVersion,
+              'inventory': [
+                {'entryId': 'e1', 'itemId': 'hoja'},
+              ],
+            },
+            'expectedVersion': await versionOf(link.owner, 'sagan'),
+          },
+        );
+
+        final members =
+            (await send(
+                  'GET',
+                  '/api/campaigns/tumba/members',
+                  token: link.dm,
+                ))['body']['members']
+                as List;
+        final homebrew = members.single['homebrew'] as Map;
+        expect(homebrew.keys, ['items']);
+        expect((homebrew['items'] as List).map((d) => d['name']), ['hoja']);
+      },
+    );
+
     // El vínculo es una referencia, no una copia: el DM tiene que ver lo que
     // el jugador tiene ahora, no lo que tenía al compartir.
     test(

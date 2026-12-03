@@ -4,11 +4,12 @@
 // catálogo y la lista de personajes que bajó el dashboard sirven tal cual
 // para la ficha. El contrato de la API no cambia: las funciones de
 // `client.ts` siguen siendo las que piden.
+import { useMemo } from 'react';
 import { QueryClient, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { Catalog } from '../engine';
 import type { Lang } from '../i18n/texts';
 import { loadCatalog } from './catalog';
-import { fetchHomebrew, mergeHomebrew, type HomebrewContent } from './homebrew';
+import { fetchHomebrew, mergeHomebrew, withTableHomebrew, type HomebrewContent } from './homebrew';
 import {
   ApiError,
   fetchAccount,
@@ -17,6 +18,7 @@ import {
   fetchItemGrants,
   fetchCampaignEncounter,
   fetchCampaignMembers,
+  type CampaignMember,
   fetchCampaignNotebook,
   fetchLevelUpSheets,
   fetchChapterScript,
@@ -258,6 +260,26 @@ export function useSheetCatalog(lang: Lang): {
   const data = catalog.data && homebrew.data ? merged(catalog.data, homebrew.data) : undefined;
   return { data, queries: [catalog, homebrew] };
 }
+
+// Compartida entre la Mesa, el Combate y la ficha de un miembro, por lo mismo
+// que `lastMerge`. El sondeo conserva la identidad de lo que no cambió.
+let lastTable: { base: Catalog; shared: HomebrewContent[]; merged: Catalog } | null = null;
+function tableCatalog(base: Catalog, members: CampaignMember[]): Catalog {
+  const shared = members.flatMap((m) => (m.homebrew ? [m.homebrew] : []));
+  const last = lastTable;
+  if (last?.base === base && last.shared.length === shared.length && shared.every((h, i) => h === last.shared[i])) return last.merged;
+  const merged = withTableHomebrew(base, shared);
+  lastTable = { base, shared, merged };
+  return merged;
+}
+
+/**
+ * El catálogo con el que el DM calcula las fichas de su mesa: el suyo
+ * ([base]) con el homebrew que ellas usan. Es para leer fichas: lo que
+ * el DM elige o edita sigue saliendo de `useSheetCatalog`.
+ */
+export const useTableCatalog = (base: Catalog | undefined, members: CampaignMember[] | undefined): Catalog | undefined =>
+  useMemo(() => (base && members ? tableCatalog(base, members) : undefined), [base, members]);
 
 /** La bandeja de objetos que el DM le dio al personaje. Solo la ficha propia la
  *  pide ([enabled]): es del dueño y nadie más la lee. */

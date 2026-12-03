@@ -1,6 +1,7 @@
 // Mismo origen y rutas relativas a `/api`, como `api_client.dart`: la cookie
 // `httpOnly` viaja sola y no hay `baseUrl`.
 import type { CharacterJson, JsonObject } from '../engine';
+import type { HomebrewContent } from './homebrew';
 
 /** Lo que `GET /api/me` devuelve. */
 export interface Account {
@@ -345,6 +346,8 @@ export async function grantHeroicInspiration(campaignId: string, memberId: strin
 export interface CampaignMember {
   memberId: string;
   character: CharacterJson;
+  /** El homebrew de la cuenta del jugador que esta ficha usa, y nada más. */
+  homebrew?: HomebrewContent;
 }
 
 /** Los jugadores vinculados a la campaña [campaignId]. Una campaña ajena y una

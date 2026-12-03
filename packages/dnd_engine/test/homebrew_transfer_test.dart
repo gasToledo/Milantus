@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dnd_engine/dnd_engine.dart';
+import 'package:dnd_engine/homebrew_references.dart';
 import 'package:dnd_engine/homebrew_transfer.dart';
 import 'package:test/test.dart';
 
@@ -87,6 +88,37 @@ void main() {
 
     setUpAll(() async {
       repo = await ContentRepository.loadFromDirectory('lib/assets/srd_2024');
+    });
+
+    test('homebrewUsedBy sigue lo que el homebrew usado nombra', () {
+      final sheet = Character.fromJson({
+        'id': 'sagan',
+        'name': 'Sagan',
+        'raceId': 'human',
+        'classId': 'fighter',
+        'backgroundId': 'soldier',
+        'assignedScores': <String, dynamic>{},
+        'inventory': [
+          {'entryId': 'e1', 'itemId': 'hoja'},
+        ],
+      });
+      final used = homebrewUsedBy(sheet, {
+        'weapons': [
+          {'id': 'base'},
+          {'id': 'otra'},
+        ],
+        'items': [
+          {'id': 'hoja', 'baseItemId': 'base'},
+        ],
+      });
+      expect(used, {
+        'weapons': [
+          {'id': 'base'},
+        ],
+        'items': [
+          {'id': 'hoja', 'baseItemId': 'base'},
+        ],
+      });
     });
 
     test('countHomebrewCollisions cuenta solo los ids que ya existen', () {

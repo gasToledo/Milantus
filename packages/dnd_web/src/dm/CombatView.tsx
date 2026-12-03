@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, BookOpen, CheckCheck, Dices, ExternalLink, FileText, Flame, Plus, Shield, SkipForward, Tag, X } from 'lucide-react';
-import { membersPollMs, useCampaignChapters, useCampaignEncounter, useCampaignMembers, useCampaignNotebook, useCampaignNpcs, useRosterSettings, useSheetCatalog } from '../api/queries';
+import { membersPollMs, useCampaignChapters, useCampaignEncounter, useCampaignMembers, useCampaignNotebook, useCampaignNpcs, useRosterSettings, useSheetCatalog, useTableCatalog } from '../api/queries';
 import type { DmCampaign } from '../api/client';
 import { TurnProfile } from './combat/TurnProfile';
 import { asProfile } from '../bestiary/creature';
@@ -116,7 +116,10 @@ export function CombatView({ campaign, onMusicOffer }: { campaign: DmCampaign; o
         ? null
         : ('noActive' as const);
   const notebook = useCampaignNotebook(campaign.id);
-  const catalog = useSheetCatalog(lang);
+  const ownCatalog = useSheetCatalog(lang);
+  // Para las fichas de los jugadores y todo lo que se dibuja. Lo que el DM elige
+  // al sumar un combatiente sale del suyo (`ownCatalog`).
+  const catalog = { data: useTableCatalog(ownCatalog.data, members.data), queries: ownCatalog.queries };
   const [toast, setToast] = useState<{ key: number; tone: ToastTone; message: string; action?: { label: string; onSelect: () => void } } | null>(null);
   const [dialog, setDialog] = useState<'add' | 'discard' | 'finish' | null>(null);
   // El combatiente cuyos efectos y defensas se editan.
@@ -390,10 +393,10 @@ export function CombatView({ campaign, onMusicOffer }: { campaign: DmCampaign; o
           onClose={() => setRoll(null)}
         />
       )}
-      {dialog === 'add' && catalog.data && npcs.data && (
+      {dialog === 'add' && ownCatalog.data && npcs.data && (
         <AddCombatantDialog
           campaign={campaign}
-          catalog={catalog.data}
+          catalog={ownCatalog.data}
           campaignNpcs={npcs.data}
           encounter={encounter.data ?? null}
           running={!!data?.view && !data.view.preparing}

@@ -1897,3 +1897,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.15.1] - 2026-12-03
+
+### Nuevo
+
+- Sin cambios.
+
+### Modificado
+
+- El DM ve y calcula bien los objetos y demás homebrew que usan las fichas de
+  sus jugadores (los que les regaló y los propios) en la Mesa, el Combate y la
+  ficha del miembro. Antes figuraban como «No está en el catálogo».
+
+### Eliminado
+
+- Sin cambios.

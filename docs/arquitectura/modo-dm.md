@@ -490,6 +490,20 @@ La ficha de un miembro muestra Personaje, Combate, Inventario y Trasfondo
 los objetos no, porque el jugador las escribió para sí. Eso último es qué se
 muestra y no una barrera: la consulta de miembros trae la ficha entera.
 
+### El homebrew de los jugadores
+
+`GET /api/campaigns/<id>/members` trae con cada ficha el `homebrew` de la cuenta
+de su dueño **que esa ficha usa** (`homebrewUsedBy` del motor: lo que nombra y lo
+que eso nombra a su vez), y nada más de esa cuenta. Sin él, la Mesa, el Combate y
+la ficha del miembro calculaban mal: la copia de un objeto regalado tiene un id
+(`regalo-<id>`) que el catálogo del DM no conoce. El id del dueño sale de las
+filas que autorizó `listMembers`, nunca de la petición.
+
+En el cliente (`useTableCatalog`) completa el catálogo del DM y **nunca pisa** una
+entrada oficial ni una suya. Es para leer fichas: los selectores, el Códice y la
+lista de homebrew del DM siguen con su propio catálogo. El detalle de una subida
+de nivel se calcula con su foto y no lo lleva.
+
 ### Los PG que el DM no toca
 
 El DM **no** escribe la ficha del jugador en ningún momento — es una decisión
