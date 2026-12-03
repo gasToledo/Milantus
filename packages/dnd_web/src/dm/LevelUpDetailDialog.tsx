@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ChevronsUp, Minus, Plus } from 'lucide-react';
+import { withTableHomebrew } from '../api/homebrew';
 import { useLevelUpSheets, useSheetCatalog } from '../api/queries';
 import { levelUpAudit, type LevelUpAudit, type LevelUpAuditLine, type LevelUpAuditNumber, type LevelUpAuditRow } from '../engine';
 import { useLang, useTexts } from '../i18n/context';
@@ -29,12 +30,12 @@ export function LevelUpDetailDialog({
   const t = useTexts();
   const lang = useLang();
   const sheets = useLevelUpSheets(campaignId, entry.entryId);
-  // El catálogo del DM (SRD más **su** homebrew), el mismo de la Mesa.
+  // El catálogo del DM (SRD más **su** homebrew), que el del jugador completa.
   const catalog = useSheetCatalog(lang);
   const audit = useMemo<LevelUpAudit | 'unreadable' | null>(() => {
     if (!sheets.data || !catalog.data) return null;
     try {
-      return levelUpAudit(sheets.data.before, sheets.data.after, catalog.data);
+      return levelUpAudit(sheets.data.before, sheets.data.after, withTableHomebrew(catalog.data, sheets.data.homebrew ?? []));
     } catch {
       // Una ficha de una versión que este cliente no entiende.
       return 'unreadable';

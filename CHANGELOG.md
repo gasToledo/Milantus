@@ -1913,3 +1913,18 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.15.2] - 2026-12-03
+
+### Nuevo
+
+- Sin cambios.
+
+### Modificado
+
+- El detalle de una subida de nivel, en el Registro del DM, reconoce el homebrew
+  que usaba la ficha del jugador.
+
+### Eliminado
+
+- Sin cambios.

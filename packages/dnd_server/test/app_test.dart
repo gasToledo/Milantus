@@ -4879,8 +4879,9 @@ void main() {
 
         Future<Map<String, dynamic>> saveSheet(
           String owner,
-          List<String> classHistory,
-        ) async => send(
+          List<String> classHistory, {
+          Map<String, dynamic> extra = const {},
+        }) async => send(
           'PUT',
           '/api/characters/sagan',
           token: owner,
@@ -4888,6 +4889,7 @@ void main() {
             'character': {
               ...characterJson('sagan'),
               'classHistory': classHistory,
+              ...extra,
             },
             'expectedVersion': await versionOf(owner, 'sagan'),
           },
@@ -4973,6 +4975,54 @@ void main() {
             ))['status'],
             404,
           );
+        });
+
+        // La cuenta ajena se alcanza solo por el vínculo: con dos personajes del
+        // mismo id no se adivina, y no viaja nada.
+        test('el detalle trae el homebrew que usaban las fotos', () async {
+          final t = await linkedTable('homebrew');
+          for (final id in ['hoja', 'secreto']) {
+            await send(
+              'PUT',
+              '/api/homebrew/items/$id',
+              token: t.owner,
+              body: _homebrewItem(id, id),
+            );
+          }
+          await saveSheet(
+            t.owner,
+            ['fighter', 'fighter'],
+            extra: {
+              'schemaVersion': Character.currentSchemaVersion,
+              'inventory': [
+                {'entryId': 'e1', 'itemId': 'hoja'},
+              ],
+            },
+          );
+          // La ficha de hoy ya no lo lleva, y la foto sí.
+          await saveSheet(t.owner, ['fighter', 'fighter']);
+          final entry = (await levelUpsOf(t.dm)).single as Map;
+          Future<List<Object?>> itemIds() async => [
+            for (final h
+                in (await send(
+                      'GET',
+                      '/api/campaigns/tumba/level-ups/${entry['id']}',
+                      token: t.dm,
+                    ))['body']['homebrew']
+                    as List)
+              for (final item in h['items'] as List? ?? const []) item['id'],
+          ];
+          expect(await itemIds(), ['hoja']);
+
+          final other = await login('nivel-homebrew-otro');
+          final code = await shareCharacter(other, 'sagan');
+          await send(
+            'POST',
+            '/api/campaigns/tumba/members',
+            token: t.dm,
+            body: {'code': code},
+          );
+          expect(await itemIds(), isEmpty);
         });
 
         test('guardar sin subir de nivel no anota nada', () async {

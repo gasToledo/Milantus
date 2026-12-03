@@ -511,6 +511,8 @@ export interface DmLevelUp {
 export interface DmLevelUpSheets {
   before: CharacterJson;
   after: CharacterJson;
+  /** El homebrew del jugador que usa cada una. Falta en un servidor anterior. */
+  homebrew?: HomebrewContent[];
 }
 
 export interface DmNotebook {

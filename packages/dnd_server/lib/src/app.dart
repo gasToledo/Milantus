@@ -326,7 +326,9 @@ Handler buildHandler({
     )
     ..get(
       '/api/campaigns/<id>/level-ups/<entryId>',
-      authenticated((request) => _getLevelUpHandler(request, levelUps)),
+      authenticated(
+        (request) => _getLevelUpHandler(request, levelUps, campaigns, homebrew),
+      ),
     )
     ..put(
       '/api/campaigns/<id>/level-ups/<entryId>/chapter',
@@ -1607,17 +1609,43 @@ Future<Response> _listNotebookHandler(
 Future<Response> _getLevelUpHandler(
   Request request,
   LevelUpRepository levelUps,
+  CampaignRepository campaigns,
+  HomebrewRepository homebrew,
 ) async {
+  final campaignId = requireSafePathSegment(
+    request.params['id']!,
+    label: 'id de campaña',
+  );
   final sheets = await levelUps.sheetsFor(
     request.userId,
-    requireSafePathSegment(request.params['id']!, label: 'id de campaña'),
+    campaignId,
     requireSafePathSegment(
       request.params['entryId']!,
       label: 'id de la entrada',
     ),
   );
   if (sheets == null) return _notFound('entry_not_found');
-  return _jsonOk({'before': sheets.before, 'after': sheets.after});
+  // Como en los miembros, la cuenta del jugador sale de una fila que autorizó
+  // `listMembers`, nunca de la petición. La fila de la subida no guarda de quién
+  // es, así que se lo busca por el id del personaje, que es único solo dentro
+  // de una cuenta: con dos candidatos no se adivina y no viaja nada. Tampoco si
+  // el vínculo ya se cortó.
+  final owners = [
+    for (final m in await campaigns.listMembers(request.userId, campaignId))
+      if (m.character.id == sheets.after['id']) m.ownerUserId,
+  ];
+  final all = owners.length == 1
+      ? await homebrew.listForUser(owners.single)
+      : const <String, List<Map<String, dynamic>>>{};
+  return _jsonOk({
+    'before': sheets.before,
+    'after': sheets.after,
+    // Uno por foto: lo que la subida dejó de usar está solo en la de antes.
+    'homebrew': [
+      for (final sheet in [sheets.before, sheets.after])
+        homebrewUsedBy(Character.fromJson(sheet), all),
+    ],
+  });
 }
 
 /// Una nota tiene que colgar de un capítulo **de esta campaña**. La clave

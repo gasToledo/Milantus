@@ -502,7 +502,9 @@ filas que autorizó `listMembers`, nunca de la petición.
 En el cliente (`useTableCatalog`) completa el catálogo del DM y **nunca pisa** una
 entrada oficial ni una suya. Es para leer fichas: los selectores, el Códice y la
 lista de homebrew del DM siguen con su propio catálogo. El detalle de una subida
-de nivel se calcula con su foto y no lo lleva.
+de nivel trae el suyo, según lo que usaban sus dos fotos, mientras el personaje
+siga vinculado; con dos miembros del mismo id de personaje no viaja ninguno,
+porque la fila no guarda de quién es.
 
 ### Los PG que el DM no toca
 
