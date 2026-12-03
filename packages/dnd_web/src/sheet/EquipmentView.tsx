@@ -250,7 +250,10 @@ export function EquipmentView({
   );
 
   const card = 'card @container flex min-w-0 flex-col gap-3.5 p-4 shell:px-5 shell:py-[18px]';
-  const grid3 = 'grid grid-cols-3 gap-2';
+  // Con lugar, las casillas miden siempre lo mismo y arrancan a la izquierda:
+  // con columnas proporcionales, un grupo solo quedaba pegado a la derecha y
+  // las casillas se estiraban hasta llenar la pantalla.
+  const wornGrid = 'grid grid-cols-3 gap-2 @min-[620px]:flex @min-[620px]:flex-wrap @min-[620px]:[&>*]:w-[148px]';
 
   return (
     <>
@@ -268,7 +271,7 @@ export function EquipmentView({
               <div className="flex min-w-0 flex-col gap-2.5">{shields.length ? shields.map(tile) : empty(t.invSlot.shield)}</div>
               <div className="col-span-full flex min-w-0 flex-col gap-2 self-start border-t border-hairline pt-3.5 @min-[620px]:col-span-1 @min-[620px]:border-t-0 @min-[620px]:border-l @min-[620px]:pt-0 @min-[620px]:pl-4">
                 <p className="eyebrow">{t.gearHands}</p>
-                <div className="grid grid-cols-3 gap-2 @min-[620px]:grid-cols-2">
+                <div className="grid grid-cols-3 gap-2 @min-[620px]:grid-cols-[repeat(auto-fill,minmax(104px,1fr))]">
                   {hands.map(tile)}
                   {hands.length === 0 && empty(t.gearNoWeapons)}
                   {!hands.some((x) => x.off) && empty(t.invOffHand)}
@@ -276,17 +279,17 @@ export function EquipmentView({
               </div>
             </div>
             {(attuned.length > 0 || used.length > 0) && (
-              <div className="grid gap-3.5 border-t border-hairline pt-3.5 @min-[620px]:grid-cols-[3fr_1fr] @min-[620px]:gap-6">
+              <div className="flex flex-col gap-3.5 border-t border-hairline pt-3.5 @min-[620px]:flex-row @min-[620px]:flex-wrap @min-[620px]:gap-x-6">
                 {attuned.length > 0 && (
                   <div className="flex min-w-0 flex-col gap-2">
                     <p className="eyebrow">{t.attunedNote}</p>
-                    <div className={grid3}>{attuned.map(tile)}</div>
+                    <div className={wornGrid}>{attuned.map(tile)}</div>
                   </div>
                 )}
                 {used.length > 0 && (
-                  <div className="flex min-w-0 flex-col gap-2 @min-[620px]:col-start-2">
+                  <div className="flex min-w-0 flex-col gap-2">
                     <p className="eyebrow">{t.invInUse}</p>
-                    <div className={cx(grid3, '@min-[620px]:grid-cols-1')}>{used.map(tile)}</div>
+                    <div className={wornGrid}>{used.map(tile)}</div>
                   </div>
                 )}
               </div>
