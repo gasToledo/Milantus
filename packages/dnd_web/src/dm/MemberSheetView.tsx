@@ -1,12 +1,14 @@
 import { useEffect, useMemo } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileDown } from 'lucide-react';
 import type { DmCampaign } from '../api/client';
 import { membersPollMs, useCampaignMembers, useSheetCatalog, useTableCatalog } from '../api/queries';
 import { useLang, useTexts } from '../i18n/context';
 import { dmCampaignHref, dmMemberHref, Link, MEMBER_SHEET_TABS, navigate, type SheetTab } from '../router';
+import { downloadSheetMarkdown } from '../sheet/aiExport';
 import { computeModel } from '../sheet/compute';
 import { SheetTabs } from '../sheet/SheetTabs';
 import { accentFor, type SheetModel } from '../sheet/model';
+import { Button } from '../ui/Button';
 import { Medallion } from '../ui/Medallion';
 import { memberPortrait } from '../ui/portrait';
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
@@ -110,7 +112,15 @@ export function MemberSheetView({
 
   return (
     <div className="flex flex-col gap-4" data-member-sheet={memberId}>
-      {back}
+      {/* La ficha que el DM ve, sin el Diario: lo mismo que la pantalla. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {back}
+        {computed?.ok && (
+          <Button tone="secondary" icon={FileDown} data-action="member-export-ai" onClick={() => downloadSheetMarkdown(computed.model, t, lang, false)}>
+            {t.actionExportAi}
+          </Button>
+        )}
+      </div>
       {body}
     </div>
   );

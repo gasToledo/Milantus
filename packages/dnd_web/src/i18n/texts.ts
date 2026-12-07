@@ -456,6 +456,20 @@ const es = {
   actionLevelUp: 'Subir nivel',
   actionShare: 'Compartir',
   actionPrint: 'Imprimir ficha',
+  actionExportAi: 'Exportar Markdown',
+  // La ficha en Markdown para un asistente (`sheet/aiExport.ts`).
+  aiExport: {
+    intro:
+      'Ficha de un personaje de D&D 5e (reglas 2024), exportada de Milantus. Los números ya están calculados con rasgos, dotes y equipo: usalos tal cual.',
+    stats: 'Estadísticas',
+    armorClass: 'Clase de Armadura',
+    proficient: 'competente',
+    expertise: 'pericia',
+    concentrating: (spell: string) => `Concentrándose en ${spell}`,
+    charges: (n: number, max: number) => `${n}/${max} cargas`,
+    inside: (container: string) => `en ${container}`,
+    fileSuffix: 'ia',
+  },
   // La hoja impresa (`print_sheet.dart`): lo que la pantalla ya rotula se toma
   // de arriba; acá van los encabezados propios del papel.
   print: {
@@ -3379,6 +3393,19 @@ const en: Texts = {
   actionLevelUp: 'Level up',
   actionShare: 'Share',
   actionPrint: 'Print sheet',
+  actionExportAi: 'Export Markdown',
+  aiExport: {
+    intro:
+      'A D&D 5e (2024 rules) character sheet, exported from Milantus. Numbers are already calculated with features, feats and equipment: use them as they are.',
+    stats: 'Statistics',
+    armorClass: 'Armor Class',
+    proficient: 'proficient',
+    expertise: 'expertise',
+    concentrating: (spell: string) => `Concentrating on ${spell}`,
+    charges: (n: number, max: number) => `${n}/${max} charges`,
+    inside: (container: string) => `in ${container}`,
+    fileSuffix: 'ai',
+  },
   print: {
     currentHp: 'current / max',
     tempHp: 'Temp HP',

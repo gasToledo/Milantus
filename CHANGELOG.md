@@ -2007,3 +2007,22 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.20.0] - 2026-12-07
+
+### Nuevo
+
+- «Exportar Markdown» baja la ficha como un archivo Markdown para dárselo a un
+  asistente de IA sin explicarle el personaje desde cero: números ya
+  calculados, estado actual, rasgos con su descripción, conjuros, inventario y
+  trasfondo. El jugador lo encuentra en las acciones de su ficha, con el Diario
+  incluido; el DM, en la ficha de un miembro de la Mesa, con lo mismo que ve
+  en pantalla (sin el Diario ni las notas de los objetos).
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

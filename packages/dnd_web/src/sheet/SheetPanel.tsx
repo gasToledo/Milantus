@@ -2,6 +2,7 @@ import {
   ArrowUpCircle,
   Backpack,
   BookOpen,
+  FileDown,
   Eye,
   Flag,
   Image,
@@ -15,11 +16,12 @@ import {
 import { useState, type ReactNode } from 'react';
 import { canLevelUp, type CharacterJson } from '../engine';
 import { useItemGrants } from '../api/queries';
-import { useTexts } from '../i18n/context';
+import { useLang, useTexts } from '../i18n/context';
 import { characterHref, levelUpHref, portraitHref, rosterHref, SHEET_TABS, type SheetTab } from '../router';
 import type { Texts } from '../i18n/texts';
 import { Medallion } from '../ui/Medallion';
 import { PrintSheet, usePrintSheet } from './PrintSheet';
+import { downloadSheetMarkdown } from './aiExport';
 import { ownPortrait } from '../ui/portrait';
 import { NavGroup, NavItem, SidebarBack, ThemeMenu, VersionLabel } from '../ui/Shell';
 import { accentFor, classesOf, type SheetModel } from './model';
@@ -48,6 +50,7 @@ export type SheetPanelActive = SheetTab | 'portrait' | 'levelUp';
 
 export function SheetPanel({ model, tab }: { model: SheetModel; tab: SheetPanelActive }) {
   const t = useTexts();
+  const lang = useLang();
   const { character, sheet } = model;
   const classes = classesOf(model)
     .map((c) => t.classLevel(c.name, c.level))
@@ -103,6 +106,9 @@ export function SheetPanel({ model, tab }: { model: SheetModel; tab: SheetPanelA
         </li>
         <li>
           <NavItem onSelect={printing.print} icon={Printer} label={t.actionPrint} />
+        </li>
+        <li>
+          <NavItem onSelect={() => downloadSheetMarkdown(model, t, lang, true)} icon={FileDown} label={t.actionExportAi} />
         </li>
       </NavGroup>
       {sharing && <ShareDialog characterId={id} characterName={character.name} onClose={() => setSharing(false)} />}
