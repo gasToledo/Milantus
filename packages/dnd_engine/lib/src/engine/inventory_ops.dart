@@ -361,7 +361,10 @@ class InventoryOps {
       return [
         ...inventory,
         InventoryEntry(
-          entryId: 'entry-${inventory.length}-$itemId',
+          // Con el largo solo, borrar una línea deja libre un id que puede
+          // seguir usando una pila igual guardada en otro contenedor, y dos
+          // líneas con el mismo id se mueven y se borran juntas.
+          entryId: _freeEntryId(inventory, itemId),
           itemId: itemId,
           baseItemId: baseItemId,
           origin: origin,
@@ -1137,6 +1140,8 @@ class InventoryOps {
                 equipped: e.equipped,
                 attuned: e.attuned,
                 note: e.note,
+                // Transmutar cambia el objeto, no dónde está guardado.
+                containerEntryId: e.containerEntryId,
               )
             : e,
     ]);
