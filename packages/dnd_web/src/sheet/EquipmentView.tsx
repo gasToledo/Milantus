@@ -205,6 +205,7 @@ export function EquipmentView({
   // elegido («Sueltos» trae también los contenedores, como casillas).
   const packTiles = (searching ? pack : pack.filter((l) => l.containerEntryId === (current?.entryId ?? null))).map(plain);
   const nameOf = (id: string | null) => lines.find((l) => l.entryId === id)?.name;
+  const placeKey = searching ? 'search' : (current?.entryId ?? 'loose');
 
   const all = [...hands, ...armor, ...shields, ...attuned, ...used, ...rest.map(plain)];
   // Si la mano elegida dejó de existir, la otra casilla de la misma línea.
@@ -345,13 +346,15 @@ export function EquipmentView({
               />
             )}
             {current && !searching && (
-              <PlaceSummary line={current} count={lines.filter((l) => l.containerEntryId === current.entryId).length} format={format} />
+              <PlaceSummary key={current.entryId} line={current} count={lines.filter((l) => l.containerEntryId === current.entryId).length} format={format} />
             )}
+            {/* Cambiar de pill o buscar remonta la grilla con `key`, así entra
+                con `.step-in` como un paso nuevo en vez de cambiar de golpe. */}
             {emptyPack ??
               (packTiles.length === 0 ? (
-                <p className="text-[13px] text-text-muted">{t.gearPlaceEmpty}</p>
+                <p key={placeKey} className="step-in text-[13px] text-text-muted">{t.gearPlaceEmpty}</p>
               ) : (
-              <div className="grid grid-cols-3 gap-2 @min-[620px]:grid-cols-[repeat(auto-fill,minmax(104px,1fr))]" data-field="pack">
+              <div key={placeKey} className="step-in grid grid-cols-3 gap-2 @min-[620px]:grid-cols-[repeat(auto-fill,minmax(104px,1fr))]" data-field="pack">
                 {packTiles.map(tile)}
               </div>
             ))}
@@ -476,7 +479,7 @@ function PlaceSummary({ line, count, format }: { line: InventoryLine; count: num
   const over = load?.over ?? false;
   const text = load && load.max !== null ? loadText(load, line.fits ?? [], format, t, lang) : null;
   return (
-    <div className="mx-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+    <div className="step-in mx-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
       <span className="text-[12px] text-text-muted @max-[620px]:basis-full">
         {[String(count), line.fromPack ? t.invFromPack(line.fromPack) : null].filter(Boolean).join(' · ')}
       </span>

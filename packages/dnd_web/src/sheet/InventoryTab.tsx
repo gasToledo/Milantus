@@ -1110,7 +1110,9 @@ function ContainerBlock({
         )}
         {menu}
       </div>
-      {open && count > 0 && <ul className="border-t border-hairline bg-plaque pt-1 pr-2 pb-1.5 pl-[34px]">{children}</ul>}
+      {/* El contenido entra suave al abrir, como todo bloque que aparece
+          (`.step-in`); al cerrar se va de una, igual que menús y listas. */}
+      {open && count > 0 && <ul className="step-in border-t border-hairline bg-plaque pt-1 pr-2 pb-1.5 pl-[34px]">{children}</ul>}
     </div>
   );
 }
