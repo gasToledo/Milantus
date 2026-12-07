@@ -14,7 +14,7 @@ import * as SelectPrimitive from '@radix-ui/react-select';
 import * as SwitchPrimitive from '@radix-ui/react-switch';
 import * as ToastPrimitive from '@radix-ui/react-toast';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { Check, ChevronDown, CircleAlert, CircleCheck, Info, X, type LucideIcon } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Info, X, type LucideIcon } from 'lucide-react';
 import { useTexts } from '../i18n/context';
 import { cx } from './cx';
 
@@ -98,6 +98,27 @@ export function DropdownMenuRadioItem({
         <Check size={16} aria-hidden="true" />
       </DropdownMenuPrimitive.ItemIndicator>
     </DropdownMenuPrimitive.RadioItem>
+  );
+}
+
+/** Un submenú («Mover a»): el disparador lleva la flecha y el contenido, la
+ *  misma placa que el menú. Radix maneja el teclado (→ abre, ← vuelve). */
+export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
+
+export function DropdownMenuSubTrigger({ children, ...props }: ComponentProps<typeof DropdownMenuPrimitive.SubTrigger>) {
+  return (
+    <DropdownMenuPrimitive.SubTrigger {...props} className={cx(ITEM, 'data-[state=open]:bg-plaque data-[state=open]:text-gold', props.className)}>
+      {children}
+      <ChevronRight size={14} aria-hidden="true" className="ml-auto" />
+    </DropdownMenuPrimitive.SubTrigger>
+  );
+}
+
+export function DropdownMenuSubContent(props: ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  return (
+    <DropdownMenuPrimitive.Portal>
+      <DropdownMenuPrimitive.SubContent sideOffset={4} {...props} className={cx(FLOATING, 'menu-pop min-w-[200px]', props.className)} />
+    </DropdownMenuPrimitive.Portal>
   );
 }
 

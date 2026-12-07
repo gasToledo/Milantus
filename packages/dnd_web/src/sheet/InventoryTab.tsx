@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Backpack, Check, EllipsisVertical, Plus, X } from 'lucide-react';
-import { formatCost, inventoryOf, magicPlansView, type CharacterJson, type InventoryLine } from '../engine';
+import { Backpack, Check, ChevronRight, EllipsisVertical, Minus, Plus, TriangleAlert, X } from 'lucide-react';
+import { formatCost, inventoryOf, magicPlansView, type CharacterJson, type ContainerLoad, type InventoryLine, type MoveTarget } from '../engine';
 import { useLang, useTexts } from '../i18n/context';
 import type { Texts } from '../i18n/texts';
 import { AppDialog } from '../ui/AppDialog';
@@ -8,7 +8,17 @@ import { Button, ButtonLink } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { cx } from '../ui/cx';
 import { Eyebrow, Pips, SpendRecoverButtons, ThinBar } from '../ui/data';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+  Tooltip,
+} from '../ui/primitives';
 import { AppEmptyState } from '../ui/status';
 import { ItemGrants } from './ItemGrants';
 import { InfoName } from './InfoName';
@@ -53,8 +63,36 @@ const COINS = ['pp', 'gp', 'ep', 'sp', 'cp'] as const;
 
 type Filter = 'all' | 'magic';
 
-/** El diálogo de una línea que está abierto: cantidad exacta o nota. */
-export type Ask = { kind: 'quantity' | 'note' | 'name' | 'sell' | 'base'; line: InventoryLine };
+/** El diálogo de una línea que está abierto: cantidad exacta, nota, borrar
+ *  un contenedor con algo adentro, o cuántas mover y adónde (`target`; `null`
+ *  es «Sueltos»). */
+export type Ask = {
+  kind: 'quantity' | 'note' | 'name' | 'sell' | 'base' | 'delete' | 'move';
+  line: InventoryLine;
+  target?: MoveTarget | null;
+};
+
+/** El orden de la lista de sueltos: por familia, como antes, y por nombre. */
+function byGroupAndName(lang: string) {
+  return (a: InventoryLine, b: InventoryLine) =>
+    GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b)) || a.name.localeCompare(b.name, lang);
+}
+
+/** Lo que lleva un contenedor, como se lee: «24 lb» de «30 lb», o «20» de «20
+ *  flechas» (el nombre de lo que entra, si es uno solo: con papel y
+ *  pergamino van solo los números). Los números son del motor. */
+export function loadText(
+  load: ContainerLoad,
+  fits: string[],
+  format: (n: number) => string,
+  t: Texts,
+  lang: string,
+): { used: string; max: string } {
+  const max = load.max ?? 0;
+  if (!load.units) return { used: `${format(load.used)} ${t.pounds}`, max: `${format(max)} ${t.pounds}` };
+  const noun = fits.length === 1 ? ` ${fits[0]!.toLocaleLowerCase(lang)}` : '';
+  return { used: format(load.used), max: `${format(max)}${noun}` };
+}
 
 type View = 'list' | 'gear';
 
@@ -78,13 +116,15 @@ function today(): string {
 }
 
 /**
- * Pestaña Inventario: la bolsa (monedas, carga y sintonización) y la mochila
- * agrupada por familia. Cada entrada la resolvió el motor (`inventoryOf`):
- * nombre, peso, si cuenta como equipada, si es mágica, si se equipa. La carga
- * y la capacidad son de `ComputedSheet`. En la ficha propia (`model.write`)
- * se escriben las monedas y, por fila, equipar, cantidad, cargas y el menú
- * (cantidad exacta, nota, sintonizar, mano secundaria, a dos manos,
- * vender, quitar), más «Agregar objeto» con el catálogo (`ItemCatalog.tsx`);
+ * Pestaña Inventario: la bolsa (monedas, carga y sintonización) y la mochila:
+ * lo suelto y, debajo, cada contenedor con lo suyo. Cada entrada la resolvió
+ * el motor (`inventoryOf`): nombre, peso, si cuenta como equipada, si es
+ * mágica, si se equipa, dónde va guardada y cuánto lleva un contenedor. La
+ * carga y la capacidad son de `ComputedSheet`. En la ficha propia
+ * (`model.write`) se escriben las monedas y, por fila, equipar, cantidad,
+ * cargas, abrir un paquete y el menú (cantidad exacta, nota, mover a,
+ * sintonizar, mano secundaria, a dos manos, vender, quitar), más «Agregar
+ * objeto» con el catálogo (`ItemCatalog.tsx`);
  * cada cambio lo hace el motor.
  */
 export function InventoryTab({ model }: { model: SheetModel }) {
@@ -168,9 +208,48 @@ export function InventoryTab({ model }: { model: SheetModel }) {
   const visible = rest.filter(
     (l) => (needle === '' || [l.name, l.catalogName].some((n) => n.toLowerCase().includes(needle))) && (filter === 'all' || l.magic),
   );
-  const groups = GROUP_ORDER.map((g) => ({ group: g, lines: visible.filter((l) => groupOf(l) === g) })).filter(
-    (g) => g.lines.length > 0,
-  );
+  // Lo suelto, en una sola lista; después cada contenedor con lo suyo. Un
+  // contenedor se muestra aunque esté en uso (una Bolsa de contención
+  // equipada sigue guardando cosas).
+  const searching = needle !== '' || filter !== 'all';
+  const matches = (l: InventoryLine) =>
+    (needle === '' || [l.name, l.catalogName].some((n) => n.toLowerCase().includes(needle))) && (filter === 'all' || l.magic);
+  const loose = visible.filter((l) => !l.isContainer && l.containerEntryId === null).sort(byGroupAndName(lang));
+  const held = (c: InventoryLine) => lines.filter((l) => l.containerEntryId === c.entryId);
+  const containers = lines
+    .filter((l) => l.isContainer)
+    .map((c) => {
+      const inside = held(c);
+      // Con búsqueda, solo lo que coincide; si coincide el contenedor, todo.
+      const shown = searching && !matches(c) ? inside.filter(matches) : inside;
+      return { line: c, inside, shown };
+    })
+    .filter((c) => !searching || matches(c.line) || c.shown.length > 0);
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (id: string) =>
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const heldCount = (line: InventoryLine) => (line.isContainer ? held(line).length : 0);
+  const move = (line: InventoryLine, target: MoveTarget | null) => {
+    if (line.quantity > 1) setAsk({ kind: 'move', line, target });
+    else write!.act({ type: 'moveItem', entry: line.entryId, container: target?.entryId ?? null });
+  };
+  const rowProps = (line: InventoryLine) => ({
+    line,
+    t,
+    format: number.format,
+    write,
+    slotLabels: sheet.targetChoiceSlots.filter((s) => s.chosenEntryIds.includes(line.entryId)).map((s) => s.name),
+    canTransmute: plans !== null && plans.chosen.some((c) => c.id !== line.itemId),
+    onTransmute: () => setTransmuting(line),
+    onAsk: (kind: Ask['kind']) => setAsk({ kind, line }),
+    onMove: (target: MoveTarget | null) => move(line, target),
+    heldCount: heldCount(line),
+    lang,
+  });
 
   const bag = (
     <Card id="bag" title={t.bagHeading} icon={Backpack}>
@@ -437,38 +516,59 @@ export function InventoryTab({ model }: { model: SheetModel }) {
                     )}
                   </div>
 
-                  {rest.length === 0 ? (
+                  {rest.length === 0 && containers.length === 0 ? (
                     <p className="py-4 text-[13px] text-text-muted">{t.packAllInUse}</p>
-                  ) : visible.length === 0 ? (
+                  ) : loose.length === 0 && containers.length === 0 ? (
                     noMatch
                   ) : (
-                    // Una lista por familia, sin encabezado de columnas: cada fila
-                    // dice su cantidad (×20) y su peso, y lo demás va en el ⋮.
+                    // Sin encabezado de columnas: cada fila dice su cantidad
+                    // (×20) y su peso, y lo demás va en el ⋮.
                     <div data-field="pack">
-                      {groups.map(({ group, lines: rows }) => (
-                        <div key={group} data-group={group}>
+                      {loose.length > 0 && (
+                        <div data-group="loose">
                           <p className="flex items-baseline gap-2 px-2 pt-4 pb-1.5 text-[12.5px] text-on-surface-variant">
-                            {t.itemGroups[group]}
-                            <span className="text-[12px] text-text-muted tabular-nums">{rows.length}</span>
+                            {t.invLoose}
+                            <span className="text-[12px] text-text-muted tabular-nums">{loose.length}</span>
                           </p>
                           <ul>
-                            {rows.map((line) => (
-                              <PackRow
-                                key={line.entryId}
-                                line={line}
-                                group={group}
-                                t={t}
-                                format={number.format}
-                                write={write}
-                                slotLabels={sheet.targetChoiceSlots.filter((s) => s.chosenEntryIds.includes(line.entryId)).map((s) => s.name)}
-                                canTransmute={plans !== null && plans.chosen.some((c) => c.id !== line.itemId)}
-                                onTransmute={() => setTransmuting(line)}
-                                onAsk={(kind) => setAsk({ kind, line })}
-                              />
+                            {loose.map((line) => (
+                              <PackRow key={line.entryId} group={groupOf(line)} {...rowProps(line)} />
                             ))}
                           </ul>
                         </div>
-                      ))}
+                      )}
+                      {containers.length > 0 && (
+                        <div className="mt-4 mb-2.5 flex flex-col gap-3">
+                          {containers.map(({ line, inside, shown }) => (
+                            <ContainerBlock
+                              key={line.entryId}
+                              line={line}
+                              count={inside.length}
+                              // Con búsqueda se ve abierto sin tocar lo elegido.
+                              open={searching || !closed.has(line.entryId)}
+                              onToggle={() => toggle(line.entryId)}
+                              menu={
+                                write && (
+                                  <ItemMenu
+                                    line={line}
+                                    t={t}
+                                    write={write}
+                                    onAsk={(kind) => setAsk({ kind, line })}
+                                    canTransmute={false}
+                                    onTransmute={() => {}}
+                                    heldCount={inside.length}
+                                  />
+                                )
+                              }
+                              format={number.format}
+                            >
+                              {shown.map((item) => (
+                                <PackRow key={item.entryId} group={groupOf(item)} nested {...rowProps(item)} />
+                              ))}
+                            </ContainerBlock>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                 </section>
@@ -478,11 +578,45 @@ export function InventoryTab({ model }: { model: SheetModel }) {
         </>
       )}
       {ask && write && (ask.kind === 'quantity' || ask.kind === 'note' || ask.kind === 'name') && <EntryDialog ask={ask} write={write} onClose={() => setAsk(null)} />}
+      {ask && write && ask.kind === 'move' && ask.target !== undefined && (
+        <MoveDialog
+          line={ask.line}
+          target={ask.target}
+          from={lines.find((l) => l.entryId === ask.line.containerEntryId)?.name ?? t.invLoose}
+          format={number.format}
+          onClose={() => setAsk(null)}
+          onMove={(quantity) => {
+            write.act({ type: 'moveItem', entry: ask.line.entryId, container: ask.target?.entryId ?? null, quantity });
+            setAsk(null);
+          }}
+        />
+      )}
+      {ask && write && ask.kind === 'delete' && (
+        <AppDialog
+          open
+          onOpenChange={(open) => !open && setAsk(null)}
+          title={t.invDeleteTitle(ask.line.name)}
+          description={t.invContentsLoose(heldCount(ask.line))}
+          actions={[
+            { label: t.cancel },
+            {
+              label: t.invDeleteConfirm,
+              primary: true,
+              tone: 'crimson',
+              onSelect: () => {
+                const r = write.act({ type: 'removeItem', entry: ask.line.entryId });
+                if (r) write.notify(t.invRemoved(ask.line.name), { undo: () => write.restore(r.before) });
+              },
+            },
+          ]}
+        />
+      )}
       {ask && write && ask.kind === 'sell' && (
         <TradeDialog
           buying={false}
           title={t.invSellTitle(ask.line.name)}
           detail={t.invSellDetail(ask.line.quantity, formatCost(ask.line.costCp, coinLabels(t)))}
+          note={heldCount(ask.line) > 0 ? t.invContentsLoose(heldCount(ask.line)) : undefined}
           bundleSize={ask.line.bundleSize}
           catalogCp={ask.line.salePriceCp}
           maxQuantity={ask.line.quantity}
@@ -778,6 +912,10 @@ function PackRow({
   canTransmute,
   onTransmute,
   onAsk,
+  onMove,
+  heldCount,
+  lang,
+  nested = false,
 }: {
   line: InventoryLine;
   group: Group;
@@ -790,13 +928,27 @@ function PackRow({
   canTransmute: boolean;
   onTransmute: () => void;
   onAsk: (kind: Ask['kind']) => void;
+  onMove: (target: MoveTarget | null) => void;
+  heldCount: number;
+  lang: string;
+  /** Adentro de un contenedor: filete más tenue y un poco más baja. */
+  nested?: boolean;
 }) {
   const entry = line.entryId;
-  const notes = [line.customName ? line.catalogName : null, ...slotLabels, line.needsBase ? t.invNoBase : null, line.note || null].filter(Boolean);
+  const notes = [
+    line.customName ? line.catalogName : null,
+    ...slotLabels,
+    line.needsBase ? t.invNoBase : null,
+    line.isPack ? packContentsText(line, lang) : null,
+    line.note || null,
+  ].filter(Boolean);
   return (
     // Se resalta al pasar: ayuda a seguir con la vista la fila entera.
     <li
-      className="group/row flex items-center gap-3 rounded-[var(--radius-nav)] border-t border-hairline px-2 py-2.5 transition-colors duration-[120ms] ease-out hover:bg-plaque/60"
+      className={cx(
+        'group/row flex items-center gap-3 rounded-[var(--radius-nav)] border-t px-2 transition-colors duration-[120ms] ease-out hover:bg-plaque/60',
+        nested ? 'border-hairline/50 py-2' : 'border-hairline py-2.5',
+      )}
       data-entry={entry}
       data-group={group}
     >
@@ -814,6 +966,17 @@ function PackRow({
         <Charges line={line} t={t} write={write} />
       </span>
       {write && line.equippable && <EquipToggle line={line} t={t} write={write} />}
+      {/* Un paquete de una ficha de antes: se abre a mano, una vez. */}
+      {write && line.isPack && (
+        <button
+          type="button"
+          onClick={() => write.act({ type: 'openPack', entry })}
+          className="pick inline-flex h-8 shrink-0 items-center self-center rounded-[var(--radius-pill)] bg-gold-soft px-3.5 text-[13px] font-medium text-gold"
+          data-action="open-pack"
+        >
+          {t.invOpenPack}
+        </button>
+      )}
       <span className="num shrink-0 text-[14px]" data-field="quantity">
         {/* La cantidad es «×20»; − y + aparecen al pasar o al llegar con el
             teclado (siguen en el orden de tabulación). Sin mouse se ven
@@ -839,9 +1002,205 @@ function PackRow({
         {format(line.weight)} {t.pounds}
       </span>
       {write && (
-        <ItemMenu line={line} t={t} write={write} onAsk={onAsk} canTransmute={canTransmute && line.replica} onTransmute={onTransmute} />
+        <ItemMenu
+          line={line}
+          t={t}
+          write={write}
+          onAsk={onAsk}
+          canTransmute={canTransmute && line.replica}
+          onTransmute={onTransmute}
+          onMove={onMove}
+          heldCount={heldCount}
+        />
       )}
     </li>
+  );
+}
+
+/** Lo que trae un paquete, en una línea: «Mochila, manta, lámpara,
+ *  raciones ×7». */
+function packContentsText(line: InventoryLine, lang: string): string {
+  const text = line.packContents
+    .map((c) => {
+      const name = c.name.toLocaleLowerCase(lang);
+      return c.quantity > 1 ? `${name} ×${c.quantity}` : name;
+    })
+    .join(', ');
+  return text.charAt(0).toLocaleUpperCase(lang) + text.slice(1);
+}
+
+/**
+ * Un contenedor de la mochila (`Main.dc.html` del lienzo): la cabecera en
+ * `surface` con el botón que lo pliega, lo que lleva y su ⋮, y lo de adentro
+ * sobre la placa. Arranca abierto y se pliega solo cuando se toca. La
+ * capacidad es del motor (`load`); pasarse no bloquea, se marca en carmesí.
+ * En angosto, la barra baja a una segunda línea a todo el ancho libre.
+ */
+function ContainerBlock({
+  line,
+  count,
+  open,
+  onToggle,
+  menu,
+  format,
+  children,
+}: {
+  line: InventoryLine;
+  count: number;
+  open: boolean;
+  onToggle: () => void;
+  menu: ReactNode;
+  format: (n: number) => string;
+  children: ReactNode;
+}) {
+  const t = useTexts();
+  const lang = useLang();
+  const load = line.load;
+  const over = load?.over ?? false;
+  const text = load && load.max !== null ? loadText(load, line.fits ?? [], format, t, lang) : null;
+  return (
+    <div
+      className={cx('overflow-hidden rounded-[var(--radius-card)] border', over ? 'border-crimson/40' : 'border-hairline')}
+      data-container={line.entryId}
+    >
+      <div className="flex flex-wrap items-center gap-x-3 bg-surface py-2 pr-2 pl-3">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          className="group/disc flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-left"
+        >
+          <ChevronRight
+            size={16}
+            aria-hidden="true"
+            className={cx('shrink-0 text-text-muted motion-safe:transition-transform motion-safe:duration-[160ms] motion-safe:ease-out', open && 'rotate-90')}
+          />
+          <span className="text-[14.5px] font-medium break-words text-on-surface transition-colors duration-[120ms] ease-out group-hover/disc:text-gold" data-field="name">
+            {line.name}
+          </span>
+          <span className="text-[12px] text-text-muted tabular-nums">{count}</span>
+          {line.contentsWeightless && <MiniTag>{t.invWeightless}</MiniTag>}
+          {line.fromPack && <span className="text-[12px] text-text-muted">· {t.invFromPack(line.fromPack)}</span>}
+        </button>
+        {text && load && (
+          <span className="flex items-center gap-2.5 @max-lg:order-last @max-lg:basis-full @max-lg:pb-1 @max-lg:pl-[26px]">
+            <span className="w-[72px] @max-lg:flex-1">
+              <ThinBar
+                value={load.used}
+                max={load.max ?? 0}
+                label={t.invCapacityLabel(text.used, text.max)}
+                valueText={t.invCapacityLabel(text.used, text.max)}
+                colorClassName={over ? 'bg-crimson' : 'bg-gold'}
+                height={4}
+              />
+            </span>
+            <span className={cx('num min-w-[92px] text-right text-[13px] @max-lg:min-w-0', over ? 'text-crimson' : 'text-on-surface')}>
+              {text.used} <span className="font-normal text-text-muted">/ {text.max}</span>
+            </span>
+            {over && (
+              <span className="flex items-center gap-1 text-[12px] text-crimson">
+                <TriangleAlert size={14} aria-hidden="true" className="@max-lg:hidden" />
+                {t.invOverCapacity}
+              </span>
+            )}
+          </span>
+        )}
+        {menu}
+      </div>
+      {open && count > 0 && <ul className="border-t border-hairline bg-plaque pt-1 pr-2 pb-1.5 pl-[34px]">{children}</ul>}
+    </div>
+  );
+}
+
+/** Cuántas de una pila mover (`Mover.dc.html`): −, el campo, +, «de N» y
+ *  «Todas». Con un destino con capacidad dice cómo queda, con lo que suma
+ *  cada unidad según el motor (`perUnit`). */
+function MoveDialog({
+  line,
+  target,
+  from,
+  format,
+  onClose,
+  onMove,
+}: {
+  line: InventoryLine;
+  target: MoveTarget | null;
+  from: string;
+  format: (n: number) => string;
+  onClose: () => void;
+  onMove: (quantity: number) => void;
+}) {
+  const t = useTexts();
+  const lang = useLang();
+  const [text, setText] = useState(String(line.quantity));
+  const parsed = Number.parseInt(text, 10);
+  const quantity = Number.isNaN(parsed) ? 0 : Math.min(line.quantity, Math.max(0, parsed));
+  const set = (n: number) => setText(String(Math.min(line.quantity, Math.max(1, n))));
+  const to = target?.name ?? t.invLoose;
+  const after =
+    target && target.load.max !== null
+      ? loadText({ ...target.load, used: target.load.used + quantity * target.perUnit }, target.only, format, t, lang)
+      : null;
+  const step = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-hairline bg-plaque text-on-surface hover:text-gold disabled:pointer-events-none disabled:opacity-40';
+  return (
+    <AppDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t.invMoveTitle(line.name)}
+      description={t.invMoveFromTo(from, to)}
+      actions={[
+        { label: t.cancel },
+        { label: t.invMoveConfirm, primary: true, disabled: quantity < 1, onSelect: () => onMove(quantity) },
+      ]}
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (quantity >= 1) onMove(quantity);
+        }}
+      >
+        <label htmlFor="move-quantity" className="mb-2 block text-[13px] text-on-surface-variant">
+          {t.invMoveHowMany}
+        </label>
+        <div className="flex items-center gap-2.5">
+          <button type="button" aria-label={t.tradeOneLess} disabled={quantity <= 1} onClick={() => set(quantity - 1)} className={step}>
+            <Minus size={16} aria-hidden="true" />
+          </button>
+          <input
+            id="move-quantity"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={line.quantity}
+            autoFocus
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className="num h-11 w-16 rounded-[var(--radius-nav)] border border-hairline bg-plaque text-center text-[16px] text-on-surface [appearance:textfield] focus:border-gold [&::-webkit-inner-spin-button]:appearance-none"
+            // El foco lo dice el borde dorado (ver `CoinInput`).
+            style={{ outline: 'none' }}
+          />
+          <button type="button" aria-label={t.tradeOneMore} disabled={quantity >= line.quantity} onClick={() => set(quantity + 1)} className={step}>
+            <Plus size={16} aria-hidden="true" />
+          </button>
+          <span className="text-[13px] text-text-muted">{t.invMoveOf(line.quantity)}</span>
+          <button
+            type="button"
+            onClick={() => set(line.quantity)}
+            className="ml-auto h-8 rounded-[var(--radius-pill)] border border-hairline px-3 text-[12.5px] text-on-surface-variant hover:text-gold"
+          >
+            {t.invMoveAll}
+          </button>
+        </div>
+        {after && target && (
+          <p className="mt-4 text-[12.5px] text-on-surface-variant">
+            {t.invMoveAfter(to)}{' '}
+            <b className="num text-on-surface">
+              {after.used} / {after.max}
+            </b>
+          </p>
+        )}
+      </form>
+    </AppDialog>
   );
 }
 
@@ -985,6 +1344,8 @@ export function ItemMenu({
   onAsk,
   canTransmute,
   onTransmute,
+  onMove,
+  heldCount = 0,
 }: {
   line: InventoryLine;
   t: Texts;
@@ -992,8 +1353,17 @@ export function ItemMenu({
   onAsk: (kind: Ask['kind']) => void;
   canTransmute: boolean;
   onTransmute: () => void;
+  /** «Mover a»: sin él no hay submenú (la Vista Equipo no lo ofrece). */
+  onMove?: (target: MoveTarget | null) => void;
+  /** Cuántas líneas guarda, si es un contenedor: borrarlo con algo adentro
+   *  pregunta antes. */
+  heldCount?: number;
 }) {
   const entry = line.entryId;
+  const lang = useLang();
+  const format = useMemo(() => new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format, [lang]);
+  const inside = line.containerEntryId !== null;
+  const canMove = onMove !== undefined && (inside || line.moveTargets.length > 0);
   const toggle = (label: string, on: boolean, act: () => void) => (
     <DropdownMenuItem onSelect={act}>
       <span className="flex-1">{label}</span>
@@ -1022,6 +1392,29 @@ export function ItemMenu({
         <DropdownMenuItem onSelect={() => onAsk('quantity')}>{t.invExactQuantity}</DropdownMenuItem>
         {line.nameable && <DropdownMenuItem onSelect={() => onAsk('name')}>{t.invName}</DropdownMenuItem>}
         <DropdownMenuItem onSelect={() => onAsk('note')}>{t.invNote}</DropdownMenuItem>
+        {canMove && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>{t.invMoveTo}</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              {inside && <DropdownMenuItem onSelect={() => onMove(null)}>{t.invLoose}</DropdownMenuItem>}
+              {inside && line.moveTargets.length > 0 && <DropdownMenuSeparator />}
+              {line.moveTargets.map((target) => (
+                <DropdownMenuItem key={target.entryId} disabled={!target.allowed} onSelect={() => onMove(target)}>
+                  <span className="flex-1">{target.name}</span>
+                  {!target.allowed ? (
+                    <span className="ml-3 text-[12px]">{t.invOnly(target.only.map((n) => n.toLocaleLowerCase(lang)))}</span>
+                  ) : (
+                    target.load.max !== null && (
+                      <span className={cx('ml-3 text-[12px] tabular-nums', target.load.over ? 'text-crimson' : 'text-text-muted')}>
+                        {`${format(target.load.used)} / ${loadText(target.load, target.only, format, t, lang).max}`}
+                      </span>
+                    )
+                  )}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
         {line.requiresAttunement &&
           toggle(line.attuned ? t.invUnattune : t.invAttune, line.attuned, () =>
             write.act({ type: 'attune', entry, value: !line.attuned }),
@@ -1031,9 +1424,15 @@ export function ItemMenu({
           toggle(t.invTwoHanded, line.twoHanded, () => write.act({ type: 'twoHanded', entry }))}
         {line.needsBase && <DropdownMenuItem onSelect={() => onAsk('base')}>{t.invChooseBase}</DropdownMenuItem>}
         {canTransmute && <DropdownMenuItem onSelect={onTransmute}>{t.invTransmute}</DropdownMenuItem>}
+        <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => onAsk('sell')}>{t.invSellMenu}</DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => {
+            // Un contenedor con algo adentro pregunta: lo de adentro queda suelto.
+            if (heldCount > 0) {
+              onAsk('delete');
+              return;
+            }
             const r = write.act({ type: 'removeItem', entry });
             if (r) write.notify(t.invRemoved(line.name), { undo: () => write.restore(r.before) });
           }}

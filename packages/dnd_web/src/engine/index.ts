@@ -1373,6 +1373,8 @@ export type SheetAction =
   | { type: 'setCoins'; coins: Record<string, number> }
   | { type: 'addItem'; item: string; base?: string }
   | { type: 'setItemBase'; entry: string; base: string }
+  | { type: 'moveItem'; entry: string; container: string | null; quantity?: number }
+  | { type: 'openPack'; entry: string }
   | { type: 'buy'; item: string; quantity: number; unitPriceCp: number; at: string; base?: string }
   | { type: 'sell'; entry: string; quantity: number; unitPriceCp: number; at: string }
   | { type: 'levelUp'; draft: LevelUpDraft }

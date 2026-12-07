@@ -381,6 +381,48 @@ export interface InventoryLine {
   createdByFeature: boolean;
   /** La creó el Artífice al replicar un plano. */
   replica: boolean;
+  /** El contenedor donde va guardada, o `null` si va suelta (también si el
+   *  id quedó apuntando a nada: lo resuelve el motor). */
+  containerEntryId: string | null;
+  /** Si se le pueden guardar objetos adentro. */
+  isContainer: boolean;
+  /** Un paquete sin abrir (fichas de antes de que se abrieran solos). */
+  isPack: boolean;
+  /** Lo que trae el paquete; vacío si no es paquete. */
+  packContents: { name: string; quantity: number }[];
+  /** Solo en contenedores: cuánto lleva. */
+  load?: ContainerLoad;
+  /** Solo en contenedores: los nombres de lo único que entra (la aljaba,
+   *  flechas); vacío si entra cualquier cosa. */
+  fits?: string[];
+  /** Solo en contenedores: lo de adentro no suma a la carga. */
+  contentsWeightless?: boolean;
+  /** Solo en contenedores: el paquete del que vino, o `null`. */
+  fromPack?: string | null;
+  /** Adónde se puede mover (cada contenedor menos el actual); vacío en un
+   *  contenedor o en algo equipado, que no se mueven. */
+  moveTargets: MoveTarget[];
+}
+
+/** Lo que lleva un contenedor (`InventoryOps.containerLoad`): libras o
+ *  piezas (`units`). `max` es `null` si no tiene capacidad (un barril). */
+export interface ContainerLoad {
+  used: number;
+  max: number | null;
+  units: boolean;
+  over: boolean;
+}
+
+/** Un destino de «Mover a». */
+export interface MoveTarget {
+  entryId: string;
+  name: string;
+  load: ContainerLoad;
+  /** Si el objeto entra; si no, `only` dice qué entra («Solo flechas»). */
+  allowed: boolean;
+  only: string[];
+  /** Cuánto le suma al destino cada unidad de `quantity` (libras o piezas). */
+  perUnit: number;
 }
 
 /** Los planos del Artífice y sus réplicas (`magicItemPlans` en

@@ -1964,3 +1964,26 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.18.0] - 2026-12-07
+
+### Nuevo
+
+- Contenedores en la mochila: lo que llevás puede ir suelto o guardado en una
+  mochila, un saco, una aljaba o una Bolsa de contención, con «Mover a» en el
+  menú de cada objeto. Cada contenedor muestra cuánto lleva de su capacidad y
+  avisa en carmesí si se pasa, sin impedirlo. Lo que va en una Bolsa de
+  contención, un Morral práctico o un Agujero portátil no suma a la carga.
+- Los paquetes se abren solos al recibirlos (creación, compra y «Agregar»): la
+  mochila llega con lo que trae adentro. Un paquete de una ficha anterior se
+  abre con «Abrir paquete».
+
+### Modificado
+
+- La mochila ya no se agrupa por familia: lo suelto va en una sola lista y
+  cada contenedor, debajo, con lo suyo. Borrar o vender un contenedor deja
+  su contenido suelto.
+
+### Eliminado
+
+- Sin cambios.

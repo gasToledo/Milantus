@@ -264,10 +264,14 @@ export function TradeDialog({
   coins,
   onConfirm,
   onClose,
+  note,
 }: {
   buying: boolean;
   title: string;
   detail: string;
+  /** Un aviso bajo el detalle: al vender un contenedor, qué pasa con lo de
+   *  adentro. */
+  note?: string;
   bundleSize: number;
   /** El precio de partida por unidad: el de catálogo al comprar, la mitad al
    *  vender. «Volver» lo repone. */
@@ -329,6 +333,7 @@ export function TradeDialog({
       ]}
     >
       <p className="text-[12.5px] text-on-surface-variant">{detail}</p>
+      {note && <p className="mt-1 text-[12.5px] text-on-surface-variant">{note}</p>}
 
       <div className="mt-4 flex items-center gap-2">
         <div className="min-w-0 flex-1">

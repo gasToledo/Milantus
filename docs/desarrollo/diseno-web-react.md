@@ -40,7 +40,7 @@ Radix directo salvo para algo que esos envoltorios no cubran.
 | Pieza | Para qué | Notas |
 | --- | --- | --- |
 | `Tooltip` | Explicación corta al pasar el mouse o enfocar | No reemplaza el `aria-label` de un botón de ícono |
-| `DropdownMenu*` | Menú de opciones (el selector de tema) | `RadioItem` con tilde dorado para opciones excluyentes |
+| `DropdownMenu*` | Menú de opciones (el selector de tema) | `RadioItem` con tilde dorado para opciones excluyentes; `Sub`/`SubTrigger`/`SubContent` para un submenú («Mover a» de la mochila) |
 | `Popover*` | Contenido flotante que se lee y se cierra | Topeado al ancho de la ventana |
 | `Select` | Selección única con rótulo visible | El rótulo no desaparece al elegir; `className` sobre el botón (un formulario lo estira con `w-full justify-between`); `labelAbove` no lo repite adentro (lo pone quien lo usa arriba, el `aria-label` queda) |
 | `Switch` | Encendido/apagado con rótulo | El pulgar se mueve: el estado no depende solo del color. `labelledBy` (el id de un rótulo que ya dibuja quien lo usa, como una fila de Ajustes) evita repetir su `<label>` y lo nombra por `aria-labelledby` |
