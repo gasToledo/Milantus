@@ -108,7 +108,7 @@ export function SheetPanel({ model, tab }: { model: SheetModel; tab: SheetPanelA
           <NavItem onSelect={printing.print} icon={Printer} label={t.actionPrint} />
         </li>
         <li>
-          <NavItem onSelect={() => downloadSheetMarkdown(model, t, lang, true)} icon={FileDown} label={t.actionExportAi} />
+          <NavItem onSelect={() => downloadSheetMarkdown(model, t, lang, { withDiary: true })} icon={FileDown} label={t.actionExportAi} />
         </li>
       </NavGroup>
       {sharing && <ShareDialog characterId={id} characterName={character.name} onClose={() => setSharing(false)} />}

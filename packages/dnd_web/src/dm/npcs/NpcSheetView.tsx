@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUpCircle, Printer } from 'lucide-react';
+import { ArrowLeft, ArrowUpCircle, FileDown, Printer } from 'lucide-react';
 import { flushSave, hasUnsavedChanges, onStale, retrySave, useSaveState } from '../../api/characterSave';
 import { ApiError } from '../../api/client';
 import { canLevelUp, type CharacterJson } from '../../engine';
@@ -20,6 +20,7 @@ import { LevelUpWizard } from '../../levelup/LevelUpWizard';
 import { ChoicesPage } from '../../sheet/Choices';
 import { MagicItemPlans } from '../../sheet/MagicItemPlans';
 import { PrintSheet, usePrintSheet } from '../../sheet/PrintSheet';
+import { downloadSheetMarkdown } from '../../sheet/aiExport';
 import { SpellEditor } from '../../sheet/SpellEditor';
 import { WildShapeForms } from '../../sheet/WildShapeForms';
 import { Button, ButtonLink } from '../../ui/Button';
@@ -194,6 +195,21 @@ export function NpcSheetView({ npcId, tab, screen }: { npcId: string; tab: Sheet
             {!screen && (
               <Button tone="secondary" icon={Printer} data-action="npc-print" onClick={printing.print}>
                 {t.actionPrint}
+              </Button>
+            )}
+            {!screen && (
+              <Button
+                tone="secondary"
+                icon={FileDown}
+                data-action="npc-export-md"
+                onClick={() =>
+                  downloadSheetMarkdown(model, t, lang, {
+                    withDiary: false,
+                    background: typeof stored.data?.npc.background === 'string' ? stored.data.npc.background : '',
+                  })
+                }
+              >
+                {t.actionExportAi}
               </Button>
             )}
           </div>

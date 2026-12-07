@@ -31,9 +31,16 @@ type SpellJson = JsonObject & {
  * Lo que sale es lo que la pantalla de quien exporta muestra, ni más ni menos:
  * el jugador baja su ficha con el Diario; el DM, la de un miembro con el
  * trasfondo (la pestaña que ve) y sin el Diario ni las notas de los objetos,
- * que `MemberSheetView` ya sacó del modelo ([withDiary] en `false`).
+ * que `MemberSheetView` ya sacó del modelo ([withDiary] en `false`). Un PNJ con
+ * ficha guarda su trasfondo en el PNJ y no en la ficha: llega por [background].
  */
-export function sheetMarkdown(model: SheetModel, t: Texts, lang: string, { withDiary }: { withDiary: boolean }): string {
+export interface SheetMarkdownOptions {
+  withDiary: boolean;
+  /** El trasfondo, si no es el de la ficha. */
+  background?: string;
+}
+
+export function sheetMarkdown(model: SheetModel, t: Texts, lang: string, { withDiary, background }: SheetMarkdownOptions): string {
   const { character, catalog } = model;
   const raw = character as unknown as CharacterJson;
   const s = computeSheet(withoutForm(raw), catalog);
@@ -248,7 +255,7 @@ export function sheetMarkdown(model: SheetModel, t: Texts, lang: string, { withD
   }
 
   heading(t.diaryBackground);
-  line(character.background?.trim() || t.diaryUnknownOrigin);
+  line((background ?? character.background)?.trim() || t.diaryUnknownOrigin);
 
   const entries = withDiary ? (character.diary ?? []) : [];
   if (entries.length > 0) {
@@ -264,13 +271,13 @@ export function sheetMarkdown(model: SheetModel, t: Texts, lang: string, { withD
 }
 
 /** Baja la ficha como `<nombre>-ia.md`. */
-export function downloadSheetMarkdown(model: SheetModel, t: Texts, lang: string, withDiary: boolean): void {
+export function downloadSheetMarkdown(model: SheetModel, t: Texts, lang: string, options: SheetMarkdownOptions): void {
   const slug =
     model.character.name
       .toLowerCase()
       .normalize('NFD')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '') || t.diaryFileFallback;
-  downloadText(`${slug}-${t.aiExport.fileSuffix}.md`, sheetMarkdown(model, t, lang, { withDiary }), 'text/markdown');
+  downloadText(`${slug}-${t.aiExport.fileSuffix}.md`, sheetMarkdown(model, t, lang, options), 'text/markdown');
 }
 

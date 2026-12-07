@@ -116,7 +116,7 @@ export function MemberSheetView({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {back}
         {computed?.ok && (
-          <Button tone="secondary" icon={FileDown} data-action="member-export-ai" onClick={() => downloadSheetMarkdown(computed.model, t, lang, false)}>
+          <Button tone="secondary" icon={FileDown} data-action="member-export-ai" onClick={() => downloadSheetMarkdown(computed.model, t, lang, { withDiary: false })}>
             {t.actionExportAi}
           </Button>
         )}
