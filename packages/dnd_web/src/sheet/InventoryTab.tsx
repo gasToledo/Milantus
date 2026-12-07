@@ -33,6 +33,7 @@ const GROUP_ORDER = [
   'tool',
   'container',
   'pack',
+  'mount',
   'gear',
   'missing',
 ] as const;

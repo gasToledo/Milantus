@@ -61,7 +61,7 @@ Las procedencias persistidas son:
 
 ## Catálogo actual
 
-Fotografía del catálogo a octubre de 2026. Ningún test fija estos números:
+Fotografía del catálogo a diciembre de 2026. Ningún test fija estos números:
 `content_integrity_test.dart` valida reglas (referencias, fórmulas,
 procedencia), no cantidades.
 
@@ -76,7 +76,7 @@ procedencia), no cantidades.
 | Armas | 38 |
 | Armaduras | 13 |
 | Conjuros | 392 |
-| Criaturas | 367 |
+| Criaturas | 392 |
 | Objetos mágicos SRD | 261 |
 | Objetos mágicos EFA | 9 |
 
@@ -86,7 +86,10 @@ Las herramientas viven en `packages/dnd_engine/tool/`:
 
 - `generate_bestiary.dart` genera `creatures.json` desde el PDF español y
   admite `--check` para comprobar reproducibilidad.
-- `generate_items.dart` completa peso y precio de armas y armaduras.
+- `generate_items.dart` genera `items.json` (equipo, herramientas, munición,
+  canalizadores y monturas y vehículos) y completa peso y precio de armas y
+  armaduras. Animales y vehículos pesan 0 y llevan su peso o su perfil en la
+  descripción: no los carga el personaje.
 - `apply_structured_content.py` aplica el equipo inicial de los trasfondos y los
   planos del Artífice desde una revisión estructurada fijada (5e.tools); se
   corre con los archivos de origen como argumentos, ver su cabecera.

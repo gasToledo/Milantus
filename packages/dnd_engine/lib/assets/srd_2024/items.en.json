@@ -3,6 +3,11 @@
     "_es": "8c0c7ccc",
     "name": "Acid"
   },
+  "airship": {
+    "_es": "d499f9da",
+    "name": "Airship",
+    "description": "Speed 8 miles per hour; crew 10; passengers 20; cargo 1 ton; AC 13; 300 HP."
+  },
   "alchemists-fire": {
     "_es": "1e6b999d",
     "name": "Alchemist's Fire"
@@ -100,6 +105,11 @@
     "_es": "5323a376",
     "name": "Caltrops"
   },
+  "camel": {
+    "_es": "22a360fd",
+    "name": "Camel",
+    "description": "Carrying capacity: 450 lb."
+  },
   "candle": {
     "_es": "361df3a4",
     "name": "Candle"
@@ -107,6 +117,16 @@
   "carpenters-tools": {
     "_es": "88d46d39",
     "name": "Carpenter's Tools"
+  },
+  "carriage": {
+    "_es": "c86cd1d8",
+    "name": "Carriage",
+    "description": "Weighs 600 lb."
+  },
+  "cart": {
+    "_es": "73f8e1c3",
+    "name": "Cart",
+    "description": "Weighs 200 lb."
   },
   "cartographers-tools": {
     "_es": "d08c3440",
@@ -123,6 +143,11 @@
   "chain": {
     "_es": "99cd2a94",
     "name": "Chain"
+  },
+  "chariot": {
+    "_es": "98c2de4c",
+    "name": "Chariot",
+    "description": "Weighs 100 lb."
   },
   "chest": {
     "_es": "e2ae1e61",
@@ -177,6 +202,11 @@
     "_es": "fd2374d7",
     "name": "Disguise Kit"
   },
+  "draft-horse": {
+    "_es": "d3dc1dd7",
+    "name": "Draft Horse",
+    "description": "Carrying capacity: 540 lb."
+  },
   "dragonchess-set": {
     "_es": "2088a010",
     "name": "Dragonchess Set"
@@ -194,6 +224,11 @@
     "name": "Dungeoneer's Pack",
     "description": "Contains: Backpack, Caltrops, Crowbar, 2 × Oil, 10 × Rations, Rope, Tinderbox, 10 × Torch, Waterskin."
   },
+  "elephant": {
+    "_es": "f3529bcb",
+    "name": "Elephant",
+    "description": "Carrying capacity: 1320 lb."
+  },
   "emblem": {
     "_es": "c38a27f5",
     "name": "Emblem"
@@ -203,10 +238,18 @@
     "name": "Entertainer's Pack",
     "description": "Contains: Backpack, Bedroll, Bell, Bullseye Lantern, 3 × Costume, Mirror, 8 × Oil, 9 × Rations, Tinderbox, Waterskin."
   },
+  "exotic-saddle": {
+    "_es": "22ad5c8c",
+    "name": "Exotic Saddle"
+  },
   "explorers-pack": {
     "_es": "28726c82",
     "name": "Explorer's Pack",
     "description": "Contains: Backpack, Bedroll, 2 × Oil, 10 × Rations, Rope, Tinderbox, 10 × Torch, Waterskin."
+  },
+  "feed-per-day": {
+    "_es": "d9371eec",
+    "name": "Feed (per day)"
   },
   "flask": {
     "_es": "54ed53b0",
@@ -219,6 +262,11 @@
   "forgery-kit": {
     "_es": "68d2ba89",
     "name": "Forgery Kit"
+  },
+  "galley": {
+    "_es": "86adffe1",
+    "name": "Galley",
+    "description": "Speed 4 miles per hour; crew 80; cargo 150 tons; AC 15; 500 HP; damage threshold 20."
   },
   "glassblowers-tools": {
     "_es": "a7b23876",
@@ -264,6 +312,11 @@
     "_es": "449ff624",
     "name": "Jug"
   },
+  "keelboat": {
+    "_es": "34c86be5",
+    "name": "Keelboat",
+    "description": "Speed 1 mile per hour; crew 1; passengers 6; cargo 1/2 ton; AC 15; 100 HP; damage threshold 10."
+  },
   "ladder": {
     "_es": "d5284a48",
     "name": "Ladder"
@@ -287,6 +340,11 @@
   "lock": {
     "_es": "9ea2cd39",
     "name": "Lock"
+  },
+  "longship": {
+    "_es": "4e53771e",
+    "name": "Longship",
+    "description": "Speed 3 miles per hour; crew 40; passengers 150; cargo 10 tons; AC 15; 300 HP; damage threshold 15."
   },
   "lute": {
     "_es": "87a2d34d",
@@ -312,9 +370,23 @@
     "_es": "a9060d2c",
     "name": "Mason's Tools"
   },
+  "mastiff": {
+    "_es": "ba5aaf62",
+    "name": "Mastiff",
+    "description": "Carrying capacity: 195 lb."
+  },
+  "military-saddle": {
+    "_es": "07fa171f",
+    "name": "Military Saddle"
+  },
   "mirror": {
     "_es": "3ebe5876",
     "name": "Mirror"
+  },
+  "mule": {
+    "_es": "04c76d3a",
+    "name": "Mule",
+    "description": "Carrying capacity: 420 lb."
   },
   "navigators-tools": {
     "_es": "9fb771dd",
@@ -372,6 +444,11 @@
     "_es": "798ac74e",
     "name": "Pole"
   },
+  "pony": {
+    "_es": "6793051e",
+    "name": "Pony",
+    "description": "Carrying capacity: 225 lb."
+  },
   "pot-iron": {
     "_es": "b5e88de0",
     "name": "Iron Pot"
@@ -409,6 +486,15 @@
     "_es": "2d7985fa",
     "name": "Reliquary"
   },
+  "riding-horse": {
+    "_es": "0e221fef",
+    "name": "Riding Horse",
+    "description": "Carrying capacity: 480 lb."
+  },
+  "riding-saddle": {
+    "_es": "ce68b947",
+    "name": "Riding Saddle"
+  },
   "robe": {
     "_es": "2dcafe0f",
     "name": "Robe"
@@ -421,9 +507,19 @@
     "_es": "7ab75bb2",
     "name": "Rope"
   },
+  "rowboat": {
+    "_es": "8972cb95",
+    "name": "Rowboat",
+    "description": "Speed 1.5 miles per hour; crew 1; passengers 3; AC 11; 50 HP."
+  },
   "sack": {
     "_es": "cf3de720",
     "name": "Sack"
+  },
+  "sailing-ship": {
+    "_es": "44a97596",
+    "name": "Sailing Ship",
+    "description": "Speed 2 miles per hour; crew 20; passengers 20; cargo 100 tons; AC 15; 300 HP; damage threshold 15."
   },
   "scholars-pack": {
     "_es": "e4a96187",
@@ -441,6 +537,11 @@
   "signal-whistle": {
     "_es": "d9fdb921",
     "name": "Signal Whistle"
+  },
+  "sled": {
+    "_es": "39b3c1eb",
+    "name": "Sled",
+    "description": "Weighs 300 lb."
   },
   "smiths-tools": {
     "_es": "1c1b3c7d",
@@ -510,9 +611,24 @@
     "_es": "4856dfbd",
     "name": "Viol"
   },
+  "wagon": {
+    "_es": "7d0b4c1e",
+    "name": "Wagon",
+    "description": "Weighs 400 lb."
+  },
   "wand": {
     "_es": "4a11f0bb",
     "name": "Wand"
+  },
+  "warhorse": {
+    "_es": "8bc68be5",
+    "name": "Warhorse",
+    "description": "Carrying capacity: 540 lb."
+  },
+  "warship": {
+    "_es": "d6c820b3",
+    "name": "Warship",
+    "description": "Speed 2.5 miles per hour; crew 60; passengers 60; cargo 200 tons; AC 15; 500 HP; damage threshold 20."
   },
   "waterskin": {
     "_es": "d18844ee",

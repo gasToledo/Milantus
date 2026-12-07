@@ -1106,7 +1106,8 @@ class Item {
   final String name;
   final ContentSource source;
 
-  /// 'gear' | 'tool' | 'ammunition' | 'focus' | 'pack' | 'container' | 'magic'.
+  /// 'gear' | 'tool' | 'ammunition' | 'focus' | 'pack' | 'container' |
+  /// 'mount' | 'magic'.
   final String category;
 
   /// Peso en libras de un paquete de [bundleSize] unidades.
@@ -1424,6 +1425,7 @@ Map<String, String> get itemCategoryLabels => localized(
         'focus': 'Canalizador',
         'pack': 'Paquete',
         'container': 'Contenedor',
+        'mount': 'Montura o vehículo',
       },
       const {
         'gear': 'Gear',
@@ -1432,5 +1434,6 @@ Map<String, String> get itemCategoryLabels => localized(
         'focus': 'Focus',
         'pack': 'Pack',
         'container': 'Container',
+        'mount': 'Mount or vehicle',
       },
     );

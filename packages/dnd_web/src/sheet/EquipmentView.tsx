@@ -9,6 +9,7 @@ import {
   Hammer,
   Minus,
   Package,
+  PawPrint,
   Plus,
   Shield,
   Shirt,
@@ -54,6 +55,7 @@ const FAMILY_ICONS: Record<Group, LucideIcon> = {
   tool: Wrench,
   container: Backpack,
   pack: Backpack,
+  mount: PawPrint,
   gear: Package,
   missing: CircleHelp,
 };

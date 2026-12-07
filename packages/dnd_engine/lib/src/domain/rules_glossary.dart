@@ -325,6 +325,9 @@ Map<String, String> get itemCategoryRules => localized(
             'Reemplaza los componentes materiales sin precio al lanzar conjuros.',
         'pack': 'Varios objetos que se compran juntos.',
         'container': 'Guarda otros objetos adentro.',
+        'mount':
+            'Animales, arreos y vehículos. Animales y vehículos no suman a '
+                'tu carga.',
       },
       const {
         'gear': 'Adventuring Gear: whatever doesn’t fit another family.',
@@ -335,6 +338,9 @@ Map<String, String> get itemCategoryRules => localized(
             'Replaces Material components without a cost when casting spells.',
         'pack': 'Several items bought together.',
         'container': 'Holds other items inside.',
+        'mount':
+            "Animals, tack, and vehicles. Animals and vehicles don't count "
+                'toward your load.',
       },
     );
 

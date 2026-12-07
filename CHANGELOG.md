@@ -1944,3 +1944,23 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.17.0] - 2026-12-07
+
+### Nuevo
+
+- Veinticinco criaturas de *Eberron: Forge of the Artificer* en el bestiario
+  del DM: agentes de las casas marcadas por el dragón, la Garra Esmeralda, el
+  Sueño Oscuro, Daask, Boromar, Tarkanan, umbragen y vulkoori.
+- Monturas y vehículos para comprar o anotar en el inventario: animales,
+  sillas, alimento, vehículos tirados por animales y barcos, con su capacidad
+  de carga o su perfil en la descripción. Animales y vehículos no suman a la
+  carga del personaje.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

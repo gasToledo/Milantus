@@ -19911,5 +19911,1763 @@
       }
     ],
     "hitDice": "12d8 + 12"
+  },
+  {
+    "id": "boromar-smuggler",
+    "name": "Contrabandista Boromar",
+    "source": "foa_2025",
+    "kind": "Humanoide Pequeño, neutral malvado",
+    "cr": 0.5,
+    "ac": "13",
+    "hp": "27",
+    "speed": "40 pies",
+    "abilityScores": {
+      "str": 11,
+      "dex": 15,
+      "con": 12,
+      "int": 11,
+      "wis": 10,
+      "cha": 14
+    },
+    "savingThrows": {
+      "dex": 4,
+      "wis": 2
+    },
+    "skills": {
+      "perception": 2,
+      "sleight-of-hand": 6,
+      "stealth": 6
+    },
+    "initiativeBonus": 4,
+    "senses": "Percepción pasiva 12",
+    "languages": "común, mediano, jerga de ladrones",
+    "traits": [
+      {
+        "name": "Escurridizo",
+        "description": "El contrabandista puede atravesar el espacio de cualquier criatura de un tamaño mayor que el suyo, pero no puede detenerse ahí."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Espada corta",
+        "attackBonus": "4",
+        "reach": "5 pies",
+        "damage": "1d6+2",
+        "damageType": "piercing",
+        "description": "Más 2 (1d4) de daño de veneno."
+      },
+      {
+        "name": "Pistola",
+        "attackBonus": "4",
+        "reach": "30/90 pies",
+        "damage": "1d10+2",
+        "damageType": "piercing"
+      }
+    ],
+    "hitDice": "6d6 + 6"
+  },
+  {
+    "id": "boromar-underboss",
+    "name": "Lugarteniente Boromar",
+    "source": "foa_2025",
+    "kind": "Humanoide Pequeño, legal malvado",
+    "cr": 8,
+    "ac": "16",
+    "hp": "104",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 10,
+      "dex": 18,
+      "con": 15,
+      "int": 12,
+      "wis": 14,
+      "cha": 17
+    },
+    "savingThrows": {
+      "dex": 7,
+      "con": 5,
+      "wis": 5
+    },
+    "skills": {
+      "insight": 5,
+      "perception": 8,
+      "sleight-of-hand": 10
+    },
+    "initiativeBonus": 7,
+    "senses": "Percepción pasiva 18",
+    "languages": "común, mediano, jerga de ladrones",
+    "defenses": "Resistencias: veneno",
+    "traits": [
+      {
+        "name": "Escurridizo",
+        "description": "El lugarteniente puede atravesar el espacio de cualquier criatura de un tamaño mayor que el suyo, pero no puede detenerse ahí."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El lugarteniente realiza tres ataques con su hoja envenenada o su arma de fuego arcana en cualquier combinación."
+      },
+      {
+        "name": "Hoja envenenada",
+        "attackBonus": "7",
+        "reach": "5 pies",
+        "damage": "2d8+4",
+        "damageType": "slashing",
+        "description": "Más 7 (2d6) de daño de veneno y el objetivo tiene el estado de envenenado hasta el principio del siguiente turno del lugarteniente. Si ya estaba envenenado, en cambio recibe 7 (2d6) de daño de veneno adicional."
+      },
+      {
+        "name": "Arma de fuego arcana",
+        "attackBonus": "7",
+        "reach": "30/90 pies",
+        "damage": "4d10+4",
+        "damageType": "force"
+      },
+      {
+        "name": "Esquiva asombrosa",
+        "description": "Detonante: una tirada de ataque acierta al lugarteniente. Respuesta: el lugarteniente recibe la mitad del daño de ese ataque (redondeando hacia abajo).",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "19d6 + 38"
+  },
+  {
+    "id": "cannith-artificer",
+    "name": "Artífice de Cannith",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, neutral",
+    "cr": 4,
+    "ac": "16",
+    "hp": "71",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 13,
+      "dex": 13,
+      "con": 14,
+      "int": 18,
+      "wis": 14,
+      "cha": 11
+    },
+    "savingThrows": {
+      "con": 4,
+      "int": 6
+    },
+    "skills": {
+      "arcana": 6,
+      "perception": 4,
+      "sleight-of-hand": 3
+    },
+    "senses": "Percepción pasiva 14",
+    "languages": "común y otros dos idiomas",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El artífice realiza dos ataques con su maza demoledora o su disparo de artillería en cualquier combinación."
+      },
+      {
+        "name": "Maza demoledora",
+        "attackBonus": "6",
+        "reach": "5 pies",
+        "damage": "3d6+4",
+        "damageType": "bludgeoning",
+        "description": "Si el objetivo es Grande o más pequeño, tiene el estado de derribado."
+      },
+      {
+        "name": "Disparo de artillería",
+        "attackBonus": "6",
+        "reach": "120 pies",
+        "damage": "4d8+4",
+        "damageType": "force"
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El artífice lanza uno de los siguientes conjuros, con sus herramientas de manitas como canalizador arcano y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 14):\nA voluntad: manos ardientes (versión de nivel 3), reparar, ola atronadora (versión de nivel 3)\n1/día cada uno: curar heridas, invisibilidad",
+        "spellcasting": {
+          "ability": "intelligence",
+          "saveDc": 14,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "burning-hands",
+                  "castAtLevel": 3
+                },
+                {
+                  "spellId": "mending"
+                },
+                {
+                  "spellId": "thunderwave",
+                  "castAtLevel": 3
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "cure-wounds"
+                },
+                {
+                  "spellId": "invisibility"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      }
+    ],
+    "hitDice": "11d8 + 22"
+  },
+  {
+    "id": "daask-bruiser",
+    "name": "Matón de Daask",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano, neutral malvado",
+    "cr": 9,
+    "ac": "17",
+    "hp": "150",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 20,
+      "dex": 13,
+      "con": 16,
+      "int": 10,
+      "wis": 12,
+      "cha": 14
+    },
+    "savingThrows": {
+      "str": 9,
+      "con": 7,
+      "wis": 5
+    },
+    "skills": {
+      "athletics": 9,
+      "intimidation": 6,
+      "perception": 5
+    },
+    "initiativeBonus": 5,
+    "senses": "visión en la oscuridad 60 pies; Percepción pasiva 15",
+    "languages": "común, gnoll",
+    "traits": [
+      {
+        "name": "Frenesí sangriento",
+        "description": "El matón tiene ventaja en las tiradas de ataque contra cualquier criatura a la que le falten puntos de golpe."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El matón realiza tres ataques de paliza y usa su mirada feroz."
+      },
+      {
+        "name": "Paliza",
+        "attackBonus": "9",
+        "reach": "5 pies",
+        "damage": "2d6+5",
+        "damageType": "bludgeoning"
+      },
+      {
+        "name": "Mirada feroz",
+        "description": "Tirada de salvación de Sabiduría: CD 14, una criatura que el matón vea a 30 pies o menos. Fallo: el objetivo tiene el estado de asustado hasta el principio del siguiente turno del matón."
+      },
+      {
+        "name": "Devolver el golpe",
+        "description": "Detonante: el matón recibe daño de una criatura a 5 pies o menos. Respuesta: el matón realiza un ataque de paliza contra esa criatura.",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "20d8 + 60"
+  },
+  {
+    "id": "daask-raider",
+    "name": "Saqueador de Daask",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano, neutral malvado",
+    "cr": 1,
+    "ac": "15",
+    "hp": "33",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 16,
+      "dex": 12,
+      "con": 13,
+      "int": 10,
+      "wis": 11,
+      "cha": 8
+    },
+    "savingThrows": {
+      "str": 5
+    },
+    "skills": {
+      "athletics": 5,
+      "perception": 2
+    },
+    "senses": "visión en la oscuridad 60 pies; Percepción pasiva 12",
+    "languages": "común, gnoll",
+    "traits": [
+      {
+        "name": "Tácticas de manada",
+        "description": "El saqueador tiene ventaja en una tirada de ataque contra una criatura si al menos un aliado suyo que no esté incapacitado está a 5 pies o menos de ella."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Paliza",
+        "attackBonus": "5",
+        "reach": "5 pies",
+        "damage": "1d4+3",
+        "damageType": "bludgeoning"
+      },
+      {
+        "name": "Devolver el golpe",
+        "description": "Detonante: el saqueador recibe daño de una criatura a 5 pies o menos. Respuesta: el saqueador realiza un ataque de paliza contra esa criatura.",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "6d8 + 6"
+  },
+  {
+    "id": "dreaming-dark-infiltrator",
+    "name": "Infiltrado del Sueño Oscuro",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, legal malvado",
+    "cr": 7,
+    "ac": "15",
+    "hp": "104",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 14,
+      "dex": 17,
+      "con": 15,
+      "int": 18,
+      "wis": 16,
+      "cha": 17
+    },
+    "savingThrows": {
+      "int": 7,
+      "wis": 6,
+      "cha": 6
+    },
+    "skills": {
+      "deception": 6,
+      "insight": 6,
+      "stealth": 6
+    },
+    "senses": "visión verdadera 30 pies; Percepción pasiva 13",
+    "languages": "común, quori; telepatía 120 pies",
+    "defenses": "Resistencias: psíquico",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El infiltrado realiza tres ataques de hoja mental."
+      },
+      {
+        "name": "Hoja mental",
+        "attackBonus": "7",
+        "reach": "5 pies o 30 pies a distancia",
+        "damage": "3d6+4",
+        "damageType": "psychic"
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El infiltrado lanza uno de los siguientes conjuros, sin componentes materiales y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 15):\n3/día: detectar pensamientos\n1/día: estática sináptica",
+        "spellcasting": {
+          "ability": "intelligence",
+          "saveDc": 15,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "detect-thoughts"
+                }
+              ],
+              "usesPerDay": 3
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "synaptic-static"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Maldición mental",
+        "description": "Tirada de salvación de Sabiduría: CD 15, una criatura a la que la hoja mental del infiltrado haya acertado en este turno. Fallo: 14 (4d6) de daño psíquico y queda maldita: tiene desventaja en las tiradas de ataque contra el infiltrado, y el infiltrado sabe dónde está mientras ambos estén en el mismo plano. Repite la salvación al terminar cada descanso corto o largo y la maldición termina si la supera. Éxito: la mitad del daño.",
+        "kind": "bonus"
+      }
+    ],
+    "hitDice": "16d8 + 32"
+  },
+  {
+    "id": "dreaming-dark-mindkiller",
+    "name": "Asesino mental del Sueño Oscuro",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, legal malvado",
+    "cr": 11,
+    "ac": "19",
+    "hp": "180",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 15,
+      "dex": 19,
+      "con": 16,
+      "int": 21,
+      "wis": 18,
+      "cha": 17
+    },
+    "savingThrows": {
+      "dex": 8,
+      "int": 9,
+      "wis": 8,
+      "cha": 7
+    },
+    "skills": {
+      "deception": 7,
+      "insight": 8,
+      "perception": 8,
+      "stealth": 8
+    },
+    "senses": "visión verdadera 30 pies; Percepción pasiva 18",
+    "languages": "común, quori; telepatía 120 pies",
+    "defenses": "Resistencias: psíquico; Inmunidades: asustado, hechizado",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El asesino mental realiza dos ataques de susurro de pesadilla."
+      },
+      {
+        "name": "Susurro de pesadilla",
+        "attackBonus": "9",
+        "reach": "5 pies o 30 pies a distancia",
+        "damage": "5d8+5",
+        "damageType": "psychic",
+        "description": "El objetivo tiene el estado de asustado hasta el principio del siguiente turno del asesino mental. Si ya estaba asustado, en cambio recibe 10 (3d6) de daño psíquico adicional."
+      },
+      {
+        "name": "Miedo primigenio (1/día)",
+        "description": "Tirada de salvación de Sabiduría: CD 17, todas las criaturas en una esfera de 30 pies de radio centrada en un punto que el asesino mental vea a 120 pies o menos. Fallo: 35 (10d6) de daño psíquico y el objetivo tiene el estado de asustado hasta el principio del siguiente turno del asesino mental; mientras esté así asustado, en cada turno solo puede moverse, realizar una acción o realizar una acción adicional. Éxito: la mitad del daño."
+      },
+      {
+        "name": "Títere del asesino (1/día)",
+        "description": "El asesino mental lanza dominar persona, sin componentes y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 17).",
+        "kind": "bonus"
+      }
+    ],
+    "hitDice": "24d8 + 72"
+  },
+  {
+    "id": "emerald-claw-commander",
+    "name": "Comandante de la Garra Esmeralda",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, legal malvado",
+    "cr": 4,
+    "ac": "20",
+    "hp": "78",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 18,
+      "dex": 11,
+      "con": 15,
+      "int": 15,
+      "wis": 12,
+      "cha": 14
+    },
+    "savingThrows": {
+      "con": 4,
+      "wis": 3
+    },
+    "skills": {
+      "athletics": 6,
+      "intimidation": 4,
+      "perception": 3
+    },
+    "initiativeBonus": 2,
+    "senses": "Percepción pasiva 13",
+    "languages": "común, enano",
+    "traits": [
+      {
+        "name": "Aura de autoridad",
+        "description": "Mientras el comandante no esté incapacitado, él y sus aliados que estén en una emanación de 30 pies a su alrededor tienen ventaja en las tiradas de ataque y de salvación."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El comandante realiza dos ataques con su mangual o su jabalina en cualquier combinación."
+      },
+      {
+        "name": "Mangual",
+        "attackBonus": "6",
+        "reach": "5 pies",
+        "damage": "1d8+4",
+        "damageType": "bludgeoning",
+        "description": "Más 7 (2d6) de daño necrótico si el comandante está maltrecho, y el objetivo tiene desventaja en su siguiente tirada de ataque antes del principio del siguiente turno del comandante."
+      },
+      {
+        "name": "Jabalina",
+        "attackBonus": "6",
+        "reach": "5 pies o 30/120 pies a distancia",
+        "damage": "1d6+4",
+        "damageType": "piercing",
+        "description": "Más 7 (2d6) de daño necrótico si el comandante está maltrecho."
+      }
+    ],
+    "hitDice": "12d8 + 24"
+  },
+  {
+    "id": "emerald-claw-knight",
+    "name": "Caballero de la Garra Esmeralda",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, legal malvado",
+    "cr": 2,
+    "ac": "18",
+    "hp": "52",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 17,
+      "dex": 11,
+      "con": 14,
+      "int": 13,
+      "wis": 10,
+      "cha": 13
+    },
+    "savingThrows": {
+      "wis": 2
+    },
+    "skills": {
+      "athletics": 5,
+      "perception": 2
+    },
+    "senses": "Percepción pasiva 12",
+    "languages": "común, enano",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El caballero realiza dos ataques con su mangual o su jabalina en cualquier combinación."
+      },
+      {
+        "name": "Mangual",
+        "attackBonus": "5",
+        "reach": "5 pies",
+        "damage": "1d8+3",
+        "damageType": "bludgeoning",
+        "description": "Más 4 (1d8) de daño necrótico si el caballero está maltrecho, y el objetivo tiene desventaja en su siguiente tirada de ataque antes del principio del siguiente turno del caballero."
+      },
+      {
+        "name": "Jabalina",
+        "attackBonus": "5",
+        "reach": "5 pies o 30/120 pies a distancia",
+        "damage": "1d6+3",
+        "damageType": "piercing",
+        "description": "Más 4 (1d8) de daño necrótico si el caballero está maltrecho."
+      }
+    ],
+    "hitDice": "8d8 + 16"
+  },
+  {
+    "id": "ghallanda-troubleshooter",
+    "name": "Solucionador de Ghallanda",
+    "source": "foa_2025",
+    "kind": "Humanoide Pequeño, neutral",
+    "cr": 3,
+    "ac": "14",
+    "hp": "78",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 10,
+      "dex": 16,
+      "con": 17,
+      "int": 13,
+      "wis": 14,
+      "cha": 17
+    },
+    "savingThrows": {
+      "dex": 5,
+      "con": 5,
+      "wis": 4,
+      "cha": 5
+    },
+    "skills": {
+      "insight": 4,
+      "perception": 4,
+      "stealth": 5
+    },
+    "senses": "Percepción pasiva 14",
+    "languages": "común, mediano",
+    "defenses": "Inmunidades: asustado",
+    "traits": [
+      {
+        "name": "Escurridizo",
+        "description": "El solucionador puede atravesar el espacio de cualquier criatura de un tamaño mayor que el suyo, pero no puede detenerse ahí."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El solucionador realiza dos ataques de daga envenenada."
+      },
+      {
+        "name": "Daga envenenada",
+        "attackBonus": "5",
+        "reach": "5 pies o 20/60 pies a distancia",
+        "damage": "1d4+3",
+        "damageType": "piercing",
+        "description": "El objetivo tiene el estado de envenenado hasta el principio del siguiente turno del solucionador."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El solucionador lanza uno de los siguientes conjuros, sin componentes materiales y usando el Carisma como aptitud mágica (CD de salvación de conjuros 13):\n1/día cada uno: dormir, sirviente invisible",
+        "spellcasting": {
+          "ability": "charisma",
+          "saveDc": 13,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "sleep"
+                },
+                {
+                  "spellId": "unseen-servant"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Huida ágil",
+        "description": "El solucionador realiza la acción de destrabarse o de esconderse.",
+        "kind": "bonus"
+      }
+    ],
+    "hitDice": "12d6 + 36"
+  },
+  {
+    "id": "jorasco-medic",
+    "name": "Médico de Jorasco",
+    "source": "foa_2025",
+    "kind": "Humanoide Pequeño, neutral",
+    "cr": 4,
+    "ac": "16",
+    "hp": "58",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 12,
+      "dex": 15,
+      "con": 16,
+      "int": 14,
+      "wis": 17,
+      "cha": 14
+    },
+    "savingThrows": {
+      "con": 5,
+      "wis": 5
+    },
+    "skills": {
+      "insight": 5,
+      "medicine": 5,
+      "perception": 5,
+      "stealth": 4
+    },
+    "initiativeBonus": 4,
+    "senses": "Percepción pasiva 15",
+    "languages": "común, mediano",
+    "traits": [
+      {
+        "name": "Afortunado",
+        "description": "Cuando el médico saca un 1 en el d20 de una prueba de d20, puede volver a tirar el dado y debe usar el nuevo resultado."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El médico realiza dos ataques de destello radiante."
+      },
+      {
+        "name": "Destello radiante",
+        "attackBonus": "5",
+        "reach": "5 pies o 30 pies a distancia",
+        "damage": "2d6",
+        "damageType": "radiant",
+        "description": "El objetivo tiene el estado de cegado hasta el principio del siguiente turno del médico."
+      },
+      {
+        "name": "Marca de curación (2/día cada uno)",
+        "description": "El médico lanza curar heridas o restablecimiento menor usando la Sabiduría como aptitud mágica.",
+        "kind": "bonus"
+      }
+    ],
+    "hitDice": "9d6 + 27"
+  },
+  {
+    "id": "kundarak-warden",
+    "name": "Guardián de Kundarak",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano, neutral",
+    "cr": 5,
+    "ac": "14",
+    "hp": "82",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 15,
+      "dex": 12,
+      "con": 16,
+      "int": 17,
+      "wis": 13,
+      "cha": 10
+    },
+    "savingThrows": {
+      "str": 5,
+      "dex": 4,
+      "con": 6,
+      "int": 6,
+      "wis": 4
+    },
+    "senses": "visión en la oscuridad 120 pies; Percepción pasiva 11",
+    "languages": "común, enano",
+    "traits": [
+      {
+        "name": "Resistencia mágica",
+        "description": "El guardián tiene ventaja en las tiradas de salvación contra conjuros y otros efectos mágicos."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El guardián realiza dos ataques de látigo arcano. Puede sustituir uno por un uso de su glifo de grilletes, si lo tiene disponible."
+      },
+      {
+        "name": "Látigo arcano",
+        "attackBonus": "6",
+        "reach": "10 pies",
+        "damage": "3d6+3",
+        "damageType": "force",
+        "description": "Si el objetivo es Mediano o más pequeño, tiene el estado de derribado. Si ya estaba derribado, el ataque inflige 7 (2d6) de daño de fuerza adicional."
+      },
+      {
+        "name": "Glifo de grilletes (recarga 6)",
+        "description": "Tirada de salvación de Fuerza: CD 14, una criatura que el guardián vea a 60 pies o menos. Fallo: el objetivo tiene el estado de agarrado (CD 14 para escapar) y, mientras siga agarrado, también el de apresado."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El guardián lanza uno de los siguientes conjuros, sin componentes materiales y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 14):\nA voluntad: alarma, cerradura arcana, armadura de mago (incluido en la CA)\n1/día: disipar magia",
+        "spellcasting": {
+          "ability": "intelligence",
+          "saveDc": 14,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "alarm"
+                },
+                {
+                  "spellId": "arcane-lock"
+                },
+                {
+                  "spellId": "mage-armor",
+                  "note": "incluido en la CA"
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "dispel-magic"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Magia protectora (3/día)",
+        "description": "El guardián lanza contrahechizo o escudo en respuesta al desencadenante de esos conjuros, usando la misma aptitud mágica que para su lanzamiento de conjuros.",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "11d8 + 33"
+  },
+  {
+    "id": "lyrandar-scion",
+    "name": "Vástago de Lyrandar",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, neutral",
+    "cr": 4,
+    "ac": "13",
+    "hp": "60",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 12,
+      "dex": 16,
+      "con": 13,
+      "int": 12,
+      "wis": 15,
+      "cha": 18
+    },
+    "savingThrows": {
+      "str": 3,
+      "dex": 5
+    },
+    "skills": {
+      "acrobatics": 5,
+      "perception": 4
+    },
+    "senses": "visión en la oscuridad 60 pies; Percepción pasiva 14",
+    "languages": "común, elfo",
+    "defenses": "Resistencias: relámpago, trueno",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El vástago realiza dos ataques de rayo atronador y usa su lanzamiento de conjuros."
+      },
+      {
+        "name": "Rayo atronador",
+        "attackBonus": "6",
+        "reach": "5 pies o 30 pies a distancia",
+        "damage": "2d6+4",
+        "damageType": "lightning",
+        "description": "Más 9 (2d8) de daño de trueno. Con un golpe crítico, el objetivo además tiene el estado de ensordecido durante 1 minuto."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El vástago lanza uno de los siguientes conjuros, usando el Carisma como aptitud mágica (CD de salvación de conjuros 14):\nA voluntad: elementalismo, ráfaga de viento, ola atronadora",
+        "spellcasting": {
+          "ability": "charisma",
+          "saveDc": 14,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "elementalism"
+                },
+                {
+                  "spellId": "gust-of-wind"
+                },
+                {
+                  "spellId": "thunderwave"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Salto (2/día)",
+        "description": "El vástago lanza salto, sin componentes y usando la misma aptitud mágica que para su lanzamiento de conjuros.",
+        "kind": "bonus"
+      },
+      {
+        "name": "Caída de pluma (2/día)",
+        "description": "El vástago lanza caída de pluma en respuesta al desencadenante del conjuro, usando la misma aptitud mágica que para su lanzamiento de conjuros.",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "11d8 + 11"
+  },
+  {
+    "id": "medani-inquisitive",
+    "name": "Pesquisidor de Medani",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, neutral",
+    "cr": 3,
+    "ac": "14",
+    "hp": "45",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 14,
+      "dex": 10,
+      "con": 14,
+      "int": 15,
+      "wis": 16,
+      "cha": 14
+    },
+    "savingThrows": {
+      "con": 4,
+      "wis": 5
+    },
+    "skills": {
+      "insight": 5,
+      "investigation": 4
+    },
+    "senses": "visión en la oscuridad 60 pies; Percepción pasiva 13",
+    "languages": "común, elfo",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El pesquisidor realiza tres ataques de bastón torcido. Puede sustituir uno por un uso de su ojo inquisidor."
+      },
+      {
+        "name": "Bastón torcido",
+        "attackBonus": "4",
+        "reach": "5 pies",
+        "damage": "1d8+2",
+        "damageType": "bludgeoning",
+        "description": "Si el objetivo es Mediano o más pequeño, tiene el estado de derribado. Si ya estaba derribado, el ataque inflige 7 (2d6) de daño radiante adicional."
+      },
+      {
+        "name": "Ojo inquisidor",
+        "description": "Tirada de salvación de Sabiduría: CD 13, una criatura que el pesquisidor vea a 60 pies o menos. Fallo: 10 (3d6) de daño psíquico y el objetivo queda marcado durante 1 minuto o hasta que el pesquisidor vuelva a usar esta acción. El pesquisidor tiene ventaja en las tiradas de ataque contra el objetivo marcado, que no puede esconderse de él ni beneficiarse del estado de invisible contra él. Éxito: la mitad del daño."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El pesquisidor lanza uno de los siguientes conjuros, sin componentes materiales y usando la Sabiduría como aptitud mágica (CD de salvación de conjuros 13):\nA voluntad: guía\n1/día cada uno: detectar pensamientos, ver invisibilidad",
+        "spellcasting": {
+          "ability": "wisdom",
+          "saveDc": 13,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "guidance"
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "detect-thoughts"
+                },
+                {
+                  "spellId": "see-invisibility"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Barrera espontánea (recarga 4–6)",
+        "description": "Detonante: una tirada de ataque acierta al pesquisidor o a un aliado que vea. Respuesta: el pesquisidor suma 2 a la CA del objetivo contra ese ataque, lo que puede hacer que falle.",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "7d8 + 14"
+  },
+  {
+    "id": "orien-enforcer",
+    "name": "Ejecutor de Orien",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, neutral",
+    "cr": 4,
+    "ac": "16",
+    "hp": "55",
+    "speed": "35 pies",
+    "abilityScores": {
+      "str": 12,
+      "dex": 18,
+      "con": 13,
+      "int": 16,
+      "wis": 14,
+      "cha": 11
+    },
+    "savingThrows": {
+      "dex": 6,
+      "wis": 4
+    },
+    "skills": {
+      "acrobatics": 6,
+      "perception": 4
+    },
+    "initiativeBonus": 6,
+    "senses": "Percepción pasiva 14",
+    "languages": "común y otros dos idiomas",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El ejecutor realiza tres ataques de daga. Puede sustituir uno por un uso de su jaula de relámpagos, si la tiene disponible."
+      },
+      {
+        "name": "Daga",
+        "attackBonus": "6",
+        "reach": "5 pies o 20/60 pies a distancia",
+        "damage": "2d4+4",
+        "damageType": "piercing",
+        "description": "Más 7 (2d6) de daño de veneno."
+      },
+      {
+        "name": "Jaula de relámpagos (recarga 5–6)",
+        "description": "Tirada de salvación de Constitución: CD 13, todas las criaturas en una esfera de 20 pies de radio centrada en un punto que el ejecutor vea a 60 pies o menos. Fallo: 13 (3d8) de daño de relámpago y el objetivo no puede realizar reacciones hasta el final del siguiente turno del ejecutor. Éxito: la mitad del daño."
+      },
+      {
+        "name": "Paso brumoso (2/día)",
+        "description": "El ejecutor lanza paso brumoso usando la Inteligencia como aptitud mágica.",
+        "kind": "bonus"
+      },
+      {
+        "name": "Disrupción temporal (1/día)",
+        "description": "Detonante: el ejecutor recibe daño de un ataque cuerpo a cuerpo. Respuesta: el ejecutor se teletransporta hasta 30 pies a un espacio desocupado que vea. Cada criatura a 10 pies o menos del espacio que dejó debe superar una tirada de salvación de Constitución CD 13 o su velocidad se reduce a la mitad hasta el principio del siguiente turno del ejecutor.",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "10d8 + 10"
+  },
+  {
+    "id": "sentinel-marshal",
+    "name": "Mariscal centinela",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, legal neutral",
+    "cr": 6,
+    "ac": "16",
+    "hp": "110",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 18,
+      "dex": 19,
+      "con": 12,
+      "int": 11,
+      "wis": 15,
+      "cha": 10
+    },
+    "savingThrows": {
+      "dex": 7,
+      "con": 4
+    },
+    "skills": {
+      "athletics": 7,
+      "insight": 5,
+      "perception": 8
+    },
+    "initiativeBonus": 10,
+    "senses": "Percepción pasiva 18",
+    "languages": "común y otros dos idiomas",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El mariscal realiza tres ataques con su espada larga o su pistola en cualquier combinación."
+      },
+      {
+        "name": "Espada larga",
+        "attackBonus": "7",
+        "reach": "5 pies",
+        "damage": "2d8+4",
+        "damageType": "slashing",
+        "description": "El objetivo tiene desventaja en su siguiente tirada de ataque antes del principio del siguiente turno del mariscal."
+      },
+      {
+        "name": "Pistola",
+        "attackBonus": "7",
+        "reach": "30/90 pies",
+        "damage": "2d10+4",
+        "damageType": "piercing"
+      },
+      {
+        "name": "Escudo (3/día)",
+        "description": "El mariscal lanza escudo en respuesta al desencadenante del conjuro, usando la Sabiduría como aptitud mágica.",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "20d8 + 20"
+  },
+  {
+    "id": "shadow-marked-agent",
+    "name": "Agente de la Marca de la Sombra",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano, neutral",
+    "cr": 7,
+    "ac": "17",
+    "hp": "132",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 12,
+      "dex": 20,
+      "con": 12,
+      "int": 11,
+      "wis": 16,
+      "cha": 17
+    },
+    "savingThrows": {
+      "dex": 8,
+      "wis": 6
+    },
+    "skills": {
+      "perception": 6,
+      "performance": 6,
+      "sleight-of-hand": 8,
+      "stealth": 11
+    },
+    "initiativeBonus": 8,
+    "senses": "visión en la oscuridad 60 pies; Percepción pasiva 16",
+    "languages": "común, elfo, jerga de ladrones",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El agente realiza dos ataques de cuchillo de sombra."
+      },
+      {
+        "name": "Cuchillo de sombra",
+        "attackBonus": "8",
+        "reach": "5 pies o 20/60 pies a distancia",
+        "damage": "2d4+5",
+        "damageType": "piercing",
+        "description": "Más 14 (4d6) de daño necrótico, y la velocidad del objetivo se reduce en 10 pies hasta el final de su siguiente turno."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El agente lanza uno de los siguientes conjuros, sin componentes materiales y usando el Carisma como aptitud mágica (CD de salvación de conjuros 14):\nA voluntad: disfrazarse, ilusión menor\n1/día: pasar sin rastro",
+        "spellcasting": {
+          "ability": "charisma",
+          "saveDc": 14,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "disguise-self"
+                },
+                {
+                  "spellId": "minor-illusion"
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "pass-without-trace"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Manto de sombra",
+        "description": "El agente tiene el estado de invisible hasta el principio de su siguiente turno. La invisibilidad termina justo después de que haga una tirada de ataque.",
+        "kind": "bonus"
+      }
+    ],
+    "hitDice": "24d8 + 24"
+  },
+  {
+    "id": "sivis-scribe",
+    "name": "Escriba de Sivis",
+    "source": "foa_2025",
+    "kind": "Humanoide Pequeño, neutral",
+    "cr": 3,
+    "ac": "15",
+    "hp": "56",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 11,
+      "dex": 15,
+      "con": 10,
+      "int": 16,
+      "wis": 12,
+      "cha": 11
+    },
+    "savingThrows": {
+      "wis": 3
+    },
+    "skills": {
+      "arcana": 5,
+      "sleight-of-hand": 4
+    },
+    "senses": "visión en la oscuridad 60 pies; Percepción pasiva 11",
+    "languages": "común, gnomo y otros tres idiomas",
+    "traits": [
+      {
+        "name": "Palabras de razón",
+        "description": "Mientras el escriba no esté incapacitado, sus aliados que estén en una emanación de 10 pies a su alrededor tienen ventaja en las tiradas de salvación para evitar o terminar los estados de asustado y hechizado."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El escriba realiza dos ataques de sigilo explosivo."
+      },
+      {
+        "name": "Sigilo explosivo",
+        "attackBonus": "5",
+        "reach": "5 pies o 60 pies a distancia",
+        "damage": "3d6+3",
+        "damageType": "radiant"
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El escriba lanza uno de los siguientes conjuros, sin componentes materiales y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 13):\nA voluntad: entender idiomas, armadura de mago (incluido en la CA), mensaje\n1/día cada uno: recado",
+        "spellcasting": {
+          "ability": "intelligence",
+          "saveDc": 13,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "comprehend-languages"
+                },
+                {
+                  "spellId": "mage-armor",
+                  "note": "incluido en la CA"
+                },
+                {
+                  "spellId": "message"
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "sending"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Palabra de estasis (recarga 5–6)",
+        "description": "Tirada de salvación de Constitución: CD 13, todas las criaturas en una esfera de 20 pies de radio centrada en un punto que el escriba vea a 60 pies o menos. Fallo: el objetivo tiene el estado de incapacitado hasta el principio del siguiente turno del escriba y, mientras lo esté, su velocidad es 0 y no puede aumentar.",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "16d6"
+  },
+  {
+    "id": "tarkanan-marauder",
+    "name": "Merodeador tarkanano",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, caótico malvado",
+    "cr": 11,
+    "ac": "16",
+    "hp": "247",
+    "speed": "40 pies",
+    "abilityScores": {
+      "str": 15,
+      "dex": 17,
+      "con": 20,
+      "int": 16,
+      "wis": 15,
+      "cha": 13
+    },
+    "savingThrows": {
+      "dex": 7,
+      "con": 9,
+      "wis": 6
+    },
+    "skills": {
+      "deception": 5,
+      "perception": 6,
+      "stealth": 7
+    },
+    "initiativeBonus": 7,
+    "senses": "Percepción pasiva 16",
+    "languages": "común, jerga de ladrones",
+    "traits": [
+      {
+        "name": "Evasión",
+        "description": "Si el merodeador sufre un efecto que le permita hacer una tirada de salvación de Destreza para recibir solo la mitad del daño, no recibe ningún daño si la supera y solo la mitad si la falla. No puede usar este rasgo si tiene el estado de incapacitado."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El merodeador realiza tres ataques de golpe aberrante."
+      },
+      {
+        "name": "Golpe aberrante",
+        "attackBonus": "7",
+        "reach": "5 pies",
+        "damage": "3d6+3",
+        "damageType": "piercing",
+        "description": "Más 21 (6d6) de daño de fuerza si el merodeador tenía ventaja en la tirada de ataque."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El merodeador lanza uno de los siguientes conjuros, sin componentes materiales y usando la Constitución como aptitud mágica (CD de salvación de conjuros 17):\nA voluntad: mensaje\n1/día: desintegrar",
+        "spellcasting": {
+          "ability": "constitution",
+          "saveDc": 17,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "message"
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "disintegrate"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Rasgar el espacio",
+        "description": "El merodeador se teletransporta a un espacio que vea a 30 pies o menos y aparece con un destello deslumbrante. Tirada de salvación de Constitución: CD 17, todas las criaturas en una emanación de 5 pies a su alrededor al aparecer. Fallo: el objetivo tiene el estado de cegado hasta el final del siguiente turno del merodeador.",
+        "kind": "bonus"
+      }
+    ],
+    "hitDice": "26d8 + 130"
+  },
+  {
+    "id": "tarkanan-ruffian",
+    "name": "Rufián tarkanano",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, caótico malvado",
+    "cr": 1,
+    "ac": "13",
+    "hp": "32",
+    "speed": "40 pies",
+    "abilityScores": {
+      "str": 14,
+      "dex": 13,
+      "con": 15,
+      "int": 11,
+      "wis": 10,
+      "cha": 13
+    },
+    "savingThrows": {
+      "dex": 3,
+      "con": 4
+    },
+    "skills": {
+      "intimidation": 3,
+      "perception": 2
+    },
+    "senses": "Percepción pasiva 12",
+    "languages": "común, jerga de ladrones",
+    "traits": [
+      {
+        "name": "Oleada aberrante",
+        "description": "Cuando el rufián lanza rayo de hechicería, tira 1d8. Con un resultado par, gana esa cantidad de puntos de golpe temporales. Con uno impar, una criatura de su elección a 30 pies o menos recibe esa cantidad de daño de fuerza; si no hay otras criaturas al alcance, lo recibe él."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Lanza",
+        "attackBonus": "4",
+        "reach": "5 pies o 20/60 pies a distancia",
+        "damage": "1d8+2",
+        "damageType": "piercing"
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El rufián lanza uno de los siguientes conjuros, sin componentes materiales y usando la Constitución como aptitud mágica (CD de salvación de conjuros 12, +4 al ataque con conjuros):\nA voluntad: taumaturgia\n1/día: rayo de hechicería",
+        "spellcasting": {
+          "ability": "constitution",
+          "saveDc": 12,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "thaumaturgy"
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "witch-bolt"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      }
+    ],
+    "hitDice": "5d8 + 10"
+  },
+  {
+    "id": "tharashk-hunter",
+    "name": "Cazador de Tharashk",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, neutral",
+    "cr": 6,
+    "ac": "16",
+    "hp": "97",
+    "speed": "40 pies",
+    "abilityScores": {
+      "str": 12,
+      "dex": 19,
+      "con": 15,
+      "int": 11,
+      "wis": 16,
+      "cha": 10
+    },
+    "savingThrows": {
+      "dex": 7,
+      "con": 5
+    },
+    "skills": {
+      "perception": 6,
+      "stealth": 7,
+      "survival": 6
+    },
+    "senses": "visión en la oscuridad 60 pies; Percepción pasiva 16",
+    "languages": "común, orco y otro idioma",
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El cazador realiza tres ataques con su espada corta o su arco largo en cualquier combinación."
+      },
+      {
+        "name": "Espada corta",
+        "attackBonus": "7",
+        "reach": "5 pies",
+        "damage": "2d6+4",
+        "damageType": "piercing",
+        "description": "El objetivo tiene desventaja en las tiradas de ataque y las pruebas de característica hasta el final de su siguiente turno."
+      },
+      {
+        "name": "Arco largo",
+        "attackBonus": "7",
+        "reach": "150/600 pies",
+        "damage": "3d8+4",
+        "damageType": "piercing",
+        "description": "La velocidad del objetivo se reduce en 10 pies hasta el final de su siguiente turno."
+      },
+      {
+        "name": "Marca de Tharashk",
+        "description": "El cazador marca mágicamente a una criatura que vea a 150 pies o menos. La marca dura 1 hora, hasta que el objetivo muera o hasta que el cazador vuelva a usar esta acción adicional. Mientras dure, el cazador tiene ventaja en las tiradas de ataque contra el objetivo, que no se beneficia del estado de invisible contra él.",
+        "kind": "bonus"
+      },
+      {
+        "name": "Esquiva asombrosa",
+        "description": "Detonante: una tirada de ataque acierta al cazador. Respuesta: el cazador recibe la mitad del daño de ese ataque (redondeando hacia abajo).",
+        "kind": "reaction"
+      }
+    ],
+    "hitDice": "15d8 + 30"
+  },
+  {
+    "id": "umbragen-shadow-walker",
+    "name": "Caminante de las sombras umbragen",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano, neutral",
+    "cr": 9,
+    "ac": "14",
+    "hp": "162",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 12,
+      "dex": 19,
+      "con": 14,
+      "int": 13,
+      "wis": 15,
+      "cha": 20
+    },
+    "savingThrows": {
+      "dex": 8,
+      "wis": 6
+    },
+    "skills": {
+      "arcana": 5,
+      "perception": 6,
+      "stealth": 8
+    },
+    "senses": "visión en la oscuridad 120 pies; Percepción pasiva 16",
+    "languages": "común, elfo, infracomún",
+    "defenses": "Vulnerabilidades: radiante",
+    "traits": [
+      {
+        "name": "Linaje feérico",
+        "description": "La magia no puede dormir al caminante."
+      },
+      {
+        "name": "Sensibilidad a la luz solar",
+        "description": "Mientras esté expuesto a la luz solar, el caminante tiene desventaja en las pruebas de característica y en las tiradas de ataque."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El caminante realiza tres ataques de estallido lóbrego y usa su capucha de sombra."
+      },
+      {
+        "name": "Estallido lóbrego",
+        "attackBonus": "9",
+        "reach": "5 pies o 120 pies a distancia",
+        "damage": "2d8+5",
+        "damageType": "psychic"
+      },
+      {
+        "name": "Capucha de sombra",
+        "description": "Tirada de salvación de Sabiduría: CD 17, una criatura que el caminante vea a 120 pies o menos. Fallo: 14 (4d6) de daño necrótico y el objetivo tiene el estado de cegado hasta el principio del siguiente turno del caminante."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El caminante lanza uno de los siguientes conjuros, sin componentes materiales y usando el Carisma como aptitud mágica (CD de salvación de conjuros 17):\nA voluntad: luces danzantes, oscuridad, ilusión menor",
+        "spellcasting": {
+          "ability": "charisma",
+          "saveDc": 17,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "dancing-lights"
+                },
+                {
+                  "spellId": "darkness"
+                },
+                {
+                  "spellId": "minor-illusion"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "hitDice": "25d8 + 50"
+  },
+  {
+    "id": "vadalis-heir",
+    "name": "Heredero de Vadalis",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano o Pequeño, neutral",
+    "cr": 4,
+    "ac": "14",
+    "hp": "52",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 12,
+      "dex": 16,
+      "con": 15,
+      "int": 10,
+      "wis": 17,
+      "cha": 13
+    },
+    "savingThrows": {
+      "dex": 5,
+      "con": 4,
+      "wis": 5
+    },
+    "skills": {
+      "animal-handling": 7,
+      "nature": 4,
+      "stealth": 5
+    },
+    "senses": "Percepción pasiva 13",
+    "languages": "común, silvano",
+    "traits": [
+      {
+        "name": "Tácticas de manada",
+        "description": "El heredero tiene ventaja en una tirada de ataque contra una criatura si al menos un aliado suyo que no esté incapacitado está a 5 pies o menos de ella."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Ataque múltiple",
+        "description": "El heredero realiza cuatro ataques con su cimitarra o su fuego fatuo lunar en cualquier combinación."
+      },
+      {
+        "name": "Cimitarra",
+        "attackBonus": "5",
+        "reach": "5 pies",
+        "damage": "1d6+3",
+        "damageType": "slashing",
+        "description": "Más 3 (1d6) de daño de veneno."
+      },
+      {
+        "name": "Fuego fatuo lunar",
+        "attackBonus": "5",
+        "reach": "60 pies",
+        "damage": "2d8",
+        "damageType": "radiant",
+        "description": "Hasta el final del siguiente turno del heredero, el objetivo emite luz tenue en un radio de 10 pies y no puede beneficiarse del estado de invisible."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El heredero lanza uno de los siguientes conjuros, usando la Sabiduría como aptitud mágica (CD de salvación de conjuros 13):\nA voluntad: saber druídico, luz, hablar con los animales\n3/día cada uno: encantar animal, mensajero animal\n1/día: tormenta de hielo",
+        "spellcasting": {
+          "ability": "wisdom",
+          "saveDc": 13,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "druidcraft"
+                },
+                {
+                  "spellId": "light"
+                },
+                {
+                  "spellId": "speak-with-animals"
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "animal-friendship"
+                },
+                {
+                  "spellId": "animal-messenger"
+                }
+              ],
+              "usesPerDay": 3
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "ice-storm"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Azuzar bestia",
+        "description": "El heredero elige una bestia que vea a 30 pies o menos. Esa bestia puede usar su reacción para moverse hasta la mitad de su velocidad y realizar un ataque cuerpo a cuerpo.",
+        "kind": "bonus"
+      }
+    ],
+    "hitDice": "8d8 + 16"
+  },
+  {
+    "id": "vulkoori-stingblade",
+    "name": "Hoja aguijón vulkoori",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano, neutral",
+    "cr": 0.5,
+    "ac": "14",
+    "hp": "27",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 11,
+      "dex": 15,
+      "con": 10,
+      "int": 11,
+      "wis": 12,
+      "cha": 12
+    },
+    "savingThrows": {
+      "dex": 4
+    },
+    "skills": {
+      "perception": 3,
+      "stealth": 4
+    },
+    "initiativeBonus": 4,
+    "senses": "visión en la oscuridad 120 pies; Percepción pasiva 13",
+    "languages": "común, elfo, gigante",
+    "defenses": "Resistencias: veneno",
+    "traits": [
+      {
+        "name": "Linaje feérico",
+        "description": "La magia no puede dormir a la hoja aguijón."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Hoja aguijón",
+        "attackBonus": "4",
+        "reach": "5 pies",
+        "damage": "1d6+2",
+        "damageType": "piercing",
+        "description": "Más 2 (1d4) de daño de veneno."
+      },
+      {
+        "name": "Bumerán",
+        "attackBonus": "4",
+        "reach": "30/120 pies",
+        "damage": "2d4+2",
+        "damageType": "bludgeoning"
+      }
+    ],
+    "hitDice": "6d8"
+  },
+  {
+    "id": "vulkoori-venom-priest",
+    "name": "Sacerdote del veneno vulkoori",
+    "source": "foa_2025",
+    "kind": "Humanoide Mediano, neutral malvado",
+    "cr": 2,
+    "ac": "15",
+    "hp": "44",
+    "speed": "30 pies",
+    "abilityScores": {
+      "str": 15,
+      "dex": 16,
+      "con": 12,
+      "int": 10,
+      "wis": 16,
+      "cha": 13
+    },
+    "savingThrows": {
+      "con": 3,
+      "wis": 5
+    },
+    "skills": {
+      "perception": 5,
+      "religion": 2,
+      "stealth": 5
+    },
+    "senses": "visión en la oscuridad 120 pies; Percepción pasiva 15",
+    "languages": "común, elfo, gigante",
+    "defenses": "Resistencias: veneno",
+    "traits": [
+      {
+        "name": "Linaje feérico",
+        "description": "La magia no puede dormir al sacerdote."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bastón venenoso",
+        "attackBonus": "4",
+        "reach": "5 pies",
+        "damage": "2d6+2",
+        "damageType": "bludgeoning",
+        "description": "El objetivo tiene el estado de envenenado hasta el final del siguiente turno del sacerdote."
+      },
+      {
+        "name": "Lanzamiento de conjuros",
+        "description": "El sacerdote lanza uno de los siguientes conjuros, usando la Sabiduría como aptitud mágica (CD de salvación de conjuros 13, +5 al ataque con conjuros):\nA voluntad: luces danzantes, rayo nauseabundo, taumaturgia\n1/día cada uno: curar heridas, inmovilizar persona, protección contra veneno",
+        "spellcasting": {
+          "ability": "wisdom",
+          "saveDc": 13,
+          "groups": [
+            {
+              "spells": [
+                {
+                  "spellId": "dancing-lights"
+                },
+                {
+                  "spellId": "ray-of-sickness"
+                },
+                {
+                  "spellId": "thaumaturgy"
+                }
+              ]
+            },
+            {
+              "spells": [
+                {
+                  "spellId": "cure-wounds"
+                },
+                {
+                  "spellId": "hold-person"
+                },
+                {
+                  "spellId": "protection-from-poison"
+                }
+              ],
+              "usesPerDay": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "Intensificar veneno",
+        "description": "Cada criatura con el estado de envenenado que esté en una emanación de 30 pies alrededor del sacerdote recibe 3 (1d6) de daño de veneno.",
+        "kind": "bonus"
+      }
+    ],
+    "hitDice": "8d8 + 8"
   }
 ]

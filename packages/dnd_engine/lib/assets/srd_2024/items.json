@@ -8,6 +8,15 @@
     "costCp": 2500
   },
   {
+    "id": "airship",
+    "name": "Aeronave",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 4000000,
+    "description": "Velocidad 8 millas por hora; tripulación 10; pasajeros 20; carga 1 tonelada; CA 13; 300 PG."
+  },
+  {
     "id": "alchemists-fire",
     "name": "Fuego de alquimista",
     "source": "srd_2024",
@@ -205,6 +214,15 @@
     "costCp": 100
   },
   {
+    "id": "camel",
+    "name": "Camello",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 5000,
+    "description": "Capacidad de carga: 450 lb."
+  },
+  {
     "id": "candle",
     "name": "Vela",
     "source": "srd_2024",
@@ -219,6 +237,24 @@
     "category": "tool",
     "weight": 6.0,
     "costCp": 800
+  },
+  {
+    "id": "carriage",
+    "name": "Carruaje",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 10000,
+    "description": "Pesa 600 lb."
+  },
+  {
+    "id": "cart",
+    "name": "Carreta",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 1500,
+    "description": "Pesa 200 lb."
   },
   {
     "id": "cartographers-tools",
@@ -251,6 +287,15 @@
     "category": "gear",
     "weight": 10.0,
     "costCp": 500
+  },
+  {
+    "id": "chariot",
+    "name": "Carro de guerra",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 25000,
+    "description": "Pesa 100 lb."
   },
   {
     "id": "chest",
@@ -358,6 +403,15 @@
     "costCp": 2500
   },
   {
+    "id": "draft-horse",
+    "name": "Caballo de tiro",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 5000,
+    "description": "Capacidad de carga: 540 lb."
+  },
+  {
     "id": "dragonchess-set",
     "name": "Ajedrez dragón",
     "source": "srd_2024",
@@ -391,6 +445,15 @@
     "description": "Contiene: Mochila, Abrojos, Palanqueta, 2 × Aceite, 10 × Raciones, Cuerda, Yesquero, 10 × Antorcha, Cantimplora."
   },
   {
+    "id": "elephant",
+    "name": "Elefante",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 20000,
+    "description": "Capacidad de carga: 1320 lb."
+  },
+  {
     "id": "emblem",
     "name": "Emblema",
     "source": "srd_2024",
@@ -408,6 +471,14 @@
     "description": "Contiene: Mochila, Petate, Campana, Linterna de ojo de buey, 3 × Disfraz, Espejo, 8 × Aceite, 9 × Raciones, Yesquero, Cantimplora."
   },
   {
+    "id": "exotic-saddle",
+    "name": "Silla exótica",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 40.0,
+    "costCp": 6000
+  },
+  {
     "id": "explorers-pack",
     "name": "Paquete de explorador",
     "source": "srd_2024",
@@ -415,6 +486,14 @@
     "weight": 55.0,
     "costCp": 1000,
     "description": "Contiene: Mochila, Petate, 2 × Aceite, 10 × Raciones, Cuerda, Yesquero, 10 × Antorcha, Cantimplora."
+  },
+  {
+    "id": "feed-per-day",
+    "name": "Alimento por día",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 10.0,
+    "costCp": 5
   },
   {
     "id": "flask",
@@ -439,6 +518,15 @@
     "category": "tool",
     "weight": 5.0,
     "costCp": 1500
+  },
+  {
+    "id": "galley",
+    "name": "Galera",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 3000000,
+    "description": "Velocidad 4 millas por hora; tripulación 80; carga 150 toneladas; CA 15; 500 PG; umbral de daño 20."
   },
   {
     "id": "glassblowers-tools",
@@ -529,6 +617,15 @@
     "costCp": 2
   },
   {
+    "id": "keelboat",
+    "name": "Barcaza",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 300000,
+    "description": "Velocidad 1 milla por hora; tripulación 1; pasajeros 6; carga 1/2 tonelada; CA 15; 100 PG; umbral de daño 10."
+  },
+  {
     "id": "ladder",
     "name": "Escalera",
     "source": "srd_2024",
@@ -575,6 +672,15 @@
     "category": "gear",
     "weight": 1.0,
     "costCp": 1000
+  },
+  {
+    "id": "longship",
+    "name": "Drakkar",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 1000000,
+    "description": "Velocidad 3 millas por hora; tripulación 40; pasajeros 150; carga 10 toneladas; CA 15; 300 PG; umbral de daño 15."
   },
   {
     "id": "lute",
@@ -625,12 +731,38 @@
     "costCp": 1000
   },
   {
+    "id": "mastiff",
+    "name": "Mastín",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 2500,
+    "description": "Capacidad de carga: 195 lb."
+  },
+  {
+    "id": "military-saddle",
+    "name": "Silla militar",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 30.0,
+    "costCp": 2000
+  },
+  {
     "id": "mirror",
     "name": "Espejo",
     "source": "srd_2024",
     "category": "gear",
     "weight": 0.5,
     "costCp": 500
+  },
+  {
+    "id": "mule",
+    "name": "Mula",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 800,
+    "description": "Capacidad de carga: 420 lb."
   },
   {
     "id": "navigators-tools",
@@ -746,6 +878,15 @@
     "costCp": 5
   },
   {
+    "id": "pony",
+    "name": "Poni",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 3000,
+    "description": "Capacidad de carga: 225 lb."
+  },
+  {
     "id": "pot-iron",
     "name": "Olla de hierro",
     "source": "srd_2024",
@@ -819,6 +960,23 @@
     "costCp": 500
   },
   {
+    "id": "riding-horse",
+    "name": "Caballo de monta",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 7500,
+    "description": "Capacidad de carga: 480 lb."
+  },
+  {
+    "id": "riding-saddle",
+    "name": "Silla de monta",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 25.0,
+    "costCp": 1000
+  },
+  {
     "id": "robe",
     "name": "Túnica",
     "source": "srd_2024",
@@ -843,12 +1001,30 @@
     "costCp": 100
   },
   {
+    "id": "rowboat",
+    "name": "Bote de remos",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 5000,
+    "description": "Velocidad 1,5 millas por hora; tripulación 1; pasajeros 3; CA 11; 50 PG."
+  },
+  {
     "id": "sack",
     "name": "Saco",
     "source": "srd_2024",
     "category": "container",
     "weight": 0.5,
     "costCp": 1
+  },
+  {
+    "id": "sailing-ship",
+    "name": "Velero",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 1000000,
+    "description": "Velocidad 2 millas por hora; tripulación 20; pasajeros 20; carga 100 toneladas; CA 15; 300 PG; umbral de daño 15."
   },
   {
     "id": "scholars-pack",
@@ -882,6 +1058,15 @@
     "category": "gear",
     "weight": 0.0,
     "costCp": 5
+  },
+  {
+    "id": "sled",
+    "name": "Trineo",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 2000,
+    "description": "Pesa 300 lb."
   },
   {
     "id": "smiths-tools",
@@ -1020,12 +1205,39 @@
     "costCp": 3000
   },
   {
+    "id": "wagon",
+    "name": "Carro",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 3500,
+    "description": "Pesa 400 lb."
+  },
+  {
     "id": "wand",
     "name": "Varita",
     "source": "srd_2024",
     "category": "focus",
     "weight": 1.0,
     "costCp": 1000
+  },
+  {
+    "id": "warhorse",
+    "name": "Caballo de guerra",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 40000,
+    "description": "Capacidad de carga: 540 lb."
+  },
+  {
+    "id": "warship",
+    "name": "Navío de guerra",
+    "source": "srd_2024",
+    "category": "mount",
+    "weight": 0.0,
+    "costCp": 2500000,
+    "description": "Velocidad 2,5 millas por hora; tripulación 60; pasajeros 60; carga 200 toneladas; CA 15; 500 PG; umbral de daño 20."
   },
   {
     "id": "waterskin",

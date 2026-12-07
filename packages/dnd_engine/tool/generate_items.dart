@@ -192,13 +192,14 @@ void main() {
     ..._subTable(chapter, 'Arcane Focuses', 'focus'),
     ..._subTable(chapter, 'Druidic Focuses', 'focus'),
     ..._subTable(chapter, 'Holy Symbols', 'focus'),
-    {
-      'id': 'spellbook',
-      'name': 'Spellbook',
-      'category': 'gear',
-      'weight': 3,
-      'costCp': 5000,
-    },
+    ..._mounts(chapter),
+    _item(
+      id: 'spellbook',
+      english: 'Spellbook',
+      category: 'gear',
+      weight: 3.0,
+      costCp: 5000,
+    ),
   ];
 
   final seen = <String>{};
@@ -416,6 +417,85 @@ List<Map<String, dynamic>> _subTable(
             : int.parse(row[amountColumn].replaceAll(',', '').trim()),
       ),
   ];
+}
+
+/// Las tres tablas de «Mounts and Vehicles»: animales, arreos y vehículos
+/// tirados por animales, y vehículos acuáticos y aéreos.
+///
+/// Animales y vehículos pesan 0 en el inventario aunque la tabla traiga un
+/// peso: no los carga el personaje, y con su peso real quien compra un carro
+/// quedaría sobrecargado. El dato no se pierde: va en la descripción, junto
+/// con la capacidad de carga o el perfil del barco, porque el catálogo no
+/// tiene campos para eso y nada en el motor los usa. Sillas y alimento sí se
+/// llevan encima y conservan su peso.
+///
+/// El estabulado por día se descarta: es un servicio, no algo que se tenga.
+List<Map<String, dynamic>> _mounts(String chapter) {
+  final out = <Map<String, dynamic>>[];
+  String pounds(String cell) => _weight(cell).toStringAsFixed(0);
+
+  for (final row in _table(chapter, 'Mounts and Other Animals')) {
+    // «Horse, Draft» → «Draft Horse», que es el nombre (y el slug) de 5etools.
+    final name = _cellName(row[0]).split(', ').reversed.join(' ');
+    out.add(
+      _item(
+        id: _slug(name),
+        english: name,
+        category: 'mount',
+        weight: 0,
+        costCp: _cost(row[2]),
+      )..['description'] = 'Capacidad de carga: ${pounds(row[1])} lb.',
+    );
+  }
+
+  const drawn = {'Carriage', 'Cart', 'Chariot', 'Sled', 'Wagon'};
+  for (final row in _table(chapter, 'Tack, Harness, and Drawn Vehicles')) {
+    final cell = _cellName(row[0]);
+    if (cell == 'Stabling per day') continue;
+    final name = const {'Exotic', 'Military', 'Riding'}.contains(cell)
+        ? '$cell Saddle'
+        : cell;
+    final vehicle = drawn.contains(name);
+    final item = _item(
+      id: _slug(name),
+      english: name,
+      category: 'mount',
+      weight: vehicle ? 0 : _weight(row[1]),
+      costCp: _cost(row[2]),
+    );
+    if (vehicle) item['description'] = 'Pesa ${pounds(row[1])} lb.';
+    out.add(item);
+  }
+
+  // Ship | Speed | Crew | Passengers | Cargo | AC | HP | Threshold | Cost
+  for (final row in _table(chapter, 'Airborne and Waterborne Vehicles')) {
+    final name = _cellName(row[0]);
+    final cargo = row[4];
+    final speed = row[1].replaceAll('½', ',5').replaceAll(' mph', '');
+    final parts = [
+      'Velocidad $speed ${speed == '1' ? 'milla' : 'millas'} por hora',
+      'tripulación ${row[2]}',
+      if (row[3] != '—') 'pasajeros ${row[3]}',
+      if (cargo != '—')
+        'carga $cargo ${cargo == '1' || cargo == '1/2' ? 'tonelada' : 'toneladas'}',
+      'CA ${row[5]}',
+      '${row[6]} PG',
+      if (row[7] != '—') 'umbral de daño ${row[7]}',
+    ];
+    out.add(
+      _item(
+        id: _slug(name),
+        english: name,
+        category: 'mount',
+        weight: 0,
+        costCp: _cost(row[8]),
+      )..['description'] = '${parts.join('; ')}.',
+    );
+  }
+  if (out.length != 24) {
+    _fail('Esperaba 24 monturas y vehículos y encontré ${out.length}.');
+  }
+  return out;
 }
 
 Map<String, dynamic> _item({

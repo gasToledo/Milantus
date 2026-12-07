@@ -222,6 +222,7 @@ void main() {
         'focus',
         'pack',
         'container',
+        'mount',
         'magic',
       };
       for (final i in repo.items.values) {
@@ -824,7 +825,8 @@ void main() {
     // alguien regenera y se olvida del segundo paso, o si una revisión del PDF
     // suma un objeto con cargas, esto se rompe acá y no en la mesa.
     // La palabra aparece por otra cosa: los tres primeros hablan de peso y
-    // Repeating Shot, de la propiedad "Recarga" de las armas.
+    // Repeating Shot, de la propiedad "Recarga" de las armas. Lo mundano no
+    // entra: ahí «carga» es la capacidad de carga de una montura.
     const cargaEsOtraCosa = {
       'bolsa-de-contencion',
       'botas-de-zancadas-y-brincos',
@@ -835,6 +837,7 @@ void main() {
     var conCargas = 0;
     for (final item in repo.items.values) {
       if (item.maxCharges != null) conCargas++;
+      if (!item.isMagic) continue;
       final texto = item.description.toLowerCase();
       if (!texto.contains('carga') || cargaEsOtraCosa.contains(item.id)) {
         continue;
@@ -1174,13 +1177,13 @@ void main() {
       }
     });
 
-    test('los 48 lanzadores enlazan conjuros válidos', () {
+    test('los 61 lanzadores enlazan conjuros válidos', () {
       final actions = [
         for (final creature in repo.creatures.values)
           for (final action in creature.actions)
             if (action.name == 'Lanzamiento de conjuros') action,
       ];
-      expect(actions, hasLength(48));
+      expect(actions, hasLength(61));
 
       for (final action in actions) {
         final casting = action.spellcasting;

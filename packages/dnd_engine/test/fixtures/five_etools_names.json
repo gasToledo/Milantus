@@ -3101,6 +3101,166 @@
       "Restless Touch",
       "Spellcasting",
       "Succubus Form"
+    ],
+    "boromar-smuggler": [
+      "Hustle",
+      "Pistol",
+      "Shortsword"
+    ],
+    "boromar-underboss": [
+      "Arcane Firearm",
+      "Hustle",
+      "Multiattack",
+      "Poisoned Blade",
+      "Uncanny Dodge"
+    ],
+    "cannith-artificer": [
+      "Artillery Strike",
+      "Battering Mace",
+      "Multiattack",
+      "Spellcasting"
+    ],
+    "daask-bruiser": [
+      "Blood Frenzy",
+      "Glare",
+      "Multiattack",
+      "Pummel",
+      "Smackback"
+    ],
+    "daask-raider": [
+      "Pack Tactics",
+      "Pummel",
+      "Smackback"
+    ],
+    "dreaming-dark-infiltrator": [
+      "Mind Blade",
+      "Mind Curse",
+      "Multiattack",
+      "Spellcasting"
+    ],
+    "dreaming-dark-mindkiller": [
+      "Multiattack",
+      "Nightmare Whisper",
+      "Primal Fear (1/Day)",
+      "Slayer's Puppet (1/Day)"
+    ],
+    "emerald-claw-commander": [
+      "Aura of Authority",
+      "Flail",
+      "Javelin",
+      "Multiattack"
+    ],
+    "emerald-claw-knight": [
+      "Flail",
+      "Javelin",
+      "Multiattack"
+    ],
+    "ghallanda-troubleshooter": [
+      "Hustle",
+      "Multiattack",
+      "Nimble Escape",
+      "Poisoned Dagger",
+      "Spellcasting"
+    ],
+    "jorasco-medic": [
+      "Lucky",
+      "Mark of Healing (2/Day)",
+      "Multiattack",
+      "Radiant Burst"
+    ],
+    "kundarak-warden": [
+      "Arcane Whip",
+      "Magic Resistance",
+      "Multiattack",
+      "Protective Magic (3/Day)",
+      "Shackling Glyph",
+      "Spellcasting"
+    ],
+    "lyrandar-scion": [
+      "Feather Fall (2/Day)",
+      "Jump (2/Day)",
+      "Multiattack",
+      "Spellcasting",
+      "Thunderbolt"
+    ],
+    "medani-inquisitive": [
+      "Crooked Staff",
+      "Inquisitive Eye",
+      "Multiattack",
+      "Spellcasting",
+      "Spontaneous Barrier"
+    ],
+    "orien-enforcer": [
+      "Dagger",
+      "Lightning Cage",
+      "Misty Step (2/Day)",
+      "Multiattack",
+      "Temporal Disruption (1/Day)"
+    ],
+    "sentinel-marshal": [
+      "Longsword",
+      "Multiattack",
+      "Pistol",
+      "Shield (3/Day)"
+    ],
+    "shadow-marked-agent": [
+      "Multiattack",
+      "Shadow Cloak",
+      "Shadow Knife",
+      "Spellcasting"
+    ],
+    "sivis-scribe": [
+      "Bursting Sigil",
+      "Multiattack",
+      "Spellcasting",
+      "Word of Stasis",
+      "Words of Reason"
+    ],
+    "tarkanan-marauder": [
+      "Aberrant Strike",
+      "Evasion",
+      "Multiattack",
+      "Spellcasting",
+      "Tear Through Space"
+    ],
+    "tarkanan-ruffian": [
+      "Aberrant Surge",
+      "Spear",
+      "Spellcasting"
+    ],
+    "tharashk-hunter": [
+      "Longbow",
+      "Mark of Tharashk",
+      "Multiattack",
+      "Shortsword",
+      "Uncanny Dodge"
+    ],
+    "umbragen-shadow-walker": [
+      "Fey Ancestry",
+      "Gloom Burst",
+      "Multiattack",
+      "Shadow Cowl",
+      "Spellcasting",
+      "Sunlight Sensitivity"
+    ],
+    "vadalis-heir": [
+      "Lunar Wisp",
+      "Multiattack",
+      "Pack Tactics",
+      "Scimitar",
+      "Spellcasting",
+      "Spur Beast"
+    ],
+    "vulkoori-stingblade": [
+      "Boomerang",
+      "Fey Ancestry",
+      "Stingblade"
+    ],
+    "vulkoori-venom-priest": [
+      "Fey Ancestry",
+      "Intensify Poison",
+      "Spellcasting",
+      "Venom Staff"
     ]
   },
   "unmatchedMonster": [

@@ -10,7 +10,7 @@ import { Eyebrow, Pill } from '../ui/data';
 import { Tooltip } from '../ui/primitives';
 
 /** Las familias del catálogo, en el orden de la mochila (`itemGroupOrder`). */
-const FAMILIES = ['weapon', 'armor', 'ammunition', 'focus', 'magic', 'tool', 'container', 'pack', 'gear'] as const;
+const FAMILIES = ['weapon', 'armor', 'ammunition', 'focus', 'magic', 'tool', 'container', 'pack', 'mount', 'gear'] as const;
 export type Family = (typeof FAMILIES)[number];
 
 /** Una fila del catálogo. */

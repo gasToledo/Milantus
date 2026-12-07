@@ -135,5 +135,30 @@
 
   "amulet": "Amuleto",
   "emblem": "Emblema",
-  "reliquary": "Relicario"
+  "reliquary": "Relicario",
+
+  "warhorse": "Caballo de guerra",
+  "riding-horse": "Caballo de monta",
+  "draft-horse": "Caballo de tiro",
+  "camel": "Camello",
+  "elephant": "Elefante",
+  "mastiff": "Mastín",
+  "mule": "Mula",
+  "pony": "Poni",
+  "feed-per-day": "Alimento por día",
+  "cart": "Carreta",
+  "wagon": "Carro",
+  "chariot": "Carro de guerra",
+  "carriage": "Carruaje",
+  "riding-saddle": "Silla de monta",
+  "exotic-saddle": "Silla exótica",
+  "military-saddle": "Silla militar",
+  "sled": "Trineo",
+  "airship": "Aeronave",
+  "keelboat": "Barcaza",
+  "rowboat": "Bote de remos",
+  "longship": "Drakkar",
+  "galley": "Galera",
+  "warship": "Navío de guerra",
+  "sailing-ship": "Velero"
 }
