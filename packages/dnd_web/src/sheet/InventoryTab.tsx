@@ -453,6 +453,9 @@ export function InventoryTab({ model }: { model: SheetModel }) {
           canTransmute={canTransmute}
           onTransmute={setTransmuting}
           onAsk={(kind, line) => setAsk({ kind, line })}
+          searching={needle !== ''}
+          onMove={move}
+          heldCount={heldCount}
         />
       ) : (
         <>
@@ -1346,6 +1349,7 @@ export function ItemMenu({
   onTransmute,
   onMove,
   heldCount = 0,
+  openPack = false,
 }: {
   line: InventoryLine;
   t: Texts;
@@ -1358,6 +1362,8 @@ export function ItemMenu({
   /** Cuántas líneas guarda, si es un contenedor: borrarlo con algo adentro
    *  pregunta antes. */
   heldCount?: number;
+  /** «Abrir paquete» en el menú: en la Vista Equipo no hay fila con la pill. */
+  openPack?: boolean;
 }) {
   const entry = line.entryId;
   const lang = useLang();
@@ -1392,6 +1398,9 @@ export function ItemMenu({
         <DropdownMenuItem onSelect={() => onAsk('quantity')}>{t.invExactQuantity}</DropdownMenuItem>
         {line.nameable && <DropdownMenuItem onSelect={() => onAsk('name')}>{t.invName}</DropdownMenuItem>}
         <DropdownMenuItem onSelect={() => onAsk('note')}>{t.invNote}</DropdownMenuItem>
+        {openPack && line.isPack && (
+          <DropdownMenuItem onSelect={() => write.act({ type: 'openPack', entry })}>{t.invOpenPack}</DropdownMenuItem>
+        )}
         {canMove && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>{t.invMoveTo}</DropdownMenuSubTrigger>

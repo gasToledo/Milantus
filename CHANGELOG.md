@@ -1987,3 +1987,23 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.19.0] - 2026-12-07
+
+### Nuevo
+
+- La Vista Equipo del inventario muestra los contenedores: una fila de pills
+  elige qué mirar, «Sueltos» o cada contenedor con su carga, y con un
+  contenedor elegido se ve su barra de capacidad y de qué paquete vino. El
+  buscador encuentra en toda la mochila y dice en qué contenedor está cada
+  cosa. El detalle de un contenedor muestra su capacidad.
+- «Mover a» y «Abrir paquete» en el menú del detalle de la Vista Equipo.
+
+### Modificado
+
+- En la Vista Equipo, borrar un contenedor con algo adentro pregunta antes,
+  como en la lista.
+
+### Eliminado
+
+- Sin cambios.

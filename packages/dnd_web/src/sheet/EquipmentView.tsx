@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   Axe,
@@ -15,19 +15,21 @@ import {
   Shirt,
   Sword,
   Target,
+  TriangleAlert,
   WandSparkles,
   Wrench,
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { catalogLabel, formatCost, type Attack, type InventoryLine } from '../engine';
-import { useTexts } from '../i18n/context';
+import { catalogLabel, formatCost, type Attack, type InventoryLine, type MoveTarget } from '../engine';
+import { useLang, useTexts } from '../i18n/context';
 import type { Texts } from '../i18n/texts';
 import { cx } from '../ui/cx';
+import { ThinBar } from '../ui/data';
 import { frameOf, ownPortrait, splitFrame, thumbnailUrl } from '../ui/portrait';
 import { signed } from './format';
 import { coinLabels } from './ItemCatalog';
-import { Charges, groupOf, ItemMenu, MiniTag, type Ask, type Group } from './InventoryTab';
+import { Charges, groupOf, ItemMenu, loadText, MiniTag, type Ask, type Group } from './InventoryTab';
 import type { SheetModel } from './model';
 
 type Json = Record<string, unknown>;
@@ -119,7 +121,9 @@ function figureOf(line: InventoryLine, attack: Attack | undefined): string | und
 /**
  * La vista «Equipo» del inventario: lo que está en uso dibujado alrededor del
  * retrato, la mochila en grilla y el detalle de lo elegido (panel fijo a la
- * derecha; en pantalla angosta, hoja inferior). No calcula ninguna cifra:
+ * derecha; en pantalla angosta, hoja inferior). La mochila se mira por lugar
+ * (`EquipoB.dc.html` del lienzo): «Sueltos» o un contenedor, con pills; el
+ * buscador con texto mira todo. No calcula ninguna cifra:
  * ataque y daño son de `sheet.attacks`, la CA de `sheet.armorClass`. La bolsa,
  * los filtros y los diálogos los pone `InventoryTab`, que comparte con la lista.
  */
@@ -136,6 +140,9 @@ export function EquipmentView({
   canTransmute,
   onTransmute,
   onAsk,
+  searching,
+  onMove,
+  heldCount,
 }: {
   model: SheetModel;
   lines: InventoryLine[];
@@ -154,9 +161,19 @@ export function EquipmentView({
   canTransmute: (line: InventoryLine) => boolean;
   onTransmute: (line: InventoryLine) => void;
   onAsk: (kind: Ask['kind'], line: InventoryLine) => void;
+  /** El buscador tiene texto: se ve todo lo que coincide, esté donde esté. */
+  searching: boolean;
+  onMove: (line: InventoryLine, target: MoveTarget | null) => void;
+  /** Cuántas líneas guarda un contenedor (0 si no es). */
+  heldCount: (line: InventoryLine) => number;
 }) {
   const t = useTexts();
   const { sheet, write } = model;
+  // El lugar elegido (un contenedor) o `null`, «Sueltos». No se guarda: si el
+  // contenedor deja de existir (se borró o se vendió), vuelve a «Sueltos».
+  const [place, setPlace] = useState<string | null>(null);
+  const containers = lines.filter((l) => l.isContainer);
+  const current = containers.find((c) => c.entryId === place) ?? null;
   const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches);
   const [picked, setPicked] = useState<Pick | null>(null);
 
@@ -184,7 +201,10 @@ export function EquipmentView({
   const worn = (l: InventoryLine) => l.equipped && (l.kind === 'weapon' || l.kind === 'armor');
   const attuned = lines.filter((l) => l.attuned && !worn(l)).map(plain);
   const used = lines.filter((l) => l.equipped && !l.attuned && !worn(l)).map(plain);
-  const packTiles = pack.map(plain);
+  // Con texto en el buscador, todo lo que coincide; si no, lo del lugar
+  // elegido («Sueltos» trae también los contenedores, como casillas).
+  const packTiles = (searching ? pack : pack.filter((l) => l.containerEntryId === (current?.entryId ?? null))).map(plain);
+  const nameOf = (id: string | null) => lines.find((l) => l.entryId === id)?.name;
 
   const all = [...hands, ...armor, ...shields, ...attuned, ...used, ...rest.map(plain)];
   // Si la mano elegida dejó de existir, la otra casilla de la misma línea.
@@ -218,6 +238,10 @@ export function EquipmentView({
         {quantity && <span className="num absolute top-1.5 right-2 text-[11px] text-on-surface-variant">{quantity}</span>}
         <Icon size={26} strokeWidth={1.75} aria-hidden="true" />
         <span className="line-clamp-2 text-center text-[12px] leading-[1.25] break-words">{x.line.name}</span>
+        {/* Al buscar en toda la mochila, dónde está lo que se encontró. */}
+        {searching && x.line.containerEntryId && (
+          <span className="line-clamp-1 text-center text-[11px] text-text-muted">{t.gearIn(nameOf(x.line.containerEntryId) ?? '')}</span>
+        )}
         {x.off && <span className="text-[10px] tracking-[1px] text-text-muted uppercase">{t.gearOffTag}</span>}
         {figure && <span className="num gold-ink mt-auto text-[13px]">{figure}</span>}
       </button>
@@ -245,6 +269,9 @@ export function EquipmentView({
             onAsk={(kind) => onAsk(kind, selected.line)}
             canTransmute={canTransmute(selected.line)}
             onTransmute={() => onTransmute(selected.line)}
+            onMove={(target) => onMove(selected.line, target)}
+            heldCount={heldCount(selected.line)}
+            openPack
           />
         )
       }
@@ -308,11 +335,26 @@ export function EquipmentView({
               <div className="flex flex-wrap items-center gap-2 [&>*]:min-h-10">{actions}</div>
             </div>
             {controls}
-            {emptyPack ?? (
+            {containers.length > 0 && (
+              <Places
+                containers={containers}
+                looseCount={rest.filter((l) => l.containerEntryId === null).length}
+                current={current}
+                onPick={setPlace}
+                format={format}
+              />
+            )}
+            {current && !searching && (
+              <PlaceSummary line={current} count={lines.filter((l) => l.containerEntryId === current.entryId).length} format={format} />
+            )}
+            {emptyPack ??
+              (packTiles.length === 0 ? (
+                <p className="text-[13px] text-text-muted">{t.gearPlaceEmpty}</p>
+              ) : (
               <div className="grid grid-cols-3 gap-2 @min-[620px]:grid-cols-[repeat(auto-fill,minmax(104px,1fr))]" data-field="pack">
                 {packTiles.map(tile)}
               </div>
-            )}
+            ))}
           </section>
         </div>
         {wide && detail && (
@@ -342,6 +384,123 @@ export function EquipmentView({
         </Dialog.Root>
       )}
     </>
+  );
+}
+
+/** Lo que lleva un contenedor en corto: «50 / 30 lb», «20 / 20 flechas».
+ *  `null` sin capacidad. */
+function loadShort(line: InventoryLine, format: (n: number) => string, t: Texts, lang: string): string | null {
+  const load = line.load;
+  if (!load || load.max === null) return null;
+  return `${format(load.used)} / ${loadText(load, line.fits ?? [], format, t, lang).max}`;
+}
+
+/**
+ * Las pills de lugar: «Sueltos N» y una por contenedor con su carga (en
+ * carmesí si se pasa). Son pestañas: flechas para recorrerlas y una sola en el
+ * orden de tabulación. En angosto se deslizan de costado en una línea.
+ */
+function Places({
+  containers,
+  looseCount,
+  current,
+  onPick,
+  format,
+}: {
+  containers: InventoryLine[];
+  looseCount: number;
+  current: InventoryLine | null;
+  onPick: (id: string | null) => void;
+  format: (n: number) => string;
+}) {
+  const t = useTexts();
+  const lang = useLang();
+  const ids = [null, ...containers.map((c) => c.entryId)];
+  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const at = ids.indexOf(current?.entryId ?? null);
+    const next = ids[(at + step + ids.length) % ids.length] ?? null;
+    onPick(next);
+    e.currentTarget.querySelector<HTMLElement>(`[data-place="${next ?? ''}"]`)?.focus();
+  };
+  const pill = (id: string | null, label: string, extra: ReactNode) => {
+    const on = (current?.entryId ?? null) === id;
+    return (
+      <button
+        key={id ?? ''}
+        type="button"
+        role="tab"
+        aria-selected={on}
+        tabIndex={on ? 0 : -1}
+        onClick={() => onPick(id)}
+        data-place={id ?? ''}
+        className={cx(
+          'pick flex h-8 flex-none items-center gap-2 rounded-[var(--radius-pill)] border px-3.5 text-[12.5px] whitespace-nowrap @max-[620px]:h-9',
+          on ? 'border-gold bg-gold-soft text-gold' : 'border-hairline text-on-surface-variant',
+        )}
+      >
+        {label}
+        {extra}
+      </button>
+    );
+  };
+  return (
+    <div
+      role="tablist"
+      aria-label={t.gearPlaces}
+      onKeyDown={keys}
+      className="flex flex-wrap gap-2 @max-[620px]:-mx-4 @max-[620px]:flex-nowrap @max-[620px]:overflow-x-auto @max-[620px]:px-4"
+    >
+      {pill(null, t.invLoose, <span className="text-text-muted tabular-nums">{looseCount}</span>)}
+      {containers.map((c) => {
+        const load = loadShort(c, format, t, lang);
+        return pill(
+          c.entryId,
+          c.name,
+          load && <span className={cx('tabular-nums', c.load?.over ? 'font-bold text-crimson' : 'text-text-muted')}>{load}</span>,
+        );
+      })}
+    </div>
+  );
+}
+
+/** Arriba del contenido de un contenedor: cuántas líneas, de qué paquete vino
+ *  y la barra de capacidad, con «Pasado» si se pasa. En angosto, la barra en
+ *  su propia línea a todo el ancho. */
+function PlaceSummary({ line, count, format }: { line: InventoryLine; count: number; format: (n: number) => string }) {
+  const t = useTexts();
+  const lang = useLang();
+  const load = line.load;
+  const over = load?.over ?? false;
+  const text = load && load.max !== null ? loadText(load, line.fits ?? [], format, t, lang) : null;
+  return (
+    <div className="mx-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+      <span className="text-[12px] text-text-muted @max-[620px]:basis-full">
+        {[String(count), line.fromPack ? t.invFromPack(line.fromPack) : null].filter(Boolean).join(' · ')}
+      </span>
+      {text && load && (
+        <span className="ml-auto flex items-center gap-2.5 @max-[620px]:ml-0 @max-[620px]:basis-full">
+          <span className="w-[72px] @max-[620px]:flex-1">
+            <ThinBar
+              value={load.used}
+              max={load.max ?? 0}
+              label={t.invCapacityLabel(text.used, text.max)}
+              valueText={t.invCapacityLabel(text.used, text.max)}
+              colorClassName={over ? 'bg-crimson' : 'bg-gold'}
+              height={4}
+            />
+          </span>
+          {over && (
+            <span className="flex items-center gap-1 text-[12px] text-crimson">
+              <TriangleAlert size={14} aria-hidden="true" />
+              {t.invOverCapacity}
+            </span>
+          )}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -400,6 +559,7 @@ function ItemDetail({
   menu: ReactNode;
 }) {
   const t = useTexts();
+  const lang = useLang();
   const { sheet, write } = model;
   const { line, attack, off } = tile;
   const { weapon } = lookup(model, line);
@@ -429,6 +589,7 @@ function ItemDetail({
   if (attack?.range) rows.push([t.codexRange, t.codexRangeFeet(attack.range[0], attack.range[1])]);
   rows.push([t.codexWeight, `${format(line.weight)} ${t.pounds}${line.quantity > 1 ? ` ${t.gearEach}` : ''}`]);
   rows.push([t.gearValue, formatCost(line.costCp, coinLabels(t))]);
+  const capacity = loadShort(line, format, t, lang);
 
   const target = sheetMode ? 'h-11 w-11' : 'h-9 w-9';
   const step = cx(
@@ -525,6 +686,12 @@ function ItemDetail({
             <dd className="min-w-0 break-words text-on-surface">{value}</dd>
           </div>
         ))}
+        {capacity && (
+          <div className="flex gap-3 border-b border-hairline py-2 text-[13px]">
+            <dt className="w-[92px] shrink-0 text-on-surface-variant">{t.gearCapacity}</dt>
+            <dd className={cx('num min-w-0', line.load?.over ? 'text-crimson' : 'text-on-surface')}>{capacity}</dd>
+          </div>
+        )}
       </dl>
 
       {line.note && (
