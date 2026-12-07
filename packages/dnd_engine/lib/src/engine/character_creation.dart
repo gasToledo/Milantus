@@ -999,7 +999,8 @@ class CreationDraft {
       if (shieldEquipped) 'shield',
       ...weaponIds,
     };
-    return [
+    // Los paquetes llegan abiertos: el jugador ve la mochila con lo que trae.
+    return InventoryOps.openPacks([
       for (final (index, entry) in quantities.entries.indexed)
         InventoryEntry(
           entryId: 'starting-$index-${entry.key}',
@@ -1007,7 +1008,7 @@ class CreationDraft {
           quantity: entry.value,
           equipped: equipped.contains(entry.key),
         ),
-    ];
+    ], repo);
   }
 
   /// Las monedas que traen las opciones de equipo, antes de comprar.

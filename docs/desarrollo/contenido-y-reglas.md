@@ -101,13 +101,49 @@ Las herramientas viven en `packages/dnd_engine/tool/`:
 - `apply_magic_item_kinds.dart` escribe si cada objeto mágico es maravilloso,
   poción o pergamino, maldito o de rareza variable, leído de su descripción
   en español. Los planos del Artífice dependen de eso, y la descripción se
-  traduce: por eso queda como dato y no se deduce al compilar.
+  traduce: por eso queda como dato y no se deduce al compilar. También
+  escribe la capacidad de los contenedores mágicos (ver abajo).
 - `apply_magic_item_bases.dart` escribe `baseItemKind` en «Arma +N» y
   «Armadura +N» (el generador no lo hace): sin él, una réplica de esos
   objetos no tiene datos de arma ni de armadura.
 - `apply_voseo.dart` pasa a voseo la prosa de todos los catálogos salvo el
   bestiario. Se corre después de cualquier generador: el SRD en español está
   en tuteo.
+
+### Paquetes y contenedores
+
+Tres campos de `Item` (`domain/content.dart`), que se omiten vacíos:
+
+- `contents`: lo que trae un paquete (`{"backpack": 1, "rations": 7}`). Lo
+  escribe `generate_items.dart` desde `_packContents`, junto con la prosa
+  «Contiene: …». El motor abre el paquete al recibirlo (creación, compra y
+  «Agregar»): el primer contenedor del contenido entra como línea propia y el
+  resto va adentro.
+- `capacity`: `{"pounds": 30}` o `{"units": 20, "fits": {"arrows": 1}}`. Con
+  `units`, solo entran los ids de `fits`, y cada pieza ocupa lo que dice ahí;
+  las piezas de una línea son `quantity × bundleSize`. Pasarse avisa y no
+  bloquea.
+- `contentsWeightless`: lo que va adentro no suma a la carga; el contenedor
+  sí pesa lo suyo.
+
+Un objeto es contenedor si su categoría es `container` o si tiene `capacity`
+o `contentsWeightless`. Un contenedor no entra en otro.
+
+| id | Capacidad | Otros | Dónde se carga |
+|---|---|---|---|
+| `backpack`, `sack` | 30 lb | | `generate_items.dart` (`_capacities`) |
+| `basket` | 40 lb | | ídem |
+| `pouch` | 6 lb | | ídem |
+| `quiver` | 20 piezas, solo `arrows` | | ídem |
+| `case-crossbow-bolt` | 20 piezas, solo `bolts` | | ídem |
+| `case-map-or-scroll` | 10 piezas: `paper` 1, `parchment` 2 | | ídem |
+| `barrel`, `bucket`, `chest` | sin capacidad (el manual da volumen) | | categoría `container` |
+| `bolsa-de-contencion` | 500 lb | `contentsWeightless` | `apply_magic_item_kinds.dart` |
+| `morral-practico` | 900 lb (los tres bolsillos como uno) | `contentsWeightless` | ídem |
+| `agujero-portatil` | sin capacidad | `contentsWeightless` | ídem |
+
+`content_integrity_test` verifica que todo id de `contents` y de `fits`
+exista y que toda capacidad sea positiva.
 
 `tool/data/` guarda las tablas que alimentan a los generadores
 (`bestiario_ids.json`, `nombres_es.json`).

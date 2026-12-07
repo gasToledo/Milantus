@@ -51,7 +51,8 @@ const _toolIds = <String, String>{
 };
 
 /// Objetos del equipo de aventureros que existen para guardar otros objetos.
-/// Es una categoría de presentación: el motor no la usa para nada.
+/// La categoría los hace contenedores en el motor (`Item.isContainer`), tengan
+/// o no capacidad en [_capacities].
 const _containerIds = <String>{
   'backpack',
   'barrel',
@@ -63,6 +64,31 @@ const _containerIds = <String>{
   'pouch',
   'quiver',
   'sack',
+};
+
+/// Capacidad de los contenedores, del capítulo 6 del PHB 2024. Las unidades de
+/// una entrada son `quantity × bundleSize`: las flechas vienen de a 20, así que
+/// un paquete llena la aljaba. El barril, el balde y el cofre no figuran: el
+/// manual les da volumen (galones, pies cúbicos) y no libras ni piezas, así
+/// que son contenedores sin barra.
+const _capacities = <String, Map<String, dynamic>>{
+  'backpack': {'pounds': 30},
+  'sack': {'pounds': 30},
+  'basket': {'pounds': 40},
+  'pouch': {'pounds': 6},
+  'quiver': {
+    'units': 20,
+    'fits': {'arrows': 1},
+  },
+  'case-crossbow-bolt': {
+    'units': 20,
+    'fits': {'bolts': 1},
+  },
+  // Diez hojas de papel o cinco de pergamino.
+  'case-map-or-scroll': {
+    'units': 10,
+    'fits': {'paper': 1, 'parchment': 2},
+  },
 };
 
 /// Filas paraguas de la tabla de equipo: no son objetos sino el título de una
@@ -240,7 +266,12 @@ void main() {
         parts.add(entry.value == 1 ? itemName : '${entry.value} × $itemName');
       }
       it['description'] = 'Contiene: ${parts.join(', ')}.';
+      // El contenido como dato, además de la prosa: es lo que el motor
+      // desarma al recibir el paquete.
+      it['contents'] = contents;
     }
+    final capacity = _capacities[id];
+    if (capacity != null) it['capacity'] = capacity;
   }
   if (sinNombre.isNotEmpty) {
     _fail(

@@ -70,10 +70,13 @@ typedef WieldedWeapon = ({
 class InventoryOps {
   static String _effectTargetOrigin(String groupId) => 'effect-target:$groupId';
 
-  static String _uniqueEntryId(Character c, String itemId) {
-    var suffix = c.inventory.length;
+  static String _uniqueEntryId(Character c, String itemId) =>
+      _freeEntryId(c.inventory, itemId);
+
+  static String _freeEntryId(List<InventoryEntry> inventory, String itemId) {
+    var suffix = inventory.length;
     var candidate = 'entry-$suffix-$itemId';
-    final used = c.inventory.map((e) => e.entryId).toSet();
+    final used = inventory.map((e) => e.entryId).toSet();
     while (used.contains(candidate)) {
       suffix++;
       candidate = 'entry-$suffix-$itemId';
@@ -155,7 +158,11 @@ class InventoryOps {
     final inventory = [
       for (final (index, e) in c.inventory.indexed)
         if (index == targetIndex)
-          e.copyWith(equipped: value)
+          // Lo que se lleva puesto no está guardado en ningún lado.
+          e.copyWith(
+            equipped: value,
+            containerEntryId: value ? null : e.containerEntryId,
+          )
         else if (value &&
             target.armor != null &&
             resolve(e, repo).armor != null &&
@@ -315,47 +322,318 @@ class InventoryOps {
   /// Suma [quantity] unidades de [itemId], juntándolas con la línea que ya
   /// exista. Una segunda línea del mismo objeto haría que la ficha mostrara
   /// "Antorcha 3" y "Antorcha 5" sin que ninguna de las dos sea el total.
+  ///
+  /// Solo apila con una línea suelta: lo que entra llega a la mano, no adentro
+  /// de la mochila de nadie (ver [moveTo]).
   static Character add(
     Character c,
     String itemId, {
     int quantity = 1,
     String? baseItemId,
     String? origin,
+  }) =>
+      c.copyWith(
+        inventory: _added(
+          c.inventory,
+          itemId,
+          quantity: quantity,
+          baseItemId: baseItemId,
+          origin: origin,
+        ),
+      );
+
+  static List<InventoryEntry> _added(
+    List<InventoryEntry> inventory,
+    String itemId, {
+    int quantity = 1,
+    String? baseItemId,
+    String? origin,
+    String? containerEntryId,
   }) {
     final canStack = baseItemId == null && origin == null;
     final index = canStack
-        ? c.inventory.indexWhere((e) =>
+        ? inventory.indexWhere((e) =>
             e.itemId == itemId &&
-            e.baseItemId == null &&
-            e.origin == null &&
-            !e.equipped &&
-            !e.attuned &&
-            e.note.isEmpty &&
-            e.customName.isEmpty)
+            e.containerEntryId == containerEntryId &&
+            _plain(e))
         : -1;
     if (index < 0) {
-      final next = c.inventory.length;
-      return c.copyWith(
-        inventory: [
-          ...c.inventory,
-          InventoryEntry(
-            entryId: 'entry-$next-$itemId',
-            itemId: itemId,
-            baseItemId: baseItemId,
-            origin: origin,
-            quantity: quantity,
-          ),
-        ],
+      return [
+        ...inventory,
+        InventoryEntry(
+          entryId: 'entry-${inventory.length}-$itemId',
+          itemId: itemId,
+          baseItemId: baseItemId,
+          origin: origin,
+          quantity: quantity,
+          containerEntryId: containerEntryId,
+        ),
+      ];
+    }
+    final existing = inventory[index];
+    return [
+      for (var i = 0; i < inventory.length; i++)
+        i == index
+            ? existing.copyWith(quantity: existing.quantity + quantity)
+            : inventory[i],
+    ];
+  }
+
+  /// Si una línea no tiene nada propio que se perdería al juntarla con otra
+  /// del mismo objeto.
+  static bool _plain(InventoryEntry e) =>
+      e.baseItemId == null &&
+      e.origin == null &&
+      !e.equipped &&
+      !e.attuned &&
+      e.note.isEmpty &&
+      e.customName.isEmpty;
+
+  /// Como [add], pero un paquete llega abierto: [quantity] paquetes son
+  /// [quantity] aperturas (ver [openPack]). Lo usan la compra y «Agregar».
+  static Character receive(
+    Character c,
+    String itemId,
+    ContentRepository repo, {
+    int quantity = 1,
+    String? baseItemId,
+  }) {
+    final pack = repo.item(itemId);
+    if (pack == null || !pack.isPack || baseItemId != null) {
+      return add(c, itemId, quantity: quantity, baseItemId: baseItemId);
+    }
+    var inventory = c.inventory;
+    for (var i = 0; i < quantity; i++) {
+      inventory = _unpacked(inventory, pack, repo);
+    }
+    return c.copyWith(inventory: inventory);
+  }
+
+  /// Abre el paquete de [entryId]: le resta uno (o lo borra) y agrega lo que
+  /// trae. Es para las fichas de antes de que los paquetes se abrieran solos.
+  static Character openPack(
+    Character c,
+    String entryId,
+    ContentRepository repo,
+  ) {
+    final entry = c.inventory.where((e) => e.entryId == entryId).firstOrNull;
+    final pack = entry == null ? null : repo.item(entry.itemId);
+    if (pack == null || !pack.isPack) return c;
+    final without = remove(c, entryId, repo);
+    return without.copyWith(
+      inventory: _unpacked(without.inventory, pack, repo),
+    );
+  }
+
+  /// Abre los paquetes de una lista recién armada (el equipo de la creación).
+  static List<InventoryEntry> openPacks(
+    List<InventoryEntry> inventory,
+    ContentRepository repo,
+  ) {
+    var out = <InventoryEntry>[];
+    for (final e in inventory) {
+      final pack = repo.item(e.itemId);
+      if (pack == null || !pack.isPack) {
+        out = [...out, e];
+        continue;
+      }
+      for (var i = 0; i < e.quantity; i++) {
+        out = _unpacked(out, pack, repo);
+      }
+    }
+    return out;
+  }
+
+  /// Lo que trae un paquete, puesto en la lista. El primer contenedor del
+  /// contenido (la mochila) entra como línea propia, marcada con el paquete
+  /// del que vino, y el resto va adentro; si trae otros contenedores (los
+  /// estuches del diplomático) quedan sueltos, porque un contenedor no entra
+  /// en otro. Sin contenedor, todo queda suelto.
+  static List<InventoryEntry> _unpacked(
+    List<InventoryEntry> inventory,
+    Item pack,
+    ContentRepository repo,
+  ) {
+    bool isContainerId(String id) => repo.item(id)?.isContainer == true;
+    final holderId = pack.contents.keys.where(isContainerId).firstOrNull;
+    final fits = holderId == null
+        ? const <String, int>{}
+        : repo.item(holderId)!.capacity?.fits ?? const <String, int>{};
+    var out = inventory;
+    String? holder;
+    if (holderId != null) {
+      holder = _freeEntryId(out, holderId);
+      out = [
+        ...out,
+        InventoryEntry(
+          entryId: holder,
+          itemId: holderId,
+          origin: '$packOriginPrefix${pack.id}',
+        ),
+      ];
+    }
+    for (final MapEntry(key: id, value: quantity) in pack.contents.entries) {
+      final left = id == holderId ? quantity - 1 : quantity;
+      if (left < 1) continue;
+      final inside = holder != null &&
+          !isContainerId(id) &&
+          (fits.isEmpty || fits.containsKey(id));
+      out = _added(
+        out,
+        id,
+        quantity: left,
+        containerEntryId: inside ? holder : null,
       );
     }
-    final existing = c.inventory[index];
+    return out;
+  }
+
+  /// Prefijo de `origin` del contenedor que vino en un paquete
+  /// (`pack:priests-pack`): la mochila dice «Del Paquete de sacerdote».
+  static const packOriginPrefix = 'pack:';
+
+  /// Si [e] es un contenedor (mochila, aljaba, Bolsa de contención).
+  static bool isContainer(InventoryEntry e, ContentRepository repo) =>
+      repo.item(e.itemId)?.isContainer == true;
+
+  /// El contenedor donde está [e], o null si va suelta. Un id que no apunta a
+  /// un contenedor de la ficha se lee como suelta, y también lo equipado.
+  static InventoryEntry? containerOf(
+    Character c,
+    InventoryEntry e,
+    ContentRepository repo,
+  ) {
+    final id = e.containerEntryId;
+    if (id == null || e.equipped) return null;
+    final holder = c.inventory.where((h) => h.entryId == id).firstOrNull;
+    return holder != null &&
+            holder.containerEntryId == null &&
+            isContainer(holder, repo)
+        ? holder
+        : null;
+  }
+
+  /// Por qué [e] no entra en [holder], o null si entra: el contenedor tiene
+  /// `fits` y el objeto no está ahí («Solo flechas»). Devuelve los ids de lo
+  /// que sí entra, para que la pantalla lo nombre.
+  static List<String>? fitsRejection(
+    InventoryEntry e,
+    InventoryEntry holder,
+    ContentRepository repo,
+  ) {
+    final fits = repo.item(holder.itemId)?.capacity?.fits ?? const {};
+    return fits.isEmpty || fits.containsKey(e.itemId)
+        ? null
+        : fits.keys.toList();
+  }
+
+  /// Mueve [entryId] al contenedor [containerEntryId] (null: suelto). Todo, o
+  /// [quantity] unidades partiendo la pila. Al llegar se junta con una línea
+  /// igual del mismo contenedor. La ficha queda igual si el destino no es un
+  /// contenedor, si es la misma línea, si lo que se mueve es un contenedor
+  /// (un solo nivel) o está equipado, o si el destino no admite el objeto.
+  static Character moveTo(
+    Character c,
+    String entryId,
+    String? containerEntryId,
+    ContentRepository repo, {
+    int? quantity,
+  }) {
+    final entry = c.inventory.where((e) => e.entryId == entryId).firstOrNull;
+    if (entry == null ||
+        entry.equipped ||
+        isContainer(entry, repo) ||
+        entryId == containerEntryId) {
+      return c;
+    }
+    if (containerEntryId != null) {
+      final holder =
+          c.inventory.where((e) => e.entryId == containerEntryId).firstOrNull;
+      if (holder == null ||
+          !isContainer(holder, repo) ||
+          fitsRejection(entry, holder, repo) != null) {
+        return c;
+      }
+    }
+    if (containerOf(c, entry, repo)?.entryId == containerEntryId) return c;
+    final moved = quantity == null || quantity >= entry.quantity
+        ? entry.quantity
+        : quantity;
+    if (moved < 1) return c;
+    final whole = moved == entry.quantity;
+    // Una línea que un vínculo mira (el arma de pacto) no se funde con otra:
+    // perdería su id.
+    final targeted = c.effectTargets.values.any((ids) => ids.contains(entryId));
+    final into = _plain(entry) && entry.charges == null && !targeted
+        ? c.inventory.indexWhere((e) =>
+            e.entryId != entryId &&
+            e.itemId == entry.itemId &&
+            e.charges == null &&
+            _plain(e) &&
+            containerOf(c, e, repo)?.entryId == containerEntryId)
+        : -1;
     return c.copyWith(
       inventory: [
-        for (var i = 0; i < c.inventory.length; i++)
-          i == index
-              ? existing.copyWith(quantity: existing.quantity + quantity)
-              : c.inventory[i],
+        for (final (i, e) in c.inventory.indexed)
+          if (e.entryId == entryId) ...[
+            if (!whole)
+              e.copyWith(quantity: e.quantity - moved)
+            else if (into < 0)
+              e.copyWith(containerEntryId: containerEntryId),
+            if (!whole && into < 0)
+              e.copyWith(
+                entryId: _uniqueEntryId(c, e.itemId),
+                quantity: moved,
+                attuned: false,
+                containerEntryId: containerEntryId,
+              ),
+          ] else if (i == into)
+            e.copyWith(quantity: e.quantity + moved)
+          else
+            e,
       ],
+    );
+  }
+
+  /// Cuánto le suma a un contenedor de [capacity] cada unidad de `quantity`
+  /// de [e]: su peso, o sus piezas (`bundleSize` por lo que ocupa cada una
+  /// en `fits`: un pergamino ocupa dos lugares en el estuche).
+  static double loadPerUnit(
+    InventoryEntry e,
+    ItemCapacity? capacity,
+    ContentRepository repo,
+  ) =>
+      capacity?.units != null
+          ? ((repo.item(e.itemId)?.bundleSize ?? 1) *
+                  (capacity!.fits[e.itemId] ?? 1))
+              .toDouble()
+          : resolve(e, repo).weight;
+
+  /// Cuánto lleva el contenedor [containerEntryId] y cuánto le entra. Libras
+  /// o piezas según su capacidad (las de una entrada son `quantity ×
+  /// bundleSize`, por lo que ocupa cada una en `fits`). `max` es null si el
+  /// contenedor no tiene capacidad (un barril): no hay barra. Pasarse no
+  /// bloquea: `over` avisa.
+  static ({double used, double? max, bool units, bool over}) containerLoad(
+    Character c,
+    String containerEntryId,
+    ContentRepository repo,
+  ) {
+    final holder =
+        c.inventory.where((e) => e.entryId == containerEntryId).firstOrNull;
+    final capacity = holder == null ? null : repo.item(holder.itemId)?.capacity;
+    final units = capacity?.units != null;
+    var used = 0.0;
+    for (final e in c.inventory) {
+      if (containerOf(c, e, repo)?.entryId != containerEntryId) continue;
+      used += e.quantity * loadPerUnit(e, capacity, repo);
+    }
+    final max = units ? capacity!.units!.toDouble() : capacity?.pounds;
+    return (
+      used: used,
+      max: max,
+      units: units,
+      over: max != null && used > max
     );
   }
 
@@ -459,8 +737,17 @@ class InventoryOps {
         ],
       );
     }
-    final without = [...c.inventory]..removeAt(index);
     final removed = resolve(c.inventory[index], repo);
+    final gone = removed.entry.entryId;
+    // Lo que estaba adentro de un contenedor que se va queda suelto (vender
+    // la mochila no vende lo que llevaba).
+    final without = [
+      for (final (i, e) in c.inventory.indexed)
+        if (i != index)
+          e.containerEntryId == gone && gone.isNotEmpty
+              ? e.copyWith(containerEntryId: null)
+              : e,
+    ];
     return c.copyWith(
       inventory: without,
       effectTargets: {
@@ -524,9 +811,10 @@ class InventoryOps {
     final total = (unitPriceCp ?? catalogPriceCp(itemId, repo)) * quantity;
     final coins = CoinOps.pay(c.coins, total);
     if (coins == null) return null;
-    final bought = add(
+    final bought = receive(
       c.copyWith(coins: coins),
       itemId,
+      repo,
       quantity: quantity,
       baseItemId: baseItemId,
     );
@@ -636,6 +924,11 @@ class InventoryOps {
   static double carriedWeight(Character c, ContentRepository repo) {
     var total = 0.0;
     for (final e in entries(c, repo)) {
+      // Lo que va en una Bolsa de contención no pesa; la bolsa sí.
+      final holder = containerOf(c, e, repo);
+      if (holder != null && repo.item(holder.itemId)!.contentsWeightless) {
+        continue;
+      }
       total += resolve(e, repo).weight * e.quantity;
     }
     final coins = c.coins.values.fold(0, (a, b) => a + b);

@@ -49,6 +49,10 @@ final _casos = <String, Character>{
     spellIds: const ['bless', 'cure-wounds'],
     inventory: const [
       InventoryEntry(entryId: 'maza', itemId: 'mace', equipped: true),
+      // Contenedores: mover y abrir paquetes cruzan el puente igual.
+      InventoryEntry(entryId: 'mochila', itemId: 'backpack'),
+      InventoryEntry(entryId: 'raciones', itemId: 'rations', quantity: 5),
+      InventoryEntry(entryId: 'paquete', itemId: 'priests-pack'),
     ],
     coins: const {'gp': 250},
   ),
@@ -371,6 +375,19 @@ final _acciones = <String, (String, Map<String, dynamic>)>{
   'accion-replica': (
     'artifice',
     {'type': 'replicateItem', 'item': 'escudo-1', 'base': 'shield'},
+  ),
+  'accion-mover-parte': (
+    'clerigo',
+    {
+      'type': 'moveItem',
+      'entry': 'raciones',
+      'container': 'mochila',
+      'quantity': 2,
+    },
+  ),
+  'accion-abrir-paquete': (
+    'clerigo',
+    {'type': 'openPack', 'entry': 'paquete'},
   ),
   'accion-agregar-con-base': (
     'artifice',

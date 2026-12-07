@@ -63,7 +63,10 @@
     "source": "srd_2024",
     "category": "container",
     "weight": 5.0,
-    "costCp": 200
+    "costCp": 200,
+    "capacity": {
+      "pounds": 30
+    }
   },
   {
     "id": "bagpipes",
@@ -95,7 +98,10 @@
     "source": "srd_2024",
     "category": "container",
     "weight": 2.0,
-    "costCp": 40
+    "costCp": 40,
+    "capacity": {
+      "pounds": 40
+    }
   },
   {
     "id": "bedroll",
@@ -195,7 +201,20 @@
     "category": "pack",
     "weight": 42.0,
     "costCp": 1600,
-    "description": "Contiene: Mochila, Bolas de metal, Campana, 10 × Vela, Palanqueta, Linterna sorda, 7 × Aceite, 5 × Raciones, Cuerda, Yesquero, Cantimplora."
+    "description": "Contiene: Mochila, Bolas de metal, Campana, 10 × Vela, Palanqueta, Linterna sorda, 7 × Aceite, 5 × Raciones, Cuerda, Yesquero, Cantimplora.",
+    "contents": {
+      "backpack": 1,
+      "ball-bearings": 1,
+      "bell": 1,
+      "candle": 10,
+      "crowbar": 1,
+      "lantern-hooded": 1,
+      "oil": 7,
+      "rations": 5,
+      "rope": 1,
+      "tinderbox": 1,
+      "waterskin": 1
+    }
   },
   {
     "id": "calligraphers-supplies",
@@ -270,7 +289,13 @@
     "source": "srd_2024",
     "category": "container",
     "weight": 1.0,
-    "costCp": 100
+    "costCp": 100,
+    "capacity": {
+      "units": 20,
+      "fits": {
+        "bolts": 1
+      }
+    }
   },
   {
     "id": "case-map-or-scroll",
@@ -278,7 +303,14 @@
     "source": "srd_2024",
     "category": "container",
     "weight": 1.0,
-    "costCp": 100
+    "costCp": 100,
+    "capacity": {
+      "units": 10,
+      "fits": {
+        "paper": 1,
+        "parchment": 2
+      }
+    }
   },
   {
     "id": "chain",
@@ -392,7 +424,20 @@
     "category": "pack",
     "weight": 39.0,
     "costCp": 3900,
-    "description": "Contiene: Cofre, Ropas de calidad, Tinta, 5 × Pluma, Lámpara, 2 × Estuche para mapas o pergaminos, 4 × Aceite, 5 × Papel, 5 × Pergamino, Perfume, Yesquero."
+    "description": "Contiene: Cofre, Ropas de calidad, Tinta, 5 × Pluma, Lámpara, 2 × Estuche para mapas o pergaminos, 4 × Aceite, 5 × Papel, 5 × Pergamino, Perfume, Yesquero.",
+    "contents": {
+      "chest": 1,
+      "clothes-fine": 1,
+      "ink": 1,
+      "ink-pen": 5,
+      "lamp": 1,
+      "case-map-or-scroll": 2,
+      "oil": 4,
+      "paper": 5,
+      "parchment": 5,
+      "perfume": 1,
+      "tinderbox": 1
+    }
   },
   {
     "id": "disguise-kit",
@@ -442,7 +487,18 @@
     "category": "pack",
     "weight": 55.0,
     "costCp": 1200,
-    "description": "Contiene: Mochila, Abrojos, Palanqueta, 2 × Aceite, 10 × Raciones, Cuerda, Yesquero, 10 × Antorcha, Cantimplora."
+    "description": "Contiene: Mochila, Abrojos, Palanqueta, 2 × Aceite, 10 × Raciones, Cuerda, Yesquero, 10 × Antorcha, Cantimplora.",
+    "contents": {
+      "backpack": 1,
+      "caltrops": 1,
+      "crowbar": 1,
+      "oil": 2,
+      "rations": 10,
+      "rope": 1,
+      "tinderbox": 1,
+      "torch": 10,
+      "waterskin": 1
+    }
   },
   {
     "id": "elephant",
@@ -468,7 +524,19 @@
     "category": "pack",
     "weight": 58.5,
     "costCp": 4000,
-    "description": "Contiene: Mochila, Petate, Campana, Linterna de ojo de buey, 3 × Disfraz, Espejo, 8 × Aceite, 9 × Raciones, Yesquero, Cantimplora."
+    "description": "Contiene: Mochila, Petate, Campana, Linterna de ojo de buey, 3 × Disfraz, Espejo, 8 × Aceite, 9 × Raciones, Yesquero, Cantimplora.",
+    "contents": {
+      "backpack": 1,
+      "bedroll": 1,
+      "bell": 1,
+      "lantern-bullseye": 1,
+      "costume": 3,
+      "mirror": 1,
+      "oil": 8,
+      "rations": 9,
+      "tinderbox": 1,
+      "waterskin": 1
+    }
   },
   {
     "id": "exotic-saddle",
@@ -485,7 +553,17 @@
     "category": "pack",
     "weight": 55.0,
     "costCp": 1000,
-    "description": "Contiene: Mochila, Petate, 2 × Aceite, 10 × Raciones, Cuerda, Yesquero, 10 × Antorcha, Cantimplora."
+    "description": "Contiene: Mochila, Petate, 2 × Aceite, 10 × Raciones, Cuerda, Yesquero, 10 × Antorcha, Cantimplora.",
+    "contents": {
+      "backpack": 1,
+      "bedroll": 1,
+      "oil": 2,
+      "rations": 10,
+      "rope": 1,
+      "tinderbox": 1,
+      "torch": 10,
+      "waterskin": 1
+    }
   },
   {
     "id": "feed-per-day",
@@ -916,7 +994,10 @@
     "source": "srd_2024",
     "category": "container",
     "weight": 1.0,
-    "costCp": 50
+    "costCp": 50,
+    "capacity": {
+      "pounds": 6
+    }
   },
   {
     "id": "priests-pack",
@@ -925,7 +1006,16 @@
     "category": "pack",
     "weight": 29.0,
     "costCp": 3300,
-    "description": "Contiene: Mochila, Manta, Agua bendita, Lámpara, 7 × Raciones, Túnica, Yesquero."
+    "description": "Contiene: Mochila, Manta, Agua bendita, Lámpara, 7 × Raciones, Túnica, Yesquero.",
+    "contents": {
+      "backpack": 1,
+      "blanket": 1,
+      "holy-water": 1,
+      "lamp": 1,
+      "rations": 7,
+      "robe": 1,
+      "tinderbox": 1
+    }
   },
   {
     "id": "quiver",
@@ -933,7 +1023,13 @@
     "source": "srd_2024",
     "category": "container",
     "weight": 1.0,
-    "costCp": 100
+    "costCp": 100,
+    "capacity": {
+      "units": 20,
+      "fits": {
+        "arrows": 1
+      }
+    }
   },
   {
     "id": "ram-portable",
@@ -1015,7 +1111,10 @@
     "source": "srd_2024",
     "category": "container",
     "weight": 0.5,
-    "costCp": 1
+    "costCp": 1,
+    "capacity": {
+      "pounds": 30
+    }
   },
   {
     "id": "sailing-ship",
@@ -1033,7 +1132,17 @@
     "category": "pack",
     "weight": 22.0,
     "costCp": 4000,
-    "description": "Contiene: Mochila, Libro, Tinta, Pluma, Lámpara, 10 × Aceite, 10 × Pergamino, Yesquero."
+    "description": "Contiene: Mochila, Libro, Tinta, Pluma, Lámpara, 10 × Aceite, 10 × Pergamino, Yesquero.",
+    "contents": {
+      "backpack": 1,
+      "book": 1,
+      "ink": 1,
+      "ink-pen": 1,
+      "lamp": 1,
+      "oil": 10,
+      "parchment": 10,
+      "tinderbox": 1
+    }
   },
   {
     "id": "shawm",

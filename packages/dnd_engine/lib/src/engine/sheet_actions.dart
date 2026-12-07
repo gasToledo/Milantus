@@ -559,7 +559,17 @@ class SheetActions {
         final base = action['base'] as String?;
         final ok = InventoryOps.acceptsBase(item, base, repo);
         outcome['added'] = ok;
-        if (ok) c = InventoryOps.add(c, item, baseItemId: base);
+        if (ok) c = InventoryOps.receive(c, item, repo, baseItemId: base);
+      case 'moveItem':
+        c = InventoryOps.moveTo(
+          c,
+          action['entry'] as String,
+          action['container'] as String?,
+          repo,
+          quantity: (action['quantity'] as num?)?.toInt(),
+        );
+      case 'openPack':
+        c = InventoryOps.openPack(c, action['entry'] as String, repo);
       case 'setItemBase':
         c = InventoryOps.setBase(
           c,

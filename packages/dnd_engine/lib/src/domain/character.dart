@@ -392,6 +392,16 @@ class InventoryEntry {
   /// regla lo mira.
   final String customName;
 
+  /// La entrada del contenedor (mochila, saco, aljaba) donde va guardada, o
+  /// null si va suelta. Un id que no apunta a un contenedor que exista se lee
+  /// como suelta (ver `InventoryOps.containerOf`): borrar un contenedor sin
+  /// pasar por el motor no deja objetos perdidos. Un solo nivel: un
+  /// contenedor nunca va dentro de otro.
+  ///
+  /// Sin subir `currentSchemaVersion`, con el mismo criterio que
+  /// [customName]: una ficha vieja lo lee ausente, que es «suelto».
+  final String? containerEntryId;
+
   static const maxCustomNameLength = 40;
 
   /// Recorta por carácter y no por unidad UTF-16, que partiría un emoji.
@@ -409,6 +419,7 @@ class InventoryEntry {
     this.charges,
     this.note = '',
     this.customName = '',
+    this.containerEntryId,
   });
 
   InventoryEntry copyWith({
@@ -421,6 +432,7 @@ class InventoryEntry {
     int? charges,
     String? note,
     String? customName,
+    Object? containerEntryId = _unset,
   }) =>
       InventoryEntry(
         entryId: entryId ?? this.entryId,
@@ -435,6 +447,9 @@ class InventoryEntry {
         charges: charges ?? this.charges,
         note: note ?? this.note,
         customName: customName ?? this.customName,
+        containerEntryId: identical(containerEntryId, _unset)
+            ? this.containerEntryId
+            : containerEntryId as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -448,6 +463,7 @@ class InventoryEntry {
         if (charges != null) 'charges': charges,
         if (note.isNotEmpty) 'note': note,
         if (customName.isNotEmpty) 'customName': customName,
+        if (containerEntryId != null) 'containerEntryId': containerEntryId,
       };
 
   factory InventoryEntry.fromJson(Map<String, dynamic> j) => InventoryEntry(
@@ -465,6 +481,7 @@ class InventoryEntry {
         note: j['note'] as String? ?? '',
         // Se recorta también al leer: es lo que ve el DM de otra cuenta.
         customName: cleanCustomName(j['customName'] as String? ?? ''),
+        containerEntryId: j['containerEntryId'] as String?,
       );
 }
 

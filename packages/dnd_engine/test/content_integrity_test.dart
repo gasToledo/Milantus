@@ -279,6 +279,26 @@ void main() {
       );
     });
 
+    test('el contenido de los paquetes y lo que entra en un contenedor existe',
+        () {
+      // Un id que no resuelve abriría un paquete en objetos fantasma, o
+      // dejaría una aljaba en la que no entra nada.
+      for (final i in repo.items.values) {
+        for (final id in [...i.contents.keys, ...?i.capacity?.fits.keys]) {
+          expect(repo.catalogEntry(id), isNotNull, reason: '${i.id} → $id');
+        }
+      }
+    });
+
+    test('toda capacidad de contenedor es positiva', () {
+      for (final i in repo.items.values.where((i) => i.capacity != null)) {
+        final c = i.capacity!;
+        expect((c.pounds ?? 0) > 0 || (c.units ?? 0) > 0, isTrue, reason: i.id);
+        expect(c.fits.values.every((n) => n > 0), isTrue, reason: i.id);
+        expect(i.contents.values.every((n) => n > 0), isTrue, reason: i.id);
+      }
+    });
+
     test('el único nombre repetido es el que repite el propio SRD', () {
       // "Vara" traduce tanto *Pole* (equipo) como *Rod* (canalizador arcano).
       // Los nombres visibles salen del SRD en español y no se inventan, así que

@@ -1172,6 +1172,18 @@ class Item {
   /// presentación, así que no cuenta como una rareza concreta.
   final bool variableRarity;
 
+  /// Lo que trae un paquete (id → cantidad). Vacío si no es paquete. Al
+  /// recibirlo, el motor lo abre en estos objetos (`InventoryOps.openPack`).
+  final Map<String, int> contents;
+
+  /// Cuánto entra en el contenedor, o null si el manual no lo dice en libras
+  /// ni en piezas (un barril, un cofre: solo volumen).
+  final ItemCapacity? capacity;
+
+  /// Lo que lleva adentro no suma a la carga (Bolsa de contención, Morral
+  /// práctico, Agujero portátil). El contenedor sí pesa lo suyo.
+  final bool contentsWeightless;
+
   const Item({
     required this.id,
     required this.name,
@@ -1193,9 +1205,19 @@ class Item {
     this.magicItemType,
     this.cursed = false,
     this.variableRarity = false,
+    this.contents = const {},
+    this.capacity,
+    this.contentsWeightless = false,
   });
 
   bool get isMagic => rarity != null;
+
+  /// Si se le pueden guardar objetos adentro. La categoría sola no alcanza:
+  /// la Bolsa de contención es un objeto mágico.
+  bool get isContainer =>
+      category == 'container' || capacity != null || contentsWeightless;
+
+  bool get isPack => contents.isNotEmpty;
 
   /// Lo que [magicItemType], [cursed] y [variableRarity] dicen, leído de una
   /// descripción **en castellano** del manual («Objeto maravilloso, común»,
@@ -1247,6 +1269,9 @@ class Item {
         if (magicItemType != null) 'magicItemType': magicItemType,
         if (cursed) 'cursed': true,
         if (variableRarity) 'variableRarity': true,
+        if (contents.isNotEmpty) 'contents': contents,
+        if (capacity != null) 'capacity': capacity!.toJson(),
+        if (contentsWeightless) 'contentsWeightless': true,
       };
 
   factory Item.fromJson(Map<String, dynamic> j) {
@@ -1281,8 +1306,50 @@ class Item {
       cursed: derived?.cursed ?? j['cursed'] as bool? ?? false,
       variableRarity:
           derived?.variableRarity ?? j['variableRarity'] as bool? ?? false,
+      contents: {
+        for (final e in (j['contents'] as Map? ?? const {}).entries)
+          if (e.value is int && (e.value as int) > 0) e.key as String: e.value,
+      },
+      capacity: j['capacity'] is Map
+          ? ItemCapacity.fromJson((j['capacity'] as Map).cast())
+          : null,
+      contentsWeightless: j['contentsWeightless'] as bool? ?? false,
     );
   }
+}
+
+/// Cuánto entra en un contenedor: libras (una mochila, 30 lb) o piezas de
+/// ciertos objetos (una aljaba, 20 flechas). Pasarse no bloquea: avisa.
+class ItemCapacity {
+  /// Libras, o null si la capacidad va en [units].
+  final double? pounds;
+
+  /// Piezas, o null si va en [pounds].
+  final int? units;
+
+  /// Con [units]: qué objetos entran y cuántas piezas ocupa cada uno (el
+  /// estuche de mapas: un papel ocupa 1, un pergamino 2). Lo que no está acá
+  /// no entra.
+  final Map<String, int> fits;
+
+  const ItemCapacity.pounds(double this.pounds)
+      : units = null,
+        fits = const {};
+
+  const ItemCapacity.units(int this.units, this.fits) : pounds = null;
+
+  Map<String, dynamic> toJson() => {
+        if (pounds != null) 'pounds': pounds,
+        if (units != null) 'units': units,
+        if (fits.isNotEmpty) 'fits': fits,
+      };
+
+  factory ItemCapacity.fromJson(Map<String, dynamic> j) => j['units'] is int
+      ? ItemCapacity.units(j['units'] as int, {
+          for (final e in (j['fits'] as Map? ?? const {}).entries)
+            e.key as String: e.value as int,
+        })
+      : ItemCapacity.pounds((j['pounds'] as num? ?? 0).toDouble());
 }
 
 /// Denominaciones de moneda, de menor a mayor. Las claves son las que viajan

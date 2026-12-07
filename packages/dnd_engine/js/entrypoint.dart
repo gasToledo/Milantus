@@ -227,6 +227,77 @@ Map<String, dynamic> _inventoryLine(
     'replica': replica,
     // Una plantilla que pide base y no la tiene se equipa pero no ataca.
     'needsBase': item?.baseItemKind != null && e.baseItemId == null,
+    ..._containerFields(c, e, repo),
+  };
+}
+
+/// Lo que la mochila necesita para mostrar contenedores y mover objetos, todo
+/// resuelto acá: en qué contenedor va la línea (null: suelta, también si el
+/// id quedó apuntando a nada), si es contenedor y cuánto lleva, si es un
+/// paquete sin abrir y adónde se puede mover.
+Map<String, dynamic> _containerFields(
+  Character c,
+  InventoryEntry e,
+  ContentRepository repo,
+) {
+  final item = repo.item(e.itemId);
+  final isContainer = InventoryOps.isContainer(e, repo);
+  final holder = InventoryOps.containerOf(c, e, repo);
+  // Lo que entra en un contenedor con `fits`, por nombre: «Solo flechas».
+  List<String> fitsNames(InventoryEntry h) => [
+        for (final id
+            in repo.item(h.itemId)?.capacity?.fits.keys ?? const <String>[])
+          repo.item(id)?.name ?? id,
+      ];
+  Map<String, dynamic> load(InventoryEntry h) {
+    final l = InventoryOps.containerLoad(c, h.entryId, repo);
+    return {'used': l.used, 'max': l.max, 'units': l.units, 'over': l.over};
+  }
+
+  final packId = e.origin?.startsWith(InventoryOps.packOriginPrefix) == true
+      ? e.origin!.substring(InventoryOps.packOriginPrefix.length)
+      : null;
+  final movable = !isContainer && !e.equipped;
+  return {
+    'containerEntryId': holder?.entryId,
+    'isContainer': isContainer,
+    'isPack': item?.isPack ?? false,
+    // Lo que trae el paquete, para la línea de «Abrir paquete».
+    'packContents': [
+      for (final p in (item?.contents ?? const <String, int>{}).entries)
+        {'name': repo.item(p.key)?.name ?? p.key, 'quantity': p.value},
+    ],
+    if (isContainer) ...{
+      'load': load(e),
+      'fits': fitsNames(e),
+      'contentsWeightless': item!.contentsWeightless,
+      'fromPack': packId == null ? null : repo.item(packId)?.name ?? packId,
+    },
+    // Adónde puede ir: cada contenedor de la ficha menos el actual. Los que
+    // no la admiten van igual, con lo que sí entra (`only`), para que la
+    // pantalla los muestre apagados con el motivo.
+    'moveTargets': movable
+        ? [
+            for (final h in c.inventory)
+              if (h.entryId != holder?.entryId &&
+                  h.entryId != e.entryId &&
+                  InventoryOps.isContainer(h, repo))
+                {
+                  'entryId': h.entryId,
+                  'name': InventoryOps.resolve(h, repo).name,
+                  'load': load(h),
+                  'allowed': InventoryOps.fitsRejection(e, h, repo) == null,
+                  // Lo que suma cada unidad al llegar: con esto la pantalla
+                  // dice cómo queda el destino sin saber de piezas ni pesos.
+                  'perUnit': InventoryOps.loadPerUnit(
+                    e,
+                    repo.item(h.itemId)?.capacity,
+                    repo,
+                  ),
+                  'only': fitsNames(h),
+                },
+          ]
+        : const [],
   };
 }
 

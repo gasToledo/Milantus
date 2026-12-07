@@ -87,7 +87,8 @@
     "sourcePage": 229,
     "magicItemType": "wondrous",
     "cursed": false,
-    "variableRarity": false
+    "variableRarity": false,
+    "contentsWeightless": true
   },
   {
     "id": "alas-de-vuelo",
@@ -1270,7 +1271,11 @@
     "sourcePage": 243,
     "magicItemType": "wondrous",
     "cursed": false,
-    "variableRarity": false
+    "variableRarity": false,
+    "capacity": {
+      "pounds": 500
+    },
+    "contentsWeightless": true
   },
   {
     "id": "bolsa-de-judias",
@@ -2993,7 +2998,11 @@
     "sourcePage": 263,
     "magicItemType": "wondrous",
     "cursed": false,
-    "variableRarity": false
+    "variableRarity": false,
+    "capacity": {
+      "pounds": 900
+    },
+    "contentsWeightless": true
   },
   {
     "id": "municion-1",
