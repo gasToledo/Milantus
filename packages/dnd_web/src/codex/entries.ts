@@ -79,7 +79,7 @@ export const CATEGORY_GROUPS: { group: 'start' | 'character' | 'gear'; categorie
  */
 const GLOSSARY: [keyof Texts['glossaryGroups'], (keyof Texts['glossary'])[]][] = [
   ['dice', ['dice', 'notation', 'd20-test', 'advantage', 'dc']],
-  ['character', ['abilities', 'proficiency', 'skills', 'saves', 'hit-points', 'armor-class', 'level']],
+  ['character', ['abilities', 'proficiency', 'skills', 'saves', 'hit-points', 'armor-class', 'level', 'renown']],
   ['combat', ['initiative', 'turn', 'attack', 'critical', 'zero-hp', 'conditions']],
   ['magic', ['spells', 'slots', 'concentration', 'rests', 'inspiration']],
   ['dm', ['challenge', 'npcs', 'difficulty']],

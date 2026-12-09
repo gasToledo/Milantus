@@ -3,11 +3,14 @@ import {
   ArrowLeftRight,
   AtSign,
   BookOpen,
+  Bell,
   Dices,
   Eye,
   Flag,
   Flame,
   GraduationCap,
+  Handshake,
+  House,
   IdCard,
   Link,
   ListChecks,
@@ -56,7 +59,8 @@ export type Tutorial =
   | 'npcLibrary'
   | 'scenarios'
   | 'homebrew'
-  | 'quiz';
+  | 'quiz'
+  | 'renown';
 
 /** Un ícono por página, en el orden de los textos. */
 const ICONS: Record<Tutorial, LucideIcon[]> = {
@@ -73,6 +77,7 @@ const ICONS: Record<Tutorial, LucideIcon[]> = {
   scenarios: [MapIcon, Link],
   homebrew: [Sparkles, Share],
   quiz: [GraduationCap, ListChecks],
+  renown: [House, Handshake, Bell],
 };
 
 // --- Qué se vio -------------------------------------------------------------

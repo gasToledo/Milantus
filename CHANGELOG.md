@@ -2106,3 +2106,22 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.24.0] - 2026-12-09
+
+### Nuevo
+
+- El Códice explica el Renombre con las casas dragonmarcadas: una entrada nueva
+  en el Glosario, en «Tu personaje», con los rangos, cómo se arma el puntaje y
+  qué se anota a mano.
+- Un tutorial de tres páginas sale la primera vez que la ficha propia muestra
+  la tarjeta Renombre: qué es, qué anota el jugador y cómo llegan los avisos
+  del DM.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

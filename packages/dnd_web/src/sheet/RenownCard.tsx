@@ -11,6 +11,7 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Eyebrow, Pill } from '../ui/data';
 import { Switch } from '../ui/primitives';
+import { TutorialGate } from '../ui/tutorials';
 import type { SheetModel } from './model';
 import type { SheetWriter } from './writer';
 
@@ -74,6 +75,8 @@ export function RenownCard({ model }: { model: SheetModel }) {
 
   return (
     <Card id="renown" title={t.renownHeading} icon={House}>
+      {/* Solo en la ficha propia: la de un miembro la mira el DM. */}
+      {own && <TutorialGate tutorial="renown" />}
       <div className="flex flex-col gap-4">
         {pending.map((g) => (
           <div
