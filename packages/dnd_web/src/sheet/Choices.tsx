@@ -13,6 +13,7 @@ import { Button, ButtonLink } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { Eyebrow } from '../ui/data';
 import { MarkdownText } from '../ui/MarkdownText';
+import { Select, Switch } from '../ui/primitives';
 import { AppEmptyState, Notice } from '../ui/status';
 import { TrinketActions, TrinketPickerBody, TrinketShown, trinketRows } from '../ui/trinket';
 import { DetailBody, Option, SearchableList, SpellPickBlock, SpellTabs, Tag, WIZARD_ASIDE, WizardFooter } from '../ui/wizard';
@@ -349,13 +350,17 @@ function layoutOf(v: ChoicesView, kept: Set<string>) {
     (showSize && o.size === null ? 1 : 0) +
     (showLineage && !o.lineages.some((l) => l.id === o.lineage) ? 1 : 0) +
     (showSpecies && o.speciesAbilityPending ? 1 : 0) +
-    feats.filter((f) => f.chosen === null).length;
+    feats.filter((f) => f.chosen === null).length +
+    // Cada casa por elegir cuenta como una elección pendiente del origen.
+    (v.renown.enabled ? v.renown.houseChoices.filter((c) => c.chosen === null).length : 0);
   const tabs: Record<TabKey, { has: boolean; count?: [number, number]; left: number }> = {
     features: { has: features.length > 0, count: sum(features), left: left(features) },
     proficiencies: { has: proficiencies.length > 0, count: sum(proficiencies), left: left(proficiencies) },
     spells: { has: spells.length > 0, count: sum(spells), left: left(spells) },
     languages: { has: langGroups.length > 0, count: sum(langGroups), left: left(langGroups) },
-    origin: { has: showSize || showLineage || showSpecies || feats.length > 0, left: originMissing },
+    // El Renombre vive en Origen y no depende de lo pendiente al abrir: por eso
+    // no entra en `keptKeys`, sino que sigue a `renown.available`.
+    origin: { has: showSize || showLineage || showSpecies || feats.length > 0 || v.renown.available, left: originMissing },
     trinket: { has: kept.has('t:trinket'), left: v.trinket.pending ? 1 : 0 },
   };
   return { features, proficiencies, spells, langSlots, showOrigin, showSize, showLineage, showSpecies, feats, tabs };
@@ -675,6 +680,37 @@ function ChoicesScreen({ model, write, view }: { model: SheetModel; write: Sheet
             {abilities(f.options, f.chosen, (id) => write.act({ type: 'setFeatAbility', feat: f.feat, ability: id }), f.name)}
           </div>
         ))}
+        {view.renown.available && (
+          <div className="flex flex-col gap-3" data-group="renown">
+            <Eyebrow>{t.renownEyebrow}</Eyebrow>
+            <div className="plaque flex items-center gap-4 px-4 py-3">
+              <span id="renown-toggle-label" className="flex-1">
+                {t.renownToggle}
+              </span>
+              <Switch
+                id="renown-toggle"
+                label={t.renownToggle}
+                labelledBy="renown-toggle-label"
+                checked={view.renown.enabled}
+                onCheckedChange={(value) => write.act({ type: 'setRenownEnabled', value })}
+              />
+            </div>
+            {view.renown.houseChoices.map((c) => (
+              <div key={c.source} className="flex flex-col gap-2" data-group={`renown-house:${c.source}`}>
+                <p className="text-[13px] text-on-surface-variant">{t.renownChoiceLabels[c.source]}</p>
+                <Select
+                  label={t.renownChoiceLabels[c.source] ?? c.source}
+                  labelAbove
+                  placeholder={t.renownPickHouse}
+                  value={c.chosen ?? ''}
+                  onValueChange={(houseId) => write.act({ type: 'setRenownHouse', source: c.source, houseId })}
+                  options={c.options.map((id) => ({ value: id, label: t.renownHouse(nameOf(catalog.dragonmarked_houses, id) ?? id) }))}
+                  className="min-w-60 self-start"
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </>
     );
   }

@@ -848,6 +848,33 @@ body {
 /* La barra de pasos del teléfono: un `<progress>` nativo con la marca, como
    pide la guía de `progress`. Las dos reglas del relleno van separadas: agrupadas,
    un navegador que no entiende un selector descarta la regla entera. */
+/* La barra del Renombre hacia el rango siguiente: un `<progress>` nativo. Las
+   reglas de WebKit y Firefox van **separadas**: agrupadas, un navegador que
+   no entiende una invalida las dos. */
+.renown-bar {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--plaque);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.renown-bar::-webkit-progress-bar {
+  background: transparent;
+}
+.renown-bar::-webkit-progress-value {
+  background: var(--gold);
+  border-radius: var(--radius-pill);
+  transition: inline-size 0.22s;
+}
+.renown-bar::-moz-progress-bar {
+  background: var(--gold);
+  border-radius: var(--radius-pill);
+}
+
 .step-progress {
   appearance: none;
   border: 0 solid;

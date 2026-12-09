@@ -14,6 +14,7 @@ import { BreakdownDialog } from './BreakdownDialog';
 import { signed } from './format';
 import type { SheetModel } from './model';
 import { ChangeChoicesButton, useChoicesView } from './Choices';
+import { RenownCard } from './RenownCard';
 import { ProficiencyRow } from './rows';
 import { ABILITIES, SKILL_ABILITY } from './vocabulary';
 
@@ -73,7 +74,7 @@ export function CharacterTab({ model }: { model: SheetModel }) {
       model={model}
       tab="personaje"
       defaults={CHARACTER_DEFAULT}
-      leading={choices?.replaceable ? <ChangeChoicesButton href={model.write!.routes.choices()} /> : undefined}
+      leading={choices?.replaceable || choices?.renown.available ? <ChangeChoicesButton href={model.write!.routes.choices()} /> : undefined}
       cards={{
         identity: {
           title: t.identityHeading,
@@ -236,6 +237,8 @@ export function CharacterTab({ model }: { model: SheetModel }) {
             </Card>
           ),
         },
+        // Solo con la regla encendida y alguna casa nombrada por una fuente.
+        ...(sheet.renown.length > 0 ? { renown: { title: t.renownHeading, node: <RenownCard model={model} /> } } : {}),
       }}
     />
   );

@@ -79,6 +79,8 @@ procedencia), no cantidades.
 | Criaturas | 392 |
 | Objetos mágicos SRD | 261 |
 | Objetos mágicos EFA | 9 |
+| Rangos de Renombre (`renown_ranks`) | 4 |
+| Casas dragonmarcadas (`dragonmarked_houses`) | 13 |
 
 ## Generación de catálogos
 

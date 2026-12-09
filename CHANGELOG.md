@@ -2050,3 +2050,34 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.22.0] - 2026-12-09
+
+### Nuevo
+
+- Renombre con las casas dragonmarcadas de Eberron (Forge of the Artificer),
+  como regla opcional por personaje, apagada por defecto: se enciende en
+  Elecciones → Origen. Con ella, la pestaña Personaje suma la tarjeta
+  «Renombre», un bloque por casa con su rango (Favorecido, Reconocido,
+  Celebrado o Preeminente), los favores pedidos, el estipendio, la barra hacia
+  el rango siguiente, de dónde sale el puntaje y los beneficios alcanzados,
+  generales y propios de la casa. El motor calcula el puntaje desde el
+  trasfondo (Heredero +5, Agente de Casa +3) y las dotes de marca tomadas en una
+  Mejora de Característica; el jugador anota lo ganado en misiones y los
+  favores. La casa del Agente de Casa, de la Marca de Sombra y del Don de
+  Siberys la elige el jugador, y quien tiene la Marca Aberrante marca qué casas
+  saben de ella (−2). Componentes afectados: `dnd_engine` (catálogos
+  `renown_ranks` y `dragonmarked_houses`, `RenownState`, `computeRenown` y
+  cinco acciones de ficha) y `dnd_web`.
+
+### Modificado
+
+- La tarjeta «Renombre» entra en la tercera columna del orden de fábrica de
+  Personaje, después de «Rasgos y dotes». Las fichas con un orden guardado la
+  reciben al final de su columna de fábrica.
+- «Cambiar elecciones» también aparece en una ficha con trasfondo de casa, de
+  Agente de Casa o con una dote de marca, aunque no tenga nada por reemplazar.
+
+### Eliminado
+
+- Sin cambios.

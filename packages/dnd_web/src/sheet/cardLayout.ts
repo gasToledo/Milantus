@@ -7,7 +7,7 @@ export const COMBAT_DEFAULT: CardLayout = [
   ['attacks', 'spells'],
   ['saves', 'conditions', 'resources'],
 ];
-export const CHARACTER_DEFAULT: CardLayout = [['identity', 'abilities'], ['skills'], ['proficiencies', 'features']];
+export const CHARACTER_DEFAULT: CardLayout = [['identity', 'abilities'], ['skills'], ['proficiencies', 'features', 'renown']];
 
 const isLayout = (value: unknown): value is CardLayout =>
   Array.isArray(value) && value.length === 3 && value.every((col) => Array.isArray(col) && col.every((id) => typeof id === 'string'));

@@ -161,6 +161,7 @@ export function Select({
   labelAbove,
   disabled,
   onOpen,
+  placeholder,
 }: {
   label: string;
   value: string;
@@ -175,6 +176,8 @@ export function Select({
   labelAbove?: boolean;
   /** Apagado mientras una acción en curso no admite cambios. */
   disabled?: boolean;
+  /** Lo que se ve con `value` vacío (nada elegido todavía). */
+  placeholder?: string;
 }) {
   return (
     <SelectPrimitive.Root value={value} onValueChange={onValueChange} disabled={disabled} onOpenChange={onOpen && ((o) => o && onOpen())}>
@@ -184,7 +187,7 @@ export function Select({
       >
         <span className="flex items-center gap-2">
           {!labelAbove && <span className="text-text-muted">{label}:</span>}
-          <SelectPrimitive.Value />
+          <SelectPrimitive.Value placeholder={placeholder} />
         </span>
         <SelectPrimitive.Icon>
           <ChevronDown size={16} aria-hidden="true" className="text-text-muted" />

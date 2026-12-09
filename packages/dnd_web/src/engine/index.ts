@@ -1408,6 +1408,11 @@ export type SheetAction =
    *  decir que el personaje no lleva. */
   | { type: 'setTrinket'; id: string }
   | { type: 'declineTrinket' }
+  /** Renombre con las casas dragonmarcadas (`renown.dart`). `delta` es 1 o -1. */
+  | { type: 'setRenownEnabled'; value: boolean }
+  | { type: 'setRenownHouse'; source: string; houseId: string }
+  | { type: 'adjustRenownEarned' | 'adjustRenownFavors'; houseId: string; delta: 1 | -1 }
+  | { type: 'setAberrantKnown'; houseId: string; value: boolean }
   | { type: 'setLineage'; lineage: string }
   | { type: 'setSpeciesAbility'; ability: AbilityId }
   | { type: 'setFeatAbility'; feat: string; ability: AbilityId }
