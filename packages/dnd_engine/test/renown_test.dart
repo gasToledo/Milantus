@@ -123,6 +123,22 @@ void main() {
     expect(renownOf(c).single.total, antes);
   });
 
+  test('lo ganado acepta saltos de hasta 20 y un negativo grande deja 0', () {
+    var c = pj();
+    Character ajustar(Character c, int delta) => act(c, {
+          'type': 'adjustRenownEarned',
+          'houseId': 'cannith',
+          'delta': delta,
+        });
+    c = ajustar(c, 5);
+    expect(c.renown.earned['cannith'], 5);
+    c = ajustar(c, -9);
+    expect(c.renown.earned, isEmpty);
+    // Fuera de los límites no toca la ficha.
+    expect(ajustar(c, 0).renown.earned, isEmpty);
+    expect(ajustar(c, 21).renown.earned, isEmpty);
+  });
+
   test('las acciones respetan los topes y rechazan lo que no corresponde', () {
     var c = pj(
       asi: [AsiChoice(level: 4, featId: 'mark-of-shadow')],

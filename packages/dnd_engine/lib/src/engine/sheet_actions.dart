@@ -170,8 +170,10 @@ class SheetActions {
   ///   anotado; `setRenownHouse` (`source`, `houseId`) elige la casa de una
   ///   fuente ambigua, solo si esa fuente aplica al personaje y la casa es una
   ///   de sus opciones (`renownHouseChoiceOptions`); `adjustRenownEarned` y
-  ///   `adjustRenownFavors` (`houseId`, `delta` de 1 o -1) mueven lo ganado y
-  ///   los favores pedidos, con piso en 0, y los favores solo suben con rango y
+  ///   `adjustRenownFavors` (`houseId`, `delta`) mueven lo ganado y los favores
+  ///   pedidos, con piso en 0. Lo ganado acepta cualquier entero distinto de 0
+  ///   con valor absoluto de hasta 20 (el aviso del DM) y un resultado negativo
+  ///   queda en 0; los favores siguen siendo de 1 o -1 y solo suben con rango y
   ///   sin pasar del puntaje; `setAberrantKnown` (`houseId`, `value`) solo con
   ///   la Marca Aberrante. Las tres últimas piden que la casa figure en la
   ///   ficha (regla encendida y una fuente que la nombre).
@@ -915,12 +917,17 @@ class SheetActions {
           ),
         );
       case 'adjustRenownEarned':
-        if (house == null || (delta != 1 && delta != -1)) return c;
-        final next = house.earned + (delta as int);
-        if (next < 0) return c;
+        // Saltos de hasta 20 (el aviso del DM). El piso en 0 recorta en vez de
+        // rechazar: el jugador pudo cambiar lo ganado entre el aviso y anotarlo.
+        if (house == null || delta is! int || delta == 0 || delta.abs() > 20) {
+          return c;
+        }
+        final next = house.earned + delta;
         return c.copyWith(
           renown: state.copyWith(
-            earned: withoutZeros(bumped(state.earned, house.houseId, next)),
+            earned: withoutZeros(
+              bumped(state.earned, house.houseId, next < 0 ? 0 : next),
+            ),
           ),
         );
       case 'adjustRenownFavors':
