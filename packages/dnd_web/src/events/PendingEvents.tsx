@@ -1,15 +1,21 @@
-import { useEffect, useEffectEvent, useId, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
-import { Sparkles, X } from 'lucide-react';
-import { fetchUnseenEvents, markEventsSeen } from '../api/client';
-import { useTexts } from '../i18n/context';
+import { House, Sparkles, X } from 'lucide-react';
+import { fetchUnseenEvents, markEventsSeen, resolveRenownGrant } from '../api/client';
+import { queryKeys, useRoster, useSheetCatalog } from '../api/queries';
+import { actOn, computeSheet, type CharacterJson } from '../engine';
+import { useLang, useTexts } from '../i18n/context';
 import { characterHref, navigate, useRoute } from '../router';
 import { AppDialog } from '../ui/AppDialog';
 import { Button } from '../ui/Button';
 import { Eyebrow } from '../ui/data';
-import { ICON_TONE, Toast } from '../ui/primitives';
-import { eventMessage, type ChapterNotice, type EventMessage, type InspirationNotice, type ItemNotice } from './messages';
+import { withoutForm } from '../sheet/compute';
+import { signed } from '../sheet/format';
+import { shortRank } from '../sheet/RenownCard';
+import { useSheetWriter, type SheetNotify } from '../sheet/writer';
+import { ICON_TONE, Toast, type ToastTone } from '../ui/primitives';
+import { eventMessage, type ChapterNotice, type EventMessage, type InspirationNotice, type ItemNotice, type RenownNotice } from './messages';
 
 type Notice = EventMessage & { id: string; hasGrants?: boolean };
 
@@ -75,6 +81,8 @@ export function PendingEvents() {
           if ((event.kind === 'chapter_completed' || event.kind === 'item_granted') && event.payload.hasGrants === true) {
             void client.invalidateQueries({ queryKey: ['itemGrants'] }); // prefijo de `queryKeys.itemGrants`
           }
+          // El renombre del DM deja una fila en la bandeja de la tarjeta Renombre.
+          if (event.kind === 'renown_granted') void client.invalidateQueries({ queryKey: ['renownGrants'] }); // prefijo de `queryKeys.renownGrants`
           const message = eventMessage(event, t);
           if (message) shown.push({ id: event.id, ...message, hasGrants: event.payload.hasGrants === true });
           // Un `kind` desconocido igual se marca visto: dejarlo pendiente lo
@@ -134,6 +142,9 @@ export function PendingEvents() {
   }
   if (notice.display === 'item' && notice.item) {
     return <ItemGrantDialog key={notice.id} notice={notice.item} onClose={close} />;
+  }
+  if (notice.display === 'renown' && notice.renown) {
+    return <RenownGrantDialog key={notice.id} notice={notice.renown} onClose={close} />;
   }
   return (
     <Toast
@@ -339,6 +350,150 @@ function ItemGrantDialog({ notice, onClose }: { notice: ItemNotice; onClose: () 
         </p>
       </div>
     </AppDialog>
+  );
+}
+
+/**
+ * El renombre que mandó el DM (lámina `AvisoJugador`): el escudo de la casa
+ * cae, un anillo se abre y los números suben. «Anotarlo en la ficha» aplica la
+ * acción del motor **desde acá, con la sesión del jugador**, y recién después
+ * saca la fila de la bandeja (el DM no escribe la ficha); «Ahora no», `Esc` o
+ * tocar afuera lo dejan pendiente en la tarjeta Renombre.
+ *
+ * `PendingEvents` se monta fuera de la ficha: la ficha y el catálogo pueden no
+ * estar en caché. Mientras cargan (o si falla el cálculo) se muestra lo que
+ * trae el aviso, sin placa ni recuadro y con «Anotarlo» apagado; si el
+ * personaje ya no está, el botón no aparece.
+ */
+function RenownGrantDialog({ notice, onClose }: { notice: RenownNotice; onClose: () => void }) {
+  const t = useTexts();
+  const lang = useLang();
+  const client = useQueryClient();
+  const { characterId, houseId, amount } = notice;
+  const roster = useRoster();
+  const catalog = useSheetCatalog(lang);
+  const raw = characterId ? roster.data?.find((s) => s.character.id === characterId)?.character : undefined;
+  const [toast, setToast] = useState<{ key: number; tone: ToastTone; message: string } | null>(null);
+  const notify = useCallback<SheetNotify>(
+    (message, options) => setToast((prev) => ({ key: (prev?.key ?? 0) + 1, tone: options?.tone ?? 'info', message })),
+    [],
+  );
+  const writer = useSheetWriter(characterId ?? '', catalog.data, notify, t.evtRenownError);
+
+  // La casa antes y después de anotar, con el motor sobre una copia.
+  const computed = useMemo(() => {
+    if (!raw || !catalog.data) return null;
+    try {
+      const house = (c: CharacterJson) => computeSheet(c, catalog.data!).renown.find((h) => h.houseId === houseId);
+      const before = house(withoutForm(raw));
+      const { character: next } = actOn(withoutForm(raw), catalog.data, { type: 'adjustRenownEarned', houseId, delta: amount });
+      const after = house(next);
+      return before && after ? { before, after } : null;
+    } catch {
+      return null;
+    }
+  }, [raw, catalog.data, houseId, amount]);
+  // Al anotar, la caché ya trae el número nuevo: lo que se ve queda como estaba.
+  const [frozen, setFrozen] = useState<typeof computed>(null);
+  const view = frozen ?? computed;
+  const applied = useRef(false);
+  const [busy, setBusy] = useState(false);
+
+  const note = async () => {
+    if (!writer || !characterId || !computed || busy) return;
+    setBusy(true);
+    setFrozen(computed);
+    try {
+      // Primero la ficha y después la fila, como `ItemGrants`; si resolver
+      // falla, reintentar no vuelve a sumar.
+      if (!applied.current) {
+        if (!writer.act({ type: 'adjustRenownEarned', houseId, delta: amount })) throw new Error('act');
+        applied.current = true;
+      }
+      await resolveRenownGrant(notice.grantId);
+      await client.invalidateQueries({ queryKey: queryKeys.renownGrants(characterId) });
+      onClose();
+    } catch {
+      notify(t.evtRenownError, { tone: 'error' });
+      setBusy(false);
+    }
+  };
+
+  const title = t.evtRenownTitle(signed(amount), notice.houseName);
+  const rankName = (name: string | null) => (name === null ? t.renownNoRank : shortRank(t, name));
+  const rankUp = view !== null && view.after.rankId !== view.before.rankId && view.after.total > view.before.total && view.after.rankName !== null;
+  const canNote = characterId !== undefined && !(roster.isSuccess && !raw);
+
+  return (
+    <>
+      <AppDialog
+        open
+        bare
+        onOpenChange={(open) => !open && onClose()}
+        title={title}
+        width={460}
+        actions={[
+          { label: t.evtRenownLater },
+          ...(canNote ? [{ label: t.evtRenownNote, primary: true, closes: false, disabled: busy || !computed, onSelect: () => void note() }] : []),
+        ]}
+      >
+        <div data-renown-notice className="flex flex-col items-center text-center">
+          <div aria-hidden="true" className="relative flex size-[72px] items-center justify-center">
+            <span className="lv-ring absolute size-[15px] rounded-full border-2 border-gold" />
+            <span className="ob-chest flex size-14 items-center justify-center rounded-[14px] border-2 border-gold bg-gold-soft">
+              <House size={28} className="text-gold" />
+            </span>
+          </div>
+          <Eyebrow className="mt-3.5">{notice.campaign}</Eyebrow>
+          <h2 aria-hidden="true" className="font-display mt-1.5 text-[26px] leading-[1.2] text-on-surface">
+            {title}
+          </h2>
+          {notice.reason !== '' && (
+            <p className="lv-up mt-2.5 text-[14.5px] text-on-surface-variant" style={delay(500)}>
+              {t.evtQuoted(notice.reason)}
+            </p>
+          )}
+          {view && (
+            <div className="plaque lv-up mt-[18px] flex w-full items-center gap-3 px-3.5 py-3 text-left" style={delay(600)}>
+              <span className="min-w-0 flex-1">
+                <b className="block font-semibold">{t.renownHouse(view.after.name)}</b>
+                <small className="block text-[12.5px] text-on-surface-variant">
+                  {rankUp
+                    ? `${rankName(view.before.rankName)} → ${rankName(view.after.rankName)}`
+                    : [
+                        view.after.rankName ?? t.renownNoRank,
+                        view.after.nextAt !== null && view.after.nextRankName
+                          ? t.renownMissingFor(view.after.nextAt - view.after.total, shortRank(t, view.after.nextRankName))
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                </small>
+              </span>
+              <span className="text-[15px] text-on-surface-variant tabular-nums">
+                {view.before.total} → <span className="font-display text-[24px] text-gold">{view.after.total}</span>
+              </span>
+            </div>
+          )}
+          {view && rankUp && (
+            <div className="lv-up mt-2.5 w-full rounded-[var(--radius-card)] border border-gold bg-gold-soft px-3.5 py-2.5 text-left" style={delay(750)}>
+              <b className="font-semibold text-gold">{t.evtRenownNow(view.after.rankName ?? '')}</b>
+              <ul className="mt-1.5 flex list-disc flex-col gap-[3px] pl-[18px] text-[13px] text-on-surface-variant">
+                {(view.after.benefits.find((b) => b.rankId === view.after.rankId)?.general ?? []).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+                {view.after.benefits.find((b) => b.rankId === view.after.rankId)?.house && (
+                  <li>
+                    <span className="text-on-surface">{view.after.name}:</span> {view.after.benefits.find((b) => b.rankId === view.after.rankId)?.house}
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+        </div>
+      </AppDialog>
+      {toast && <Toast key={toast.key} tone={toast.tone} message={toast.message} open onOpenChange={(open) => !open && setToast(null)} />}
+    </>
   );
 }
 

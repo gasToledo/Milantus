@@ -16,6 +16,7 @@ import {
   fetchCampaignChapters,
   fetchCharacterShares,
   fetchItemGrants,
+  fetchRenownGrants,
   fetchCampaignEncounter,
   fetchCampaignMembers,
   type CampaignMember,
@@ -65,6 +66,7 @@ export const queryKeys = {
   characterShares: (characterId: string) => ['shares', characterId] as const,
   // No empieza con 'characters': `roster` es ese prefijo y lo invalida todo.
   itemGrants: (characterId: string) => ['itemGrants', characterId] as const,
+  renownGrants: (characterId: string) => ['renownGrants', characterId] as const,
   turn: (characterId: string) => ['turn', characterId] as const,
   dmCampaigns: ['dm', 'campaigns'] as const,
   campaignMembers: (campaignId: string) => ['dm', 'campaigns', campaignId, 'members'] as const,
@@ -280,6 +282,15 @@ function tableCatalog(base: Catalog, members: CampaignMember[]): Catalog {
  */
 export const useTableCatalog = (base: Catalog | undefined, members: CampaignMember[] | undefined): Catalog | undefined =>
   useMemo(() => (base && members ? tableCatalog(base, members) : undefined), [base, members]);
+
+/** La bandeja de renombre que el DM le avisó al personaje: del dueño, como la de
+ *  objetos. */
+export const useRenownGrants = (characterId: string, enabled: boolean) =>
+  useQuery({
+    queryKey: queryKeys.renownGrants(characterId),
+    queryFn: ({ signal }) => fetchRenownGrants(characterId, signal),
+    enabled,
+  });
 
 /** La bandeja de objetos que el DM le dio al personaje. Solo la ficha propia la
  *  pide ([enabled]): es del dueño y nadie más la lee. */

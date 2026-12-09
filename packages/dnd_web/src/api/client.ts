@@ -935,6 +935,42 @@ export async function claimItemGrant(id: string): Promise<{ itemId: string; base
 /** Saca el regalo de la bandeja (aceptado o descartado). */
 export const resolveItemGrant = (id: string) => remove(`/api/item-grants/${encodeURIComponent(id)}`);
 
+/** Un aviso de renombre que el DM le mandó a este personaje y que todavía no
+ *  anotó (`RenownGrant.toPublicJson`). */
+export interface RenownGrant {
+  id: string;
+  campaignName: string;
+  houseId: string;
+  houseName: string;
+  amount: number;
+  reason: string;
+}
+
+export async function fetchRenownGrants(characterId: string, signal: AbortSignal): Promise<RenownGrant[]> {
+  const { grants } = await getJson<{ grants: RenownGrant[] }>(
+    `/api/characters/${encodeURIComponent(characterId)}/renown-grants`,
+    signal,
+  );
+  return grants;
+}
+
+/** Saca el aviso de la bandeja (anotado o descartado). */
+export const resolveRenownGrant = (id: string) => remove(`/api/renown-grants/${encodeURIComponent(id)}`);
+
+/** Avisa a un personaje de la mesa que ganó (o perdió) renombre con una casa.
+ *  Es un **aviso con una fila en su bandeja**: el DM no escribe la ficha, el
+ *  jugador lo anota con su sesión (`modo-dm.md`). */
+export const grantRenown = (
+  campaignId: string,
+  memberId: string,
+  body: { houseId: string; houseName: string; amount: number; reason?: string },
+) =>
+  sendJson(
+    'POST',
+    `/api/campaigns/${encodeURIComponent(campaignId)}/members/${encodeURIComponent(memberId)}/renown`,
+    body,
+  );
+
 /** Le da objetos a un personaje de la mesa fuera de un capítulo. Es un **aviso
  *  más un regalo en su bandeja**: el DM no escribe la ficha (`modo-dm.md`). */
 export const giveItems = (campaignId: string, memberId: string, items: ChapterItem[]) =>

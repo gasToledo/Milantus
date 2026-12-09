@@ -2,6 +2,7 @@ import {
   BookOpen,
   CircleArrowUp,
   Coins,
+  House,
   Package,
   RotateCcw,
   Sparkles,
@@ -15,6 +16,7 @@ import { chapterGrants } from '../engine';
 import type { UserEvent } from '../api/client';
 import type { Texts } from '../i18n/texts';
 import type { IconTone, ToastTone } from '../ui/primitives';
+import { signed } from '../sheet/format';
 
 /**
  * Catálogo de los mensajes de aviso. El servidor
@@ -50,9 +52,21 @@ export interface ItemNotice {
   characterId?: string;
 }
 
-/** Cómo se muestra un aviso: los tres con pantalla propia van de a uno; las
+/** Renombre que mandó el DM: se anota desde el diálogo o desde la tarjeta. */
+export interface RenownNotice {
+  campaign: string;
+  character: string;
+  characterId?: string;
+  grantId: string;
+  houseId: string;
+  houseName: string;
+  amount: number;
+  reason: string;
+}
+
+/** Cómo se muestra un aviso: los cuatro con pantalla propia van de a uno; las
  *  tostadas se juntan en una bandeja si son varias. */
-export type EventDisplay = 'toast' | 'chapter' | 'inspiration' | 'item';
+export type EventDisplay = 'toast' | 'chapter' | 'inspiration' | 'item' | 'renown';
 
 export interface EventMessage {
   text: string;
@@ -64,6 +78,7 @@ export interface EventMessage {
   chapter?: ChapterNotice;
   inspiration?: InspirationNotice;
   item?: ItemNotice;
+  renown?: RenownNotice;
 }
 
 export function eventMessage(event: UserEvent, t: Texts): EventMessage | null {
@@ -132,11 +147,38 @@ export function eventMessage(event: UserEvent, t: Texts): EventMessage | null {
         },
       };
     }
+    case 'renown_granted':
+      return renownGranted(event, character, campaign, t);
     case 'encounter_finished':
       return toast(t.evtCombatDone(character, campaign), 'info', Swords, 'muted');
     default:
       return null;
   }
+}
+
+/** Renombre del DM. Un aviso sin `grantId` o con un monto que no es un entero
+ *  no se puede anotar ni descartar: se ignora, como un `kind` desconocido. */
+function renownGranted(event: UserEvent, character: string, campaign: string, t: Texts): EventMessage | null {
+  const { grantId, houseId, houseName, amount, reason } = event.payload;
+  if (typeof grantId !== 'string' || typeof houseId !== 'string' || typeof amount !== 'number' || !Number.isInteger(amount)) return null;
+  const house = plain(houseName, houseId);
+  return {
+    text: t.evtRenown(signed(amount), t.renownHouse(house), campaign, character),
+    tone: 'success',
+    display: 'renown',
+    icon: House,
+    iconTone: 'gold',
+    renown: {
+      campaign: plain(event.payload.campaignName, t.evtSomeCampaign),
+      character: plain(event.payload.characterName, t.evtSomeCharacter),
+      grantId,
+      houseId,
+      houseName: house,
+      amount,
+      reason: plain(reason, ''),
+      ...ownerSheet(event),
+    },
+  };
 }
 
 /** Cierre de un capítulo. Con nivel o botín el aviso lo dice y sube de tono: es

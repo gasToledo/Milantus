@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { Ban, EllipsisVertical, Flame, Gift, Music, PawPrint, Sparkles, Star, UserMinus, Zap } from 'lucide-react';
+import { Ban, EllipsisVertical, Flame, Gift, House, Music, PawPrint, Sparkles, Star, UserMinus, Zap } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
 import { HP_CRITICAL_RATIO, hpTone, Pill, Pips, StatPlaque, ThinBar } from '../ui/data';
 import { useTexts } from '../i18n/context';
@@ -183,7 +183,7 @@ export function MemberCard({
   catalog: Catalog;
   href: string;
   portrait: string | null;
-  actions?: { onGiveItem: () => void; onGrantInspiration: () => void; onRemove: () => void };
+  actions?: { onGiveItem: () => void; onGrantInspiration: () => void; onRenown: () => void; onRemove: () => void };
   /** Mover la tarjeta tomándola entera (`useHoldDrag`), con las mismas clases
    *  que `RosterCard`. Sin esto no se mueve (la ficha de un miembro no la usa). */
   reorder?: {
@@ -478,6 +478,13 @@ export function MemberCard({
                   {heroic && <small className="mt-px block text-[12px] text-text-muted">{t.dmInspirationAlready}</small>}
                 </span>
               </DropdownMenuItem>
+              {/* Solo con la regla del renombre encendida y al menos una casa. */}
+              {sheet && sheet.renown.length > 0 && (
+                <DropdownMenuItem onSelect={actions.onRenown}>
+                  <House size={15} aria-hidden="true" className="text-gold" />
+                  {t.dmRenownMenu}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={actions.onRemove} className="text-crimson">
                 <UserMinus size={15} aria-hidden="true" />

@@ -1,8 +1,12 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { House, Minus, Plus } from 'lucide-react';
 import { nameOf } from '../api/catalog';
+import { resolveRenownGrant, type RenownGrant } from '../api/client';
+import { queryKeys, useRenownGrants } from '../api/queries';
 import type { HouseRenown } from '../engine/types';
 import { useTexts } from '../i18n/context';
+import type { Texts } from '../i18n/texts';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Eyebrow, Pill } from '../ui/data';
@@ -13,8 +17,13 @@ import type { SheetWriter } from './writer';
 /** `+5`, `−2`, `0`: el signo siempre, y el menos tipográfico. */
 const signedAmount = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
+/** El catálogo nombra «Celebrado en la Casa»; la barra, «Desde…» y las pastillas
+ *  piden solo «Celebrado». */
+export const shortRank = (t: Texts, name: string) =>
+  name.endsWith(t.renownRankSuffix) ? name.slice(0, -t.renownRankSuffix.length) : name;
+
 /** Los −/+ de la lámina: 32 px, con el aria-label que dice qué hacen. */
-function StepButton({ label, icon: Icon, onClick, disabled }: { label: string; icon: typeof Plus; onClick: () => void; disabled?: boolean }) {
+export function StepButton({ label, icon: Icon, onClick, disabled }: { label: string; icon: typeof Plus; onClick: () => void; disabled?: boolean }) {
   return (
     <Button tone="secondary" aria-label={label} onClick={onClick} disabled={disabled} className="!h-8 !min-h-8 !w-8 !px-0 !py-0">
       <Icon size={16} aria-hidden="true" />
@@ -35,12 +44,58 @@ export function RenownCard({ model }: { model: SheetModel }) {
   const ranks = catalog.renown_ranks;
   // El catálogo nombra «Celebrado en la Casa»; la barra y «Desde…» piden solo
   // «Celebrado».
-  const short = (name: string) => (name.endsWith(t.renownRankSuffix) ? name.slice(0, -t.renownRankSuffix.length) : name);
+  const short = (name: string) => shortRank(t, name);
   const firstRank = short(nameOf(ranks, ranks[0]?.id as string | undefined) ?? '');
+  const client = useQueryClient();
+  // Los avisos del DM son de la ficha propia, y solo los de casas que figuran
+  // acá. ponytail: un aviso de una casa que ya no figura (la regla se apagó
+  // después) queda en la base sin verse; reaparece si se vuelve a encender.
+  const own = write?.kind === 'own';
+  const grants = useRenownGrants(model.character.id, own);
+  const known = new Set(sheet.renown.map((h) => h.houseId));
+  const pending = own ? (grants.data ?? []).filter((g) => known.has(g.houseId)) : [];
+  const [busy, setBusy] = useState<string | null>(null);
+
+  // Primero la ficha y después la fila, como `ItemGrants`: si algo falla el
+  // aviso queda a la vista para reintentar.
+  const resolve = async (g: RenownGrant, apply: boolean) => {
+    if (!write) return;
+    setBusy(g.id);
+    try {
+      if (apply && !write.act({ type: 'adjustRenownEarned', houseId: g.houseId, delta: g.amount })) throw new Error('act');
+      await resolveRenownGrant(g.id);
+      await client.invalidateQueries({ queryKey: queryKeys.renownGrants(model.character.id) });
+    } catch {
+      write.notify(apply ? t.evtRenownError : t.renownGrantDiscardError, { tone: 'error' });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <Card id="renown" title={t.renownHeading} icon={House}>
       <div className="flex flex-col gap-4">
+        {pending.map((g) => (
+          <div
+            key={g.id}
+            data-renown-grant={g.id}
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-card)] border border-gold px-3 py-2.5"
+          >
+            <span className="min-w-0 flex-[1_1_220px]">
+              <b className="block font-semibold">
+                {t.renownGrantFrom}{' '}
+                <span className="text-gold tabular-nums">{signedAmount(g.amount)}</span>
+              </b>
+              <small className="block text-[12px] text-text-muted">{g.reason === '' ? g.campaignName : `${g.campaignName} · ${g.reason}`}</small>
+            </span>
+            <Button data-action="take-renown-grant" disabled={busy !== null} onClick={() => void resolve(g, true)}>
+              {t.renownGrantTake}
+            </Button>
+            <Button tone="secondary" data-action="discard-renown-grant" disabled={busy !== null} onClick={() => void resolve(g, false)}>
+              {t.grantsDiscard}
+            </Button>
+          </div>
+        ))}
         {sheet.renown.map((h, i) => (
           <Fragment key={h.houseId}>
             {i > 0 && <div className="h-px bg-hairline" />}

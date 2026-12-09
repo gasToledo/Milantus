@@ -2081,3 +2081,28 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.23.0] - 2026-12-09
+
+### Nuevo
+
+- El DM puede avisarle renombre a un personaje de su mesa: en el ⋮ de la tarjeta
+  de la Mesa, «Renombre…» (solo si el personaje lleva la regla del renombre y
+  al menos una casa) abre un diálogo para elegir cuánto (de lo ganado en esa
+  casa hacia abajo, hasta +20) y, si quiere, por qué, con la vista previa del
+  puntaje y del cambio de rango. Es un aviso: el DM no escribe la ficha. Al
+  jugador le llega un diálogo con el escudo de la casa; con «Anotarlo en la
+  ficha» suma el renombre en su propia ficha, y con «Ahora no» el aviso queda
+  arriba de la tarjeta Renombre, con «Anotar» y «Descartar». Componentes
+  afectados: `dnd_engine`, `dnd_server` (tabla `renown_grants`, migración
+  `0019`, y las rutas de aviso y bandeja) y `dnd_web`.
+
+### Modificado
+
+- El renombre ganado en misiones acepta saltos de hasta 20 en una sola
+  acción, y un resultado negativo queda en 0 en vez de rechazarse. Los favores
+  siguen moviéndose de a uno.
+
+### Eliminado
+
+- Sin cambios.

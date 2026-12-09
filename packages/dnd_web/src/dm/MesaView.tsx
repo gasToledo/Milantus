@@ -17,6 +17,7 @@ import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
 import { editCampaign, stateLabel, stateOf } from './campaigns';
 import { AddMemberDialog } from './AddMemberDialog';
 import { GiveItemDialog } from './GiveItemDialog';
+import { RenownNoticeDialog } from './RenownNoticeDialog';
 import { CampaignMenu } from './CampaignMenu';
 import { DmHeader } from './DmHeader';
 import { MemberCard } from './MemberCard';
@@ -41,6 +42,7 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
   const client = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [giving, setGiving] = useState<{ memberId: string; name: string } | null>(null);
+  const [renowning, setRenowning] = useState<string | null>(null);
   const [removing, setRemoving] = useState<{ memberId: string; name: string } | null>(null);
   const [toast, setToast] = useState<{ key: number; tone: ToastTone; message: string } | null>(null);
   const notify = (tone: ToastTone, message: string) => setToast((prev) => ({ key: (prev?.key ?? 0) + 1, tone, message }));
@@ -87,6 +89,9 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
     return [...all].sort((a, b) => rank(a.memberId) - rank(b.memberId));
   }, [members.data, tableCatalog, memberOrder]);
 
+  // El diálogo lee la ficha viva: el sondeo la actualiza mientras está abierto.
+  const renownEntry = renowning ? entries?.find((e) => e.memberId === renowning) : undefined;
+  const renownCharacter = renowning ? members.data?.find((m) => m.memberId === renowning)?.character : undefined;
   const ids = useMemo(() => (entries ?? []).map((e) => e.memberId), [entries]);
   // Sumar o echar a alguien se anima como la lista del dashboard.
   const animateList = useListTransition(entries);
@@ -147,6 +152,7 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
               actions={{
                 onGiveItem: () => setGiving({ memberId, name: entry.character.name }),
                 onGrantInspiration: () => void grant(memberId, entry.character.name),
+                onRenown: () => setRenowning(memberId),
                 onRemove: () => setRemoving({ memberId, name: entry.character.name }),
               }}
             />
@@ -187,6 +193,17 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
           member={giving}
           onSent={(name) => notify('success', t.dmGiveItemSent(name))}
           onClose={() => setGiving(null)}
+        />
+      )}
+      {renownEntry?.entry.sheet && renownCharacter && tableCatalog && (
+        <RenownNoticeDialog
+          campaignId={campaign.id}
+          member={{ memberId: renownEntry.memberId, name: renownEntry.entry.character.name }}
+          character={renownCharacter}
+          sheet={renownEntry.entry.sheet}
+          catalog={tableCatalog}
+          onSent={(name) => notify('success', t.dmRenownSent(name))}
+          onClose={() => setRenowning(null)}
         />
       )}
       {removing && (
