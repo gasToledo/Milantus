@@ -36,6 +36,7 @@ const _palabras = <String, String>{
   'ganáis': 'ganan', 'superéis': 'superen', 'acertáis': 'aciertan',
   'tendréis': 'tendrán', 'sumáis': 'suman', 'causáis': 'causan',
   'dejáis': 'dejan', 'seáis': 'sean', 'hagáis': 'hagan', 'muráis': 'mueran',
+  'obtendréis': 'obtendrán', 'podréis': 'podrán', 'empleéis': 'empleen',
   // pronombres
   'tú': 'vos', 'ti': 'vos',
   // presente de tú → vos
@@ -143,6 +144,9 @@ const _frases = <(String, String)>[
   ('si os desviáis de él', 'si te desviás de él'),
   ('igual o menor al vuestro', 'igual o menor al tuyo'),
   ('os teletransportáis', 'se teletransportan'),
+  ('os encontréis', 'se encuentren'),
+  // «Os» es «a vos y a las demás»: la frase ya nombra a todos.
+  ('Os transportará instantáneamente', 'Te transportará instantáneamente'),
   // «Cobras vida» no es español: el conjuro da vida.
   ('Cobras vida hasta diez objetos', 'Das vida a hasta diez objetos'),
   // Imperativos en minúscula, reconocibles por lo que los rodea.

@@ -188,7 +188,10 @@ String _reflow(List<String> lines) {
     } else if (_alwaysRow.hasMatch(line) ||
         (_numberRow.hasMatch(line) &&
             (_alwaysRow.hasMatch(prev) || _numberRow.hasMatch(prev))) ||
-        RegExp(r'[.:!?”"»)*]$').hasMatch(prev)) {
+        RegExp(r'[.:!?”"»)*]$').hasMatch(prev) ||
+        // Una viñeta no termina en punto: lo que sigue en mayúscula es el
+        // párrafo siguiente («• Ver invisibilidad» y después «Aura protectora.»).
+        prev.startsWith('•')) {
       out.write('\n$line');
     } else {
       out.write(' $line');

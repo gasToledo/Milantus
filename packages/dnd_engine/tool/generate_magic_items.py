@@ -99,7 +99,7 @@ def extract_blocks(pdf):
 
     category = re.compile(
         r"^(Objeto maravilloso|Anillo|Arma|Armadura|Bastón|Cetro|Munición|"
-        r"Pergamino|Poción|Varita)",
+        r"Pergamino|Poción|Vara|Varita)",
         re.IGNORECASE,
     )
     blocks = []

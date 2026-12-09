@@ -982,9 +982,11 @@ class InventoryOps {
         inventory.add(e);
         continue;
       }
+      // Un número fijo («recupera 1 carga», la Vara de la resurrección) va sin
+      // dado.
       final recuperadas = amount == todasLasCargas
           ? max
-          : DiceFormula.tryParse(amount)?.roll(roller);
+          : int.tryParse(amount) ?? DiceFormula.tryParse(amount)?.roll(roller);
       // Una fórmula que no se entiende no inventa un resultado: el objeto queda
       // como estaba y el jugador lo sube a mano.
       if (recuperadas == null) {

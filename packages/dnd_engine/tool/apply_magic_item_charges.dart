@@ -25,6 +25,7 @@ const _cargaEsOtraCosa = {
   'bolsa-de-contencion', // "hasta 250 kg de carga": peso
   'botas-de-zancadas-y-brincos', // peso
   'morral-practico', // peso
+  'cetro-de-poder-senorial', // "Si carga con más peso": la pértiga
   'repeating-shot', // "ignora la propiedad Recarga": el nombre de la propiedad
 };
 
@@ -45,6 +46,8 @@ const _irregulares = <String, (int, String?)>{
   'botas-aladas': (4, '1d4'),
   // La tabla de caras del cubo quedó intercalada en la frase de recarga.
   'cubo-de-fuerza': (10, '1d6'),
+  // "recupera 1 carga empleada cada día": la regla general busca un dado.
+  'vara-de-la-resurreccion': (5, '1'),
 };
 
 /// Objetos cuyo máximo se tira cuando aparecen ("1d3 cargas", "1d8 + 1

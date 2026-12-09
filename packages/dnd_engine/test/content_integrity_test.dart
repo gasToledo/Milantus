@@ -276,7 +276,7 @@ void main() {
           expect(i.rarity, isNotNull, reason: 'mundano sintonizable: ${i.id}');
         }
       }
-      expect(repo.items.values.where((i) => i.isMagic), hasLength(270));
+      expect(repo.items.values.where((i) => i.isMagic), hasLength(277));
       expect(
         repo.items.values.where((i) => i.isMagic && i.category != 'magic'),
         isEmpty,
@@ -848,13 +848,15 @@ void main() {
     // cargas las completa después `tool/apply_magic_item_charges.dart`. Si
     // alguien regenera y se olvida del segundo paso, o si una revisión del PDF
     // suma un objeto con cargas, esto se rompe acá y no en la mesa.
-    // La palabra aparece por otra cosa: los tres primeros hablan de peso y
-    // Repeating Shot, de la propiedad "Recarga" de las armas. Lo mundano no
-    // entra: ahí «carga» es la capacidad de carga de una montura.
+    // La palabra aparece por otra cosa: los tres primeros hablan de peso, el
+    // Cetro de poder señorial de lo que carga su pértiga y Repeating Shot, de
+    // la propiedad "Recarga" de las armas. Lo mundano no entra: ahí «carga» es
+    // la capacidad de carga de una montura.
     const cargaEsOtraCosa = {
       'bolsa-de-contencion',
       'botas-de-zancadas-y-brincos',
       'morral-practico',
+      'cetro-de-poder-senorial',
       'repeating-shot',
     };
     final sinDeclarar = <String>[];
@@ -870,7 +872,7 @@ void main() {
     }
     expect(sinDeclarar, isEmpty,
         reason: 'corré tool/apply_magic_item_charges.dart');
-    expect(conCargas, 53);
+    expect(conCargas, 54);
   });
 
   test('la recarga declarada es una fórmula que se puede tirar', () {
@@ -880,7 +882,7 @@ void main() {
       expect(item.maxCharges, isNotNull,
           reason: '${item.id}: recarga sin máximo');
       if (amount == todasLasCargas) continue;
-      expect(DiceFormula.tryParse(amount), isNotNull,
+      expect(int.tryParse(amount) ?? DiceFormula.tryParse(amount), isNotNull,
           reason: '${item.id}: "$amount" no es una fórmula');
     }
   });
