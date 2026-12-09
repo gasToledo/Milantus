@@ -402,6 +402,10 @@ export function CategoryView({
             ) : (
               <EntryList category={category} entries={visible} all={reading ? entries : null} openId={open?.id ?? null} hrefOf={hrefOf} />
             )}
+            {/* El glosario resume texto del SRD 5.2.1: la licencia CC BY exige esta declaración. */}
+            {category === 'glossary' && (
+              <p className="mt-3 px-2.5 pb-2 text-[12px] leading-[1.5] text-text-muted">{t.glossaryAttribution}</p>
+            )}
           </section>
 
           <div className="codex-detail min-w-0">
@@ -464,7 +468,7 @@ function EntryList({
           {n !== null && (
             <span
               aria-hidden="true"
-              className={cx('w-[18px] shrink-0 text-right text-[12px] tabular-nums', !on && 'text-text-muted')}
+              className={cx('w-[26px] shrink-0 text-right text-[12px] tabular-nums', !on && 'text-text-muted')}
             >
               {n}
             </span>

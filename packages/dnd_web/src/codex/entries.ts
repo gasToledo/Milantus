@@ -74,27 +74,63 @@ export const CATEGORY_GROUPS: { group: 'start' | 'character' | 'gear'; categorie
 
 /**
  * El glosario en orden de lectura —de los dados al DM—: quien empieza lo
- * recorre de arriba abajo y cada término se apoya en
- * los de antes. Por eso no va alfabético.
+ * recorre de arriba abajo y cada término se apoya en los de antes. Por eso no
+ * va alfabético. Cada grupo lista primero los resúmenes propios y después los
+ * del glosario de reglas del SRD 5.2.1, que llevan su procedencia (y la
+ * atribución CC BY al pie de la lista).
  */
-const GLOSSARY: [keyof Texts['glossaryGroups'], (keyof Texts['glossary'])[]][] = [
-  ['dice', ['dice', 'notation', 'd20-test', 'advantage', 'dc']],
-  ['character', ['abilities', 'proficiency', 'skills', 'saves', 'hit-points', 'armor-class', 'level', 'renown']],
-  ['combat', ['initiative', 'turn', 'attack', 'critical', 'zero-hp', 'conditions']],
-  ['magic', ['spells', 'slots', 'concentration', 'rests', 'inspiration']],
-  ['dm', ['challenge', 'npcs', 'difficulty']],
+type GlossaryId = keyof Texts['glossary'];
+const GLOSSARY: [keyof Texts['glossaryGroups'], GlossaryId[], GlossaryId[]][] = [
+  ['dice', ['dice', 'notation', 'd20-test', 'advantage', 'dc'], ['round-down', 'simultaneous-effects']],
+  [
+    'character',
+    ['abilities', 'proficiency', 'skills', 'saves', 'hit-points', 'armor-class', 'level', 'renown'],
+    ['expertise', 'armor-training', 'passive-perception', 'hit-dice', 'experience-points', 'alignment', 'carrying-capacity'],
+  ],
+  [
+    'actions',
+    [],
+    ['action', 'attack-action', 'dash', 'disengage', 'dodge', 'help', 'hide', 'influence', 'magic-action', 'ready', 'search', 'study', 'utilize'],
+  ],
+  [
+    'combat',
+    ['initiative', 'turn', 'attack', 'critical', 'zero-hp', 'conditions'],
+    [
+      'bonus-action', 'reaction', 'opportunity-attack', 'reach', 'surprise', 'damage-types', 'resistance', 'vulnerability', 'immunity',
+      'damage-threshold', 'healing', 'temp-hp', 'bloodied', 'dead', 'stable', 'knocking-out', 'grappling', 'unarmed-strike',
+      'improvised-weapons', 'two-weapon-fighting', 'target', 'exhaustion',
+    ],
+  ],
+  [
+    'movement',
+    [],
+    [
+      'speed', 'burrow-speed', 'climb-speed', 'fly-speed', 'swim-speed', 'climbing', 'crawling', 'swimming', 'flying', 'hover', 'jumping',
+      'difficult-terrain', 'cover', 'bright-light', 'dim-light', 'darkness', 'lightly-obscured', 'heavily-obscured', 'blindsight', 'darkvision',
+      'truesight', 'tremorsense', 'hazard', 'falling', 'suffocation', 'dehydration', 'malnutrition', 'fire',
+    ],
+  ],
+  ['areas', [], ['area-of-effect', 'cone', 'cube', 'cylinder', 'emanation', 'sphere', 'line']],
+  [
+    'magic',
+    ['spells', 'slots', 'concentration', 'rests', 'inspiration'],
+    ['magical-effect', 'ritual', 'spell-attack', 'spellcasting-focus', 'attunement', 'per-day', 'curses', 'illusions', 'possession', 'shape-shifting', 'telepathy', 'teleportation'],
+  ],
+  ['creatures', [], ['creature', 'creature-type', 'size', 'object', 'breaking-objects', 'space', 'stat-block']],
+  ['table', [], ['player-character', 'monster', 'ally', 'enemy', 'attitude', 'encounter', 'adventure', 'campaign', 'character-sheet']],
+  ['dm', ['challenge', 'npcs', 'difficulty'], []],
 ];
 
 function glossaryEntries(t: Texts): CodexEntry[] {
-  return GLOSSARY.flatMap(([group, ids], rank) =>
-    ids.map((id) => {
+  return GLOSSARY.flatMap(([group, own, srd], rank) =>
+    [...own, ...srd].map((id) => {
       const g: { title: string; body: string[]; example?: string } = t.glossary[id];
       return {
         id,
         name: g.title,
         subtitle: t.glossaryGroups[group],
-        // Texto nuestro y no de un libro: sin procedencia.
-        source: '',
+        // Lo propio es texto nuestro y no de un libro: sin procedencia.
+        source: srd.includes(id) ? 'srd_2024' : '',
         facet: t.glossaryGroups[group],
         facetRank: rank,
         detail: () => ({

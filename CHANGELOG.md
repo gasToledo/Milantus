@@ -2125,3 +2125,23 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.25.0] - 2026-12-09
+
+### Nuevo
+
+- El Glosario del Códice suma 107 términos del glosario de reglas del SRD 5.2.1,
+  resumidos con ejemplos cuando ayudan: acciones, movimiento y entorno (cobertura,
+  terreno difícil, saltos, peligros, sentidos), áreas de efecto, criaturas y
+  objetos, y términos de mesa y campaña, además de más reglas de combate y magia.
+  Llevan la procedencia SRD 5.2.1 y, al pie de la lista, la atribución CC BY 4.0.
+
+### Modificado
+
+- La lista del Glosario agrega los grupos Acciones, Movimiento y entorno, Áreas de
+  efecto, Criaturas y objetos, y Mesa y campaña, y numera con lugar para tres
+  dígitos.
+
+### Eliminado
+
+- Sin cambios.
