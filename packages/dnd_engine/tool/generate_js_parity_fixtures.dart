@@ -495,6 +495,7 @@ Future<void> main(List<String> args) async {
       'armor',
       'spells',
       'creatures',
+      'trinkets',
     ])
       k: await leer('$k.json'),
     'items': [
