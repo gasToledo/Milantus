@@ -229,7 +229,11 @@ void main() {
         expect(categories, contains(i.category), reason: i.id);
         expect(
           i.costCp,
-          i.rarity == 'artifact' ? greaterThanOrEqualTo(0) : greaterThan(0),
+          // La baratija es gratis por regla: el manual la da al armar el
+          // personaje, no se compra.
+          i.rarity == 'artifact' || i.id == 'trinket'
+              ? greaterThanOrEqualTo(0)
+              : greaterThan(0),
           reason: 'objeto sin precio: ${i.id}',
         );
         expect(i.weight, greaterThanOrEqualTo(0), reason: i.id);
@@ -1374,6 +1378,18 @@ void main() {
         );
       }
     }
+  });
+
+  test('la tabla de bagatelas cubre del 1 al 100 sin huecos ni repetidos', () {
+    // Una tirada de d100 que cae en una fila faltante no devolvería nada.
+    final filas = (jsonDecode(
+      File('lib/assets/srd_2024/trinkets.json').readAsStringSync(),
+    ) as List)
+        .cast<Map<String, dynamic>>();
+    expect(
+      [for (final f in filas) f['roll']],
+      [for (var i = 1; i <= 100; i++) i],
+    );
   });
 
   group('traducción al inglés', () {

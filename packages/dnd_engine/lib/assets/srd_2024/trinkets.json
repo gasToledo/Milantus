@@ -1,0 +1,602 @@
+[
+  {
+    "id": "trinket-001",
+    "name": "La mano momificada de un goblin",
+    "source": "srd_2024",
+    "roll": 1
+  },
+  {
+    "id": "trinket-002",
+    "name": "Un trozo de cristal que brilla débilmente a la luz de la luna",
+    "source": "srd_2024",
+    "roll": 2
+  },
+  {
+    "id": "trinket-003",
+    "name": "Una moneda de oro acuñada en una tierra desconocida",
+    "source": "srd_2024",
+    "roll": 3
+  },
+  {
+    "id": "trinket-004",
+    "name": "Un diario escrito en un idioma que desconoces",
+    "source": "srd_2024",
+    "roll": 4
+  },
+  {
+    "id": "trinket-005",
+    "name": "Un anillo de latón que nunca pierde su lustre",
+    "source": "srd_2024",
+    "roll": 5
+  },
+  {
+    "id": "trinket-006",
+    "name": "Una antigua pieza de ajedrez hecha de vidrio",
+    "source": "srd_2024",
+    "roll": 6
+  },
+  {
+    "id": "trinket-007",
+    "name": "Un par de dados de hueso, ambos con una calavera en lugar del seis",
+    "source": "srd_2024",
+    "roll": 7
+  },
+  {
+    "id": "trinket-008",
+    "name": "Un pequeño ídolo que representa una criatura horrible y te provoca sueños inquietantes cuando duermes cerca de él",
+    "source": "srd_2024",
+    "roll": 8
+  },
+  {
+    "id": "trinket-009",
+    "name": "Un mechón de pelo de alguien",
+    "source": "srd_2024",
+    "roll": 9
+  },
+  {
+    "id": "trinket-010",
+    "name": "La cédula de propiedad de un terreno situado en un reino que no conocés",
+    "source": "srd_2024",
+    "roll": 10
+  },
+  {
+    "id": "trinket-011",
+    "name": "Un bloque de 1 onza de un material desconocido",
+    "source": "srd_2024",
+    "roll": 11
+  },
+  {
+    "id": "trinket-012",
+    "name": "Una pequeña muñeca de trapo atravesada por agujas",
+    "source": "srd_2024",
+    "roll": 12
+  },
+  {
+    "id": "trinket-013",
+    "name": "Un diente de una bestia desconocida",
+    "source": "srd_2024",
+    "roll": 13
+  },
+  {
+    "id": "trinket-014",
+    "name": "Una escama enorme, quizá de un dragón",
+    "source": "srd_2024",
+    "roll": 14
+  },
+  {
+    "id": "trinket-015",
+    "name": "Una pluma de un color verde intenso",
+    "source": "srd_2024",
+    "roll": 15
+  },
+  {
+    "id": "trinket-016",
+    "name": "Una antigua carta para adivinar el futuro que lleva tu efigie",
+    "source": "srd_2024",
+    "roll": 16
+  },
+  {
+    "id": "trinket-017",
+    "name": "Un orbe de cristal lleno de humo serpenteante",
+    "source": "srd_2024",
+    "roll": 17
+  },
+  {
+    "id": "trinket-018",
+    "name": "Un huevo con una cáscara de color rojo intenso que pesa 1 libra",
+    "source": "srd_2024",
+    "roll": 18
+  },
+  {
+    "id": "trinket-019",
+    "name": "Una pipa que expulsa burbujas",
+    "source": "srd_2024",
+    "roll": 19
+  },
+  {
+    "id": "trinket-020",
+    "name": "Un tarro de cristal que contiene un extraño trozo de carne encurtida",
+    "source": "srd_2024",
+    "roll": 20
+  },
+  {
+    "id": "trinket-021",
+    "name": "Una cajita de música fabricada por gnomos que toca una canción que recuerdas vagamente de tu infancia",
+    "source": "srd_2024",
+    "roll": 21
+  },
+  {
+    "id": "trinket-022",
+    "name": "Una estatuilla de madera que representa a un mediano engreído",
+    "source": "srd_2024",
+    "roll": 22
+  },
+  {
+    "id": "trinket-023",
+    "name": "Un orbe de latón grabado con runas extrañas",
+    "source": "srd_2024",
+    "roll": 23
+  },
+  {
+    "id": "trinket-024",
+    "name": "Un disco de piedra multicolor",
+    "source": "srd_2024",
+    "roll": 24
+  },
+  {
+    "id": "trinket-025",
+    "name": "Un icono de plata de un cuervo",
+    "source": "srd_2024",
+    "roll": 25
+  },
+  {
+    "id": "trinket-026",
+    "name": "Una bolsa que contiene cuarenta y siete dientes, uno de ellos podrido",
+    "source": "srd_2024",
+    "roll": 26
+  },
+  {
+    "id": "trinket-027",
+    "name": "Una esquirla de obsidiana que siempre está caliente al tacto",
+    "source": "srd_2024",
+    "roll": 27
+  },
+  {
+    "id": "trinket-028",
+    "name": "Una garra de dragón atada a un colgante de cuero",
+    "source": "srd_2024",
+    "roll": 28
+  },
+  {
+    "id": "trinket-029",
+    "name": "Un par de calcetines viejos",
+    "source": "srd_2024",
+    "roll": 29
+  },
+  {
+    "id": "trinket-030",
+    "name": "Un libro en blanco cuyas páginas no retienen la tinta, la tiza, el grafito u otras sustancias para escribir",
+    "source": "srd_2024",
+    "roll": 30
+  },
+  {
+    "id": "trinket-031",
+    "name": "Un emblema de plata con la forma de una estrella de cinco puntas",
+    "source": "srd_2024",
+    "roll": 31
+  },
+  {
+    "id": "trinket-032",
+    "name": "Un cuchillo que pertenecía a un familiar",
+    "source": "srd_2024",
+    "roll": 32
+  },
+  {
+    "id": "trinket-033",
+    "name": "Un vial de cristal lleno de uñas cortadas",
+    "source": "srd_2024",
+    "roll": 33
+  },
+  {
+    "id": "trinket-034",
+    "name": "Un artilugio metálico y rectangular con dos minúsculas copas de metal en uno de sus lados que lanza chispas cuando se moja",
+    "source": "srd_2024",
+    "roll": 34
+  },
+  {
+    "id": "trinket-035",
+    "name": "Un guante blanco con lentejuelas de talla humana",
+    "source": "srd_2024",
+    "roll": 35
+  },
+  {
+    "id": "trinket-036",
+    "name": "Un chaleco con cien bolsillos diminutos",
+    "source": "srd_2024",
+    "roll": 36
+  },
+  {
+    "id": "trinket-037",
+    "name": "Una piedra que no pesa nada",
+    "source": "srd_2024",
+    "roll": 37
+  },
+  {
+    "id": "trinket-038",
+    "name": "Un boceto de un goblin",
+    "source": "srd_2024",
+    "roll": 38
+  },
+  {
+    "id": "trinket-039",
+    "name": "Un vial de cristal vacío que huele a perfume",
+    "source": "srd_2024",
+    "roll": 39
+  },
+  {
+    "id": "trinket-040",
+    "name": "Una gema que parece un pedazo de carbón cuando la mira alguien que no seas vos",
+    "source": "srd_2024",
+    "roll": 40
+  },
+  {
+    "id": "trinket-041",
+    "name": "Un jirón de tela de un estandarte antiguo",
+    "source": "srd_2024",
+    "roll": 41
+  },
+  {
+    "id": "trinket-042",
+    "name": "Una insignia que indica el rango de un legionario perdido",
+    "source": "srd_2024",
+    "roll": 42
+  },
+  {
+    "id": "trinket-043",
+    "name": "Una campana de plata sin el badajo",
+    "source": "srd_2024",
+    "roll": 43
+  },
+  {
+    "id": "trinket-044",
+    "name": "Un canario mecánico dentro de una lámpara",
+    "source": "srd_2024",
+    "roll": 44
+  },
+  {
+    "id": "trinket-045",
+    "name": "Un cofre en miniatura tallado para que parezca que tiene muchos pies en la base",
+    "source": "srd_2024",
+    "roll": 45
+  },
+  {
+    "id": "trinket-046",
+    "name": "Un duende muerto dentro de una botella de cristal",
+    "source": "srd_2024",
+    "roll": 46
+  },
+  {
+    "id": "trinket-047",
+    "name": "Una lata de metal que no tiene abertura, pero suena como si estuviera llena de líquido, arena, arañas o cristales rotos (a tu elección)",
+    "source": "srd_2024",
+    "roll": 47
+  },
+  {
+    "id": "trinket-048",
+    "name": "Un orbe de cristal lleno de agua en el que nada un pez mecánico",
+    "source": "srd_2024",
+    "roll": 48
+  },
+  {
+    "id": "trinket-049",
+    "name": "Una cuchara de plata con una “M” grabada en el mango",
+    "source": "srd_2024",
+    "roll": 49
+  },
+  {
+    "id": "trinket-050",
+    "name": "Un silbato de madera dorada",
+    "source": "srd_2024",
+    "roll": 50
+  },
+  {
+    "id": "trinket-051",
+    "name": "Un escarabajo muerto del tamaño de tu mano",
+    "source": "srd_2024",
+    "roll": 51
+  },
+  {
+    "id": "trinket-052",
+    "name": "Dos soldados de juguete, a uno de los cuales le falta la cabeza",
+    "source": "srd_2024",
+    "roll": 52
+  },
+  {
+    "id": "trinket-053",
+    "name": "Una cajita llena de botones de diferentes tamaños",
+    "source": "srd_2024",
+    "roll": 53
+  },
+  {
+    "id": "trinket-054",
+    "name": "Una vela imposible de encender",
+    "source": "srd_2024",
+    "roll": 54
+  },
+  {
+    "id": "trinket-055",
+    "name": "Una jaula en miniatura sin puerta",
+    "source": "srd_2024",
+    "roll": 55
+  },
+  {
+    "id": "trinket-056",
+    "name": "Una llave vieja",
+    "source": "srd_2024",
+    "roll": 56
+  },
+  {
+    "id": "trinket-057",
+    "name": "Un mapa del tesoro indescifrable",
+    "source": "srd_2024",
+    "roll": 57
+  },
+  {
+    "id": "trinket-058",
+    "name": "La empuñadura de una espada rota",
+    "source": "srd_2024",
+    "roll": 58
+  },
+  {
+    "id": "trinket-059",
+    "name": "Una pata de conejo",
+    "source": "srd_2024",
+    "roll": 59
+  },
+  {
+    "id": "trinket-060",
+    "name": "Un ojo de cristal",
+    "source": "srd_2024",
+    "roll": 60
+  },
+  {
+    "id": "trinket-061",
+    "name": "Un camafeo tallado con la efigie de una persona horrorosa",
+    "source": "srd_2024",
+    "roll": 61
+  },
+  {
+    "id": "trinket-062",
+    "name": "Una calavera de plata del tamaño de una moneda",
+    "source": "srd_2024",
+    "roll": 62
+  },
+  {
+    "id": "trinket-063",
+    "name": "Una máscara de alabastro",
+    "source": "srd_2024",
+    "roll": 63
+  },
+  {
+    "id": "trinket-064",
+    "name": "Un cono de incienso negro y pegajoso que apesta",
+    "source": "srd_2024",
+    "roll": 64
+  },
+  {
+    "id": "trinket-065",
+    "name": "Un gorro de dormir que te produce sueños agradables cuando lo llevás puesto",
+    "source": "srd_2024",
+    "roll": 65
+  },
+  {
+    "id": "trinket-066",
+    "name": "Un único abrojo hecho de hueso",
+    "source": "srd_2024",
+    "roll": 66
+  },
+  {
+    "id": "trinket-067",
+    "name": "Una montura de monóculo dorada y sin lente",
+    "source": "srd_2024",
+    "roll": 67
+  },
+  {
+    "id": "trinket-068",
+    "name": "Un cubo de 1 pulgada que tiene cada lado pintado de un color distinto",
+    "source": "srd_2024",
+    "roll": 68
+  },
+  {
+    "id": "trinket-069",
+    "name": "Un pomo hecho de cristal",
+    "source": "srd_2024",
+    "roll": 69
+  },
+  {
+    "id": "trinket-070",
+    "name": "Un paquete lleno de polvo rosa",
+    "source": "srd_2024",
+    "roll": 70
+  },
+  {
+    "id": "trinket-071",
+    "name": "Un fragmento de una bella canción, escrita en forma de notas musicales en dos trozos de pergamino",
+    "source": "srd_2024",
+    "roll": 71
+  },
+  {
+    "id": "trinket-072",
+    "name": "Un pendiente de plata con forma de lágrima que contiene una lágrima de verdad",
+    "source": "srd_2024",
+    "roll": 72
+  },
+  {
+    "id": "trinket-073",
+    "name": "Una cáscara de huevo pintada con escenas perturbadoras de miseria muy detalladas",
+    "source": "srd_2024",
+    "roll": 73
+  },
+  {
+    "id": "trinket-074",
+    "name": "Un abanico que muestra un gato durmiendo al abrirlo",
+    "source": "srd_2024",
+    "roll": 74
+  },
+  {
+    "id": "trinket-075",
+    "name": "Un juego de pipas de hueso",
+    "source": "srd_2024",
+    "roll": 75
+  },
+  {
+    "id": "trinket-076",
+    "name": "Un trébol de cuatro hojas prensado en el interior de un libro que habla de modales y etiqueta",
+    "source": "srd_2024",
+    "roll": 76
+  },
+  {
+    "id": "trinket-077",
+    "name": "Un pergamino en el que hay dibujado un artilugio mecánico",
+    "source": "srd_2024",
+    "roll": 77
+  },
+  {
+    "id": "trinket-078",
+    "name": "Una vaina ornamentada que no sirve para ninguna espada que hayas encontrado",
+    "source": "srd_2024",
+    "roll": 78
+  },
+  {
+    "id": "trinket-079",
+    "name": "Una invitación a una fiesta en la que tuvo lugar un asesinato",
+    "source": "srd_2024",
+    "roll": 79
+  },
+  {
+    "id": "trinket-080",
+    "name": "Un pentáculo de bronce con la cabeza de una rata grabada en el centro",
+    "source": "srd_2024",
+    "roll": 80
+  },
+  {
+    "id": "trinket-081",
+    "name": "Un pañuelo violeta que lleva bordado el nombre de una archimaga",
+    "source": "srd_2024",
+    "roll": 81
+  },
+  {
+    "id": "trinket-082",
+    "name": "La mitad del plano de un templo, castillo u otro edificio",
+    "source": "srd_2024",
+    "roll": 82
+  },
+  {
+    "id": "trinket-083",
+    "name": "Un trozo de tela doblado que se convierte en un elegante gorro al desplegarlo",
+    "source": "srd_2024",
+    "roll": 83
+  },
+  {
+    "id": "trinket-084",
+    "name": "Un recibo de un ingreso en un banco de una ciudad remota",
+    "source": "srd_2024",
+    "roll": 84
+  },
+  {
+    "id": "trinket-085",
+    "name": "Un diario al que le faltan siete páginas",
+    "source": "srd_2024",
+    "roll": 85
+  },
+  {
+    "id": "trinket-086",
+    "name": "Una tabaquera de plata vacía con la palabra “sueños” inscrita en la tapa",
+    "source": "srd_2024",
+    "roll": 86
+  },
+  {
+    "id": "trinket-087",
+    "name": "Un símbolo sagrado de hierro dedicado a un dios desconocido",
+    "source": "srd_2024",
+    "roll": 87
+  },
+  {
+    "id": "trinket-088",
+    "name": "Un libro sobre el auge y caída de un héroe legendario al que le falta el último capítulo",
+    "source": "srd_2024",
+    "roll": 88
+  },
+  {
+    "id": "trinket-089",
+    "name": "Un vial de sangre de dragón",
+    "source": "srd_2024",
+    "roll": 89
+  },
+  {
+    "id": "trinket-090",
+    "name": "Una flecha antigua de diseño élfico",
+    "source": "srd_2024",
+    "roll": 90
+  },
+  {
+    "id": "trinket-091",
+    "name": "Una aguja que nunca se dobla",
+    "source": "srd_2024",
+    "roll": 91
+  },
+  {
+    "id": "trinket-092",
+    "name": "Un broche ornamentado de diseño enano",
+    "source": "srd_2024",
+    "roll": 92
+  },
+  {
+    "id": "trinket-093",
+    "name": "Una botella de vino vacía con una bonita etiqueta que dice: “Bodega El Mago de los Vinos, Cosecha del Dragón Rojo, 331422-W”",
+    "source": "srd_2024",
+    "roll": 93
+  },
+  {
+    "id": "trinket-094",
+    "name": "Una loseta de un mosaico cuya superficie está vidriada y es multicolor",
+    "source": "srd_2024",
+    "roll": 94
+  },
+  {
+    "id": "trinket-095",
+    "name": "Un ratón petrificado",
+    "source": "srd_2024",
+    "roll": 95
+  },
+  {
+    "id": "trinket-096",
+    "name": "Una bandera pirata negra y adornada con un cráneo de dragón y dos tibias",
+    "source": "srd_2024",
+    "roll": 96
+  },
+  {
+    "id": "trinket-097",
+    "name": "Un diminuto cangrejo o araña mecánico que se mueve cuando nadie lo mira",
+    "source": "srd_2024",
+    "roll": 97
+  },
+  {
+    "id": "trinket-098",
+    "name": "Un tarro de cristal lleno de manteca cuya etiqueta reza: “Grasa de grifo”",
+    "source": "srd_2024",
+    "roll": 98
+  },
+  {
+    "id": "trinket-099",
+    "name": "Una caja de madera con base de cerámica y que contiene un gusano vivo con una cabeza en cada extremo de su cuerpo",
+    "source": "srd_2024",
+    "roll": 99
+  },
+  {
+    "id": "trinket-100",
+    "name": "Una urna de metal que contiene las cenizas de un héroe",
+    "source": "srd_2024",
+    "roll": 100
+  }
+]

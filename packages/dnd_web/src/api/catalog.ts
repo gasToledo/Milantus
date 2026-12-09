@@ -17,6 +17,7 @@ const PACKS = [
   'efa_magic_items',
   'spells',
   'creatures',
+  'trinkets',
 ] as const;
 
 // `npm run build` copia el SRD del motor a `dist/content/` (ver
@@ -61,6 +62,7 @@ export async function loadCatalog(lang: Lang, signal: AbortSignal): Promise<Cata
     items: [...get('items'), ...get('magic_items'), ...get('efa_magic_items')],
     spells: get('spells'),
     creatures: get('creatures'),
+    trinkets: get('trinkets'),
   };
 }
 

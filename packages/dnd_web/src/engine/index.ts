@@ -207,6 +207,8 @@ export interface ChoicesView {
   warnings: SheetWarning[];
   /** Hay algún cupo completo que se puede cambiar. */
   replaceable: boolean;
+  /** La baratija sin elegir (fichas anteriores a la tabla). */
+  trinket: { pending: boolean };
   features: (ChoiceGroup & {
     options: { id: string; name: string; description: string; homebrew: boolean; unmet: string | null }[];
   })[];
@@ -694,6 +696,7 @@ export interface CreationDraftJson {
   languages?: string[];
   classEquipmentOptionId?: string | null;
   backgroundEquipmentOptionId?: string | null;
+  trinketId?: string | null;
   name?: string;
   alignment?: string | null;
   personalityTrait?: string;
@@ -861,6 +864,8 @@ export type CreationAction =
     }
   | { type: 'toggleRaceFeat' | 'setClassEquipment' | 'setBackgroundEquipment' | 'buy'; id: string }
   | { type: 'setEquipmentChoice'; key: string; id: string }
+  /** La baratija de la tabla; un `id` vacío la quita. */
+  | { type: 'setTrinket'; id: string }
   | { type: 'setPurchase'; id: string; quantity: number }
   | { type: 'setName'; name: string }
   | { type: 'setAlignment'; alignment: string | null }
@@ -1393,6 +1398,10 @@ export type SheetAction =
   /** `group` null es la elección del origen. */
   | { type: 'setLanguage'; group: string | null; id: string; value: boolean }
   | { type: 'setSize'; size: string }
+  /** La baratija pendiente de una ficha anterior a la tabla: elegir una fila o
+   *  decir que el personaje no lleva. */
+  | { type: 'setTrinket'; id: string }
+  | { type: 'declineTrinket' }
   | { type: 'setLineage'; lineage: string }
   | { type: 'setSpeciesAbility'; ability: AbilityId }
   | { type: 'setFeatAbility'; feat: string; ability: AbilityId }

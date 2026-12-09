@@ -1387,5 +1387,14 @@
     "category": "focus",
     "weight": 1.0,
     "costCp": 1000
+  },
+  {
+    "id": "trinket",
+    "name": "Baratija",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 0,
+    "description": "Un objeto Diminuto sencillo, envuelto en cierto halo de misterio."
   }
 ]

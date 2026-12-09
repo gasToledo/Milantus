@@ -1504,3 +1504,27 @@ Map<String, String> get itemCategoryLabels => localized(
         'mount': 'Mount or vehicle',
       },
     );
+
+/// Una fila de la tabla de baratijas: lo que sale con [roll] en un d100 (el
+/// «00» del manual es 100). El texto va en [name] porque así lo busca la
+/// superposición de idioma (`content_translation.dart`).
+class Trinket {
+  final String id;
+  final String name;
+  final int roll;
+  final ContentSource source;
+
+  const Trinket({
+    required this.id,
+    required this.name,
+    required this.roll,
+    this.source = ContentSource.srd2024,
+  });
+
+  factory Trinket.fromJson(Map<String, dynamic> j) => Trinket(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        roll: (j['roll'] as num).toInt(),
+        source: ContentSource.fromJson(j['source'] as String?),
+      );
+}

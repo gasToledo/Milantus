@@ -1283,6 +1283,23 @@ void main() {
     });
   });
 
+  group('Baratija en la creación', () {
+    test('la elegida entra a la mochila con su texto y una inventada se suelta',
+        () {
+      final d = CreationDraft(repo)
+        ..apply({'type': 'selectClass', 'id': 'fighter'});
+      final fila = repo.trinkets.values.firstWhere((t) => t.roll == 47);
+      d.apply({'type': 'setTrinket', 'id': fila.id});
+      final entrada =
+          d.startingInventory.singleWhere((e) => e.itemId == 'trinket');
+      expect(entrada.note, fila.name);
+
+      d.apply({'type': 'setTrinket', 'id': 'trinket-999'});
+      expect(d.trinketId, isNull);
+      expect(d.startingInventory.where((e) => e.itemId == 'trinket'), isEmpty);
+    });
+  });
+
   group('Armas puestas por defecto', () {
     CreationDraft conPaquete(String classId) {
       final d = CreationDraft(repo)

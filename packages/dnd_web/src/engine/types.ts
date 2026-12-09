@@ -319,6 +319,7 @@ export interface Catalog {
   items: JsonObject[];
   spells: JsonObject[];
   creatures: JsonObject[];
+  trinkets: JsonObject[];
 }
 
 /** Un cupo de elección de arma (`TargetChoiceSlot` del motor): el arma de pacto. */

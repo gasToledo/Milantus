@@ -72,6 +72,9 @@ class ContentRepository {
   final Map<String, Spell> spells;
   final Map<String, Creature> creatures;
 
+  /// La tabla de baratijas del manual, una fila por tirada del d100.
+  final Map<String, Trinket> trinkets;
+
   ContentRepository({
     Map<String, Race>? races,
     Map<String, CharacterClass>? classes,
@@ -84,6 +87,7 @@ class ContentRepository {
     Map<String, Item>? items,
     Map<String, Spell>? spells,
     Map<String, Creature>? creatures,
+    Map<String, Trinket>? trinkets,
   })  : races = races ?? {},
         classes = classes ?? {},
         subclasses = subclasses ?? {},
@@ -94,7 +98,8 @@ class ContentRepository {
         armor = armor ?? {},
         items = items ?? {},
         spells = spells ?? {},
-        creatures = creatures ?? {};
+        creatures = creatures ?? {},
+        trinkets = trinkets ?? {};
 
   Race? race(String id) => races[id];
   CharacterClass? characterClass(String id) => classes[id];
@@ -262,6 +267,7 @@ class ContentRepository {
       items,
       spells,
       creatures,
+      trinkets,
     ]) {
       map.clear();
     }
@@ -282,6 +288,7 @@ class ContentRepository {
     items.addAll(other.items);
     spells.addAll(other.spells);
     creatures.addAll(other.creatures);
+    trinkets.addAll(other.trinkets);
   }
 
   /// Construye un repositorio desde mapas JSON ya decodificados (una lista por
@@ -298,6 +305,7 @@ class ContentRepository {
     List<Map<String, dynamic>> items = const [],
     List<Map<String, dynamic>> spells = const [],
     List<Map<String, dynamic>> creatures = const [],
+    List<Map<String, dynamic>> trinkets = const [],
   }) {
     return ContentRepository(
       races: {for (final j in races) j['id'] as String: Race.fromJson(j)},
@@ -320,6 +328,9 @@ class ContentRepository {
       spells: {for (final j in spells) j['id'] as String: Spell.fromJson(j)},
       creatures: {
         for (final j in creatures) j['id'] as String: Creature.fromJson(j),
+      },
+      trinkets: {
+        for (final j in trinkets) j['id'] as String: Trinket.fromJson(j),
       },
     );
   }

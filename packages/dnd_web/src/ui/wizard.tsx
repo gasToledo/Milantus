@@ -87,7 +87,7 @@ export function Option({
   /** Atenuada como `disabled`, pero **responde al toque**: sirve para decir por
    *  qué no se puede elegir (el cupo está lleno) y mostrar su detalle. */
   blocked?: boolean;
-  title: string;
+  title: ReactNode;
   detail?: string;
   trailing?: ReactNode;
   onClick: () => void;

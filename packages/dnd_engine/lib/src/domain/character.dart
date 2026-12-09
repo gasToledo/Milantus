@@ -688,6 +688,13 @@ class Character {
   /// vieja siga compilando igual sin migración.
   final String? chosenSize;
 
+  /// El jugador dijo que su personaje no lleva baratija. Sin esto, toda ficha
+  /// sin un objeto «Baratija» en la mochila recibe el aviso de elegirla (las
+  /// anteriores a la tabla nacieron sin una). Ausente se lee false, así que una
+  /// ficha vieja lo recibe sin migración, con el mismo criterio que
+  /// [chosenSize].
+  final bool trinketDeclined;
+
   /// Trucos innatos reemplazados tras un descanso largo: id del truco que
   /// concede el rasgo → id del que se lanza en su lugar.
   ///
@@ -949,6 +956,7 @@ class Character {
     this.speciesSpellcastingAbility,
     this.featSpellcastingAbilities = const {},
     this.chosenSize,
+    this.trinketDeclined = false,
     this.innateCantripChoices = const {},
     int level = 1,
     required this.assignedScores,
@@ -1041,6 +1049,7 @@ class Character {
             e.key: e.value.name,
         },
         'chosenSize': chosenSize,
+        if (trinketDeclined) 'trinketDeclined': true,
         'innateCantripChoices': innateCantripChoices,
         'level': level,
         'assignedScores': _abilityMapToJson(assignedScores),
@@ -1739,6 +1748,7 @@ class Character {
             e.key as String: _abilityFromJson(e.value)!,
       },
       chosenSize: j['chosenSize'] as String?,
+      trinketDeclined: j['trinketDeclined'] == true,
       innateCantripChoices: {
         for (final e in (j['innateCantripChoices'] as Map? ?? const {}).entries)
           if (e.key is String && e.value is String)
@@ -1899,6 +1909,7 @@ class Character {
     Object? speciesSpellcastingAbility = _unset,
     Map<String, Ability>? featSpellcastingAbilities,
     Object? chosenSize = _unset,
+    bool? trinketDeclined,
     Map<String, String>? innateCantripChoices,
     int? level,
     Map<Ability, int>? assignedScores,
@@ -1967,6 +1978,7 @@ class Character {
       chosenSize: identical(chosenSize, _unset)
           ? this.chosenSize
           : chosenSize as String?,
+      trinketDeclined: trinketDeclined ?? this.trinketDeclined,
       innateCantripChoices: innateCantripChoices ?? this.innateCantripChoices,
       level: nextLevel,
       assignedScores: assignedScores ?? this.assignedScores,

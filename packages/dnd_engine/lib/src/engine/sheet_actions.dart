@@ -158,6 +158,10 @@ class SheetActions {
   ///   y `setFeatAbility` (`feat` y `ability`): el origen. Un valor fuera de
   ///   sus opciones no toca la ficha. `setLineage` no limpia la aptitud
   ///   mágica: ver el comentario de `_resolveLineage` en Flutter.
+  /// - `setTrinket` con `id` (una fila de `repo.trinkets`) suma el objeto
+  ///   «Baratija» con su texto en la nota, si la mochila no tiene una;
+  ///   `declineTrinket` deja asentado que el personaje no lleva (ver
+  ///   `Character.trinketDeclined`).
   /// - `setAssignedScore` con `ability` y `value`: el puntaje base de una
   ///   característica, en el mismo rango que el método a mano del creador. Es
   ///   la salida de los avisos de puntaje fuera de rango, que sin esto solo se
@@ -706,6 +710,21 @@ class SheetActions {
             'setSpellChoice' ||
             'setLanguage':
         c = _setChoice(c, repo, action);
+      case 'setTrinket':
+        // Solo suma si la mochila no tiene una: el aviso se resuelve una vez,
+        // y reemplazar tocaría un objeto que el jugador pudo juntar jugando.
+        final row = repo.trinkets[action['id']];
+        if (row != null && !c.inventory.any((e) => e.itemId == 'trinket')) {
+          c = InventoryOps.add(c, 'trinket');
+          final entry = c.inventory.firstWhere((e) => e.itemId == 'trinket');
+          c = InventoryOps.updateEntry(
+            c,
+            entry.entryId,
+            (e) => e.copyWith(note: row.name),
+          );
+        }
+      case 'declineTrinket':
+        c = c.copyWith(trinketDeclined: true);
       case 'setSize':
         final size = action['size'] as String;
         if ((repo.race(c.raceId)?.sizeOptions ?? const []).contains(size)) {

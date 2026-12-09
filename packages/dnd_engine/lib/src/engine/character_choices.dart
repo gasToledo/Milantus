@@ -142,6 +142,9 @@ Map<String, dynamic> choicesView(Character c, ContentRepository repo) {
     ],
     // Las tres condiciones de `canReplace` en `_buildPersonaje`: cupo
     // reemplazable y ya completo, en rasgos, competencias o conjuros.
+    // La baratija pendiente: el texto de cada fila lo pone el cliente desde el
+    // catálogo, que ya trae el idioma.
+    'trinket': {'pending': warningCodes.contains('trinket_pending')},
     'replaceable':
         features.any((s) => s['replaceable'] == true && s['pending'] == 0) ||
             proficiencies

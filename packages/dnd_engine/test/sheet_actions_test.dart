@@ -1591,6 +1591,37 @@ void main() {
     });
   });
 
+  group('Baratija pendiente', () {
+    bool pendiente(Character c) => CharacterValidator(repo)
+        .validate(c)
+        .any((w) => w.code == 'trinket_pending');
+
+    test(
+        'una ficha anterior a la tabla la recibe como aviso y se resuelve de a una',
+        () {
+      final c = monje();
+      expect(pendiente(c), isTrue);
+
+      final fila = repo.trinkets.values.firstWhere((t) => t.roll == 59);
+      final r = act(c, {'type': 'setTrinket', 'id': fila.id}).character;
+      expect(pendiente(r), isFalse);
+      expect(r.inventory.singleWhere((e) => e.itemId == 'trinket').note,
+          fila.name);
+
+      // No se suma una segunda ni se pisa la que ya está.
+      final otra = repo.trinkets.values.firstWhere((t) => t.roll == 60);
+      final again = act(r, {'type': 'setTrinket', 'id': otra.id}).character;
+      expect(again.inventory.where((e) => e.itemId == 'trinket'), hasLength(1));
+      expect(again.inventory.singleWhere((e) => e.itemId == 'trinket').note,
+          fila.name);
+
+      // Decir que no la resuelve igual, y viaja por el JSON.
+      final no = act(c, {'type': 'declineTrinket'}).character;
+      expect(pendiente(no), isFalse);
+      expect(Character.fromJson(no.toJson()).trinketDeclined, isTrue);
+    });
+  });
+
   group('Renombrar', () {
     test('recorta el nombre; uno vacío no toca la ficha', () {
       final c = monje();

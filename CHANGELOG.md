@@ -2026,3 +2026,27 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.21.0] - 2026-12-09
+
+### Nuevo
+
+- Baratija en la creación del personaje: en el paso Equipo, un bloque nuevo
+  deja tirar un d100 o elegir de la tabla de las 100 baratijas del manual (con
+  buscador por texto o número). La elegida entra a la mochila como un objeto
+  «Baratija» sin peso ni costo, con su texto en la nota. Es opcional y no
+  frena el paso. Componente afectado: `dnd_engine` (catálogo `trinkets` y
+  acción `setTrinket` del borrador).
+- Los personajes ya creados, que nacieron sin baratija, reciben el aviso
+  «Te queda 1 cosa por elegir»: «Revisar» lleva a Elecciones, donde se tira, se
+  elige de la tabla o se dice «No quiero baratija». Las fichas nuevas no lo
+  reciben: quien termina sin baratija ya decidió. Las fichas anteriores se
+  leen sin cambios, sin migración.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

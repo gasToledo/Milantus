@@ -345,6 +345,8 @@ class CreationDraft {
     if (backgroundEquipmentOptionId is String) {
       draft.backgroundEquipmentOptionId = backgroundEquipmentOptionId;
     }
+    final trinketId = json['trinketId'];
+    if (trinketId is String) draft.trinketId = trinketId;
     final rawEquipmentChoices = json['equipmentChoices'];
     if (rawEquipmentChoices is Map) {
       for (final e in rawEquipmentChoices.entries) {
@@ -497,6 +499,12 @@ class CreationDraft {
   String? classEquipmentOptionId;
   String? backgroundEquipmentOptionId;
   final Map<String, String> equipmentChoices = {};
+
+  /// La baratija sin costo que el manual da al terminar el personaje: el id de
+  /// una fila de `repo.trinkets`, o null. Opcional, así que no es una sección
+  /// pendiente. Tirada o elegida es lo mismo para el motor: el azar lo pone el
+  /// cliente, y acá solo se guarda qué salió.
+  String? trinketId;
   String? equippedArmorId;
   bool shieldEquipped = false;
 
@@ -553,6 +561,7 @@ class CreationDraft {
         'classEquipmentOptionId': classEquipmentOptionId,
         'backgroundEquipmentOptionId': backgroundEquipmentOptionId,
         'equipmentChoices': equipmentChoices,
+        'trinketId': trinketId,
         'purchases': purchases,
         'shieldEquipped': shieldEquipped,
         'weaponIds': weaponIds,
@@ -887,6 +896,8 @@ class CreationDraft {
         classEquipmentOptionId = id;
       case 'setBackgroundEquipment':
         backgroundEquipmentOptionId = id;
+      case 'setTrinket':
+        trinketId = id.isEmpty ? null : id;
       case 'setEquipmentChoice':
         final key = str('key');
         if (key != null) equipmentChoices[key] = id;
@@ -1008,6 +1019,14 @@ class CreationDraft {
           quantity: entry.value,
           equipped: equipped.contains(entry.key),
         ),
+      // La baratija viaja como un objeto genérico con su texto en la nota: es
+      // lo que el jugador puede editar después en la mochila.
+      if (repo.trinkets[trinketId] case final trinket?)
+        InventoryEntry(
+          entryId: 'starting-trinket',
+          itemId: 'trinket',
+          note: trinket.name,
+        ),
     ], repo);
   }
 
@@ -1033,6 +1052,7 @@ class CreationDraft {
       startingInventory.map((e) => e.itemId).toSet();
 
   void pruneEquipment() {
+    if (!repo.trinkets.containsKey(trinketId)) trinketId = null;
     // Un objeto que ya no está en el catálogo (homebrew que se borró) no se
     // puede ni pagar ni mostrar.
     purchases.removeWhere(
@@ -1879,6 +1899,9 @@ class CreationDraft {
       // Solo viaja si la especie realmente lo ofrece: así un tamaño que quedó
       // de una especie anterior no llega al personaje.
       chosenSize: sizeOptions.contains(chosenSize) ? chosenSize : null,
+      // Quien terminó sin baratija ya decidió: el aviso de elegirla es para las
+      // fichas anteriores a la tabla.
+      trinketDeclined: trinketId == null,
       classId: classId ?? '',
       backgroundId: backgroundId ?? '',
       level: 1,

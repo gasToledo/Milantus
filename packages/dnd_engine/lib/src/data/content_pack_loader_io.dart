@@ -61,5 +61,6 @@ Future<ContentRepository> loadContentRepositoryFromDirectory(
     items: items,
     spells: await read('spells.json'),
     creatures: await read('creatures.json'),
+    trinkets: await read('trinkets.json'),
   );
 }

@@ -3,7 +3,7 @@ import { ArrowLeft, Info, ListChecks, TriangleAlert } from 'lucide-react';
 import { SHEET_PILL } from './ArrangeableColumns';
 import { nameOf } from '../api/catalog';
 import { codexEntries } from '../codex/entries';
-import { choicesView, type AbilityId, type Catalog, type CharacterJson, type ChoicesView, type SheetWarning } from '../engine';
+import { choicesView, inventoryOf, type AbilityId, type Catalog, type CharacterJson, type ChoicesView, type SheetWarning } from '../engine';
 import { useLang, useTexts } from '../i18n/context';
 import type { Lang, Texts } from '../i18n/texts';
 import { Link, navigate } from '../router';
@@ -14,6 +14,7 @@ import { cx } from '../ui/cx';
 import { Eyebrow } from '../ui/data';
 import { MarkdownText } from '../ui/MarkdownText';
 import { AppEmptyState, Notice } from '../ui/status';
+import { TrinketActions, TrinketPickerBody, TrinketShown, trinketRows } from '../ui/trinket';
 import { DetailBody, Option, SearchableList, SpellPickBlock, SpellTabs, Tag, WIZARD_ASIDE, WizardFooter } from '../ui/wizard';
 import type { SheetModel } from './model';
 import type { SheetWriter } from './writer';
@@ -54,6 +55,8 @@ function destinationOf(code: string, model: SheetModel, view: ChoicesView): stri
     case 'lineage_missing':
     case 'lineage_wrong_race':
       return view.origin.lineages.length > 0 ? tab('origin') : null;
+    case 'trinket_pending':
+      return tab('trinket');
     case 'feature_choice_pending':
       return tab('features');
     case 'spell_choice_pending':
@@ -289,8 +292,8 @@ export function ChangeChoicesButton({ href }: { href: string }) {
 
 // ── La pantalla de elecciones ───────────────────────────────────────────────
 
-type TabKey = 'features' | 'proficiencies' | 'spells' | 'languages' | 'origin';
-const TAB_ORDER: TabKey[] = ['features', 'proficiencies', 'spells', 'languages', 'origin'];
+type TabKey = 'features' | 'proficiencies' | 'spells' | 'languages' | 'origin' | 'trinket';
+const TAB_ORDER: TabKey[] = ['features', 'proficiencies', 'spells', 'languages', 'origin', 'trinket'];
 
 type Focus =
   | { kind: 'feature'; groupId: string; id: string }
@@ -315,6 +318,7 @@ function keptKeys(v: ChoicesView): Set<string> {
   if (o.lineages.length > 0 && !o.lineages.some((l) => l.id === o.lineage)) keys.add('o:lineage');
   if (o.speciesAbilityPending) keys.add('o:species');
   for (const f of o.featAbilities) if (f.chosen === null) keys.add(`o:feat:${f.feat}`);
+  if (v.trinket.pending) keys.add('t:trinket');
   return keys;
 }
 
@@ -352,6 +356,7 @@ function layoutOf(v: ChoicesView, kept: Set<string>) {
     spells: { has: spells.length > 0, count: sum(spells), left: left(spells) },
     languages: { has: langGroups.length > 0, count: sum(langGroups), left: left(langGroups) },
     origin: { has: showSize || showLineage || showSpecies || feats.length > 0, left: originMissing },
+    trinket: { has: kept.has('t:trinket'), left: v.trinket.pending ? 1 : 0 },
   };
   return { features, proficiencies, spells, langSlots, showOrigin, showSize, showLineage, showSpecies, feats, tabs };
 }
@@ -385,6 +390,7 @@ function ChoicesScreen({ model, write, view }: { model: SheetModel; write: Sheet
   });
   const [focus, setFocus] = useState<Focus>(null);
   const [full, setFull] = useState<string | null>(null);
+  const [choosingTrinket, setChoosingTrinket] = useState(false);
   const [sheetFocus, setSheetFocus] = useState<Focus>(null);
   const current: TabKey | null = tab && available.includes(tab) ? tab : (available[0] ?? null);
   const back = write.routes.sheet();
@@ -395,6 +401,7 @@ function ChoicesScreen({ model, write, view }: { model: SheetModel; write: Sheet
     spells: t.chTabSpells,
     languages: t.chTabLanguages,
     origin: t.chTabOrigin,
+    trinket: t.crTrinket,
   };
 
   // Marcar o sacar una opción de un cupo. Con el cupo lleno y la opción sin
@@ -559,6 +566,39 @@ function ChoicesScreen({ model, write, view }: { model: SheetModel; write: Sheet
         ))}
       </>
     );
+  } else if (current === 'trinket') {
+    const rows = trinketRows(catalog);
+    const held = inventoryOf(character as unknown as CharacterJson, catalog).find((l) => l.itemId === 'trinket');
+    const shown = held ? (rows.find((r) => r.name === held.note) ?? { name: held.note }) : null;
+    content = choosingTrinket ? (
+      <TrinketPickerBody
+        t={t}
+        rows={rows}
+        initial={null}
+        onCancel={() => setChoosingTrinket(false)}
+        onChoose={(id) => {
+          write.act({ type: 'setTrinket', id });
+          setChoosingTrinket(false);
+        }}
+      />
+    ) : (
+      <div className="flex flex-col gap-3" data-group="trinket">
+        <Eyebrow>{t.crTrinket}</Eyebrow>
+        {shown && <TrinketShown row={shown} />}
+        <TrinketActions
+          t={t}
+          rows={rows}
+          chosen={!!held}
+          onSet={(id) => write.act({ type: 'setTrinket', id })}
+          onPick={() => setChoosingTrinket(true)}
+          extra={
+            <Button tone="secondary" onClick={() => write.act({ type: 'declineTrinket' })}>
+              {t.crTrinketDecline}
+            </Button>
+          }
+        />
+      </div>
+    );
   } else if (current === 'origin') {
     const o = view.origin;
     const abilities = (
@@ -675,7 +715,7 @@ function ChoicesScreen({ model, write, view }: { model: SheetModel; write: Sheet
                   title: titles[k],
                   ready: L.tabs[k].left === 0,
                   count: L.tabs[k].count,
-                  label: k === 'origin' && L.tabs[k].left > 0 ? t.chMissing(L.tabs[k].left) : undefined,
+                  label: (k === 'origin' || k === 'trinket') && L.tabs[k].left > 0 ? t.chMissing(L.tabs[k].left) : undefined,
                 }))}
               />
               {current !== 'spells' && content}

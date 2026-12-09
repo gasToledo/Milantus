@@ -47,6 +47,7 @@ ContentRepository _repoPara(String catalogJson) {
     items: lista('items'),
     spells: lista('spells'),
     creatures: lista('creatures'),
+    trinkets: lista('trinkets'),
   );
   _catalogJsonVisto = catalogJson;
   return _repo = repo;

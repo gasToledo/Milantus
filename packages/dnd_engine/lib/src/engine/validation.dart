@@ -370,6 +370,7 @@ class CharacterValidator {
     _validateSpellChoices(c, sheet, w);
     _validateLanguages(c, w);
     _validateLanguageChoices(c, sheet, w);
+    _validateTrinket(c, w);
 
     for (final a in c.assignedScores.values) {
       if (a < 3 || a > 18) {
@@ -841,6 +842,26 @@ class CharacterValidator {
         WarningSeverity.info,
       ));
     }
+  }
+
+  /// La baratija sin costo del manual. Es una elección pendiente y no un
+  /// problema (`info`): las fichas anteriores a la tabla no la tienen, y se
+  /// resuelve tirando, eligiendo o diciendo que no (`trinketDeclined`).
+  void _validateTrinket(Character c, List<ValidationWarning> w) {
+    if (c.trinketDeclined ||
+        repo.trinkets.isEmpty ||
+        repo.item('trinket') == null ||
+        c.inventory.any((e) => e.itemId == 'trinket')) {
+      return;
+    }
+    w.add(ValidationWarning(
+      'trinket_pending',
+      localized(
+        'Falta tu baratija: tirala o elegila de la tabla.',
+        'Your trinket is missing: roll it or choose it from the table.',
+      ),
+      WarningSeverity.info,
+    ));
   }
 
   void _validateLanguages(Character c, List<ValidationWarning> w) {

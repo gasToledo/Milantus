@@ -22,6 +22,7 @@ import { AppDialog } from '../ui/AppDialog';
 import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { Medallion } from '../ui/Medallion';
+import { TrinketActions, TrinketPickerBody, TrinketShown, trinketRows } from '../ui/trinket';
 import { Block, DetailBody, Option, ReviewRow, SearchableList, SpellTabs, Status } from '../ui/wizard';
 
 /** Lo que explica el panel de la derecha: lo último que se tocó. */
@@ -547,6 +548,7 @@ type PackageOption = CreationView['equipment']['classOptions'][number];
  *  Lo comprado se paga al crear el personaje: hasta entonces se puede rehacer. */
 export function EquipmentStep({ t, lang, catalog, view, act, setFocus }: StepProps) {
   const [shopping, setShopping] = useState(false);
+  const [choosingTrinket, setChoosingTrinket] = useState(false);
   const e = view.equipment;
   const d = view.draft;
   const labels = coinLabels(t);
@@ -584,6 +586,10 @@ export function EquipmentStep({ t, lang, catalog, view, act, setFocus }: StepPro
         </div>
       </Block>
     );
+
+  if (choosingTrinket) {
+    return <TrinketPicker t={t} catalog={catalog} view={view} act={act} onDone={() => setChoosingTrinket(false)} />;
+  }
 
   const canBuy = e.grantedCp > 0 || e.purchases.length > 0;
   return (
@@ -745,7 +751,52 @@ export function EquipmentStep({ t, lang, catalog, view, act, setFocus }: StepPro
           )}
         </Block>
       )}
+
+      <TrinketBlock t={t} catalog={catalog} view={view} act={act} onPick={() => setChoosingTrinket(true)} />
     </>
+  );
+}
+
+/** La baratija que el manual da sin costo al armar el personaje: se tira o se
+ *  elige de la tabla, y entra a la mochila. Opcional, así que no frena el paso. */
+function TrinketBlock({ t, catalog, view, act, onPick }: Pick<StepProps, 't' | 'catalog' | 'view' | 'act'> & { onPick: () => void }) {
+  const rows = useMemo(() => trinketRows(catalog), [catalog]);
+  const row = rows.find((r) => r.id === view.draft.trinketId);
+  return (
+    <Block
+      title={t.crTrinket}
+      status={row ? <Status ready t={t} /> : <span className="text-[13px] text-on-surface-variant">{t.crTrinketOptional}</span>}
+    >
+      {row && <TrinketShown key={row.id} row={row} />}
+      <TrinketActions
+        t={t}
+        rows={rows}
+        chosen={!!row}
+        onSet={(id) => act({ type: 'setTrinket', id })}
+        onPick={onPick}
+        onRemove={() => act({ type: 'setTrinket', id: '' })}
+      />
+    </Block>
+  );
+}
+
+/** Elegir la baratija sin tirar, en el lugar del paso como el catálogo de
+ *  compras. */
+function TrinketPicker({ t, catalog, view, act, onDone }: Pick<StepProps, 't' | 'catalog' | 'view' | 'act'> & { onDone: () => void }) {
+  const rows = useMemo(() => trinketRows(catalog), [catalog]);
+  return (
+    <Block title={t.crTrinketPickTitle}>
+      <TrinketPickerBody
+        t={t}
+        rows={rows}
+        initial={view.draft.trinketId ?? null}
+        onCancel={onDone}
+        onChoose={(id) => {
+          act({ type: 'setTrinket', id });
+          onDone();
+        }}
+      />
+    </Block>
   );
 }
 
@@ -755,7 +806,7 @@ export function EquipmentStep({ t, lang, catalog, view, act, setFocus }: StepPro
  *  con quien regatear. */
 function ShopBlock({ t, lang, catalog, view, act, setFocus, onDone }: StepProps & { onDone: () => void }) {
   const labels = coinLabels(t);
-  const rows = useMemo(() => catalogRows(catalog, t, lang).filter((r) => r.family !== 'magic'), [catalog, t, lang]);
+  const rows = useMemo(() => catalogRows(catalog, t, lang).filter((r) => r.family !== 'magic' && r.id !== 'trinket'), [catalog, t, lang]);
   const [family, setFamily] = useState<Family | 'all'>('all');
   const left = view.equipment.goldLeftCp;
   const bought = (id: string) => view.equipment.purchases.find((p) => p.id === id)?.quantity ?? 0;

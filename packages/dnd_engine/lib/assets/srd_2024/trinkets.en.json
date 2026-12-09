@@ -1,0 +1,402 @@
+{
+  "trinket-001": {
+    "_es": "f6d41e9d",
+    "name": "A mummified goblin hand"
+  },
+  "trinket-002": {
+    "_es": "547760a9",
+    "name": "A crystal that faintly glows in moonlight"
+  },
+  "trinket-003": {
+    "_es": "0a2b59d7",
+    "name": "A gold coin minted in an unknown land"
+  },
+  "trinket-004": {
+    "_es": "e435a518",
+    "name": "A diary written in a language you don't know"
+  },
+  "trinket-005": {
+    "_es": "1d2bbb95",
+    "name": "A brass ring that never tarnishes"
+  },
+  "trinket-006": {
+    "_es": "1e9a1dff",
+    "name": "An old chess piece made from glass"
+  },
+  "trinket-007": {
+    "_es": "7ec31e6b",
+    "name": "A pair of knucklebone dice, each with a skull symbol on the side that would normally show six pips"
+  },
+  "trinket-008": {
+    "_es": "1ddf4067",
+    "name": "A small idol depicting a nightmarish creature that gives you unsettling dreams when you sleep near it"
+  },
+  "trinket-009": {
+    "_es": "e18c5828",
+    "name": "A lock of someone's hair"
+  },
+  "trinket-010": {
+    "_es": "6462044d",
+    "name": "The deed for a parcel of land in a realm unknown to you"
+  },
+  "trinket-011": {
+    "_es": "53e77b9e",
+    "name": "A 1-ounce block made from an unknown material"
+  },
+  "trinket-012": {
+    "_es": "5ea11ced",
+    "name": "A small cloth doll skewered with needles"
+  },
+  "trinket-013": {
+    "_es": "c8cde70f",
+    "name": "A tooth from an unknown beast"
+  },
+  "trinket-014": {
+    "_es": "fe3f13b9",
+    "name": "An enormous scale, perhaps from a dragon"
+  },
+  "trinket-015": {
+    "_es": "c844efca",
+    "name": "A bright-green feather"
+  },
+  "trinket-016": {
+    "_es": "b52123a1",
+    "name": "An old divination card bearing your likeness"
+  },
+  "trinket-017": {
+    "_es": "ce332e48",
+    "name": "A glass orb filled with moving smoke"
+  },
+  "trinket-018": {
+    "_es": "b3295c39",
+    "name": "A 1-pound egg with a bright-red shell"
+  },
+  "trinket-019": {
+    "_es": "83b4e6b5",
+    "name": "A pipe that blows bubbles"
+  },
+  "trinket-020": {
+    "_es": "a4590092",
+    "name": "A glass jar containing a bit of flesh floating in pickling fluid"
+  },
+  "trinket-021": {
+    "_es": "63afc4fc",
+    "name": "A gnome-crafted music box that plays a song you dimly remember from your childhood"
+  },
+  "trinket-022": {
+    "_es": "54ae1e11",
+    "name": "A wooden statuette of a smug halfling"
+  },
+  "trinket-023": {
+    "_es": "cf83503c",
+    "name": "A brass orb etched with strange runes"
+  },
+  "trinket-024": {
+    "_es": "1101cce5",
+    "name": "A multicolored stone disk"
+  },
+  "trinket-025": {
+    "_es": "c204f274",
+    "name": "A silver icon of a raven"
+  },
+  "trinket-026": {
+    "_es": "6f5d1248",
+    "name": "A bag containing forty-seven teeth, one of which is rotten"
+  },
+  "trinket-027": {
+    "_es": "a613a09d",
+    "name": "A shard of obsidian that always feels warm to the touch"
+  },
+  "trinket-028": {
+    "_es": "eb5af22a",
+    "name": "A dragon's talon strung on a leather necklace"
+  },
+  "trinket-029": {
+    "_es": "f082a93c",
+    "name": "A pair of old socks"
+  },
+  "trinket-030": {
+    "_es": "b5cd63ea",
+    "name": "A blank book whose pages refuse to hold ink, chalk, graphite, or any other marking"
+  },
+  "trinket-031": {
+    "_es": "dea18c58",
+    "name": "A silver badge that is a five-pointed star"
+  },
+  "trinket-032": {
+    "_es": "de1eb1ea",
+    "name": "A knife that belonged to a relative"
+  },
+  "trinket-033": {
+    "_es": "b22c9384",
+    "name": "A glass vial filled with nail clippings"
+  },
+  "trinket-034": {
+    "_es": "9b72a2d4",
+    "name": "A rectangular metal device with two tiny metal cups on one end that throws sparks when wet"
+  },
+  "trinket-035": {
+    "_es": "bc104047",
+    "name": "A white, sequined glove sized for a human"
+  },
+  "trinket-036": {
+    "_es": "1a8a8fd0",
+    "name": "A vest with one hundred tiny pockets"
+  },
+  "trinket-037": {
+    "_es": "4eccfa82",
+    "name": "A weightless stone"
+  },
+  "trinket-038": {
+    "_es": "375ca9ce",
+    "name": "A sketch of a goblin"
+  },
+  "trinket-039": {
+    "_es": "e7221367",
+    "name": "An empty glass vial that smells of perfume"
+  },
+  "trinket-040": {
+    "_es": "3942b440",
+    "name": "A gemstone that looks like a lump of coal when examined by anyone but you"
+  },
+  "trinket-041": {
+    "_es": "19f74eaa",
+    "name": "A scrap of cloth from an old banner"
+  },
+  "trinket-042": {
+    "_es": "35b5ca75",
+    "name": "A rank insignia from a lost legionnaire"
+  },
+  "trinket-043": {
+    "_es": "d2151840",
+    "name": "A silver bell without a clapper"
+  },
+  "trinket-044": {
+    "_es": "66197d66",
+    "name": "A mechanical canary inside a lamp"
+  },
+  "trinket-045": {
+    "_es": "a3c5af16",
+    "name": "A miniature chest carved to look like it has numerous feet on the bottom"
+  },
+  "trinket-046": {
+    "_es": "fcdb8757",
+    "name": "A dead sprite inside a clear glass bottle"
+  },
+  "trinket-047": {
+    "_es": "7ef7c5b8",
+    "name": "A metal can that has no opening but sounds as if it is filled with liquid, sand, spiders, or broken glass (your choice)"
+  },
+  "trinket-048": {
+    "_es": "7e9cf1e7",
+    "name": "A glass orb filled with water, in which swims a clockwork goldfish"
+  },
+  "trinket-049": {
+    "_es": "600dc8a6",
+    "name": "A silver spoon with an M engraved on the handle"
+  },
+  "trinket-050": {
+    "_es": "95382e8d",
+    "name": "A whistle made from gold-colored wood"
+  },
+  "trinket-051": {
+    "_es": "1c5b13d3",
+    "name": "A dead scarab beetle the size of your hand"
+  },
+  "trinket-052": {
+    "_es": "c48ad856",
+    "name": "Two toy soldiers, one missing a head"
+  },
+  "trinket-053": {
+    "_es": "3327f51b",
+    "name": "A small box filled with different-sized buttons"
+  },
+  "trinket-054": {
+    "_es": "792a51bf",
+    "name": "A candle that can't be lit"
+  },
+  "trinket-055": {
+    "_es": "7b3b9119",
+    "name": "A miniature cage with no door"
+  },
+  "trinket-056": {
+    "_es": "b7600db5",
+    "name": "An old key"
+  },
+  "trinket-057": {
+    "_es": "f436c6ce",
+    "name": "An indecipherable treasure map"
+  },
+  "trinket-058": {
+    "_es": "e1326aad",
+    "name": "A hilt from a broken sword"
+  },
+  "trinket-059": {
+    "_es": "ca83897f",
+    "name": "A rabbit's foot"
+  },
+  "trinket-060": {
+    "_es": "133e1ba0",
+    "name": "A glass eye"
+  },
+  "trinket-061": {
+    "_es": "549aeaee",
+    "name": "A cameo of a hideous person"
+  },
+  "trinket-062": {
+    "_es": "6bbc7c87",
+    "name": "A silver skull the size of a coin"
+  },
+  "trinket-063": {
+    "_es": "bef28240",
+    "name": "An alabaster mask"
+  },
+  "trinket-064": {
+    "_es": "acabdfa0",
+    "name": "A cone of sticky black incense that stinks"
+  },
+  "trinket-065": {
+    "_es": "4a689858",
+    "name": "A nightcap that gives you pleasant dreams when you wear it"
+  },
+  "trinket-066": {
+    "_es": "5a00b3b7",
+    "name": "A single caltrop made from bone"
+  },
+  "trinket-067": {
+    "_es": "50571d25",
+    "name": "A gold monocle frame without the lens"
+  },
+  "trinket-068": {
+    "_es": "c8c6b2d9",
+    "name": "A 1-inch cube, each side a different color"
+  },
+  "trinket-069": {
+    "_es": "a4873630",
+    "name": "A crystal doorknob"
+  },
+  "trinket-070": {
+    "_es": "575d5930",
+    "name": "A packet filled with pink dust"
+  },
+  "trinket-071": {
+    "_es": "79cae74a",
+    "name": "A fragment of a beautiful song, written as musical notes on two pieces of parchment"
+  },
+  "trinket-072": {
+    "_es": "a136e049",
+    "name": "A silver teardrop earring containing a real teardrop"
+  },
+  "trinket-073": {
+    "_es": "72fbf222",
+    "name": "An eggshell painted with scenes of misery in disturbing detail"
+  },
+  "trinket-074": {
+    "_es": "31b1e0d1",
+    "name": "A fan that, when unfolded, shows a sleepy cat"
+  },
+  "trinket-075": {
+    "_es": "f8651712",
+    "name": "A set of bone pipes"
+  },
+  "trinket-076": {
+    "_es": "70a6b157",
+    "name": "A four-leaf clover pressed inside a book discussing manners and etiquette"
+  },
+  "trinket-077": {
+    "_es": "6b8a5872",
+    "name": "A sheet of parchment upon which is drawn a mechanical contraption"
+  },
+  "trinket-078": {
+    "_es": "04f3a920",
+    "name": "An ornate scabbard that fits no blade you have found"
+  },
+  "trinket-079": {
+    "_es": "5cbff799",
+    "name": "An invitation to a party where a murder happened"
+  },
+  "trinket-080": {
+    "_es": "b8e864ed",
+    "name": "A bronze pentacle with an etching of a rat's head in its center"
+  },
+  "trinket-081": {
+    "_es": "3a15221a",
+    "name": "A purple handkerchief embroidered with the name of an archmage"
+  },
+  "trinket-082": {
+    "_es": "da245cc2",
+    "name": "Half a floor plan for a temple, a castle, or another structure"
+  },
+  "trinket-083": {
+    "_es": "1fe80e2c",
+    "name": "A bit of folded cloth that, when unfolded, turns into a stylish cap"
+  },
+  "trinket-084": {
+    "_es": "5e1f4828",
+    "name": "A receipt of deposit at a bank in a far-off city"
+  },
+  "trinket-085": {
+    "_es": "d6cce1d3",
+    "name": "A diary with seven missing pages"
+  },
+  "trinket-086": {
+    "_es": "65eaff5f",
+    "name": "An empty silver snuffbox bearing the inscription \"dreams\" on its lid"
+  },
+  "trinket-087": {
+    "_es": "1ec933c1",
+    "name": "An iron holy symbol devoted to an unknown god"
+  },
+  "trinket-088": {
+    "_es": "a441858d",
+    "name": "A book about a legendary hero's rise and fall, with the last chapter missing"
+  },
+  "trinket-089": {
+    "_es": "2d4b9d46",
+    "name": "A vial of dragon blood"
+  },
+  "trinket-090": {
+    "_es": "6629cab6",
+    "name": "An ancient arrow of elven design"
+  },
+  "trinket-091": {
+    "_es": "baebcdec",
+    "name": "A needle that never bends"
+  },
+  "trinket-092": {
+    "_es": "af1b7cd5",
+    "name": "An ornate brooch of dwarven design"
+  },
+  "trinket-093": {
+    "_es": "56f92156",
+    "name": "An empty wine bottle bearing a pretty label that says, \"The Wizard of Wines Winery, Red Dragon Crush, 331422-W\""
+  },
+  "trinket-094": {
+    "_es": "2a91df12",
+    "name": "A mosaic tile with a multicolored, glazed surface"
+  },
+  "trinket-095": {
+    "_es": "9e18a081",
+    "name": "A petrified mouse"
+  },
+  "trinket-096": {
+    "_es": "3dccd5f4",
+    "name": "A black pirate flag adorned with a dragon's skull and crossbones"
+  },
+  "trinket-097": {
+    "_es": "bb11d2c3",
+    "name": "A tiny mechanical crab or spider that moves about when it's not being observed"
+  },
+  "trinket-098": {
+    "_es": "72c7973d",
+    "name": "A glass jar containing lard with a label that reads, \"Griffon Grease\""
+  },
+  "trinket-099": {
+    "_es": "5ce27a21",
+    "name": "A wooden box with a ceramic bottom that holds a living worm with a head on each end of its body"
+  },
+  "trinket-100": {
+    "_es": "42436406",
+    "name": "A metal urn containing the ashes of a hero"
+  }
+}

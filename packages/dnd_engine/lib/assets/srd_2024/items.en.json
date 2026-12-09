@@ -649,5 +649,10 @@
   "yew-wand": {
     "_es": "ca0e3be4",
     "name": "Yew Wand"
+  },
+  "trinket": {
+    "_es": "d0ed8002",
+    "name": "Trinket",
+    "description": "A Tiny trinket, a simple item lightly touched by mystery."
   }
 }
