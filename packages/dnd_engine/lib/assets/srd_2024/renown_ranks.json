@@ -1,0 +1,51 @@
+[
+  {
+    "id": "favored",
+    "name": "Favorecido en la Casa",
+    "minScore": 3,
+    "lifestyle": "Modesto",
+    "gpPerDay": 1,
+    "benefits": [
+      "Podés pedirle a tu casa tantos favores como tu Renombre.",
+      "Un miembro de la casa te lanza un conjuro de nivel 3 o menor a mitad de precio."
+    ],
+    "source": "foa_2025"
+  },
+  {
+    "id": "recognized",
+    "name": "Reconocido en la Casa",
+    "minScore": 10,
+    "lifestyle": "Cómodo",
+    "gpPerDay": 2,
+    "benefits": [
+      "Alguien con la marca de la casa te lanza gratis un conjuro de nivel 2 de esa marca.",
+      "Otro conjuro de nivel 4 o menor, a mitad de precio."
+    ],
+    "source": "foa_2025"
+  },
+  {
+    "id": "celebrated",
+    "name": "Celebrado en la Casa",
+    "minScore": 25,
+    "lifestyle": "Lujoso",
+    "gpPerDay": 4,
+    "benefits": [
+      "Alguien con la marca de la casa te lanza gratis un conjuro de nivel 3 o 4 de esa marca.",
+      "Otro conjuro de nivel 6 o menor, a mitad de precio.",
+      "Un guardaespaldas de la casa para tu próxima misión (hasta 1 semana), de VD no mayor a la mitad de tu nivel (redondeado hacia arriba)."
+    ],
+    "source": "foa_2025"
+  },
+  {
+    "id": "preeminent",
+    "name": "Preeminente en la Casa",
+    "minScore": 50,
+    "lifestyle": "Aristocrático",
+    "gpPerDay": 10,
+    "benefits": [
+      "Alguien con la marca de la casa te lanza gratis un conjuro de nivel 5 de esa marca.",
+      "Otro conjuro de nivel 8 o menor, a mitad de precio."
+    ],
+    "source": "foa_2025"
+  }
+]

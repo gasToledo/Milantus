@@ -8,6 +8,7 @@ import '../domain/language.dart';
 import '../domain/proficiency_labels.dart';
 import '../domain/skill.dart';
 import 'character_compiler.dart';
+import 'renown.dart';
 import 'validation.dart';
 
 /// Lo que la ficha propia deja **elegir o revisar**, como un mapa JSON de
@@ -145,6 +146,7 @@ Map<String, dynamic> choicesView(Character c, ContentRepository repo) {
     // La baratija pendiente: el texto de cada fila lo pone el cliente desde el
     // catálogo, que ya trae el idioma.
     'trinket': {'pending': warningCodes.contains('trinket_pending')},
+    'renown': _renownView(c, repo),
     'replaceable':
         features.any((s) => s['replaceable'] == true && s['pending'] == 0) ||
             proficiencies
@@ -218,3 +220,23 @@ const _speciesAbilities = [
   Ability.wisdom,
   Ability.charisma,
 ];
+
+/// El Renombre en Elecciones: si el personaje tiene algo que ofrecerle, si la
+/// regla está encendida y, solo encendida, las casas que hay que elegir (las
+/// fuentes que aplican y sus opciones). Los rótulos los pone el cliente.
+Map<String, dynamic> _renownView(Character c, ContentRepository repo) {
+  final enabled = c.tableConfig.optionalRules.contains(renownRuleId);
+  return {
+    'available': renownAvailable(c, repo),
+    'enabled': enabled,
+    'houseChoices': [
+      if (enabled)
+        for (final e in renownHouseChoiceOptions(c, repo).entries)
+          {
+            'source': e.key,
+            'options': e.value,
+            'chosen': c.renown.houseChoices[e.key],
+          },
+    ],
+  };
+}

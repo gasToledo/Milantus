@@ -1,0 +1,31 @@
+{
+  "favored": {
+    "_es": "f27fb98e",
+    "name": "Favored in House",
+    "lifestyle": "Modest",
+    "benefits.0": "You can request a favor from your house a number of times equal to your Renown Score.",
+    "benefits.1": "A member of the house casts for you a different spell of level 3 or lower at half the usual cost."
+  },
+  "recognized": {
+    "_es": "80c1503d",
+    "name": "Recognized in House",
+    "lifestyle": "Comfortable",
+    "benefits.0": "A dragonmarked member of the house casts for you a level 2 spell associated with the house's mark at no cost.",
+    "benefits.1": "A member of the house casts for you a different spell of level 4 or lower at half the usual cost."
+  },
+  "celebrated": {
+    "_es": "ab62114a",
+    "name": "Celebrated in House",
+    "lifestyle": "Wealthy",
+    "benefits.0": "A dragonmarked member of the house casts for you a level 3 or 4 spell associated with the house's mark at no cost.",
+    "benefits.1": "A member of the house casts for you a different spell of level 6 or lower at half the usual cost.",
+    "benefits.2": "You gain a bodyguard for your next mission for the house (maximum of 1 week), a creature with a Challenge Rating no higher than half your level (round up)."
+  },
+  "preeminent": {
+    "_es": "192c1a69",
+    "name": "Preeminent in House",
+    "lifestyle": "Aristocratic",
+    "benefits.0": "A dragonmarked member of the house casts for you a level 5 spell associated with the house's mark at no cost.",
+    "benefits.1": "A member of the house casts for you a different spell of level 8 or lower at half the usual cost."
+  }
+}

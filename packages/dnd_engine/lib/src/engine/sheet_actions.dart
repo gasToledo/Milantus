@@ -1,5 +1,6 @@
 import '../data/content_repository.dart';
 import '../domain/character.dart';
+import '../domain/computed_sheet.dart';
 import '../domain/effects.dart';
 import '../domain/ability.dart';
 import '../domain/language.dart';
@@ -13,6 +14,7 @@ import 'diary_ops.dart';
 import 'dice.dart';
 import 'inventory_ops.dart';
 import 'level_up.dart';
+import 'renown.dart';
 import 'wild_shape.dart';
 
 /// Lo que devuelve [SheetActions.apply]: la ficha nueva y lo que pasó, para
@@ -162,6 +164,17 @@ class SheetActions {
   ///   «Baratija» con su texto en la nota, o cambia el de la que ya está;
   ///   `declineTrinket` deja asentado que el personaje no lleva (ver
   ///   `Character.trinketDeclined`).
+  /// - Renombre con las casas dragonmarcadas (ver `computeRenown`), todas sin
+  ///   tocar la ficha si algo no corresponde: `setRenownEnabled` (`value`)
+  ///   agrega o quita la regla opcional `dragonmarked_renown` sin borrar lo
+  ///   anotado; `setRenownHouse` (`source`, `houseId`) elige la casa de una
+  ///   fuente ambigua, solo si esa fuente aplica al personaje y la casa es una
+  ///   de sus opciones (`renownHouseChoiceOptions`); `adjustRenownEarned` y
+  ///   `adjustRenownFavors` (`houseId`, `delta` de 1 o -1) mueven lo ganado y
+  ///   los favores pedidos, con piso en 0, y los favores solo suben con rango y
+  ///   sin pasar del puntaje; `setAberrantKnown` (`houseId`, `value`) solo con
+  ///   la Marca Aberrante. Las tres últimas piden que la casa figure en la
+  ///   ficha (regla encendida y una fuente que la nombre).
   /// - `setAssignedScore` con `ability` y `value`: el puntaje base de una
   ///   característica, en el mismo rango que el método a mano del creador. Es
   ///   la salida de los avisos de puntaje fuera de rango, que sin esto solo se
@@ -727,6 +740,12 @@ class SheetActions {
         }
       case 'declineTrinket':
         c = c.copyWith(trinketDeclined: true);
+      case 'setRenownEnabled' ||
+            'setRenownHouse' ||
+            'adjustRenownEarned' ||
+            'adjustRenownFavors' ||
+            'setAberrantKnown':
+        c = _renown(c, repo, sheet, action);
       case 'setSize':
         final size = action['size'] as String;
         if ((repo.race(c.raceId)?.sizeOptions ?? const []).contains(size)) {
@@ -850,6 +869,87 @@ class SheetActions {
 
   /// Marcar o desmarcar una opción de un cupo de elección. Las opciones, el
   /// tope y los bloqueos salen de [choicesView]: la regla vive en un solo lado.
+  /// Las acciones del Renombre (ver la lista en [apply]). Devuelve [c] sin
+  /// cambios ante cualquier valor que no corresponda.
+  static Character _renown(
+    Character c,
+    ContentRepository repo,
+    ComputedSheet sheet,
+    Map<String, dynamic> action,
+  ) {
+    final state = c.renown;
+    final houseId = action['houseId'];
+    final house = sheet.renown.where((h) => h.houseId == houseId).firstOrNull;
+    final delta = action['delta'];
+    // Sin cero guardado: un contador en 0 es lo mismo que ausente.
+    Map<String, int> bumped(Map<String, int> m, String id, int next) =>
+        {...m}..[id] = next;
+    Map<String, int> withoutZeros(Map<String, int> m) => {
+          for (final e in m.entries)
+            if (e.value > 0) e.key: e.value
+        };
+
+    switch (action['type']) {
+      case 'setRenownEnabled':
+        final value = action['value'];
+        if (value is! bool) return c;
+        final rules = {...c.tableConfig.optionalRules};
+        value ? rules.add(renownRuleId) : rules.remove(renownRuleId);
+        return c.copyWith(
+          tableConfig: TableConfig(
+            edition: c.tableConfig.edition,
+            progression: c.tableConfig.progression,
+            optionalRules: rules,
+          ),
+        );
+      case 'setRenownHouse':
+        final source = action['source'];
+        final options = renownHouseChoiceOptions(c, repo)[source];
+        if (options == null || !options.contains(houseId)) return c;
+        return c.copyWith(
+          renown: state.copyWith(
+            houseChoices: {
+              ...state.houseChoices,
+              source as String: houseId as String
+            },
+          ),
+        );
+      case 'adjustRenownEarned':
+        if (house == null || (delta != 1 && delta != -1)) return c;
+        final next = house.earned + (delta as int);
+        if (next < 0) return c;
+        return c.copyWith(
+          renown: state.copyWith(
+            earned: withoutZeros(bumped(state.earned, house.houseId, next)),
+          ),
+        );
+      case 'adjustRenownFavors':
+        if (house == null || (delta != 1 && delta != -1)) return c;
+        final next = house.favorsUsed + (delta as int);
+        // Pedir un favor exige rango, y no más favores que el puntaje.
+        if (next < 0 || (delta == 1 && next > house.favorsMax)) return c;
+        return c.copyWith(
+          renown: state.copyWith(
+            favorsUsed:
+                withoutZeros(bumped(state.favorsUsed, house.houseId, next)),
+          ),
+        );
+      case 'setAberrantKnown':
+        final value = action['value'];
+        if (house == null || !house.canBeAberrant || value is! bool) return c;
+        return c.copyWith(
+          renown: state.copyWith(
+            aberrantKnownBy: {
+              for (final id in state.aberrantKnownBy)
+                if (id != house.houseId) id,
+              if (value) house.houseId,
+            },
+          ),
+        );
+    }
+    return c;
+  }
+
   static Character _setChoice(
     Character c,
     ContentRepository repo,

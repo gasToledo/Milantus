@@ -1,0 +1,158 @@
+[
+  {
+    "id": "cannith",
+    "name": "Cannith",
+    "heirBackgroundId": "house-cannith-heir",
+    "markFeatId": "mark-of-making",
+    "greaterMarkFeatId": "greater-mark-of-making",
+    "perks": {
+      "favored": "comprás un objeto mágico común o infrecuente a mitad de precio.",
+      "recognized": "en tu turno de Bastión, das la orden Fabricar a la casa como si fuera una Herrería o un Taller; desde nivel 9, un Laboratorio."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "deneith",
+    "name": "Deneith",
+    "heirBackgroundId": "house-deneith-heir",
+    "markFeatId": "mark-of-sentinel",
+    "greaterMarkFeatId": "greater-mark-of-sentinel",
+    "perks": {
+      "favored": "podés pedir la ayuda de 1d4 + 1 mercenarios por hasta 1 día: son Guardias Medianos.",
+      "recognized": "cuando das la orden Reclutar a un Cuartel de tu Bastión, reclutás hasta doce defensores en vez de cuatro; desde nivel 9, vos y los aliados que elijas pueden entrenar en una instalación de la casa como si fuera una Zona de Entrenamiento de tu Bastión (con la orden Potenciar), con el entrenador que prefieras."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "ghallanda",
+    "name": "Ghallanda",
+    "heirBackgroundId": "house-ghallanda-heir",
+    "markFeatId": "mark-of-hospitality",
+    "greaterMarkFeatId": "greater-mark-of-hospitality",
+    "perks": {
+      "favored": "vos y tu grupo pueden alojarse 30 días sin cargo en una posada de la casa, con las comidas incluidas.",
+      "recognized": "en tu turno de Bastión, das la orden Cosechar a la casa como si fuera un Huerto (huerto de comida); desde nivel 13, la orden Investigar como si fuera una Taberna."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "jorasco",
+    "name": "Jorasco",
+    "heirBackgroundId": "house-jorasco-heir",
+    "markFeatId": "mark-of-healing",
+    "greaterMarkFeatId": "greater-mark-of-healing",
+    "perks": {
+      "favored": "comprás una Poción de curación (de cualquier variedad) a mitad de precio.",
+      "recognized": "en tu turno de Bastión, das la orden Cosechar a la casa como si fuera un Huerto (huerto de hierbas); desde nivel 9, como si fuera un Invernadero."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "kundarak",
+    "name": "Kundarak",
+    "heirBackgroundId": "house-kundarak-heir",
+    "markFeatId": "mark-of-warding",
+    "greaterMarkFeatId": "greater-mark-of-warding",
+    "perks": {
+      "favored": "guardás algo en una bóveda de Kundarak hasta 1 mes sin cargo. La bóveda es un espacio extradimensional al que se accede (con las llaves correctas) desde cualquier banco de Kundarak en Khorvaire, y se la considera impenetrable.",
+      "recognized": "en tu turno de Bastión, das la orden Comerciar a la casa como si fuera un Almacén, usando tu nivel para el valor máximo de lo que comprás y la ganancia al vender."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "lyrandar",
+    "name": "Lyrandar",
+    "heirBackgroundId": "house-lyrandar-heir",
+    "markFeatId": "mark-of-storm",
+    "greaterMarkFeatId": "greater-mark-of-storm",
+    "perks": {
+      "favored": "conseguís pasaje en un velero de la casa para vos y tu grupo sin cargo, o en un galeón elemental o un dirigible a mitad de precio.",
+      "recognized": "cuando das la orden Cosechar a un Huerto de tu Bastión, la casa puede manipular el clima para duplicar tu cosecha; desde nivel 9, das la orden Reclutar a la casa como si fuera un Círculo de Teletransporte, salvo que quien lanza el conjuro llega a tu Bastión en dirigible."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "medani",
+    "name": "Medani",
+    "heirBackgroundId": "house-medani-heir",
+    "markFeatId": "mark-of-detection",
+    "greaterMarkFeatId": "greater-mark-of-detection",
+    "perks": {
+      "favored": "conseguís alojamiento nocturno en un refugio de Medani para vos y tu grupo. Oculto bajo la protección de la casa, resultás casi imposible de encontrar por medios no mágicos.",
+      "recognized": "en tu turno de Bastión, das la orden Investigar a la casa como si fuera una Biblioteca; desde nivel 13, como si fuera una Taberna."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "orien",
+    "name": "Orien",
+    "heirBackgroundId": "house-orien-heir",
+    "markFeatId": "mark-of-passage",
+    "greaterMarkFeatId": "greater-mark-of-passage",
+    "perks": {
+      "favored": "conseguís transporte para vos y tu grupo por cualquier medio que ofrezca la casa (caravana, tren relámpago o teletransporte) a mitad de precio.",
+      "recognized": "en tu turno de Bastión, das la orden Comerciar a la casa como si fuera un Almacén, usando tu nivel para el valor máximo de lo que comprás y la ganancia al vender; desde nivel 9, la orden Reclutar como si fuera un Círculo de Teletransporte."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "phiarlan",
+    "name": "Phiarlan",
+    "heirBackgroundId": "house-phiarlan-heir",
+    "markFeatId": "mark-of-shadow",
+    "greaterMarkFeatId": "greater-mark-of-shadow",
+    "perks": {
+      "favored": "comprás una dosis de veneno (de cualquier tipo) u otro objeto ilegal (como bienes robados) a mitad de precio.",
+      "recognized": "en tu turno de Bastión, das la orden Fabricar a la casa como si fuera un Taller; desde nivel 9, la orden Potenciar como si fuera un Teatro y, desde nivel 13, la orden Investigar como si fuera una Taberna."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "sivis",
+    "name": "Sivis",
+    "heirBackgroundId": "house-sivis-heir",
+    "markFeatId": "mark-of-scribing",
+    "greaterMarkFeatId": "greater-mark-of-scribing",
+    "perks": {
+      "favored": "sus servicios de traducción y mensajería no te cuestan nada.",
+      "recognized": "en tu turno de Bastión, das la orden Fabricar a la casa como si fuera un Estudio Arcano; desde nivel 9, como si fuera un Scriptorium."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "tharashk",
+    "name": "Tharashk",
+    "heirBackgroundId": "house-tharashk-heir",
+    "markFeatId": "mark-of-finding",
+    "greaterMarkFeatId": "greater-mark-of-finding",
+    "perks": {
+      "favored": "comprás un fragmento de dragón, o un objeto mágico común o infrecuente que incorpore fragmentos de dragón, a mitad de precio; o pedís la ayuda de un mercenario de Droaam (una Arpía, un Ogro ogrillón, un Espía o un Merodeador thri-kreen) por hasta 1 día.",
+      "recognized": "cuando das la orden Reclutar a un Cuartel de tu Bastión, reclutás hasta doce defensores en vez de cuatro; además, desde nivel 9, das la orden Investigar a la casa como si fuera una Sala de Trofeos."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "thuranni",
+    "name": "Thuranni",
+    "heirBackgroundId": "house-thuranni-heir",
+    "markFeatId": "mark-of-shadow",
+    "greaterMarkFeatId": "greater-mark-of-shadow",
+    "perks": {
+      "favored": "comprás una dosis de veneno (de cualquier tipo) u otro objeto ilegal (como bienes robados) a mitad de precio.",
+      "recognized": "en tu turno de Bastión, das la orden Fabricar a la casa como si fuera un Taller; desde nivel 9, la orden Potenciar como si fuera un Teatro y, desde nivel 13, la orden Investigar como si fuera una Taberna."
+    },
+    "source": "foa_2025"
+  },
+  {
+    "id": "vadalis",
+    "name": "Vadalis",
+    "heirBackgroundId": "house-vadalis-heir",
+    "markFeatId": "mark-of-handling",
+    "greaterMarkFeatId": "greater-mark-of-handling",
+    "perks": {
+      "favored": "comprás cualquier animal a mitad de precio, o conseguís forraje y establo gratis para los animales tuyos y de tu grupo por hasta 1 semana.",
+      "recognized": "en tu turno de Bastión, das la orden Investigar a la casa como si fuera una Biblioteca, siempre que el tema sea algún tipo de criatura viva; además, cuando das la orden Reclutar a una Casa de Fieras de tu Bastión, pagás la mitad del costo de la criatura que conseguís."
+    },
+    "source": "foa_2025"
+  }
+]

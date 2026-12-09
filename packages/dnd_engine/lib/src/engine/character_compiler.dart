@@ -16,6 +16,7 @@ import '../domain/skill.dart';
 import '../domain/spell_slots.dart';
 import 'combat_ops.dart';
 import 'inventory_ops.dart';
+import 'renown.dart';
 import 'sheet_builder.dart';
 
 /// Toma un [Character] con elecciones resueltas + el [ContentRepository] y
@@ -1088,6 +1089,7 @@ class CharacterCompiler {
       spellChoiceSlots: spellChoiceSlots,
       spellDamageBonuses: damageBonuses.bonuses,
       wildShape: _resolveWildShape(c, builder, mods),
+      renown: computeRenown(c, repo),
       languages: knownLanguages,
       languageChoiceSlots: languageChoiceSlots,
       spellcasting: spellcasting,

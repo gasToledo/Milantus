@@ -75,6 +75,12 @@ class ContentRepository {
   /// La tabla de baratijas del manual, una fila por tirada del d100.
   final Map<String, Trinket> trinkets;
 
+  /// Los cuatro rangos del Renombre (en orden de puntaje) y las trece casas
+  /// dragonmarcadas. Mapas y no listas para que `mergeFrom`/`clear` los traten
+  /// como al resto; el orden de los rangos es el de inserción.
+  final Map<String, RenownRank> renownRanks;
+  final Map<String, DragonmarkedHouse> dragonmarkedHouses;
+
   ContentRepository({
     Map<String, Race>? races,
     Map<String, CharacterClass>? classes,
@@ -88,6 +94,8 @@ class ContentRepository {
     Map<String, Spell>? spells,
     Map<String, Creature>? creatures,
     Map<String, Trinket>? trinkets,
+    Map<String, RenownRank>? renownRanks,
+    Map<String, DragonmarkedHouse>? dragonmarkedHouses,
   })  : races = races ?? {},
         classes = classes ?? {},
         subclasses = subclasses ?? {},
@@ -99,7 +107,9 @@ class ContentRepository {
         items = items ?? {},
         spells = spells ?? {},
         creatures = creatures ?? {},
-        trinkets = trinkets ?? {};
+        trinkets = trinkets ?? {},
+        renownRanks = renownRanks ?? {},
+        dragonmarkedHouses = dragonmarkedHouses ?? {};
 
   Race? race(String id) => races[id];
   CharacterClass? characterClass(String id) => classes[id];
@@ -268,6 +278,8 @@ class ContentRepository {
       spells,
       creatures,
       trinkets,
+      renownRanks,
+      dragonmarkedHouses,
     ]) {
       map.clear();
     }
@@ -289,6 +301,8 @@ class ContentRepository {
     spells.addAll(other.spells);
     creatures.addAll(other.creatures);
     trinkets.addAll(other.trinkets);
+    renownRanks.addAll(other.renownRanks);
+    dragonmarkedHouses.addAll(other.dragonmarkedHouses);
   }
 
   /// Construye un repositorio desde mapas JSON ya decodificados (una lista por
@@ -306,6 +320,8 @@ class ContentRepository {
     List<Map<String, dynamic>> spells = const [],
     List<Map<String, dynamic>> creatures = const [],
     List<Map<String, dynamic>> trinkets = const [],
+    List<Map<String, dynamic>> renownRanks = const [],
+    List<Map<String, dynamic>> dragonmarkedHouses = const [],
   }) {
     return ContentRepository(
       races: {for (final j in races) j['id'] as String: Race.fromJson(j)},
@@ -331,6 +347,13 @@ class ContentRepository {
       },
       trinkets: {
         for (final j in trinkets) j['id'] as String: Trinket.fromJson(j),
+      },
+      renownRanks: {
+        for (final j in renownRanks) j['id'] as String: RenownRank.fromJson(j),
+      },
+      dragonmarkedHouses: {
+        for (final j in dragonmarkedHouses)
+          j['id'] as String: DragonmarkedHouse.fromJson(j),
       },
     );
   }

@@ -18,6 +18,8 @@ const PACKS = [
   'spells',
   'creatures',
   'trinkets',
+  'renown_ranks',
+  'dragonmarked_houses',
 ] as const;
 
 // `npm run build` copia el SRD del motor a `dist/content/` (ver
@@ -63,6 +65,8 @@ export async function loadCatalog(lang: Lang, signal: AbortSignal): Promise<Cata
     spells: get('spells'),
     creatures: get('creatures'),
     trinkets: get('trinkets'),
+    renown_ranks: get('renown_ranks'),
+    dragonmarked_houses: get('dragonmarked_houses'),
   };
 }
 

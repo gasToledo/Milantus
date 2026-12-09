@@ -209,6 +209,12 @@ export interface ChoicesView {
   replaceable: boolean;
   /** La baratija sin elegir (fichas anteriores a la tabla). */
   trinket: { pending: boolean };
+  /** El Renombre con las casas dragonmarcadas en Elecciones. */
+  renown: {
+    available: boolean;
+    enabled: boolean;
+    houseChoices: { source: string; options: string[]; chosen: string | null }[];
+  };
   features: (ChoiceGroup & {
     options: { id: string; name: string; description: string; homebrew: boolean; unmet: string | null }[];
   })[];

@@ -1528,3 +1528,84 @@ class Trinket {
         source: ContentSource.fromJson(j['source'] as String?),
       );
 }
+
+/// Un rango del Renombre con las casas dragonmarcadas (Favorecido, Reconocido…).
+/// Es contenido y no una constante: los umbrales, el estipendio y los textos
+/// salen del catálogo, nunca del cliente. Las filas vienen en orden de
+/// [minScore] creciente (lo exige `content_integrity_test`).
+class RenownRank {
+  final String id;
+  final String name;
+  final int minScore;
+
+  /// Estilo de vida que sostiene el estipendio, ya con su idioma.
+  final String lifestyle;
+  final int gpPerDay;
+
+  /// Lo que el rango da a **toda** casa; lo propio de cada una está en
+  /// [DragonmarkedHouse.perks].
+  final List<String> benefits;
+  final ContentSource source;
+
+  const RenownRank({
+    required this.id,
+    required this.name,
+    required this.minScore,
+    required this.lifestyle,
+    required this.gpPerDay,
+    this.benefits = const [],
+    this.source = ContentSource.foa2025,
+  });
+
+  factory RenownRank.fromJson(Map<String, dynamic> j) => RenownRank(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        minScore: (j['minScore'] as num).toInt(),
+        lifestyle: j['lifestyle'] as String,
+        gpPerDay: (j['gpPerDay'] as num).toInt(),
+        benefits: [for (final b in j['benefits'] as List? ?? const []) '$b'],
+        source: ContentSource.fromJson(j['source'] as String?),
+      );
+}
+
+/// Una de las trece casas dragonmarcadas de Eberron. Une cada casa con el
+/// trasfondo de su heredero y con sus dotes de marca: es lo que permite saber,
+/// sin que nadie lo anote, de qué casa habla un trasfondo o una dote.
+class DragonmarkedHouse {
+  final String id;
+
+  /// Sin «Casa»: la interfaz compone «Casa Cannith» / «House Cannith».
+  final String name;
+  final String heirBackgroundId;
+  final String markFeatId;
+  final String greaterMarkFeatId;
+
+  /// Lo propio de la casa por rango (`favored`, `recognized`), en minúscula
+  /// porque se muestra tras «Cannith:».
+  final Map<String, String> perks;
+  final ContentSource source;
+
+  const DragonmarkedHouse({
+    required this.id,
+    required this.name,
+    required this.heirBackgroundId,
+    required this.markFeatId,
+    required this.greaterMarkFeatId,
+    this.perks = const {},
+    this.source = ContentSource.foa2025,
+  });
+
+  factory DragonmarkedHouse.fromJson(Map<String, dynamic> j) =>
+      DragonmarkedHouse(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        heirBackgroundId: j['heirBackgroundId'] as String,
+        markFeatId: j['markFeatId'] as String,
+        greaterMarkFeatId: j['greaterMarkFeatId'] as String,
+        perks: {
+          for (final e in (j['perks'] as Map? ?? const {}).entries)
+            '${e.key}': '${e.value}',
+        },
+        source: ContentSource.fromJson(j['source'] as String?),
+      );
+}

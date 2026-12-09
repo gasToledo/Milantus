@@ -107,6 +107,49 @@ export interface Attack {
 /** Cuándo se cambian los conjuros preparados; el motor lo carga por clase. */
 export type PreparedSwap = 'longRestAll' | 'longRestOne' | 'levelUpOne';
 
+/** Una fila de «De dónde sale» del Renombre de una casa (`RenownSource` del motor). */
+export interface RenownSource {
+  kind: 'background' | 'feat';
+  id: string;
+  name: string;
+  amount: number;
+  /** Nivel de la Mejora que dio la dote; ausente en un trasfondo. */
+  level?: number;
+}
+
+/** Lo que da un rango ya alcanzado: lo general y lo propio de la casa. */
+export interface RenownBenefit {
+  rankId: string;
+  name: string;
+  minScore: number;
+  general: string[];
+  house: string | null;
+}
+
+/** El Renombre con una casa dragonmarcada, ya calculado (`HouseRenown` del motor). */
+export interface HouseRenown {
+  houseId: string;
+  /** Sin «Casa»: la interfaz lo compone. */
+  name: string;
+  sources: RenownSource[];
+  earned: number;
+  canBeAberrant: boolean;
+  aberrantKnown: boolean;
+  total: number;
+  rankId: string | null;
+  rankName: string | null;
+  nextRankId: string | null;
+  nextRankName: string | null;
+  nextAt: number | null;
+  prevAt: number;
+  favorsUsed: number;
+  favorsMax: number;
+  overdrawn: boolean;
+  gpPerDay: number | null;
+  lifestyle: string | null;
+  benefits: RenownBenefit[];
+}
+
 export interface Spellcasting {
   ability: AbilityId;
   progression: string;
@@ -280,6 +323,8 @@ export interface ComputedSheet {
   spellChoiceSlots: JsonObject[];
   spellDamageBonuses: Record<string, { bonus: number; source: string }[]>;
   wildShape: WildShapeSlot | null;
+  /** Renombre con las casas; vacío con la regla opcional apagada. */
+  renown: HouseRenown[];
   spellcasting: Spellcasting | null;
   spellcastingBlocks: SpellcastingBlock[];
   normalSpellSlotsByLevel: ByLevel;
@@ -320,6 +365,8 @@ export interface Catalog {
   spells: JsonObject[];
   creatures: JsonObject[];
   trinkets: JsonObject[];
+  renown_ranks: JsonObject[];
+  dragonmarked_houses: JsonObject[];
 }
 
 /** Un cupo de elección de arma (`TargetChoiceSlot` del motor): el arma de pacto. */

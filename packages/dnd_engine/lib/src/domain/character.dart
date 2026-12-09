@@ -48,6 +48,92 @@ class TableConfig {
       );
 }
 
+/// Lo que el jugador anota del Renombre con las casas dragonmarcadas (Eberron:
+/// Forge of the Artificer). El puntaje **no** se guarda: lo calcula
+/// `computeRenown` desde el trasfondo y las dotes; acá vive solo lo que no
+/// sale de las reglas. Inmutable, y sin esquema nuevo: ausente se lee vacío,
+/// con el mismo criterio que `Character.trinketDeclined`.
+class RenownState {
+  /// Fuentes de `houseChoices`: el motor no puede adivinar a qué casa se
+  /// refieren, así que las elige el jugador.
+  static const sourceHouseAgent = 'house-agent';
+  static const sourceMarkOfShadow = 'mark-of-shadow';
+  static const sourceBoonOfSiberys = 'boon-of-siberys';
+  static const validSources = {
+    sourceHouseAgent,
+    sourceMarkOfShadow,
+    sourceBoonOfSiberys,
+  };
+
+  /// Renombre ganado en misiones por casa (≥ 0, lo suma el jugador).
+  final Map<String, int> earned;
+
+  /// Favores pedidos por casa (≥ 0).
+  final Map<String, int> favorsUsed;
+
+  /// Casas cuyo liderazgo sabe de la Marca Aberrante (−2 con cada una).
+  final Set<String> aberrantKnownBy;
+
+  /// Fuente ambigua → casa elegida.
+  final Map<String, String> houseChoices;
+
+  const RenownState({
+    this.earned = const {},
+    this.favorsUsed = const {},
+    this.aberrantKnownBy = const {},
+    this.houseChoices = const {},
+  });
+
+  bool get isEmpty =>
+      earned.isEmpty &&
+      favorsUsed.isEmpty &&
+      aberrantKnownBy.isEmpty &&
+      houseChoices.isEmpty;
+
+  /// Los ceros no se guardan: un contador en 0 es lo mismo que ausente.
+  Map<String, dynamic> toJson() => {
+        if (earned.isNotEmpty) 'earned': earned,
+        if (favorsUsed.isNotEmpty) 'favorsUsed': favorsUsed,
+        if (aberrantKnownBy.isNotEmpty)
+          'aberrantKnownBy': aberrantKnownBy.toList()..sort(),
+        if (houseChoices.isNotEmpty) 'houseChoices': houseChoices,
+      };
+
+  factory RenownState.fromJson(Map<String, dynamic> j) {
+    Map<String, int> counts(Object? raw) => {
+          for (final e in (raw as Map? ?? const {}).entries)
+            if (e.key is String && e.value is num && (e.value as num) > 0)
+              e.key as String: (e.value as num).toInt(),
+        };
+    return RenownState(
+      earned: counts(j['earned']),
+      favorsUsed: counts(j['favorsUsed']),
+      aberrantKnownBy: {
+        for (final e in j['aberrantKnownBy'] as List? ?? const [])
+          if (e is String) e,
+      },
+      houseChoices: {
+        for (final e in (j['houseChoices'] as Map? ?? const {}).entries)
+          if (e.key is String && e.value is String)
+            e.key as String: e.value as String,
+      },
+    );
+  }
+
+  RenownState copyWith({
+    Map<String, int>? earned,
+    Map<String, int>? favorsUsed,
+    Set<String>? aberrantKnownBy,
+    Map<String, String>? houseChoices,
+  }) =>
+      RenownState(
+        earned: earned ?? this.earned,
+        favorsUsed: favorsUsed ?? this.favorsUsed,
+        aberrantKnownBy: aberrantKnownBy ?? this.aberrantKnownBy,
+        houseChoices: houseChoices ?? this.houseChoices,
+      );
+}
+
 /// Elección en un nivel de Mejora de Característica (ASI): subir características
 /// o tomar una dote.
 class AsiChoice {
@@ -695,6 +781,11 @@ class Character {
   /// [chosenSize].
   final bool trinketDeclined;
 
+  /// Lo anotado del Renombre con las casas (ver [RenownState]). Solo cuenta si
+  /// la regla opcional `dragonmarked_renown` está activa, pero se conserva
+  /// apagada: volver a encenderla lo devuelve tal cual.
+  final RenownState renown;
+
   /// Trucos innatos reemplazados tras un descanso largo: id del truco que
   /// concede el rasgo → id del que se lanza en su lugar.
   ///
@@ -957,6 +1048,7 @@ class Character {
     this.featSpellcastingAbilities = const {},
     this.chosenSize,
     this.trinketDeclined = false,
+    this.renown = const RenownState(),
     this.innateCantripChoices = const {},
     int level = 1,
     required this.assignedScores,
@@ -1050,6 +1142,7 @@ class Character {
         },
         'chosenSize': chosenSize,
         if (trinketDeclined) 'trinketDeclined': true,
+        if (!renown.isEmpty) 'renown': renown.toJson(),
         'innateCantripChoices': innateCantripChoices,
         'level': level,
         'assignedScores': _abilityMapToJson(assignedScores),
@@ -1749,6 +1842,9 @@ class Character {
       },
       chosenSize: j['chosenSize'] as String?,
       trinketDeclined: j['trinketDeclined'] == true,
+      renown: j['renown'] is Map
+          ? RenownState.fromJson((j['renown'] as Map).cast<String, dynamic>())
+          : const RenownState(),
       innateCantripChoices: {
         for (final e in (j['innateCantripChoices'] as Map? ?? const {}).entries)
           if (e.key is String && e.value is String)
@@ -1910,6 +2006,8 @@ class Character {
     Map<String, Ability>? featSpellcastingAbilities,
     Object? chosenSize = _unset,
     bool? trinketDeclined,
+    RenownState? renown,
+    TableConfig? tableConfig,
     Map<String, String>? innateCantripChoices,
     int? level,
     Map<Ability, int>? assignedScores,
@@ -1979,6 +2077,7 @@ class Character {
           ? this.chosenSize
           : chosenSize as String?,
       trinketDeclined: trinketDeclined ?? this.trinketDeclined,
+      renown: renown ?? this.renown,
       innateCantripChoices: innateCantripChoices ?? this.innateCantripChoices,
       level: nextLevel,
       assignedScores: assignedScores ?? this.assignedScores,
@@ -2024,7 +2123,7 @@ class Character {
           ? this.alignment
           : alignment as CharacterAlignment?,
       personalityTrait: personalityTrait ?? this.personalityTrait,
-      tableConfig: tableConfig,
+      tableConfig: tableConfig ?? this.tableConfig,
       normalizeLegacyEquipment: inventory == null,
       combat: combat ?? this.combat,
     );

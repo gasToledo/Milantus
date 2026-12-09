@@ -1392,6 +1392,29 @@ void main() {
     );
   });
 
+  test('el Renombre: rangos en orden y casas que apuntan a contenido real', () {
+    // Reglas y no conteos: un rango o una casa nueva no rompe nada, pero una
+    // referencia colgada deja una casa sin su trasfondo o sin su dote.
+    final ranks = repo.renownRanks.values.toList();
+    expect(ranks, isNotEmpty);
+    for (var i = 1; i < ranks.length; i++) {
+      expect(ranks[i].minScore, greaterThan(ranks[i - 1].minScore),
+          reason: ranks[i].id);
+    }
+    final casas = repo.dragonmarkedHouses.values;
+    for (final h in casas) {
+      expect(repo.background(h.heirBackgroundId), isNotNull, reason: h.id);
+      expect(repo.feat(h.markFeatId), isNotNull, reason: h.id);
+      expect(repo.feat(h.greaterMarkFeatId), isNotNull, reason: h.id);
+    }
+    for (final b in repo.backgrounds.keys.where(
+      (id) => RegExp(r'^house-.+-heir$').hasMatch(id),
+    )) {
+      expect(casas.where((h) => h.heirBackgroundId == b), hasLength(1),
+          reason: b);
+    }
+  });
+
   group('traducción al inglés', () {
     // Las superposiciones `X.en.json` (ver `content_translation.dart`). Cada
     // catálogo tiene la suya, con el nombre de cada entrada y ninguna

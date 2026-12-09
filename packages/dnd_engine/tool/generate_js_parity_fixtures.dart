@@ -225,6 +225,26 @@ final _casos = <String, Character>{
     ],
     combat: CombatState(currentHp: 30, activeModes: {'rage': null}),
   ),
+  // Renombre de las casas dragonmarcadas: Heredero de Cannith con la Marca
+  // Mayor tomada en una Mejora, la regla opcional encendida y algo anotado.
+  'heredero-cannith': Character(
+    id: 'p-cannith',
+    name: 'Heredero de Cannith',
+    raceId: 'human',
+    classId: 'fighter',
+    backgroundId: 'house-cannith-heir',
+    level: 8,
+    assignedScores: _scores,
+    hpPerLevel: List.filled(8, 7),
+    asiChoices: const [
+      AsiChoice(level: 8, featId: 'greater-mark-of-making'),
+    ],
+    tableConfig: const TableConfig(optionalRules: {'dragonmarked_renown'}),
+    renown: const RenownState(
+      earned: {'cannith': 2},
+      favorsUsed: {'cannith': 1},
+    ),
+  ),
   // Pacto, invocaciones y un linaje con lanzamiento de especie.
   'brujo': Character(
     id: 'p-warlock',
@@ -293,6 +313,10 @@ final _acciones = <String, (String, Map<String, dynamic>)>{
     {'type': 'setCondition', 'condition': 'stunned', 'value': true},
   ),
   'accion-cansancio': ('guerrero', {'type': 'setExhaustion', 'value': 6}),
+  'accion-renombre-favor': (
+    'heredero-cannith',
+    {'type': 'adjustRenownFavors', 'houseId': 'cannith', 'delta': 1},
+  ),
   'accion-modo': ('barbaro', {'type': 'activateMode', 'mode': 'rage'}),
   'accion-modo-fin': ('barbaro', {'type': 'deactivateMode', 'mode': 'rage'}),
   'accion-descanso-corto': ('brujo', {'type': 'shortRest'}),
@@ -496,6 +520,8 @@ Future<void> main(List<String> args) async {
       'spells',
       'creatures',
       'trinkets',
+      'renown_ranks',
+      'dragonmarked_houses',
     ])
       k: await leer('$k.json'),
     'items': [

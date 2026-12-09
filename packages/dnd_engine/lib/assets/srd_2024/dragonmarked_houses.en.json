@@ -1,0 +1,80 @@
+{
+  "cannith": {
+    "_es": "284940cd",
+    "name": "Cannith",
+    "perks.favored": "you can purchase one Common or Uncommon magic item at half the usual cost.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Craft order to the house as if it were a Smithy or Workshop facility in your Bastion; at level 9+, you instead can treat the house as a Laboratory facility."
+  },
+  "deneith": {
+    "_es": "8f5c76c1",
+    "name": "Deneith",
+    "perks.favored": "you can request the assistance of 1d4 + 1 mercenaries for up to 1 day: they are Medium Guards.",
+    "perks.recognized": "when you issue the Recruit order to a Barrack facility in your Bastion, you can recruit up to twelve Bastion defenders instead of four; at level 9+, you and any allies of your choice can train in a House Deneith facility as if it were a Training Area facility within your Bastion (using the Empower order), with a trainer of your choice."
+  },
+  "ghallanda": {
+    "_es": "ebd82873",
+    "name": "Ghallanda",
+    "perks.favored": "you and your party can stay in a House Ghallanda inn for 30 days without charge, with meals included.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Harvest order to the house as if it were a Garden facility (food garden); at level 13+, you instead can issue the Research order as if it were a Pub facility."
+  },
+  "jorasco": {
+    "_es": "0d3b58dc",
+    "name": "Jorasco",
+    "perks.favored": "you can purchase one Potion of Healing (any variety) at half the usual cost.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Harvest order to the house as if it were a Garden facility (herb garden); at level 9+, you instead can issue the Harvest order as if it were a Greenhouse facility."
+  },
+  "kundarak": {
+    "_es": "c3ded009",
+    "name": "Kundarak",
+    "perks.favored": "you can store something in a Kundarak vault for up to 1 month at no charge. The vault is an extradimensional space accessible (with the proper keys) from any Kundarak bank in Khorvaire and is generally considered impenetrable.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Trade order to the house as if it were a Storehouse facility in your Bastion, using your level to determine the maximum value of items purchased and the profit you get from selling them."
+  },
+  "lyrandar": {
+    "_es": "f2bbe15d",
+    "name": "Lyrandar",
+    "perks.favored": "you can secure passage on a House Lyrandar sailing ship for yourself and your party at no cost, or on an elemental galleon or airship for half the usual price.",
+    "perks.recognized": "when you issue the Harvest order to a Garden facility in your Bastion, the house can manipulate the weather to double your harvest; at level 9+, you can issue the Recruit order to the house as if it were a Teleportation Circle facility within your Bastion, except that the spellcaster arrives at your Bastion via airship."
+  },
+  "medani": {
+    "_es": "ed6f1b61",
+    "name": "Medani",
+    "perks.favored": "you can secure overnight lodging in a Medani safe house for yourself and your party. Secreted away under the house's protection, you become almost impossible to find by nonmagical means.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Research order to the house as if it were a Library facility in your Bastion; at level 13+, you instead can issue the Research order as if it were a Pub facility."
+  },
+  "orien": {
+    "_es": "99b14bda",
+    "name": "Orien",
+    "perks.favored": "you can secure transportation for yourself and your party by any means House Orien provides (caravan, lightning rail, or teleportation) for half the usual cost.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Trade order to the house as if it were a Storehouse facility in your Bastion, using your level to determine the maximum value of items purchased and the profit you get from selling them; at level 9+, you instead can issue the Recruit order as if it were a Teleportation Circle facility within your Bastion."
+  },
+  "phiarlan": {
+    "_es": "604f9a2f",
+    "name": "Phiarlan",
+    "perks.favored": "you can purchase one dose of poison (any kind) or other illegal item (such as stolen goods) at half price.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Craft order to the house as if it were a Workshop facility in your Bastion; at level 9+, you instead can issue the Empower order as if it were a Theater facility, and at level 13+, you instead can issue the Research order as if it were a Pub facility."
+  },
+  "sivis": {
+    "_es": "4657a190",
+    "name": "Sivis",
+    "perks.favored": "you can obtain the translation or messaging services of House Sivis at no charge.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Craft order to the house as if it were an Arcane Study facility in your Bastion; at level 9+, you instead can issue the Craft order as if it were a Scriptorium facility."
+  },
+  "tharashk": {
+    "_es": "1ec9d042",
+    "name": "Tharashk",
+    "perks.favored": "you can purchase a dragonshard, or one Common or Uncommon magic item that incorporates dragonshards, at half the usual cost; or you can request the assistance of a mercenary from Droaam (a Harpy, an Ogrillon Ogre, a Spy, or a Thri-kreen Marauder) for up to 1 day.",
+    "perks.recognized": "when you issue the Recruit order to a Barrack facility in your Bastion, you can recruit up to twelve Bastion Defenders instead of four; in addition, at level 9+, you can issue the Research order to the house as if it were a Trophy Room facility within your Bastion."
+  },
+  "thuranni": {
+    "_es": "0dcd3639",
+    "name": "Thuranni",
+    "perks.favored": "you can purchase one dose of poison (any kind) or other illegal item (such as stolen goods) at half price.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Craft order to the house as if it were a Workshop facility in your Bastion; at level 9+, you instead can issue the Empower order as if it were a Theater facility, and at level 13+, you can issue the Research order as if it were a Pub facility."
+  },
+  "vadalis": {
+    "_es": "bd09c81d",
+    "name": "Vadalis",
+    "perks.favored": "you can purchase any animal for half the usual cost, or you can secure free feed and stabling for animals owned by you and your party for up to 1 week.",
+    "perks.recognized": "when you take a Bastion turn, you can issue the Research order to the house as if it were a Library facility in your Bastion, as long as the topic of research is some kind of living creature; in addition, when you issue the Recruit order to a Menagerie facility in your Bastion, you pay half the usual cost for the creature you acquire."
+  }
+}

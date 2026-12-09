@@ -1451,6 +1451,10 @@ class ComputedSheet {
   /// Formas de Forma Salvaje, o null si el personaje no es druida.
   final WildShapeSlot? wildShape;
 
+  /// El Renombre con cada casa dragonmarcada (ver `computeRenown`); vacío si la
+  /// regla opcional está apagada o ninguna fuente nombra una casa.
+  final List<HouseRenown> renown;
+
   /// Bloque de lanzamiento de conjuros, o null si el personaje no lanza.
   final Spellcasting? spellcasting;
 
@@ -1520,6 +1524,7 @@ class ComputedSheet {
     this.spellChoiceSlots = const [],
     this.spellDamageBonuses = const {},
     this.wildShape,
+    this.renown = const [],
     this.languages = const {},
     this.languageChoiceSlots = const [],
     this.spellcasting,
@@ -1599,6 +1604,7 @@ class ComputedSheet {
     List<SpellChoiceSlot>? spellChoiceSlots,
     Map<String, List<SpellDamageBonus>>? spellDamageBonuses,
     Object? wildShape = _unset,
+    List<HouseRenown>? renown,
     Set<String>? languages,
     List<LanguageChoiceSlot>? languageChoiceSlots,
     Object? spellcasting = _unset,
@@ -1681,6 +1687,7 @@ class ComputedSheet {
         wildShape: identical(wildShape, _unset)
             ? this.wildShape
             : wildShape as WildShapeSlot?,
+        renown: renown ?? this.renown,
         languages: languages ?? this.languages,
         languageChoiceSlots: languageChoiceSlots ?? this.languageChoiceSlots,
         spellcasting: identical(spellcasting, _unset)
@@ -1796,6 +1803,7 @@ class ComputedSheet {
             k: [for (final b in spellDamageBonuses[k]!) b.toJson()],
         },
         'wildShape': wildShape?.toJson(),
+        'renown': [for (final r in renown) r.toJson()],
         'spellcasting': spellcasting?.toJson(),
         'spellcastingBlocks': [for (final b in spellcastingBlocks) b.toJson()],
         'normalSpellSlotsByLevel': _levelMapJson(normalSpellSlotsByLevel),
@@ -1951,4 +1959,143 @@ class ComputedSheet {
         for (final v in advantages)
           if (v.conditional || v.roll == AdvantageRoll.deathSave) v,
       ];
+}
+
+/// Una fila de «De dónde sale» del Renombre de una casa: el trasfondo o la dote
+/// que la nombra y cuánto suma. [level] es el de la Mejora de Característica
+/// que dio la dote; null en un trasfondo.
+class RenownSource {
+  /// `background` | `feat`.
+  final String kind;
+  final String id;
+  final String name;
+  final int amount;
+  final int? level;
+
+  const RenownSource({
+    required this.kind,
+    required this.id,
+    required this.name,
+    required this.amount,
+    this.level,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind,
+        'id': id,
+        'name': name,
+        'amount': amount,
+        if (level != null) 'level': level,
+      };
+}
+
+/// Lo que da un rango ya alcanzado: lo general de todas las casas y, aparte, lo
+/// propio de esta ([house], null si el catálogo no trae nada para ese rango).
+class RenownBenefit {
+  final String rankId;
+  final String name;
+  final int minScore;
+  final List<String> general;
+  final String? house;
+
+  const RenownBenefit({
+    required this.rankId,
+    required this.name,
+    required this.minScore,
+    this.general = const [],
+    this.house,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'rankId': rankId,
+        'name': name,
+        'minScore': minScore,
+        'general': general,
+        'house': house,
+      };
+}
+
+/// El Renombre del personaje con una casa dragonmarcada, ya calculado (ver
+/// `computeRenown`). Los nombres vienen resueltos del catálogo, igual que en el
+/// resto de [ComputedSheet].
+class HouseRenown {
+  final String houseId;
+
+  /// Sin «Casa»: la interfaz compone «Casa Cannith».
+  final String name;
+  final List<RenownSource> sources;
+
+  /// Lo que el jugador anotó como ganado en misiones.
+  final int earned;
+
+  /// Tiene la Marca Aberrante, así que el interruptor de [aberrantKnown] aplica.
+  final bool canBeAberrant;
+
+  /// La casa sabe de la Marca Aberrante: −2.
+  final bool aberrantKnown;
+  final int total;
+  final String? rankId;
+  final String? rankName;
+  final String? nextRankId;
+  final String? nextRankName;
+
+  /// Puntaje del rango siguiente (null en el máximo) y del actual (0 sin rango):
+  /// los extremos de la barra de progreso.
+  final int? nextAt;
+  final int prevAt;
+  final int favorsUsed;
+
+  /// Tantos favores como el puntaje con rango; 0 sin rango.
+  final int favorsMax;
+
+  /// Pidió más favores de los que el puntaje sostiene: la casa puede cobrarse
+  /// uno.
+  final bool overdrawn;
+  final int? gpPerDay;
+  final String? lifestyle;
+  final List<RenownBenefit> benefits;
+
+  const HouseRenown({
+    required this.houseId,
+    required this.name,
+    this.sources = const [],
+    this.earned = 0,
+    this.canBeAberrant = false,
+    this.aberrantKnown = false,
+    required this.total,
+    this.rankId,
+    this.rankName,
+    this.nextRankId,
+    this.nextRankName,
+    this.nextAt,
+    this.prevAt = 0,
+    this.favorsUsed = 0,
+    this.favorsMax = 0,
+    this.overdrawn = false,
+    this.gpPerDay,
+    this.lifestyle,
+    this.benefits = const [],
+  });
+
+  Map<String, dynamic> toJson() => {
+        'houseId': houseId,
+        'name': name,
+        'sources': [for (final s in sources) s.toJson()],
+        'earned': earned,
+        'canBeAberrant': canBeAberrant,
+        'aberrantKnown': aberrantKnown,
+        'total': total,
+        'rankId': rankId,
+        'rankName': rankName,
+        'nextRankId': nextRankId,
+        'nextRankName': nextRankName,
+        'nextAt': nextAt,
+        'prevAt': prevAt,
+        'favorsUsed': favorsUsed,
+        'favorsMax': favorsMax,
+        'overdrawn': overdrawn,
+        'gpPerDay': gpPerDay,
+        'lifestyle': lifestyle,
+        'benefits': [for (final b in benefits) b.toJson()],
+      };
 }
