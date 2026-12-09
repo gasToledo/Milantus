@@ -37,8 +37,7 @@ export function TrinketShown({ row }: { row: Pick<TrinketRow, 'name'> & { roll?:
 }
 
 /** Tirar un d100, elegir de la tabla y, con algo elegido, volver a tirar o
- *  quitar. Sin [onRemove] lo elegido queda como está (la pantalla de
- *  Elecciones): cambiarlo después es cosa de la mochila. [extra] suma un botón. */
+ *  quitar. [extra] suma un botón sin nada elegido. */
 export function TrinketActions({
   t,
   rows,
@@ -53,14 +52,13 @@ export function TrinketActions({
   chosen: boolean;
   onSet: (id: string) => void;
   onPick: () => void;
-  onRemove?: () => void;
+  onRemove: () => void;
   extra?: ReactNode;
 }) {
   const roll = () => {
     const next = rows.find((r) => r.roll === 1 + Math.floor(Math.random() * 100));
     if (next) onSet(next.id);
   };
-  if (chosen && !onRemove) return null;
   return (
     <div className="flex flex-wrap gap-2">
       {chosen ? (

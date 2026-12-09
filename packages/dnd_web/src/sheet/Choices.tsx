@@ -591,6 +591,7 @@ function ChoicesScreen({ model, write, view }: { model: SheetModel; write: Sheet
           chosen={!!held}
           onSet={(id) => write.act({ type: 'setTrinket', id })}
           onPick={() => setChoosingTrinket(true)}
+          onRemove={() => held && write.act({ type: 'removeItem', entry: held.entryId })}
           extra={
             <Button tone="secondary" onClick={() => write.act({ type: 'declineTrinket' })}>
               {t.crTrinketDecline}

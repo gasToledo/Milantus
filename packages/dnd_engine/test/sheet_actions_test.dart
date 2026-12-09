@@ -1608,12 +1608,12 @@ void main() {
       expect(r.inventory.singleWhere((e) => e.itemId == 'trinket').note,
           fila.name);
 
-      // No se suma una segunda ni se pisa la que ya está.
+      // Volver a tirar no suma una segunda: cambia el texto de la que está.
       final otra = repo.trinkets.values.firstWhere((t) => t.roll == 60);
       final again = act(r, {'type': 'setTrinket', 'id': otra.id}).character;
       expect(again.inventory.where((e) => e.itemId == 'trinket'), hasLength(1));
       expect(again.inventory.singleWhere((e) => e.itemId == 'trinket').note,
-          fila.name);
+          otra.name);
 
       // Decir que no la resuelve igual, y viaja por el JSON.
       final no = act(c, {'type': 'declineTrinket'}).character;
