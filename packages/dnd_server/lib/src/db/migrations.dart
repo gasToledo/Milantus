@@ -570,4 +570,33 @@ ALTER TABLE level_up_logs
   ADD CHECK ((sheet_before IS NULL) = (sheet_after IS NULL));
 ''',
   ),
+  Migration(
+    id: '0019_renown_grants',
+    sql: '''
+-- Renombre con una casa dragonmarcada que un DM le avisa a un personaje y que
+-- su jugador todavía no anotó. Es una bandeja como `item_grants`: el DM nunca
+-- escribe la ficha, el jugador suma (o resta) el número en su propia sesión.
+--
+-- Cuelga del personaje y no de la campaña a propósito: si el DM borra la mesa,
+-- el aviso sigue en pie. Se va solo con el personaje (o la cuenta).
+-- `campaign_name` y `house_name` son texto de cuando se avisó, por lo mismo.
+-- El tope de 20 es el del motor (`adjustRenownEarned`).
+CREATE TABLE renown_grants (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_user_id UUID NOT NULL,
+  character_id TEXT NOT NULL,
+  campaign_name TEXT NOT NULL,
+  house_id TEXT NOT NULL,
+  house_name TEXT NOT NULL,
+  amount INTEGER NOT NULL CHECK (amount <> 0 AND amount BETWEEN -20 AND 20),
+  reason TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  FOREIGN KEY (owner_user_id, character_id)
+    REFERENCES characters (user_id, id) ON DELETE CASCADE
+);
+
+CREATE INDEX renown_grants_owner_idx
+  ON renown_grants (owner_user_id, character_id, created_at);
+''',
+  ),
 ];

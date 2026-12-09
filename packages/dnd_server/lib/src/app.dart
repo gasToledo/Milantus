@@ -36,6 +36,7 @@ import 'repositories/level_up_repository.dart';
 import 'repositories/mcp_audit_repository.dart';
 import 'repositories/note_repository.dart';
 import 'repositories/npc_repository.dart';
+import 'repositories/renown_grant_repository.dart';
 import 'repositories/repository_transaction_runner.dart';
 import 'repositories/scenario_repository.dart';
 import 'repositories/script_repository.dart';
@@ -45,6 +46,7 @@ import 'util/safe_path.dart';
 part 'app_item_grants.dart';
 part 'app_mcp.dart';
 part 'app_npcs.dart';
+part 'app_renown_grants.dart';
 part 'app_scenarios.dart';
 part 'app_scripts.dart';
 part 'app_transfer.dart';
@@ -122,6 +124,7 @@ Handler buildHandler({
   required HomebrewRepository homebrew,
   required LevelUpRepository levelUps,
   required ItemGrantRepository itemGrants,
+  required RenownGrantRepository renownGrants,
   required SettingsRepository settings,
   required ScenarioRepository scenarios,
   required ScriptRepository scripts,
@@ -279,6 +282,10 @@ Handler buildHandler({
       authenticated(
         (request) => _grantHeroicInspirationHandler(request, campaigns, events),
       ),
+    )
+    ..post(
+      '/api/campaigns/<id>/members/<memberId>/renown',
+      authenticated((request) => _grantRenownHandler(request, transactions)),
     )
     ..post(
       '/api/campaigns/<id>/members/<memberId>/item-grants',
@@ -450,6 +457,19 @@ Handler buildHandler({
     ..delete(
       '/api/item-grants/<id>',
       authenticated((request) => _resolveItemGrantHandler(request, itemGrants)),
+    )
+    ..get(
+      '/api/characters/<id>/renown-grants',
+      authenticated(
+        (request) =>
+            _listRenownGrantsHandler(request, characters, renownGrants),
+      ),
+    )
+    ..delete(
+      '/api/renown-grants/<id>',
+      authenticated(
+        (request) => _resolveRenownGrantHandler(request, renownGrants),
+      ),
     )
     ..get(
       '/api/events',
@@ -1124,6 +1144,7 @@ const _notFoundMessages = {
   'portrait_not_found': 'Retrato no encontrado.',
   'link_not_found': 'Vínculo no encontrado.',
   'item_grant_not_found': 'Objeto no encontrado.',
+  'renown_grant_not_found': 'Aviso de renombre no encontrado.',
   'entry_not_found': 'Entrada del cuaderno no encontrada.',
 };
 

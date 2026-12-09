@@ -118,7 +118,7 @@ así que corregir una redacción es cambiar una línea y no migrar la base. Un
 `kind` que el cliente no conozca se ignora en silencio: el servidor puede ser
 más nuevo que la pestaña abierta.
 
-**Cinco formas en el cliente** (`events/PendingEvents.tsx`, el campo
+**Cinco formas en el cliente** (más una sexta, abajo) (`events/PendingEvents.tsx`, el campo
 `display` de `events/messages.ts`): la Inspiración Heroica ocupa la pantalla
 completa; un objeto del DM se abre como un cofre; el fin de capítulo es un
 diálogo animado; y los demás avisos salen como tostada con su ícono si viene uno
@@ -128,6 +128,11 @@ a Inventario» solo navegan, y para ofrecerlos el `payload` de
 `heroic_inspiration_granted`, de `item_granted` y de `chapter_completed` lleva
 `characterId` (la ficha **del dueño del aviso**, de un vínculo ya autorizado);
 un aviso viejo sin él no ofrece el botón.
+
+Una sexta, el renombre (`display: 'renown'`), es un diálogo con el escudo de la
+casa y es la excepción a «ninguna escribe»: no la escribe el servidor sino el
+jugador, que con «Anotarlo en la ficha» aplica `adjustRenownEarned` desde su
+propia sesión y saca la fila de `renown_grants` (ver «Avisar renombre»).
 
 La Inspiración Heroica sigue el mismo molde: `POST
 /api/campaigns/<id>/members/<memberId>/heroic-inspiration` solo deja un
@@ -277,6 +282,27 @@ En una transacción deja el regalo con `chapter_name` vacío y un aviso
 `hasGrants: true`) al dueño. La ficha no se toca. Solo se entrega lo que
 existe: no hay texto libre en altas nuevas (los capítulos viejos que lo tienen
 lo conservan).
+
+### Avisar renombre (`renown_grants`)
+
+`POST /api/campaigns/<id>/members/<memberId>/renown` (cuerpo `{ houseId,
+houseName, amount, reason? }`) es el «Renombre…» de la Mesa, con las casas
+dragonmarcadas de Eberron. Es otro **aviso con bandeja**, con el molde exacto de
+«Dar objeto»: autoriza con `campaigns.find` y `findMember`, y lo ajeno responde
+igual que lo inexistente. `amount` es un entero distinto de 0 entre −20 y 20 (el
+tope de `adjustRenownEarned`), `houseName` lleva de 1 a 80 caracteres y `reason`
+hasta 200; lo demás es un 400. En una transacción deja una fila en
+`renown_grants` (migración `0019`, con el dueño en la clave foránea y en cada
+`WHERE`, y colgada del personaje como `item_grants`) y un `renown_granted`
+(`characterName`, `campaignName`, `characterId`, `grantId`, `houseId`,
+`houseName`, `amount`, `reason`) **solo al dueño**.
+
+**El handler no lee ni escribe el documento del personaje**: ni siquiera mira si
+la casa figura en su ficha. El jugador anota el número en su propia sesión con
+la acción `adjustRenownEarned`, que sí lo comprueba (y deja lo ganado en 0 si
+el aviso resta de más), y recién después saca la fila.
+`GET /api/characters/<id>/renown-grants` lista la bandeja del personaje propio y
+`DELETE /api/renown-grants/<id>` la saca; lo ajeno responde el mismo 404.
 
 **La frontera se mantiene:** el reparto no escribe la ficha. Lo agrega el
 jugador a su inventario, con su propia sesión, cuando acepta. Una prueba compara
@@ -909,6 +935,9 @@ Que la foto de una subida no lleve lo privado y no la lea otra cuenta también
 está ahí.
 `Conceder Inspiración Heroica` fija que el aviso le llega al dueño, que no toca
 la ficha y que un DM ajeno recibe 404.
+`Avisar renombre` fija lo mismo (aviso y bandeja del dueño, ficha intacta, el DM no
+resuelve la bandeja) más el 404 de un vínculo de otra campaña y el 400 de un
+monto de 0 o fuera de ±20.
 
 El subgrupo `combate`, dentro del mismo archivo, agrega:
 

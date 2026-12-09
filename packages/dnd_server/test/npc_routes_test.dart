@@ -21,6 +21,7 @@ import 'fakes/in_memory_encounter_repository.dart';
 import 'fakes/in_memory_event_repository.dart';
 import 'fakes/in_memory_homebrew_repository.dart';
 import 'fakes/in_memory_item_grant_repository.dart';
+import 'fakes/in_memory_renown_grant_repository.dart';
 import 'fakes/in_memory_level_up_repository.dart';
 import 'fakes/in_memory_note_repository.dart';
 import 'fakes/in_memory_npc_repository.dart';
@@ -60,6 +61,7 @@ void main() {
     homebrew = InMemoryHomebrewRepository();
     final levelUps = InMemoryLevelUpRepository(campaigns);
     final itemGrants = InMemoryItemGrantRepository(characters);
+    final renownGrants = InMemoryRenownGrantRepository(characters);
     handler = buildHandler(
       auth: fakeAuth.dependencies,
       portraits: portraits,
@@ -86,10 +88,12 @@ void main() {
         homebrew: homebrew,
         levelUps: levelUps,
         itemGrants: itemGrants,
+        renownGrants: renownGrants,
       ),
       homebrew: homebrew,
       levelUps: levelUps,
       itemGrants: itemGrants,
+      renownGrants: renownGrants,
       settings: InMemorySettingsRepository(),
       scenarios: InMemoryScenarioRepository(campaigns, npcs),
       scripts: InMemoryScriptRepository(),

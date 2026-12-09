@@ -7,6 +7,7 @@ import 'encounter_repository.dart';
 import 'event_repository.dart';
 import 'homebrew_repository.dart';
 import 'item_grant_repository.dart';
+import 'renown_grant_repository.dart';
 import 'level_up_repository.dart';
 import 'npc_repository.dart';
 
@@ -38,6 +39,10 @@ class TransactionRepositories {
   /// capítulo, los avisos y la bandeja de cada jugador, todo junto o nada.
   final ItemGrantRepository itemGrants;
 
+  /// El aviso de renombre entra porque deja la fila de la bandeja y el evento
+  /// del dueño, todo junto o nada.
+  final RenownGrantRepository renownGrants;
+
   const TransactionRepositories({
     required this.characters,
     required this.campaigns,
@@ -48,6 +53,7 @@ class TransactionRepositories {
     required this.homebrew,
     required this.levelUps,
     required this.itemGrants,
+    required this.renownGrants,
   });
 }
 
@@ -78,6 +84,7 @@ class PostgresRepositoryTransactionRunner
         homebrew: PostgresHomebrewRepository(session),
         levelUps: PostgresLevelUpRepository(session),
         itemGrants: PostgresItemGrantRepository(session),
+        renownGrants: PostgresRenownGrantRepository(session),
       ),
     ),
   );

@@ -22,6 +22,7 @@ import 'package:dnd_server/src/repositories/encounter_repository.dart';
 import 'package:dnd_server/src/repositories/event_repository.dart';
 import 'package:dnd_server/src/repositories/homebrew_repository.dart';
 import 'package:dnd_server/src/repositories/item_grant_repository.dart';
+import 'package:dnd_server/src/repositories/renown_grant_repository.dart';
 import 'package:dnd_server/src/repositories/level_up_repository.dart';
 import 'package:dnd_server/src/repositories/mcp_audit_repository.dart';
 import 'package:dnd_server/src/repositories/npc_repository.dart';
@@ -125,6 +126,7 @@ Future<void> main() async {
       homebrew: PostgresHomebrewRepository(pool),
       levelUps: PostgresLevelUpRepository(pool),
       itemGrants: PostgresItemGrantRepository(pool),
+      renownGrants: PostgresRenownGrantRepository(pool),
       settings: PostgresSettingsRepository(pool),
       scenarios: PostgresScenarioRepository(pool),
       scripts: PostgresScriptRepository(pool),

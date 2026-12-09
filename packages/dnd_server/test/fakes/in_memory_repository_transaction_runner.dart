@@ -7,6 +7,7 @@ import 'in_memory_encounter_repository.dart';
 import 'in_memory_event_repository.dart';
 import 'in_memory_homebrew_repository.dart';
 import 'in_memory_item_grant_repository.dart';
+import 'in_memory_renown_grant_repository.dart';
 import 'in_memory_level_up_repository.dart';
 import 'in_memory_npc_repository.dart';
 
@@ -21,6 +22,7 @@ class InMemoryRepositoryTransactionRunner
   final InMemoryHomebrewRepository homebrew;
   final InMemoryLevelUpRepository levelUps;
   final InMemoryItemGrantRepository itemGrants;
+  final InMemoryRenownGrantRepository renownGrants;
   int runCount = 0;
 
   InMemoryRepositoryTransactionRunner({
@@ -33,6 +35,7 @@ class InMemoryRepositoryTransactionRunner
     required this.homebrew,
     required this.levelUps,
     required this.itemGrants,
+    required this.renownGrants,
   });
 
   @override
@@ -49,6 +52,7 @@ class InMemoryRepositoryTransactionRunner
     final homebrewSnapshot = homebrew.snapshot();
     final levelUpSnapshot = levelUps.snapshot();
     final itemGrantSnapshot = itemGrants.snapshot();
+    final renownGrantSnapshot = renownGrants.snapshot();
     try {
       return await operation(
         TransactionRepositories(
@@ -61,6 +65,7 @@ class InMemoryRepositoryTransactionRunner
           homebrew: homebrew,
           levelUps: levelUps,
           itemGrants: itemGrants,
+          renownGrants: renownGrants,
         ),
       );
     } catch (_) {
@@ -73,6 +78,7 @@ class InMemoryRepositoryTransactionRunner
       homebrew.restore(homebrewSnapshot);
       levelUps.restore(levelUpSnapshot);
       itemGrants.restore(itemGrantSnapshot);
+      renownGrants.restore(renownGrantSnapshot);
       rethrow;
     }
   }

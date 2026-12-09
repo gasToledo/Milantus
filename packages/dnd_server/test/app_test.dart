@@ -28,6 +28,7 @@ import 'fakes/in_memory_encounter_repository.dart';
 import 'fakes/in_memory_event_repository.dart';
 import 'fakes/in_memory_homebrew_repository.dart';
 import 'fakes/in_memory_item_grant_repository.dart';
+import 'fakes/in_memory_renown_grant_repository.dart';
 import 'fakes/in_memory_level_up_repository.dart';
 import 'fakes/in_memory_portrait_blob_store.dart';
 import 'fakes/in_memory_repository_transaction_runner.dart';
@@ -79,6 +80,7 @@ void main() {
   late InMemoryHomebrewRepository homebrewRepo;
   late InMemoryLevelUpRepository levelUps;
   late InMemoryItemGrantRepository itemGrants;
+  late InMemoryRenownGrantRepository renownGrants;
   late InMemorySettingsRepository settingsRepo;
   late Handler handler;
 
@@ -104,6 +106,7 @@ void main() {
     homebrewRepo = InMemoryHomebrewRepository();
     levelUps = InMemoryLevelUpRepository(campaigns);
     itemGrants = InMemoryItemGrantRepository(characters);
+    renownGrants = InMemoryRenownGrantRepository(characters);
     transactions = InMemoryRepositoryTransactionRunner(
       characters: characters,
       campaigns: campaigns,
@@ -114,6 +117,7 @@ void main() {
       homebrew: homebrewRepo,
       levelUps: levelUps,
       itemGrants: itemGrants,
+      renownGrants: renownGrants,
     );
     importHomebrew = ({required userId, required content}) async {
       var count = 0;
@@ -148,6 +152,7 @@ void main() {
       homebrew: homebrewRepo,
       levelUps: levelUps,
       itemGrants: itemGrants,
+      renownGrants: renownGrants,
       settings: settingsRepo,
       scenarios: InMemoryScenarioRepository(campaigns, npcs),
       scripts: InMemoryScriptRepository(),
@@ -1004,6 +1009,7 @@ void main() {
           homebrew: homebrewRepo,
           levelUps: levelUps,
           itemGrants: itemGrants,
+          renownGrants: renownGrants,
           settings: settingsRepo,
           scenarios: InMemoryScenarioRepository(campaigns, npcs),
           scripts: InMemoryScriptRepository(),
@@ -1060,6 +1066,7 @@ void main() {
           homebrew: homebrewRepo,
           levelUps: levelUps,
           itemGrants: itemGrants,
+          renownGrants: renownGrants,
           settings: settingsRepo,
           scenarios: InMemoryScenarioRepository(campaigns, npcs),
           scripts: InMemoryScriptRepository(),
@@ -1146,6 +1153,7 @@ void main() {
         homebrew: homebrewRepo,
         levelUps: levelUps,
         itemGrants: itemGrants,
+        renownGrants: renownGrants,
         settings: settingsRepo,
         scenarios: InMemoryScenarioRepository(campaigns, npcs),
         scripts: InMemoryScriptRepository(),
@@ -1314,6 +1322,7 @@ void main() {
         homebrew: homebrewRepo,
         levelUps: levelUps,
         itemGrants: itemGrants,
+        renownGrants: renownGrants,
         settings: settingsRepo,
         scenarios: InMemoryScenarioRepository(campaigns, npcs),
         scripts: InMemoryScriptRepository(),
@@ -1388,6 +1397,7 @@ void main() {
         homebrew: homebrewRepo,
         levelUps: levelUps,
         itemGrants: itemGrants,
+        renownGrants: renownGrants,
         settings: settingsRepo,
         scenarios: InMemoryScenarioRepository(campaigns, npcs),
         scripts: InMemoryScriptRepository(),
@@ -2262,6 +2272,7 @@ void main() {
       homebrew: homebrewRepo,
       levelUps: levelUps,
       itemGrants: itemGrants,
+      renownGrants: renownGrants,
       settings: settingsRepo,
       scenarios: InMemoryScenarioRepository(campaigns, npcs),
       scripts: InMemoryScriptRepository(),
@@ -3596,6 +3607,127 @@ void main() {
           );
           expect(res['status'], 404);
         });
+
+        test(
+          'avisar renombre: bandeja y aviso del dueño, ficha intacta',
+          () async {
+            final (tokenA, tokenB, memberId) = await mesa('rn-ok');
+            final antes = await send('GET', '/api/characters', token: tokenA);
+
+            final res = await send(
+              'POST',
+              '/api/campaigns/tumba/members/$memberId/renown',
+              token: tokenB,
+              body: {
+                'houseId': 'cannith',
+                'houseName': 'Cannith',
+                'amount': 2,
+                'reason': '  Recuperó los planos  ',
+              },
+            );
+            expect(res['status'], 200);
+
+            final forPlayer =
+                (await send(
+                      'GET',
+                      '/api/events',
+                      token: tokenA,
+                    ))['body']['events']
+                    as List;
+            final aviso = forPlayer.singleWhere(
+              (e) => e['kind'] == 'renown_granted',
+            );
+            final payload = aviso['payload'] as Map;
+            expect(payload['amount'], 2);
+            expect(payload['houseId'], 'cannith');
+            expect(payload['reason'], 'Recuperó los planos');
+            expect(payload['campaignName'], 'La Tumba');
+
+            // Al DM no le llega nada: ya vio la respuesta.
+            final forDm =
+                (await send(
+                      'GET',
+                      '/api/events',
+                      token: tokenB,
+                    ))['body']['events']
+                    as List;
+            expect(forDm.where((e) => e['kind'] == 'renown_granted'), isEmpty);
+
+            final grants =
+                (await send(
+                      'GET',
+                      '/api/characters/sagan/renown-grants',
+                      token: tokenA,
+                    ))['body']['grants']
+                    as List;
+            expect(grants.single['id'], payload['grantId']);
+            expect(grants.single['amount'], 2);
+
+            // Es un aviso: el documento guardado no cambia.
+            expect(
+              (await send('GET', '/api/characters', token: tokenA))['body'],
+              antes['body'],
+            );
+
+            // El DM no lee la bandeja del jugador ni la resuelve.
+            expect(
+              (await send(
+                'DELETE',
+                '/api/renown-grants/${payload['grantId']}',
+                token: tokenB,
+              ))['status'],
+              404,
+            );
+            expect(
+              (await send(
+                'DELETE',
+                '/api/renown-grants/${payload['grantId']}',
+                token: tokenA,
+              ))['status'],
+              200,
+            );
+            expect(
+              (await send(
+                'GET',
+                '/api/characters/sagan/renown-grants',
+                token: tokenA,
+              ))['body']['grants'],
+              isEmpty,
+            );
+          },
+        );
+
+        test(
+          'avisar renombre: vínculo de otra campaña es 404 y el monto se valida',
+          () async {
+            final (_, tokenB, memberId) = await mesa('rn-neg');
+            final intruso = await login('rn-intruso');
+            await createCampaign(intruso, 'tumba');
+            final body = {'houseId': 'cannith', 'houseName': 'Cannith'};
+
+            expect(
+              (await send(
+                'POST',
+                '/api/campaigns/tumba/members/$memberId/renown',
+                token: intruso,
+                body: {...body, 'amount': 2},
+              ))['status'],
+              404,
+            );
+            for (final amount in [0, 21, -21]) {
+              expect(
+                (await send(
+                  'POST',
+                  '/api/campaigns/tumba/members/$memberId/renown',
+                  token: tokenB,
+                  body: {...body, 'amount': amount},
+                ))['status'],
+                400,
+                reason: 'amount $amount',
+              );
+            }
+          },
+        );
       });
       test('un capítulo sin nivel avisa sin la marca de nivel', () async {
         final tokenA = await login('ch-close-nolevel-player');
