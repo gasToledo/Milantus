@@ -521,6 +521,44 @@ void main() {
     });
   });
 
+  test('las filas de una tabla tienen las columnas de su encabezado', () {
+    // El Códice arma la tabla con las líneas seguidas que separan con « · » la
+    // misma cantidad de columnas: una fila distinta abre otra tabla, y un
+    // encabezado sin filas es señal de que se rompió.
+    final rotas = <String>[];
+    void revisar(String donde, String texto) {
+      final columnas = [
+        for (final linea in texto.split('\n')) linea.split(' · ').length,
+        1,
+      ];
+      var filas = 0;
+      for (var i = 0; i < columnas.length - 1; i++) {
+        if (columnas[i] == 1) continue;
+        if (columnas[i + 1] == columnas[i]) {
+          filas++;
+          continue;
+        }
+        if (filas == 0 || columnas[i + 1] != 1) rotas.add('$donde, línea $i');
+        filas = 0;
+      }
+    }
+
+    for (final nombre in ['magic_items', 'dm_toolbox']) {
+      for (final sufijo in ['', '.en']) {
+        final json = jsonDecode(
+          File('lib/assets/srd_2024/$nombre$sufijo.json').readAsStringSync(),
+        );
+        final entradas = json is List
+            ? {for (final e in json.cast<Map>()) e['id']: e}
+            : json as Map;
+        for (final MapEntry(:key, :value) in entradas.entries) {
+          revisar('$nombre$sufijo $key', value['description'] as String? ?? '');
+        }
+      }
+    }
+    expect(rotas, isEmpty);
+  });
+
   test('la prosa del catálogo está en voseo', () {
     // El SRD en español está en tuteo; `tool/apply_voseo.dart` lo pasa a vos
     // después de generar. Solo formas que no pueden ser otra cosa: «ganas» o

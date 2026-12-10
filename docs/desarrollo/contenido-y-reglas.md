@@ -109,6 +109,11 @@ Las herramientas viven en `packages/dnd_engine/tool/`:
 - `apply_magic_item_bases.dart` escribe `baseItemKind` en «Arma +N» y
   «Armadura +N» (el generador no lo hace): sin él, una réplica de esos
   objetos no tiene datos de arma ni de armadura.
+- `apply_magic_item_tables.dart` repone las tablas de los objetos mágicos, que
+  `-raw` desarma. Va después de `apply_magic_item_bases.dart` y antes de
+  `apply_voseo.dart`. La forma es la de `dm_toolbox` y la que dibuja el Códice:
+  columnas separadas por « · », la primera línea es el encabezado y el título,
+  si hay, va solo en la anterior.
 - `generate_dm_toolbox.dart` genera `dm_toolbox.json` (trampas, enfermedades,
   maldiciones, entorno, miedo y reglas de venenos) y agrega los venenos de
   ejemplo a `items.json` sin tocar el resto. Va después de `generate_items.dart`,

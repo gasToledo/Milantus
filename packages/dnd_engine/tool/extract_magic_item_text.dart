@@ -191,7 +191,11 @@ String reflow(List<String> lines) {
         RegExp(r'[.:!?”"»)*]$').hasMatch(prev) ||
         // Una viñeta no termina en punto: lo que sigue en mayúscula es el
         // párrafo siguiente («• Ver invisibilidad» y después «Aura protectora.»).
-        prev.startsWith('•')) {
+        prev.startsWith('•') ||
+        // Tampoco los títulos de un perfil: pegados, se comían el rótulo del
+        // primer rasgo («Acciones Ataque múltiple.»).
+        prev == 'Atributos' ||
+        prev == 'Acciones') {
       out.write('\n$line');
     } else {
       out.write(' $line');
