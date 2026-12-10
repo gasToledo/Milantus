@@ -1593,7 +1593,7 @@
     "actions.0.reach": "5 ft."
   },
   "aboleth": {
-    "_es": "a04aa6b4",
+    "_es": "76ba7e89",
     "name": "Aboleth",
     "kind": "Large Aberration, Lawful Evil",
     "senses": "Darkvision 120 ft.; Passive Perception 20",
@@ -3652,7 +3652,7 @@
     "defenses": "Resistances: Bludgeoning, Slashing, Piercing; Immunities: Necrotic, Poison; Grappled, Restrained, Frightened, Stunned, Exhaustion, Prone, Poisoned, Charmed, Incapacitated, Paralyzed, Petrified"
   },
   "swarm-of-insects": {
-    "_es": "aeb02c2c",
+    "_es": "05908591",
     "name": "Swarm of Insects",
     "kind": "Medium Swarm of Tiny Beasts, Unaligned",
     "senses": "Blindsight 30 ft.; Passive Perception 8",
@@ -4553,7 +4553,7 @@
     "actions.0.description": "The hippopotamus makes two Bite attacks."
   },
   "wereboar": {
-    "_es": "9bf0f88a",
+    "_es": "050e758f",
     "name": "Wereboar",
     "kind": "Medium or Small Monstrosity (Lycanthrope), Neutral Evil",
     "senses": "Passive Perception 12",
@@ -4573,7 +4573,7 @@
     "actions.3.reach": "5 ft. or range 30/120 ft."
   },
   "werewolf": {
-    "_es": "d497ddf8",
+    "_es": "80d759a9",
     "name": "Werewolf",
     "kind": "Medium or Small Monstrosity (Lycanthrope), Chaotic Evil",
     "senses": "Darkvision 60 ft.; Passive Perception 14",
@@ -4594,7 +4594,7 @@
     "actions.3.name": "Longbow (Humanoid or Hybrid Form Only)"
   },
   "werebear": {
-    "_es": "b8ca1a2f",
+    "_es": "0b83b082",
     "name": "Werebear",
     "kind": "Medium or Small Monstrosity (Lycanthrope), Neutral Good",
     "senses": "Darkvision 60 ft.; Passive Perception 17",
@@ -4613,7 +4613,7 @@
     "actions.2.reach": "5 ft. or range 20/60 ft."
   },
   "wererat": {
-    "_es": "c5a9d678",
+    "_es": "de67c957",
     "name": "Wererat",
     "kind": "Medium or Small Monstrosity (Lycanthrope), Lawful Evil",
     "senses": "Darkvision 60 ft.; Passive Perception 14",
@@ -4632,7 +4632,7 @@
     "actions.2.description": "If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 11. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Wererat under the DM's control and has 10 Hit Points. Success: The target is immune to this wererat's curse for 24 hours."
   },
   "weretiger": {
-    "_es": "d7c7ee80",
+    "_es": "2bdddd47",
     "name": "Weretiger",
     "kind": "Medium or Small Monstrosity (Lycanthrope), Neutral",
     "senses": "Darkvision 60 ft.; Passive Perception 15",
@@ -5505,7 +5505,7 @@
     "actions.1.description": "Plus 18 (4d8) Radiant damage."
   },
   "commoner": {
-    "_es": "14b3a45c",
+    "_es": "ddbdc0ed",
     "name": "Commoner",
     "kind": "Medium or Small Humanoid, Neutral",
     "senses": "Passive Perception 10",
@@ -5790,7 +5790,7 @@
     "actions.0.reach": "5 ft. or range 20/60 ft."
   },
   "half-dragon": {
-    "_es": "7f15bb6d",
+    "_es": "e4968d06",
     "name": "Half-Dragon",
     "kind": "Medium Dragon, Neutral",
     "senses": "Blindsight 10 ft., Darkvision 60 ft.; Passive Perception 15",

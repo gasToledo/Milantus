@@ -75,6 +75,9 @@ List<String> normalize(String raw) {
         // cortar. Al unicornio le part\u00EDa \u00ABde da\u00F1o \u00ADradiante\u00BB y el tipo de
         // da\u00F1o dejaba de reconocerse.
         .replaceAll('\u00AD', '')
+        // «a elección de cada GM»: Milantus dice «DM», como el resto del
+        // catálogo y la interfaz.
+        .replaceAll(RegExp(r'\bGM\b'), 'DM')
         .trimRight();
     if (footer.hasMatch(line)) continue;
     if (pageNumber.hasMatch(line)) continue;

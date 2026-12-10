@@ -116,6 +116,9 @@ const _mayusculas = <String, String>{
   'Realiza': 'Realizá',
   'Resta': 'Restá',
   'Suma': 'Sumá',
+  // El SRD en español dice «GM»; Milantus, como el resto del catálogo y la
+  // interfaz (el Modo DM), dice «DM».
+  'GM': 'DM',
 };
 
 /// Frases exactas: cambian el pronombre junto con el verbo, o desambiguan un

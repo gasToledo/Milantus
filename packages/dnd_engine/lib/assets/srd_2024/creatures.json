@@ -4699,7 +4699,7 @@
       },
       {
         "name": "Recuperación sobrenatural",
-        "description": "Si es destruido, el aboleth obtiene un nuevo cuerpo tras 5d10 días y revive con todos sus puntos de golpe en el Reino Lejano o en otro lugar a elección de cada GM."
+        "description": "Si es destruido, el aboleth obtiene un nuevo cuerpo tras 5d10 días y revive con todos sus puntos de golpe en el Reino Lejano o en otro lugar a elección de cada DM."
       },
       {
         "name": "Resistencia legendaria (3/día o 4/día en la guarida)",
@@ -11461,7 +11461,7 @@
     "cr": 0.5,
     "ac": "11",
     "hp": "19",
-    "speed": "20 pies, trepar o volar 20 pies (a elección de cada GM)",
+    "speed": "20 pies, trepar o volar 20 pies (a elección de cada DM)",
     "abilityScores": {
       "str": 3,
       "dex": 13,
@@ -14295,7 +14295,7 @@
         "reach": "5 pies",
         "damage": "2d8+3",
         "damageType": "piercing",
-        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 12. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre jabalí controlado por el GM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre jabalí durante 24 horas."
+        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 12. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre jabalí controlado por el DM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre jabalí durante 24 horas."
       },
       {
         "name": "Jabalina (solo en forma humanoide o híbrida)",
@@ -14360,7 +14360,7 @@
         "reach": "5 pies",
         "damage": "2d8+3",
         "damageType": "piercing",
-        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 12. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre lobo controlado por el GM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre lobo durante 24 horas."
+        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 12. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre lobo controlado por el DM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre lobo durante 24 horas."
       },
       {
         "name": "Arco largo (solo en forma humanoide o híbrida)",
@@ -14425,7 +14425,7 @@
         "reach": "5 pies",
         "damage": "2d12+4",
         "damageType": "piercing",
-        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 14. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre oso controlado por el GM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre oso durante 24 horas."
+        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 14. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre oso controlado por el DM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre oso durante 24 horas."
       },
       {
         "name": "Cambio de forma",
@@ -14476,7 +14476,7 @@
         "reach": "5 pies",
         "damage": "2d4+3",
         "damageType": "piercing",
-        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 11. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre rata controlado por el GM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre rata durante 24 horas."
+        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 11. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre rata controlado por el DM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre rata durante 24 horas."
       },
       {
         "name": "Ballesta de mano (solo en forma humanoide o híbrida)",
@@ -14534,7 +14534,7 @@
         "reach": "5 pies",
         "damage": "2d8+3",
         "damageType": "piercing",
-        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 13. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre tigre controlado por el GM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre tigre durante 24 horas."
+        "description": "Si el objetivo es un humanoide, sufre el siguiente efecto. Tirada de salvación de Constitución: CD 13. Fallo: el objetivo estará maldito. Si los puntos de golpe del objetivo maldito se reducen a 0, en vez de ello, se convertirá en un hombre tigre controlado por el DM y tendrá 10 puntos de golpe. Éxito: el objetivo será inmune a la maldición de este hombre tigre durante 24 horas."
       },
       {
         "name": "Arco largo (solo en forma humanoide o híbrida)",
@@ -17381,7 +17381,7 @@
     "traits": [
       {
         "name": "Entrenamiento",
-        "description": "El plebeyo es competente en una habilidad a elección de cada GM y tiene ventaja siempre que realice una prueba de característica con esa habilidad."
+        "description": "El plebeyo es competente en una habilidad a elección de cada DM y tiene ventaja siempre que realice una prueba de característica con esa habilidad."
       }
     ],
     "actions": [
@@ -18330,7 +18330,7 @@
     "traits": [
       {
         "name": "Origen dracónico",
-        "description": "El semidragón está relacionado con un tipo de dragón asociado con uno de los siguientes tipos de daño (a elección de cada GM): ácido, frío, fuego, relámpago o veneno. Esta elección afecta a otros aspectos del perfil."
+        "description": "El semidragón está relacionado con un tipo de dragón asociado con uno de los siguientes tipos de daño (a elección de cada DM): ácido, frío, fuego, relámpago o veneno. Esta elección afecta a otros aspectos del perfil."
       }
     ],
     "actions": [
