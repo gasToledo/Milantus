@@ -1057,7 +1057,7 @@ class CharacterValidator {
         sc.slotsByLevel.keys.fold<int>(0, (m, l) => l > m ? l : m);
     final free = [
       for (final s in repo.spellsForList(sc.spellList,
-          extraSpellIds: sheet.spellListAdditionIds))
+          extraSpellIds: sheet.spellListAdditionsFor(block.classId)))
         if (!granted.contains(s.id) &&
             !cantripIds.contains(s.id) &&
             !spellIds.contains(s.id))
@@ -1109,7 +1109,7 @@ class CharacterValidator {
       final spellIds = c.spellIdsFor(block.classId);
       final list = repo
           .spellsForList(sc.spellList,
-              extraSpellIds: sheet.spellListAdditionIds)
+              extraSpellIds: sheet.spellListAdditionsFor(block.classId))
           .map((s) => s.id)
           .toSet();
       final maxSlotLevel =

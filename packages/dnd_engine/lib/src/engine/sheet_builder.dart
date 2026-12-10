@@ -137,6 +137,14 @@ class SheetBuilder {
   /// Conjuros que un rasgo suma a la lista elegible (Conjuros de la Marca).
   final Set<String> spellListAdditionIds = {};
 
+  /// Listas enteras sumadas, por la clase que las suma (null: todas).
+  final Map<String?, Set<String>> spellListAdditionClasses = {};
+
+  /// Piso del d20 en pruebas con competencia, y características cuyo total no
+  /// baja de la puntuación. Ver [CheckFloorEffect].
+  int? checkFloorD20;
+  final Set<Ability> checkFloorScores = {};
+
   /// Marca Dracónica Potente: lo sumado a la lista queda siempre preparado.
   bool prepareSpellListAdditions = false;
 
@@ -501,8 +509,14 @@ class SheetBuilder {
         );
       case AlwaysPreparedSpellEffect(:final spellId):
         addAlwaysPreparedSpell(spellId, sourceClassId: sourceClassId);
-      case SpellListAdditionEffect(:final spellId):
-        spellListAdditionIds.add(spellId);
+      case SpellListAdditionEffect(:final spellId, :final fromClasses):
+        if (spellId != null) spellListAdditionIds.add(spellId);
+        if (fromClasses.isNotEmpty) {
+          (spellListAdditionClasses[sourceClassId] ??= {}).addAll(fromClasses);
+        }
+      case CheckFloorEffect(:final d20, :final fromScore):
+        if (d20 != null) checkFloorD20 = d20;
+        if (fromScore != null) checkFloorScores.add(fromScore);
       case ProficiencyChoiceEffect():
         // Marcador: la competencia concreta ya está en
         // Character.chosenProficiencies y el compilador la aplica. Los cupos

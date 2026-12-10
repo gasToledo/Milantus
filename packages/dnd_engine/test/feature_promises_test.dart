@@ -261,7 +261,11 @@ void main() {
     // modelar todavía, bajá el número a mano y explicá por qué en el commit:
     // el historial de este número es el registro de deuda, y sale más barato
     // que marcar 311 entradas con un motivo que nadie va a leer.
-    // Hoy son exactamente 220: los «N veces por descanso» de clases,
+    // Hoy son exactamente 188. Lo último que se pagó: las elecciones de Golpes
+    // Benditos, Furia Elemental, Afinidad Elemental y Resistencia Infernal, los
+    // Secretos Mágicos, los pisos de Talento Fiable y Poderío Indómito, las
+    // Hojas Psíquicas, el Aura de Celeridad, las Defensas Seductoras y los
+    // conjuros de Hablante de la Naturaleza e Ilusiones Mejoradas. Antes: los «N veces por descanso» de clases,
     // subclases y especies pasaron a ser recursos, Competencias Adicionales,
     // Estilo de Combate Adicional, Arcanum Místico y Aspecto de lo Salvaje
     // declaran su elección, y las ventajas permanentes (Sentir el Peligro,
@@ -271,7 +275,7 @@ void main() {
     // y sentidos de Errante, Sentidos Salvajes y el Ladrón, y lo que las
     // subclases del Bárbaro le agregan a la Furia. Va como cota y no como igualdad para
     // que pagar deuda no haga fallar el test: lo que tiene que doler es *sumar*.
-    expect(soloTexto, hasLength(lessThanOrEqualTo(220)),
+    expect(soloTexto, hasLength(lessThanOrEqualTo(188)),
         reason: 'hay más rasgos que solo son texto que antes:\n'
             '${soloTexto.join('\n')}');
   });

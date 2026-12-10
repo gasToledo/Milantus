@@ -405,7 +405,7 @@ Map<String, Object?>? effectParts(Effect e, ContentRepository repo) {
         'name': repo.spell(spellId)?.name ?? spellId,
       }),
     SpellListAdditionEffect(:final spellId) => parts({
-        'name': repo.spell(spellId)?.name ?? spellId,
+        'name': repo.spell(spellId ?? '')?.name ?? spellId ?? '',
       }),
     _ => null,
   };

@@ -58,7 +58,11 @@ enum InnateSpellUse {
   /// del conjuro (mínimo una) por descanso largo; además se puede lanzar
   /// gastando un espacio. Es Pasos del Feérico, que usaba el bono de
   /// competencia a falta de este valor y le daba 2 usos a un Brujo con +3.
-  abilityModifierPerLongRest;
+  abilityModifierPerLongRest,
+
+  /// Solo como ritual: sin usos gratis y sin gastar espacio (Hablante de la
+  /// Naturaleza).
+  ritualOnly;
 
   String toJson() => switch (this) {
         InnateSpellUse.atWill => 'atWill',
@@ -68,6 +72,7 @@ enum InnateSpellUse {
           'proficiencyBonusPerLongRest',
         InnateSpellUse.abilityModifierPerLongRest =>
           'abilityModifierPerLongRest',
+        InnateSpellUse.ritualOnly => 'ritualOnly',
       };
 
   static InnateSpellUse fromJson(String? v) => switch (v) {
@@ -77,6 +82,7 @@ enum InnateSpellUse {
           InnateSpellUse.proficiencyBonusPerLongRest,
         'abilityModifierPerLongRest' =>
           InnateSpellUse.abilityModifierPerLongRest,
+        'ritualOnly' => InnateSpellUse.ritualOnly,
         _ => InnateSpellUse.atWill,
       };
 }

@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'ability.dart';
 import 'content.dart';
 import 'content_language.dart';
@@ -1405,6 +1407,22 @@ class ComputedSheet {
   /// pregunta a la ficha en vez de recorrer las dotes por su cuenta.
   final Set<String> spellListAdditionIds;
 
+  /// Las que suma una clase solo a su propia lista (Secretos Mágicos). Para
+  /// armar la lista elegible usá [spellListAdditionsFor].
+  final Map<String, Set<String>> spellListAdditionIdsByClass;
+
+  Set<String> spellListAdditionsFor(String classId) => {
+        ...spellListAdditionIds,
+        ...?spellListAdditionIdsByClass[classId],
+      };
+
+  /// Talento Fiable: en pruebas con competencia, un d20 menor cuenta como este.
+  final int? checkFloorD20;
+
+  /// Poderío Indómito: en pruebas y salvaciones de estas características el
+  /// total no baja de la puntuación.
+  final Set<Ability> checkFloorScores;
+
   /// Elecciones abiertas del personaje a este nivel (Estilo de Combate,
   /// Invocaciones Sobrenaturales…), con su cantidad ya resuelta.
   final List<FeatureChoiceSlot> featureChoiceSlots;
@@ -1516,6 +1534,9 @@ class ComputedSheet {
     this.alwaysPreparedSpellIds = const {},
     this.alwaysPreparedSpellIdsByClass = const {},
     this.spellListAdditionIds = const {},
+    this.spellListAdditionIdsByClass = const {},
+    this.checkFloorD20,
+    this.checkFloorScores = const {},
     this.featureChoiceSlots = const [],
     this.itemChoiceSlots = const [],
     this.targetChoiceSlots = const [],
@@ -1596,6 +1617,9 @@ class ComputedSheet {
     Set<String>? alwaysPreparedSpellIds,
     Map<String, Set<String>>? alwaysPreparedSpellIdsByClass,
     Set<String>? spellListAdditionIds,
+    Map<String, Set<String>>? spellListAdditionIdsByClass,
+    int? checkFloorD20,
+    Set<Ability>? checkFloorScores,
     List<FeatureChoiceSlot>? featureChoiceSlots,
     List<ItemChoiceSlot>? itemChoiceSlots,
     List<TargetChoiceSlot>? targetChoiceSlots,
@@ -1676,6 +1700,10 @@ class ComputedSheet {
         alwaysPreparedSpellIdsByClass:
             alwaysPreparedSpellIdsByClass ?? this.alwaysPreparedSpellIdsByClass,
         spellListAdditionIds: spellListAdditionIds ?? this.spellListAdditionIds,
+        spellListAdditionIdsByClass:
+            spellListAdditionIdsByClass ?? this.spellListAdditionIdsByClass,
+        checkFloorD20: checkFloorD20 ?? this.checkFloorD20,
+        checkFloorScores: checkFloorScores ?? this.checkFloorScores,
         featureChoiceSlots: featureChoiceSlots ?? this.featureChoiceSlots,
         itemChoiceSlots: itemChoiceSlots ?? this.itemChoiceSlots,
         targetChoiceSlots: targetChoiceSlots ?? this.targetChoiceSlots,
@@ -1784,6 +1812,15 @@ class ComputedSheet {
             k: _sortedJson(alwaysPreparedSpellIdsByClass[k]!),
         },
         'spellListAdditionIds': _sortedJson(spellListAdditionIds),
+        'spellListAdditionIdsByClass': {
+          for (final e in spellListAdditionIdsByClass.entries)
+            e.key: _sortedJson(e.value),
+        },
+        'checkFloorD20': checkFloorD20,
+        'checkFloorScores': [
+          for (final a in Ability.values)
+            if (checkFloorScores.contains(a)) a.name,
+        ],
         'featureChoiceSlots': [for (final c in featureChoiceSlots) c.toJson()],
         'itemChoiceSlots': [for (final c in itemChoiceSlots) c.toJson()],
         'targetChoiceSlots': [for (final c in targetChoiceSlots) c.toJson()],
@@ -1821,6 +1858,19 @@ class ComputedSheet {
         'savingThrows': {
           for (final a in Ability.values)
             if (abilityModifiers.containsKey(a)) a.name: savingThrow(a),
+        },
+        // Total mínimo de cada tirada, solo donde un rasgo pone un piso.
+        'abilityCheckFloors': {
+          for (final a in Ability.values)
+            if (abilityCheckFloor(a) case final floor?) a.name: floor,
+        },
+        'savingThrowFloors': {
+          for (final a in Ability.values)
+            if (savingThrowFloor(a) case final floor?) a.name: floor,
+        },
+        'skillFloors': {
+          for (final s in Skill.values)
+            if (skillFloor(s.id) case final floor?) s.id: floor,
         },
         'skillModifiers': {
           for (final k in _sortedJson([for (final s in Skill.values) s.id]))
@@ -1919,6 +1969,27 @@ class ComputedSheet {
                     : 0) +
         (skillBonuses[skillId] ?? const <SkillBonus>[])
             .fold(0, (sum, b) => sum + b.amount);
+  }
+
+  /// Total mínimo de una prueba de [a], o null si nada le pone piso.
+  int? abilityCheckFloor(Ability a) =>
+      checkFloorScores.contains(a) ? abilityScores[a] : null;
+
+  /// Lo mismo para la salvación: el rasgo que mira la puntuación vale en las
+  /// dos.
+  int? savingThrowFloor(Ability a) => abilityCheckFloor(a);
+
+  /// Total mínimo de una prueba de la habilidad: el mayor entre el d20 mínimo
+  /// (solo con competencia) y la puntuación de su característica.
+  int? skillFloor(String skillId) {
+    final ability = Skill.fromId(skillId)?.ability;
+    if (ability == null) return null;
+    final byDie = checkFloorD20 != null && skillProficiencies.contains(skillId)
+        ? checkFloorD20! + skillModifier(skillId)
+        : null;
+    final byScore = abilityCheckFloor(ability);
+    if (byDie == null) return byScore;
+    return byScore == null ? byDie : max(byDie, byScore);
   }
 
   /// Percepción pasiva: 10 + el modificador de Percepción, Pericia incluida.

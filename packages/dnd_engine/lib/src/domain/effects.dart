@@ -263,6 +263,7 @@ sealed class Effect {
           rangeLong: json['rangeLong'] as int? ?? 0,
           extraDamageDice: json['extraDamageDice'] as String?,
           extraDamageType: json['extraDamageType'] as String?,
+          bonusAction: json['bonusAction'] as bool? ?? false,
         ),
       'noArmorStrengthRequirement' => const NoArmorStrengthRequirementEffect(),
       'heroicInspirationOnLongRest' =>
@@ -353,7 +354,16 @@ sealed class Effect {
           spellId: json['spellId'] as String,
         ),
       'spellListAddition' => SpellListAdditionEffect(
-          spellId: json['spellId'] as String,
+          spellId: json['spellId'] as String?,
+          fromClasses: (json['fromClasses'] as List? ?? const [])
+              .map((e) => e as String)
+              .toList(),
+        ),
+      'checkFloor' => CheckFloorEffect(
+          d20: json['d20'] as int?,
+          fromScore: json['fromScore'] == null
+              ? null
+              : Ability.fromKey(json['fromScore'] as String),
         ),
       'proficiencyChoice' => ProficiencyChoiceEffect(
           groupId: json['groupId'] as String?,
@@ -430,7 +440,8 @@ sealed class Effect {
               .toList(),
         ),
       'schoolSpellDamageBonus' => SchoolSpellDamageBonusEffect(
-          school: json['school'] as String,
+          school: json['school'] as String?,
+          cantripsOnly: json['cantripsOnly'] as bool? ?? false,
           ability: Ability.fromKey(json['ability'] as String),
           fromClasses: (json['fromClasses'] as List? ?? const [])
               .map((e) => e as String)
@@ -877,13 +888,38 @@ class AlwaysPreparedSpellEffect extends Effect {
 ///
 /// Si el personaje no lanza conjuros, no hace nada, que es justo lo que dice la
 /// regla ("si tenés Lanzamiento de Conjuros o Magia de Pacto…").
+///
+/// Con [fromClasses] en vez de [spellId] suma **listas enteras** (Secretos
+/// Mágicos del Bardo), y solo a la clase que trae el rasgo. Los trucos quedan
+/// afuera: la regla habla de conjuros preparados.
 class SpellListAdditionEffect extends Effect {
-  final String spellId;
-  const SpellListAdditionEffect({required this.spellId});
+  final String? spellId;
+  final List<String> fromClasses;
+  const SpellListAdditionEffect({this.spellId, this.fromClasses = const []});
   @override
   Map<String, dynamic> toJson() => {
         'type': 'spellListAddition',
-        'spellId': spellId,
+        if (spellId != null) 'spellId': spellId,
+        if (fromClasses.isNotEmpty) 'fromClasses': fromClasses,
+      };
+}
+
+/// Un piso en las pruebas: el jugador tira igual, pero el resultado no baja de
+/// cierto número.
+///
+/// - [d20]: en las pruebas con una competencia, un dado menor cuenta como este
+///   (Talento Fiable: 10).
+/// - [fromScore]: en pruebas y salvaciones de esa característica, el total no
+///   baja de su puntuación (Poderío Indómito).
+class CheckFloorEffect extends Effect {
+  final int? d20;
+  final Ability? fromScore;
+  const CheckFloorEffect({this.d20, this.fromScore});
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'checkFloor',
+        if (d20 != null) 'd20': d20,
+        if (fromScore != null) 'fromScore': fromScore!.name,
       };
 }
 
@@ -1379,14 +1415,19 @@ class SpellDamageBonusEffect extends Effect {
       };
 }
 
-/// Suma el modificador de [ability] al daño de **todos** los conjuros de una
-/// escuela: la Evocación Potenciada del Evocador (INT a los de evocación).
+/// Suma el modificador de [ability] al daño de **todos** los conjuros que pasen
+/// el filtro: la Evocación Potenciada del Evocador (INT a los de evocación) y el
+/// Lanzamiento Potente del Clérigo y del Druida (SAB a sus trucos).
 ///
 /// A diferencia de [SpellDamageBonusEffect] no hay nada que elegir, así que no
 /// abre cupo: el bono aparece solo en cada conjuro que califica.
 class SchoolSpellDamageBonusEffect extends Effect {
-  /// Escuela tal como la guarda `Spell.school` («Evocación»).
-  final String school;
+  /// Escuela tal como la guarda `Spell.school` («Evocación»). `null` es
+  /// cualquiera.
+  final String? school;
+
+  /// Solo trucos.
+  final bool cantripsOnly;
   final Ability ability;
 
   /// Listas de clase de las que tiene que ser el conjuro (vacío = todas): la
@@ -1394,7 +1435,8 @@ class SchoolSpellDamageBonusEffect extends Effect {
   final List<String> fromClasses;
 
   const SchoolSpellDamageBonusEffect({
-    required this.school,
+    this.school,
+    this.cantripsOnly = false,
     required this.ability,
     this.fromClasses = const [],
   });
@@ -1402,7 +1444,8 @@ class SchoolSpellDamageBonusEffect extends Effect {
   @override
   Map<String, dynamic> toJson() => {
         'type': 'schoolSpellDamageBonus',
-        'school': school,
+        if (school != null) 'school': school,
+        if (cantripsOnly) 'cantripsOnly': true,
         'ability': ability.name,
         'fromClasses': fromClasses,
       };
@@ -1522,7 +1565,12 @@ class GrantedWeaponEffect extends Effect {
     this.rangeLong = 0,
     this.extraDamageDice,
     this.extraDamageType,
+    this.bonusAction = false,
   });
+
+  /// Se ataca con acción adicional (la segunda Hoja Psíquica): Ataque
+  /// Adicional no la multiplica.
+  final bool bonusAction;
 
   @override
   Map<String, dynamic> toJson() => {
@@ -1539,6 +1587,7 @@ class GrantedWeaponEffect extends Effect {
         if (rangeLong != 0) 'rangeLong': rangeLong,
         if (extraDamageDice != null) 'extraDamageDice': extraDamageDice,
         if (extraDamageType != null) 'extraDamageType': extraDamageType,
+        if (bonusAction) 'bonusAction': true,
       };
 }
 

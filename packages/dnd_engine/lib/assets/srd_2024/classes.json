@@ -869,6 +869,10 @@
             "type": "passiveTrait",
             "name": "Poderío Indómito",
             "description": "Si el resultado de una prueba o salvación de Fuerza es menor que tu puntuación de Fuerza, podés usar esa puntuación en lugar del resultado."
+          },
+          {
+            "type": "checkFloor",
+            "fromScore": "strength"
           }
         ]
       },
@@ -1153,6 +1157,10 @@
             "type": "passiveTrait",
             "name": "Talento Fiable",
             "description": "Cuando hacés una prueba de característica que use una de tus competencias en habilidades o con herramientas, tratás cualquier resultado del d20 de 9 o menos como un 10."
+          },
+          {
+            "type": "checkFloor",
+            "d20": 10
           }
         ]
       },
@@ -2747,6 +2755,71 @@
             "type": "passiveTrait",
             "name": "Golpes Benditos",
             "description": "Elegís una opción. Golpe Divino: una vez por turno, al acertar con un arma el objetivo sufre 1d8 de daño necrótico o radiante adicional. Lanzamiento Potente: sumás tu modificador por Sabiduría al daño de cualquier truco de Clérigo."
+          },
+          {
+            "type": "featureChoice",
+            "groupId": "blessed-strikes",
+            "name": "Golpes Benditos",
+            "featCategory": "blessed-strikes",
+            "count": 1,
+            "options": [
+              {
+                "id": "blessed-strikes-divine-strike",
+                "name": "Golpe Divino",
+                "source": "srd_2024",
+                "description": "Una vez en cada uno de tus turnos, cuando acertás a una criatura con un ataque con arma, podés causarle 1d8 de daño necrótico o radiante adicional.",
+                "effects": [
+                  {
+                    "type": "passiveTrait",
+                    "name": "Golpe Divino",
+                    "description": "Una vez en cada uno de tus turnos, cuando acertás a una criatura con un ataque con arma, podés causarle 1d8 de daño necrótico o radiante adicional."
+                  },
+                  {
+                    "type": "leveled",
+                    "minLevel": 14,
+                    "effects": [
+                      {
+                        "type": "passiveTrait",
+                        "name": "Golpe Divino Mejorado",
+                        "description": "El daño adicional de tu Golpe Divino aumenta a 2d8."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "blessed-strikes-potent-spellcasting",
+                "name": "Lanzamiento Potente",
+                "source": "srd_2024",
+                "description": "Sumás tu modificador por Sabiduría al daño que causás con cualquier truco de Clérigo.",
+                "effects": [
+                  {
+                    "type": "schoolSpellDamageBonus",
+                    "cantripsOnly": true,
+                    "ability": "wisdom",
+                    "fromClasses": [
+                      "cleric"
+                    ]
+                  },
+                  {
+                    "type": "passiveTrait",
+                    "name": "Lanzamiento Potente",
+                    "description": "Sumás tu modificador por Sabiduría al daño que causás con cualquier truco de Clérigo."
+                  },
+                  {
+                    "type": "leveled",
+                    "minLevel": 14,
+                    "effects": [
+                      {
+                        "type": "passiveTrait",
+                        "name": "Lanzamiento Potente Mejorado",
+                        "description": "Cuando lanzás un truco de Clérigo y dañás a una criatura con él, podés darte a vos o a otra criatura a 60 pies o menos PG temporales iguales al doble de tu modificador por Sabiduría."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -3184,6 +3257,71 @@
             "type": "passiveTrait",
             "name": "Furia Elemental",
             "description": "Elegís una opción. Golpe Primordial: una vez por turno, al acertar con un arma o con un ataque de bestia en Forma Salvaje, el objetivo sufre 1d8 de daño adicional de frío, fuego, relámpago o trueno. Lanzamiento Potente: sumás tu modificador por Sabiduría al daño de cualquier truco de Druida."
+          },
+          {
+            "type": "featureChoice",
+            "groupId": "elemental-fury",
+            "name": "Furia Elemental",
+            "featCategory": "elemental-fury",
+            "count": 1,
+            "options": [
+              {
+                "id": "elemental-fury-primal-strike",
+                "name": "Golpe Primordial",
+                "source": "srd_2024",
+                "description": "Una vez en cada uno de tus turnos, cuando acertás a una criatura con un ataque con arma o con un ataque de bestia en Forma Salvaje, podés causarle 1d8 de daño de frío, fuego, relámpago o trueno adicional.",
+                "effects": [
+                  {
+                    "type": "passiveTrait",
+                    "name": "Golpe Primordial",
+                    "description": "Una vez en cada uno de tus turnos, cuando acertás a una criatura con un ataque con arma o con un ataque de bestia en Forma Salvaje, podés causarle 1d8 de daño de frío, fuego, relámpago o trueno adicional."
+                  },
+                  {
+                    "type": "leveled",
+                    "minLevel": 15,
+                    "effects": [
+                      {
+                        "type": "passiveTrait",
+                        "name": "Golpe Primordial Mejorado",
+                        "description": "El daño adicional de tu Golpe Primordial aumenta a 2d8."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "elemental-fury-potent-spellcasting",
+                "name": "Lanzamiento Potente",
+                "source": "srd_2024",
+                "description": "Sumás tu modificador por Sabiduría al daño que causás con cualquier truco de Druida.",
+                "effects": [
+                  {
+                    "type": "schoolSpellDamageBonus",
+                    "cantripsOnly": true,
+                    "ability": "wisdom",
+                    "fromClasses": [
+                      "druid"
+                    ]
+                  },
+                  {
+                    "type": "passiveTrait",
+                    "name": "Lanzamiento Potente",
+                    "description": "Sumás tu modificador por Sabiduría al daño que causás con cualquier truco de Druida."
+                  },
+                  {
+                    "type": "leveled",
+                    "minLevel": 15,
+                    "effects": [
+                      {
+                        "type": "passiveTrait",
+                        "name": "Lanzamiento Potente Mejorado",
+                        "description": "Cuando lanzás un truco de Druida con un alcance de 10 pies o más, el alcance aumenta 300 pies."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -3478,6 +3616,14 @@
             "type": "passiveTrait",
             "name": "Secretos Mágicos",
             "description": "Cada vez que suba tu cantidad de conjuros preparados, podés elegir los nuevos de las listas de Bardo, Clérigo, Druida o Mago. Cuentan como conjuros de Bardo para vos, y también podés sustituir preparados por conjuros de esas listas."
+          },
+          {
+            "type": "spellListAddition",
+            "fromClasses": [
+              "cleric",
+              "druid",
+              "wizard"
+            ]
           }
         ]
       },

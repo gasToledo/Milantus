@@ -406,7 +406,7 @@
     "features.2.effects.1.description": "Arcane Recovery use."
   },
   "cleric": {
-    "_es": "0756c812",
+    "_es": "24f6af4f",
     "name": "Cleric",
     "features.0.name": "Spellcasting",
     "features.0.effects.1.name": "Celestial Spirit",
@@ -464,10 +464,23 @@
     "features.2.effects.1.name": "Divine Spark",
     "features.2.effects.1.description": "As a Magic action, expend one Channel Divinity use and present your Holy Symbol to another creature you can see within 30 feet. Roll 1d8 + your Wisdom modifier: restore that many Hit Points or deal Necrotic or Radiant damage (your choice), with a Constitution save against your Cleric spell save DC for half damage, rounded down. The dice increase at Cleric levels 7 (2d8), 13 (3d8), and 18 (4d8).",
     "features.2.effects.2.name": "Turn Undead",
-    "features.2.effects.2.description": "As a Magic action, expend one Channel Divinity use and present your Holy Symbol. Undead you choose within 30 feet make a Wisdom save against your Cleric spell save DC. On a failure, they are Frightened and Incapacitated for 1 minute and try to move away from you. The effect ends early if they take damage, you become Incapacitated, or you die."
+    "features.2.effects.2.description": "As a Magic action, expend one Channel Divinity use and present your Holy Symbol. Undead you choose within 30 feet make a Wisdom save against your Cleric spell save DC. On a failure, they are Frightened and Incapacitated for 1 minute and try to move away from you. The effect ends early if they take damage, you become Incapacitated, or you die.",
+    "features.6.effects.1.name": "Blessed Strikes",
+    "features.6.effects.1.options.0.name": "Divine Strike",
+    "features.6.effects.1.options.0.description": "Once on each of your turns, when you hit a creature with an attack roll using a weapon, you can deal it an extra 1d8 Necrotic or Radiant damage.",
+    "features.6.effects.1.options.0.effects.0.name": "Divine Strike",
+    "features.6.effects.1.options.0.effects.0.description": "Once on each of your turns, when you hit a creature with an attack roll using a weapon, you can deal it an extra 1d8 Necrotic or Radiant damage.",
+    "features.6.effects.1.options.0.effects.1.effects.0.name": "Improved Divine Strike",
+    "features.6.effects.1.options.0.effects.1.effects.0.description": "The extra damage of your Divine Strike increases to 2d8.",
+    "features.6.effects.1.options.1.name": "Potent Spellcasting",
+    "features.6.effects.1.options.1.description": "Add your Wisdom modifier to the damage you deal with any Cleric cantrip.",
+    "features.6.effects.1.options.1.effects.1.name": "Potent Spellcasting",
+    "features.6.effects.1.options.1.effects.1.description": "Add your Wisdom modifier to the damage you deal with any Cleric cantrip.",
+    "features.6.effects.1.options.1.effects.2.effects.0.name": "Improved Potent Spellcasting",
+    "features.6.effects.1.options.1.effects.2.effects.0.description": "When you cast a Cleric cantrip and deal damage to a creature with it, you can give yourself or another creature within 60 feet Temporary Hit Points equal to twice your Wisdom modifier."
   },
   "druid": {
-    "_es": "5af24883",
+    "_es": "e5b32163",
     "name": "Druid",
     "features.0.name": "Spellcasting",
     "features.0.effects.1.name": "Bestial Spirit",
@@ -537,7 +550,20 @@
     "features.13.description": "You gain an Epic Boon feat; Boon of Dimensional Travel is recommended.",
     "features.13.effects.0.description": "You gain an Epic Boon feat or another feat for which you qualify.",
     "features.14.description": "You regain Wild Shape when you roll Initiative, convert it into spell slots, and age more slowly.",
-    "features.14.effects.0.description": "Evergreen Wild Shape: when you roll Initiative with no Wild Shape uses left, you regain one. Nature Magician: you convert unexpended Wild Shape uses into a spell slot, at 2 levels per use, once per Long Rest. Longevity: primal magic slows your aging."
+    "features.14.effects.0.description": "Evergreen Wild Shape: when you roll Initiative with no Wild Shape uses left, you regain one. Nature Magician: you convert unexpended Wild Shape uses into a spell slot, at 2 levels per use, once per Long Rest. Longevity: primal magic slows your aging.",
+    "features.10.effects.1.name": "Elemental Fury",
+    "features.10.effects.1.options.0.name": "Primal Strike",
+    "features.10.effects.1.options.0.description": "Once on each of your turns, when you hit a creature with an attack roll using a weapon or a Beast form’s attack in Wild Shape, you can deal it an extra 1d8 Cold, Fire, Lightning, or Thunder damage.",
+    "features.10.effects.1.options.0.effects.0.name": "Primal Strike",
+    "features.10.effects.1.options.0.effects.0.description": "Once on each of your turns, when you hit a creature with an attack roll using a weapon or a Beast form’s attack in Wild Shape, you can deal it an extra 1d8 Cold, Fire, Lightning, or Thunder damage.",
+    "features.10.effects.1.options.0.effects.1.effects.0.name": "Improved Primal Strike",
+    "features.10.effects.1.options.0.effects.1.effects.0.description": "The extra damage of your Primal Strike increases to 2d8.",
+    "features.10.effects.1.options.1.name": "Potent Spellcasting",
+    "features.10.effects.1.options.1.description": "Add your Wisdom modifier to the damage you deal with any Druid cantrip.",
+    "features.10.effects.1.options.1.effects.1.name": "Potent Spellcasting",
+    "features.10.effects.1.options.1.effects.1.description": "Add your Wisdom modifier to the damage you deal with any Druid cantrip.",
+    "features.10.effects.1.options.1.effects.2.effects.0.name": "Improved Potent Spellcasting",
+    "features.10.effects.1.options.1.effects.2.effects.0.description": "When you cast a Druid cantrip with a range of 10 feet or greater, the range increases by 300 feet."
   },
   "bard": {
     "_es": "388f105c",

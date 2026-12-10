@@ -439,7 +439,7 @@ class LevelUp {
     };
     final maxLevel = sc.slotsByLevel.keys.fold<int>(0, (m, l) => l > m ? l : m);
     final all = repo.spellsForList(sc.spellList,
-        extraSpellIds: sheet.spellListAdditionIds);
+        extraSpellIds: sheet.spellListAdditionsFor(forClass));
     return (
       cantrips: [
         for (final s in all)

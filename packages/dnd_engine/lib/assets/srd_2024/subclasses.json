@@ -315,7 +315,13 @@
         "name": "Hablante de la Naturaleza",
         "description": "Podés lanzar Comunión con la Naturaleza, pero solo como ritual.",
         "effects": [
-          { "type": "passiveTrait", "name": "Hablante de la Naturaleza", "description": "Podés lanzar el conjuro Comunión con la Naturaleza, pero solo como ritual. Sabiduría es tu característica de lanzamiento para él." }
+          { "type": "passiveTrait", "name": "Hablante de la Naturaleza", "description": "Podés lanzar el conjuro Comunión con la Naturaleza, pero solo como ritual. Sabiduría es tu característica de lanzamiento para él." },
+          {
+            "type": "grantSpell",
+            "spellId": "commune-with-nature",
+            "ability": "wisdom",
+            "use": "ritualOnly"
+          }
         ]
       },
       {
@@ -1617,7 +1623,11 @@
         "name": "Aura de Celeridad",
         "description": "Vos y aliados cercanos ganan velocidad de movimiento adicional.",
         "effects": [
-          { "type": "passiveTrait", "name": "Aura de Celeridad", "description": "+10 pies de velocidad para vos y aliados en tu aura." }
+          { "type": "passiveTrait", "name": "Aura de Celeridad", "description": "+10 pies de velocidad para vos y aliados en tu aura." },
+          {
+            "type": "speedBonus",
+            "feet": 10
+          }
         ]
       },
       {
@@ -2172,7 +2182,34 @@
         "description": "Manifestás hojas de energía mental como armas y ganás dados psiónicos para potenciar tus habilidades.",
         "effects": [
           { "type": "resource", "id": "psionic_energy", "name": "Energía Psiónica", "max": 0, "maxFromProficiency": true, "proficiencyMultiplier": 2, "recharge": "long", "shortRestRecovery": 1, "damageByLevel": { "3": "d6", "5": "d8", "11": "d10", "17": "d12" }, "description": "Dados psiónicos (d6) para sumar a pruebas (Impulso Psíquico) o teletransportarte (Salto de Sombra); tenés dos veces tu bonif. por competencia." },
-          { "type": "passiveTrait", "name": "Hojas Psíquicas", "description": "Manifestás hojas psíquicas (finura, arrojadizas) que infligen daño psíquico." }
+          { "type": "passiveTrait", "name": "Hojas Psíquicas", "description": "Al atacar podés manifestar en una mano libre una hoja psíquica: es un arma simple, sutil y arrojadiza (60/120 pies), causa 1d6 de daño psíquico, tiene la maestría Molestar y desaparece tras el ataque. Si tenés la otra mano libre, con una acción adicional atacás con una segunda hoja, de 1d4." },
+          {
+            "type": "grantedWeapon",
+            "id": "psychic-blade",
+            "name": "Hoja Psíquica",
+            "damageDice": "1d6",
+            "damageType": "psychic",
+            "properties": [
+              "finesse",
+              "thrown"
+            ],
+            "rangeNormal": 60,
+            "rangeLong": 120
+          },
+          {
+            "type": "grantedWeapon",
+            "id": "psychic-blade-bonus",
+            "name": "Hoja Psíquica (acción adicional)",
+            "damageDice": "1d4",
+            "damageType": "psychic",
+            "properties": [
+              "finesse",
+              "thrown"
+            ],
+            "rangeNormal": 60,
+            "rangeLong": 120,
+            "bonusAction": true
+          }
         ]
       },
       {
@@ -2262,7 +2299,76 @@
         "name": "Afinidad Elemental",
         "description": "Elegís un tipo de daño dracónico: ganás resistencia permanente a él y sumás Carisma a una tirada de daño.",
         "effects": [
-          { "type": "passiveTrait", "name": "Afinidad Elemental", "description": "Tu magia dracónica tiene afinidad con un tipo de daño asociado a los dragones: elegís ácido, frío, fuego, relámpago o veneno. Tenés resistencia permanente a ese tipo de daño y, cuando lancés un conjuro que cause daño de ese tipo, podés sumar tu modificador de Carisma a una tirada de daño del conjuro." }
+          { "type": "passiveTrait", "name": "Afinidad Elemental", "description": "Tu magia dracónica tiene afinidad con un tipo de daño asociado a los dragones: elegís ácido, frío, fuego, relámpago o veneno. Tenés resistencia permanente a ese tipo de daño y, cuando lancés un conjuro que cause daño de ese tipo, podés sumar tu modificador de Carisma a una tirada de daño del conjuro." },
+          {
+            "type": "featureChoice",
+            "groupId": "subclass:draconic-sorcery:elemental-affinity",
+            "name": "Afinidad Elemental",
+            "featCategory": "subclass:draconic-sorcery:elemental-affinity",
+            "count": 1,
+            "options": [
+              {
+                "id": "elemental-affinity-acid",
+                "name": "Ácido",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo ácido.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "acid"
+                  }
+                ]
+              },
+              {
+                "id": "elemental-affinity-cold",
+                "name": "Frío",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo frío.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "cold"
+                  }
+                ]
+              },
+              {
+                "id": "elemental-affinity-fire",
+                "name": "Fuego",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo fuego.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "fire"
+                  }
+                ]
+              },
+              {
+                "id": "elemental-affinity-lightning",
+                "name": "Relámpago",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo relámpago.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "lightning"
+                  }
+                ]
+              },
+              {
+                "id": "elemental-affinity-poison",
+                "name": "Veneno",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo veneno.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "poison"
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       {
@@ -2560,7 +2666,161 @@
         "name": "Resistencia Infernal",
         "description": "Elegís una resistencia a daño que cambiás tras cada descanso.",
         "effects": [
-          { "type": "passiveTrait", "name": "Resistencia Infernal", "description": "Resistencia a un tipo de daño no mágico a tu elección, reelegible tras un descanso." }
+          { "type": "passiveTrait", "name": "Resistencia Infernal", "description": "Cada vez que terminás un descanso corto o largo, elegís un tipo de daño que no sea fuerza. Tenés resistencia a ese tipo hasta que elijas otro con este rasgo." },
+          {
+            "type": "featureChoice",
+            "groupId": "subclass:fiend-patron:fiendish-resilience",
+            "name": "Resistencia Infernal",
+            "featCategory": "subclass:fiend-patron:fiendish-resilience",
+            "count": 1,
+            "replaceable": true,
+            "options": [
+              {
+                "id": "fiendish-resilience-acid",
+                "name": "Ácido",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo ácido.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "acid"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-bludgeoning",
+                "name": "Contundente",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo contundente.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "bludgeoning"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-cold",
+                "name": "Frío",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo frío.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "cold"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-fire",
+                "name": "Fuego",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo fuego.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "fire"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-lightning",
+                "name": "Relámpago",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo relámpago.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "lightning"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-necrotic",
+                "name": "Necrótico",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo necrótico.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "necrotic"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-piercing",
+                "name": "Perforante",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo perforante.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "piercing"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-poison",
+                "name": "Veneno",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo veneno.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "poison"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-psychic",
+                "name": "Psíquico",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo psíquico.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "psychic"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-radiant",
+                "name": "Radiante",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo radiante.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "radiant"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-slashing",
+                "name": "Cortante",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo cortante.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "slashing"
+                  }
+                ]
+              },
+              {
+                "id": "fiendish-resilience-thunder",
+                "name": "Trueno",
+                "source": "srd_2024",
+                "description": "Resistencia al daño de tipo trueno.",
+                "effects": [
+                  {
+                    "type": "resistance",
+                    "damageType": "thunder"
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       {
@@ -2642,7 +2902,11 @@
         "name": "Defensas Seductoras",
         "description": "Inmunidad al estado de hechizado y reacción para reducir a la mitad el daño y devolverlo como psíquico.",
         "effects": [
-          { "type": "passiveTrait", "name": "Defensas Seductoras", "description": "Sos inmune al estado de hechizado. Además, inmediatamente después de que una criatura que puedas ver te acierte con una tirada de ataque, podés llevar a cabo una reacción para reducir a la mitad el daño que recibís (redondeando hacia abajo) y obligar al atacante a hacer una salvación de Sabiduría contra tu CD de conjuros; si la falla, recibe daño psíquico igual al daño que recibiste vos. Una vez usada la reacción, no podés repetirla hasta terminar un descanso largo, salvo que gastes un espacio de Magia de Pacto (no requiere acción)." }
+          { "type": "passiveTrait", "name": "Defensas Seductoras", "description": "Sos inmune al estado de hechizado. Además, inmediatamente después de que una criatura que puedas ver te acierte con una tirada de ataque, podés llevar a cabo una reacción para reducir a la mitad el daño que recibís (redondeando hacia abajo) y obligar al atacante a hacer una salvación de Sabiduría contra tu CD de conjuros; si la falla, recibe daño psíquico igual al daño que recibiste vos. Una vez usada la reacción, no podés repetirla hasta terminar un descanso largo, salvo que gastes un espacio de Magia de Pacto (no requiere acción)." },
+          {
+            "type": "conditionImmunity",
+            "condition": "charmed"
+          }
         ]
       },
       {
@@ -2996,7 +3260,13 @@
         "name": "Ilusiones Mejoradas",
         "description": "Lanzás ilusiones sin componente verbal y con +60 pies de alcance; conocés Ilusión Menor mejorada.",
         "effects": [
-          { "type": "passiveTrait", "name": "Ilusiones Mejoradas", "description": "Podés lanzar conjuros de Ilusionismo sin proporcionar componentes verbales y, si un conjuro de Ilusionismo que lancés tiene un alcance de 10 pies o más, ese alcance aumenta 60 pies. Además conocés el truco Ilusión Menor; si ya lo conocías, aprendés otro truco de Mago a tu elección, y no cuenta para tu cantidad de trucos conocidos. Podés crear un sonido y una imagen con un mismo lanzamiento de Ilusión Menor, y podés lanzarlo como acción adicional." }
+          { "type": "passiveTrait", "name": "Ilusiones Mejoradas", "description": "Podés lanzar conjuros de Ilusionismo sin proporcionar componentes verbales y, si un conjuro de Ilusionismo que lancés tiene un alcance de 10 pies o más, ese alcance aumenta 60 pies. Además conocés el truco Ilusión Menor; si ya lo conocías, aprendés otro truco de Mago a tu elección, y no cuenta para tu cantidad de trucos conocidos. Podés crear un sonido y una imagen con un mismo lanzamiento de Ilusión Menor, y podés lanzarlo como acción adicional." },
+          {
+            "type": "grantSpell",
+            "spellId": "minor-illusion",
+            "ability": "intelligence",
+            "use": "atWill"
+          }
         ]
       },
       {

@@ -890,6 +890,7 @@ class CharacterCompiler {
               magicBonus: g.bonus,
               magicSource: g.name,
               extraAbilities: g.abilityOptions,
+              asBonusAction: g.bonusAction,
               conditionsMet: conditionsMet,
               ruleModes: ruleModes,
             )),
@@ -1067,7 +1068,14 @@ class CharacterCompiler {
       spellListAdditionIds: {
         for (final id in builder.spellListAdditionIds)
           if (repo.spell(id) != null) id,
+        ..._spellsOfLists(builder.spellListAdditionClasses[null]),
       },
+      spellListAdditionIdsByClass: {
+        for (final e in builder.spellListAdditionClasses.entries)
+          if (e.key case final classId?) classId: _spellsOfLists(e.value),
+      },
+      checkFloorD20: builder.checkFloorD20,
+      checkFloorScores: builder.checkFloorScores,
       featureChoiceSlots: [
         for (final entry in builder.featureChoiceSlots.entries)
           FeatureChoiceSlot(
@@ -1396,6 +1404,13 @@ class CharacterCompiler {
     return slots;
   }
 
+  /// Los conjuros (sin trucos) de las listas de [classIds].
+  Set<String> _spellsOfLists(Set<String>? classIds) => {
+        if (classIds != null)
+          for (final s in repo.spells.values)
+            if (!s.isCantrip && s.classes.any(classIds.contains)) s.id,
+      };
+
   /// Resuelve los bonos de daño sobre un truco elegido (Descarga Agónica).
   ///
   /// El cupo se arma por [SpellDamageBonusEffect.groupId] sumando una por cada
@@ -1439,13 +1454,16 @@ class CharacterCompiler {
     // daño» se lee de la prosa: que traiga una tirada de dados. Luz o Enviar
     // quedan afuera; un conjuro de evocación con dados que no sean de daño se
     // llevaría el bono de más. Se cambia cuando `Spell` tenga daño propio.
-    final dice = RegExp(r'\d+d\d+');
+    // Los dados que se suman a una tirada (Guía, Resistencia) no son daño.
+    final dice = RegExp(r'(?<!suma |adds )\b\d+d\d+');
     for (final source in sources) {
       for (final effect
           in source.effects.whereType<SchoolSpellDamageBonusEffect>()) {
         final bonus = mods[effect.ability] ?? 0;
         for (final s in repo.spells.values) {
-          if (s.school != effect.school || !dice.hasMatch(s.description)) {
+          if ((effect.school != null && s.school != effect.school) ||
+              (effect.cantripsOnly && !s.isCantrip) ||
+              !dice.hasMatch(s.description)) {
             continue;
           }
           if (effect.fromClasses.isNotEmpty &&
@@ -1529,7 +1547,7 @@ class CharacterCompiler {
       final spell = _replacementFor(c, g, granted);
       final ownMod = mods[g.ability] ?? 0;
       final ownUses = switch (g.use) {
-        InnateSpellUse.atWill => 0,
+        InnateSpellUse.atWill || InnateSpellUse.ritualOnly => 0,
         InnateSpellUse.proficiencyBonusPerLongRest => proficiencyBonus,
         // "Mínimo una": con Carisma 8 el rasgo no desaparece.
         InnateSpellUse.abilityModifierPerLongRest => max(1, ownMod),
@@ -1547,6 +1565,9 @@ class CharacterCompiler {
       const longRest = InnateSpellUse.oncePerLongRest;
       final (use, freeUses) = switch (prev) {
         null => (g.use, ownUses),
+        // Cualquier otra fuente del mismo conjuro da más que el ritual.
+        InnateSpell(use: InnateSpellUse.ritualOnly) => (g.use, ownUses),
+        _ when g.use == InnateSpellUse.ritualOnly => (prev.use, prev.freeUses),
         InnateSpell(use: InnateSpellUse.atWill) => (InnateSpellUse.atWill, 0),
         _ when g.use == InnateSpellUse.atWill => (InnateSpellUse.atWill, 0),
         // ponytail: un recurso recarga de una sola forma, así que al mezclar
@@ -1575,7 +1596,7 @@ class CharacterCompiler {
       // Se indexa por el conjuro del contenido, no por el reemplazo: si no,
       // cambiar el truco devolvería los usos ya gastados.
       final resourceId = innateSpellResourceId(granted.id);
-      if (use == InnateSpellUse.atWill) {
+      if (use == InnateSpellUse.atWill || use == InnateSpellUse.ritualOnly) {
         resources.remove(resourceId);
       } else {
         resources[resourceId] = CharacterResource(
