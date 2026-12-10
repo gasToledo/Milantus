@@ -26,6 +26,10 @@
     "_es": "af00568f",
     "name": "Alchemist's Supplies"
   },
+  "ale-mug": {
+    "_es": "e7e03ab9",
+    "name": "Ale (mug)"
+  },
   "amulet": {
     "_es": "51d9ac5b",
     "name": "Amulet"
@@ -85,6 +89,10 @@
   "bottle-glass": {
     "_es": "51aa5396",
     "name": "Glass Bottle"
+  },
+  "bread-loaf": {
+    "_es": "a2048df4",
+    "name": "Bread (loaf)"
   },
   "brewers-supplies": {
     "_es": "17842acf",
@@ -159,6 +167,10 @@
     "name": "Chariot",
     "description": "Weighs 100 lb."
   },
+  "cheese-wedge": {
+    "_es": "c7104c46",
+    "name": "Cheese (wedge)"
+  },
   "chest": {
     "_es": "e2ae1e61",
     "name": "Chest"
@@ -178,6 +190,10 @@
   "cobblers-tools": {
     "_es": "59122f24",
     "name": "Cobbler's Tools"
+  },
+  "common-wine-bottle": {
+    "_es": "f2a5fe67",
+    "name": "Common Wine (bottle)"
   },
   "component-pouch": {
     "_es": "545f58fe",
@@ -265,6 +281,10 @@
   "feed-per-day": {
     "_es": "d9371eec",
     "name": "Feed (per day)"
+  },
+  "fine-wine-bottle": {
+    "_es": "761f8275",
+    "name": "Fine Wine (bottle)"
   },
   "flask": {
     "_es": "54ed53b0",
@@ -404,6 +424,30 @@
     "_es": "ba5aaf62",
     "name": "Mastiff",
     "description": "Carrying capacity: 195 lb."
+  },
+  "meal-aristocratic": {
+    "_es": "045e9120",
+    "name": "Aristocratic Meal"
+  },
+  "meal-comfortable": {
+    "_es": "5b00e1d9",
+    "name": "Comfortable Meal"
+  },
+  "meal-modest": {
+    "_es": "e9805c2e",
+    "name": "Modest Meal"
+  },
+  "meal-poor": {
+    "_es": "5d345ee7",
+    "name": "Poor Meal"
+  },
+  "meal-squalid": {
+    "_es": "ebe5a197",
+    "name": "Squalid Meal"
+  },
+  "meal-wealthy": {
+    "_es": "06f072dd",
+    "name": "Wealthy Meal"
   },
   "military-saddle": {
     "_es": "07fa171f",

@@ -1611,8 +1611,9 @@ class DragonmarkedHouse {
 }
 
 /// Una entrada de la caja de herramientas del DM (trampas, enfermedades,
-/// maldiciones, entorno, miedo y venenos). Es texto de consulta: el motor no
-/// aplica nada de esto.
+/// maldiciones, entorno, miedo, venenos, fabricación y objetos conscientes) o
+/// de los servicios (nivel de vida, alojamiento, asalariados y conjuros
+/// pagados). Es texto de consulta: el motor no aplica nada de esto.
 class DmToolboxEntry {
   /// Los tipos de entrada, en el orden en que se listan.
   static const kinds = [
@@ -1622,6 +1623,16 @@ class DmToolboxEntry {
     'environment',
     'fear',
     'poison',
+    'crafting',
+    'sentient',
+  ];
+
+  /// Los de `services.json`, que reusa este modelo.
+  static const serviceKinds = [
+    'lifestyle',
+    'lodging',
+    'hirelings',
+    'spellcasting',
   ];
 
   final String id;

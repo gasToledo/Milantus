@@ -49,6 +49,7 @@ ContentRepository _repoPara(String catalogJson) {
     creatures: lista('creatures'),
     trinkets: lista('trinkets'),
     dmToolbox: lista('dm_toolbox'),
+    services: lista('services'),
     renownRanks: lista('renown_ranks'),
     dragonmarkedHouses: lista('dragonmarked_houses'),
   );

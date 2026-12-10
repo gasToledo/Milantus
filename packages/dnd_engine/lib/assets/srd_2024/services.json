@@ -1,0 +1,60 @@
+[
+  {
+    "id": "nivel-de-vida",
+    "kind": "lifestyle",
+    "name": "Nivel de vida",
+    "source": "srd_2024",
+    "description": "Los gastos relativos al nivel de vida resumen el coste asociado a vivir en un mundo de fantasía. Abarcan el alojamiento, la comida, el mantenimiento del equipo y otras necesidades.\nAl principio de cada semana o mes (a elección de tu DM), elegí un estilo de vida de los que aparecen a continuación (deplorable, miserable, pobre, modesto, cómodo, lujoso y aristocrático) y pagá el precio necesario para mantenerlo.\nLos niveles de vida no tienen consecuencias intrínsecas, pero tu DM podría tenerlos en cuenta al determinar riesgos o el modo en que los demás perciben a tu personaje.\nNivel de vida · Precio por día\nDeplorable · Gratis\nMiserable · 1 pp\nPobre · 2 pp\nModesto · 1 po\nCómodo · 2 po\nLujoso · 4 po\nAristocrático · 10 po",
+    "sections": [
+      {
+        "title": "Deplorable",
+        "text": "Vivís de la caridad y de las oportunidades. Por lo general, te exponés a peligros naturales como consecuencia de dormir en el exterior."
+      },
+      {
+        "title": "Miserable",
+        "text": "Gastás lo mínimo para cubrir tus necesidades. Podrías exponerte a condiciones insalubres y a delincuentes oportunistas."
+      },
+      {
+        "title": "Pobre",
+        "text": "Gastás con mesura para cubrir tus necesidades."
+      },
+      {
+        "title": "Modesto",
+        "text": "Tenés un nivel medio de vida."
+      },
+      {
+        "title": "Cómodo",
+        "text": "Invertís modestamente en tus necesidades y disfrutás de ciertos lujos."
+      },
+      {
+        "title": "Lujoso",
+        "text": "Acostumbrás a disfrutar de los placeres de la vida y podrías tener sirvientes."
+      },
+      {
+        "title": "Aristocrático",
+        "text": "Pagás por lo mejor de lo mejor y podrías tener empleados para asistirte con tu estilo de vida. Otros se percatan de tu riqueza y podrían alentarte a compartirla, ya sea de forma legal o no."
+      }
+    ]
+  },
+  {
+    "id": "comida-bebida-y-alojamiento",
+    "kind": "lodging",
+    "name": "Comida, bebida y alojamiento",
+    "source": "srd_2024",
+    "description": "La tabla “Comida, bebida y alojamiento” contiene los precios tanto de alimentos concretos como de alojarse una noche en una posada. Los precios del alojamiento y las comidas diarias se incluyen en los gastos de tu nivel de vida.\nComida, bebida y alojamiento\nElemento · Precio\nCerveza (jarra) · 4 pc\nComida miserable · 1 pc\nComida pobre · 2 pc\nComida modesta · 1 pp\nComida copiosa · 2 pp\nComida lujosa · 3 pp\nComida aristocrática · 6 pp\nEstancia en posada, miserable · 7 pc\nEstancia en posada, pobre · 1 pp\nEstancia en posada, modesta · 5 pp\nEstancia en posada, cómoda · 8 pp\nEstancia en posada, lujosa · 2 po\nEstancia en posada, aristocrática · 4 po\nPan (hogaza) · 2 pc\nQueso (cuña) · 1 pp\nVino común · 2 pp\nVino de calidad · 10 po"
+  },
+  {
+    "id": "asalariados",
+    "kind": "hirelings",
+    "name": "Asalariados",
+    "source": "srd_2024",
+    "description": "Los asalariados cualificados serán aquellos que presten un servicio que precise de una competencia (ya sea con armas, herramientas o habilidades): mercenarios, artesanos, escribas y demás. La remuneración indicada en la tabla “Asalariados” es un mínimo, algunos asalariados con experiencia podrían exigir más. A los asalariados no cualificados se les contrata para trabajos que no precisan competencias concretas, como obreros o porteadores.\nAsalariados\nServicio · Remuneración\nAsalariado cualificado · 2 po al día\nAsalariado no cualificado · 2 pp al día\nMensajero · 2 pc por milla"
+  },
+  {
+    "id": "servicios-de-lanzamiento-de-conjuros",
+    "kind": "spellcasting",
+    "name": "Servicios de lanzamiento de conjuros",
+    "source": "srd_2024",
+    "description": "La mayoría de poblaciones cuentan con individuos que están dispuestos a lanzar conjuros a cambio de dinero. Si un conjuro tiene componentes caros, sumá el precio de estos componentes a la remuneración que aparece en la tabla “Servicios de lanzamiento de conjuros”. Cuanto mayor sea el nivel del conjuro deseado, más difícil será encontrar a alguien que lo lance.\nServicios de lanzamiento de conjuros\nNivel del conjuro · Disponibilidad · Remuneración\nTruco · Aldea, pueblo o ciudad · 30 po\n1 · Aldea, pueblo o ciudad · 50 po\n2 · Aldea, pueblo o ciudad · 200 po\n3 · Solo pueblo o ciudad · 300 po\n4–5 · Solo pueblo o ciudad · 2000 po\n6–8 · Solo ciudad · 20 000 po\n9 · Solo ciudad · 100 000 po"
+  }
+]

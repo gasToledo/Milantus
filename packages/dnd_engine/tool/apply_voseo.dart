@@ -37,6 +37,7 @@ const _palabras = <String, String>{
   'tendréis': 'tendrán', 'sumáis': 'suman', 'causáis': 'causan',
   'dejáis': 'dejan', 'seáis': 'sean', 'hagáis': 'hagan', 'muráis': 'mueran',
   'obtendréis': 'obtendrán', 'podréis': 'podrán', 'empleéis': 'empleen',
+  'debéis': 'deben',
   // pronombres
   'tú': 'vos', 'ti': 'vos',
   // presente de tú → vos
@@ -171,6 +172,28 @@ const _frases = <(String, String)>[
   ('Ten en cuenta', 'Tené en cuenta'),
   ('Ten cuidado', 'Tené cuidado'),
   ('Si así lo deseas', 'Si así lo deseás'),
+  // De «Equipo» y de los objetos conscientes.
+  ('), elige un estilo', '), elegí un estilo'),
+  ('y paga el precio', 'y pagá el precio'),
+  ('Vives de la caridad', 'Vivís de la caridad'),
+  ('te expones a', 'te exponés a'),
+  ('Inviertes modestamente', 'Invertís modestamente'),
+  ('y disfrutas de', 'y disfrutás de'),
+  ('Acostumbras a', 'Acostumbrás a'),
+  ('Pagas por lo mejor', 'Pagás por lo mejor'),
+  (', suma el precio', ', sumá el precio'),
+  (', divide su precio', ', dividí su precio'),
+  ('Divide el tiempo', 'Dividí el tiempo'),
+  (', sigue las reglas', ', seguí las reglas'),
+  (', consulta el capítulo', ', consultá el capítulo'),
+  (', crea su personalidad', ', creá su personalidad'),
+  ('establécelas', 'establecelas'),
+  (
+    'descarta el resultado más bajo y suma el resto',
+    'descartá el resultado más bajo y sumá el resto'
+  ),
+  ('Apártalo de mi vista', 'Apartalo de mi vista'),
+  ('Persigue mis sueños', 'Perseguí mis sueños'),
 ];
 
 /// Los sustantivos que el reemplazo por palabra convierte en verbo. Se

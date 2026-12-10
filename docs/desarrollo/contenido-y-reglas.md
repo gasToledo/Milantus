@@ -81,7 +81,8 @@ procedencia), no cantidades.
 | Objetos mágicos EFA | 9 |
 | Rangos de Renombre (`renown_ranks`) | 4 |
 | Casas dragonmarcadas (`dragonmarked_houses`) | 13 |
-| Herramientas del DM (`dm_toolbox`) | 25 |
+| Herramientas del DM (`dm_toolbox`) | 27 |
+| Servicios y nivel de vida (`services`) | 4 |
 
 ## Generación de catálogos
 
@@ -115,10 +116,12 @@ Las herramientas viven en `packages/dnd_engine/tool/`:
   columnas separadas por « · », la primera línea es el encabezado y el título,
   si hay, va solo en la anterior.
 - `generate_dm_toolbox.dart` genera `dm_toolbox.json` (trampas, enfermedades,
-  maldiciones, entorno, miedo y reglas de venenos) y agrega los venenos de
-  ejemplo a `items.json` sin tocar el resto. Va después de `generate_items.dart`,
-  que reescribe `items.json` entero y los perdería. Las tablas están
-  transcriptas en la herramienta porque `-raw` las desarma.
+  maldiciones, entorno, miedo, reglas de venenos, fabricación y objetos
+  conscientes) y `services.json` (nivel de vida, alojamiento, asalariados y
+  conjuros pagados), y agrega los venenos de ejemplo y la comida y bebida a
+  `items.json` sin tocar el resto. Va después de `generate_items.dart`, que
+  reescribe `items.json` entero y los perdería. Las tablas están transcriptas
+  en la herramienta porque `-raw` las desarma.
 - `apply_voseo.dart` pasa a voseo la prosa de todos los catálogos salvo el
   bestiario. Se corre después de cualquier generador: el SRD en español está
   en tuteo.

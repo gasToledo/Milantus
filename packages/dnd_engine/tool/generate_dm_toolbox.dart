@@ -1,12 +1,14 @@
-// Genera `dm_toolbox.json` (trampas, enfermedades, maldiciones, entorno, miedo
-// y reglas de venenos) y agrega a `items.json` los venenos de ejemplo, desde el
-// capítulo «Herramientas del juego» del SRD 5.2.1 en español.
+// Genera `dm_toolbox.json` (trampas, enfermedades, maldiciones, entorno, miedo,
+// reglas de venenos, fabricación y objetos conscientes) y `services.json`
+// (nivel de vida, alojamiento, asalariados y conjuros pagados), y agrega a
+// `items.json` los venenos de ejemplo y la comida y bebida, desde el SRD 5.2.1
+// en español.
 //
 //     dart tool/generate_dm_toolbox.dart
 //     dart tool/apply_voseo.dart
 //     dart run tool/translate_content.dart --refresh
 //
-// En `items.json` solo inserta o reemplaza esos venenos. Si se corre
+// En `items.json` solo inserta o reemplaza esos objetos. Si se corre
 // `generate_items.dart`, que reescribe el archivo entero, hay que volver a
 // correr este después.
 
@@ -19,6 +21,7 @@ const _pdfPath = '../../referencias-locales/libros/SP_SRD_CC_v5.2.1.pdf';
 const _pdftotext = r'C:\Program Files\Git\mingw64\bin\pdftotext.exe';
 const _toolbox = 'lib/assets/srd_2024/dm_toolbox.json';
 const _items = 'lib/assets/srd_2024/items.json';
+const _services = 'lib/assets/srd_2024/services.json';
 
 const _traps = [
   'Aguja envenenada',
@@ -138,6 +141,186 @@ const _tablas = <String, ({String desde, String? hasta, List<String> filas})>{
   ),
 };
 
+/// La comida y bebida que se compra suelta: (id, nombre, precio en pc). El SRD
+/// en español imprime la comida lujosa a «3 po», entre la copiosa (2 pp) y la
+/// aristocrática (6 pp); en inglés son 3 pp, y va ese. No traen peso.
+const _comidas = [
+  ('ale-mug', 'Cerveza (jarra)', 4),
+  ('meal-squalid', 'Comida miserable', 1),
+  ('meal-poor', 'Comida pobre', 2),
+  ('meal-modest', 'Comida modesta', 10),
+  ('meal-comfortable', 'Comida copiosa', 20),
+  ('meal-wealthy', 'Comida lujosa', 30),
+  ('meal-aristocratic', 'Comida aristocrática', 60),
+  ('bread-loaf', 'Pan (hogaza)', 2),
+  ('cheese-wedge', 'Queso (cuña)', 10),
+  ('common-wine-bottle', 'Vino común', 20),
+  ('fine-wine-bottle', 'Vino de calidad', 1000),
+];
+
+const _tablaComida = [
+  'Comida, bebida y alojamiento',
+  'Elemento · Precio',
+  'Cerveza (jarra) · 4 pc',
+  'Comida miserable · 1 pc',
+  'Comida pobre · 2 pc',
+  'Comida modesta · 1 pp',
+  'Comida copiosa · 2 pp',
+  'Comida lujosa · 3 pp',
+  'Comida aristocrática · 6 pp',
+  'Estancia en posada, miserable · 7 pc',
+  'Estancia en posada, pobre · 1 pp',
+  'Estancia en posada, modesta · 5 pp',
+  'Estancia en posada, cómoda · 8 pp',
+  'Estancia en posada, lujosa · 2 po',
+  'Estancia en posada, aristocrática · 4 po',
+  'Pan (hogaza) · 2 pc',
+  'Queso (cuña) · 1 pp',
+  'Vino común · 2 pp',
+  'Vino de calidad · 10 po',
+];
+
+const _tablaNiveles = [
+  'Nivel de vida · Precio por día',
+  'Deplorable · Gratis',
+  'Miserable · 1 pp',
+  'Pobre · 2 pp',
+  'Modesto · 1 po',
+  'Cómodo · 2 po',
+  'Lujoso · 4 po',
+  'Aristocrático · 10 po',
+];
+
+/// El mensajero cobra «1 o 2 pc por kilómetro» en español: es la conversión de
+/// los 2 pc por milla del original, la unidad que usa el catálogo.
+const _tablaAsalariados = [
+  'Asalariados',
+  'Servicio · Remuneración',
+  'Asalariado cualificado · 2 po al día',
+  'Asalariado no cualificado · 2 pp al día',
+  'Mensajero · 2 pc por milla',
+];
+
+const _tablaConjuros = [
+  'Servicios de lanzamiento de conjuros',
+  'Nivel del conjuro · Disponibilidad · Remuneración',
+  'Truco · Aldea, pueblo o ciudad · 30 po',
+  '1 · Aldea, pueblo o ciudad · 50 po',
+  '2 · Aldea, pueblo o ciudad · 200 po',
+  '3 · Solo pueblo o ciudad · 300 po',
+  '4–5 · Solo pueblo o ciudad · 2000 po',
+  '6–8 · Solo ciudad · 20 000 po',
+  '9 · Solo ciudad · 100 000 po',
+];
+
+const _tablaPergaminos = [
+  'Costes de pergaminos de conjuro',
+  'Nivel del conjuro · Tiempo · Coste',
+  'Truco · 1 día · 15 po',
+  '1 · 1 día · 25 po',
+  '2 · 3 días · 100 po',
+  '3 · 5 días · 150 po',
+  '4 · 10 días · 1000 po',
+  '5 · 25 días · 1500 po',
+  '6 · 40 días · 10 000 po',
+  '7 · 50 días · 12 500 po',
+  '8 · 60 días · 15 000 po',
+  '9 · 120 días · 50 000 po',
+];
+
+const _tablaHerramientas = [
+  'Herramientas para objetos mágicos',
+  'Categoría de objetos · Herramienta necesaria',
+  'Anillo · Herramientas de joyero',
+  'Armadura · Herramientas de curtidor, herramientas de herrero o '
+      'herramientas de tejedor, en función del tipo de armadura, según se '
+      'indique en la descripción de las herramientas',
+  'Arma · Herramientas de curtidor, herramientas de ebanista o herramientas '
+      'de herrero, en función del tipo de arma, según se indique en la '
+      'descripción de las herramientas',
+  'Bastón · Herramientas de ebanista',
+  'Objeto maravilloso · Herramientas de manitas o la herramienta necesaria '
+      'para crear el objeto no mágico en el que se basa el objeto mágico',
+  'Pergamino · Suministros de calígrafo',
+  'Poción · Suministros de alquimista o útiles de herborista',
+  'Vara · Herramientas de ebanista',
+  'Varita · Herramientas de ebanista',
+];
+
+const _tablaFabricacion = [
+  'Tiempo y precio de fabricación de objetos mágicos',
+  'Rareza del objeto · Tiempo · Precio',
+  'Común · 5 días · 50 po',
+  'Infrecuente · 10 días · 200 po',
+  'Raro · 50 días · 2000 po',
+  'Muy raro · 125 días · 20 000 po',
+  'Legendario · 250 días · 100 000 po',
+  'El tiempo y el precio se reducen a la mitad si es un objeto consumible '
+      'distinto a un pergamino de conjuro, cuyo tiempo y coste de fabricación '
+      'se indican en el capítulo “Equipo”.',
+];
+
+const _tablaAlineamiento = [
+  'Alineamiento del objeto consciente',
+  '1d100 · Alineamiento',
+  '01–15 · Legal bueno',
+  '16–35 · Neutral bueno',
+  '36–50 · Caótico bueno',
+  '51–63 · Legal neutral',
+  '64–73 · Neutral',
+  '74–85 · Caótico neutral',
+  '86–89 · Legal malvado',
+  '90–96 · Neutral malvado',
+  '97–00 · Caótico malvado',
+];
+
+const _tablaComunicacion = [
+  'Comunicación del objeto consciente',
+  '1d10 · Comunicación',
+  '1–6 · El objeto se comunica transmitiendo emociones a la criatura que lo '
+      'lleva o empuña.',
+  '7–9 · El objeto habla uno o más idiomas.',
+  '10 · El objeto habla uno o más idiomas. Además, puede comunicarse '
+      'telepáticamente con cualquier criatura que lo lleve o empuñe.',
+];
+
+const _tablaSentidos = [
+  'Sentidos del objeto consciente',
+  '1d4 · Sentidos',
+  '1 · Oído y visión estándar hasta 30 pies.',
+  '2 · Oído y visión estándar hasta 60 pies.',
+  '3 · Oído y visión estándar hasta 120 pies.',
+  '4 · Oído y visión en la oscuridad hasta 120 pies.',
+];
+
+const _tablaProposito = [
+  'Propósito especial del objeto consciente',
+  '1d10 · Propósito especial',
+  '1 · Alineado. El objeto quiere derrotar o destruir a aquellos de '
+      'alineamiento diametralmente opuesto. Un objeto de este tipo nunca es '
+      'neutral.',
+  '2 · Buscador de alma gemela. El objeto busca otro objeto mágico '
+      'consciente; por ejemplo, uno similar a él.',
+  '3 · Buscador de conocimiento. El objeto anhela conocimientos o está '
+      'decidido a resolver un misterio, desvelar un secreto o descifrar una '
+      'enigmática profecía.',
+  '4 · Buscador de gloria. El objeto quiere ser conocido como el mejor '
+      'objeto mágico del mundo, por lo que buscará la fama y notoriedad de '
+      'quien lo porte.',
+  '5 · Buscador del creador. El objeto busca a su creador y quiere saber por '
+      'qué lo creó.',
+  '6 · Buscador del destino. El objeto está convencido de que tanto él como '
+      'quien lo posee tendrán papeles clave en sucesos futuros.',
+  '7 · Destructor. El objeto ansía la destrucción e incita a su usuario a '
+      'luchar de forma arbitraria.',
+  '8 · Perdición. El objeto busca destruir o derrotar criaturas de un cierto '
+      'tipo, como autómatas, infernales o muertos vivientes.',
+  '9 · Protector. El objeto quiere defender a un tipo de criatura en '
+      'particular, como elfos u hombres lobo.',
+  '10 · Templario. El objeto quiere defender a los siervos e intereses de '
+      'una deidad concreta.',
+];
+
 /// Renglones que abren párrafo aunque el anterior no termine en punto: la
 /// ficha de cada trampa no puntúa sus datos.
 const _abrenParrafo = [
@@ -153,7 +336,12 @@ const _abrenParrafo = [
 ];
 
 /// Palabras que el PDF corta sin guion.
-const _cortadas = [('carca jeante', 'carcajeante')];
+const _cortadas = [
+  ('carca jeante', 'carcajeante'),
+  // Un renglón que termina en comilla o paréntesis que abre.
+  ('“ ', '“'),
+  ('( ', '('),
+];
 
 /// Oraciones que arrancan renglón en el PDF justo después de un punto: el corte
 /// por párrafos las toma como párrafo nuevo y siguen el anterior.
@@ -179,6 +367,13 @@ const _siguen = [
   'Para ello, deberá',
   'La roca puede atravesar',
   'Si la supera, detectará el cable trampa y la sección',
+  'Abarcan el alojamiento',
+  'Podrías exponerte',
+  'Para ello, deben usar',
+  'Por cada día de inscripción',
+  'Si un pergamino requiere varios días',
+  'Para crear otros objetos mágicos',
+  'Otros tipos de objetos también',
 ];
 
 String _texto(List<String> lines) {
@@ -224,14 +419,228 @@ Never _fallar(String mensaje) {
   exit(1);
 }
 
-Future<void> main() async {
+Future<List<String>> _paginas(int desde, int hasta) async {
   final result = await Process.run(
     _pdftotext,
-    ['-raw', '-enc', 'UTF-8', '-f', '212', '-l', '221', _pdfPath, '-'],
+    ['-raw', '-enc', 'UTF-8', '-f', '$desde', '-l', '$hasta', _pdfPath, '-'],
     stdoutEncoding: utf8,
   );
   if (result.exitCode != 0) _fallar('pdftotext falló: ${result.stderr}');
-  final lines = pdfLines(result.stdout as String);
+  // El capítulo de equipo corta palabras con un guion de no separación.
+  return pdfLines(
+    (result.stdout as String).replaceAll(RegExp('\u2011\r?\n'), ''),
+  );
+}
+
+/// La prosa que va desde el renglón que empieza con [desde] hasta el que es
+/// exactamente [hasta], sin incluirlo.
+String _tramo(List<String> lines, String desde, String hasta) {
+  final i = lines.indexWhere((l) => l.startsWith(desde));
+  final j = i < 0 ? -1 : lines.indexOf(hasta, i + 1);
+  if (j < 0) _fallar('No se encontró el tramo «$desde» – «$hasta»');
+  return _texto(lines.sublist(i, j));
+}
+
+/// Los servicios (p. 110–111), la fabricación (p. 112–113 y 226) y los objetos
+/// conscientes (p. 226–228).
+Future<
+    ({
+      List<Map<String, dynamic>> services,
+      List<Map<String, dynamic>> toolbox
+    })> _equipoYObjetos() async {
+  final equipo = await _paginas(110, 113);
+  final magia = await _paginas(226, 228);
+
+  Map<String, dynamic> entrada(
+    String kind,
+    String name,
+    List<String> description, [
+    List<(String, String)> sections = const [],
+  ]) =>
+      {
+        'id': _id(name),
+        'kind': kind,
+        'name': name,
+        'source': 'srd_2024',
+        'description': description.join('\n'),
+        if (sections.isNotEmpty)
+          'sections': [
+            for (final (title, text) in sections)
+              {'title': title, 'text': text},
+          ],
+      };
+
+  const niveles = [
+    ('Deplorable', 'Deplorable (gratis)'),
+    ('Miserable', 'Miserable (1 pp al día)'),
+    ('Pobre', 'Pobre (2 pp al día)'),
+    ('Modesto', 'Modesto (1 po al día)'),
+    ('Cómodo', 'Cómodo (2 po al día)'),
+    ('Lujoso', 'Lujoso (4 po al día)'),
+    ('Aristocrático', 'Aristocrático (10 po al día)'),
+  ];
+  final services = [
+    entrada(
+      'lifestyle',
+      'Nivel de vida',
+      [
+        _tramo(equipo, 'Los gastos relativos', niveles.first.$2),
+        ..._tablaNiveles,
+      ],
+      [
+        for (var i = 0; i < niveles.length; i++)
+          (
+            niveles[i].$1,
+            // El primer renglón del tramo es el título del nivel.
+            _tramo(
+              equipo.sublist(equipo.indexOf(niveles[i].$2) + 1),
+              '',
+              i + 1 < niveles.length ? niveles[i + 1].$2 : 'Comida, bebida',
+            ),
+          ),
+      ],
+    ),
+    entrada('lodging', 'Comida, bebida y alojamiento', [
+      _tramo(equipo, 'La tabla “Comida, bebida', _tablaComida.first),
+      ..._tablaComida,
+    ]),
+    entrada('hirelings', 'Asalariados', [
+      _tramo(equipo, 'Los asalariados cualificados', 'Asalariados'),
+      ..._tablaAsalariados,
+    ]),
+    entrada('spellcasting', 'Servicios de lanzamiento de conjuros', [
+      _tramo(equipo, 'La mayoría de poblaciones', _tablaConjuros.first),
+      ..._tablaConjuros,
+    ]),
+  ];
+
+  /// Un apartado con su título como rótulo del primer párrafo.
+  String apartado(
+    List<String> lines,
+    String titulo,
+    String desde,
+    String hasta,
+  ) =>
+      '$titulo. ${_tramo(lines, desde, hasta)}';
+
+  final toolbox = [
+    entrada(
+      'crafting',
+      'Fabricación',
+      [
+        'Cómo fabricar objetos no mágicos, pociones de curación, pergaminos '
+            'de conjuro y objetos mágicos.',
+      ],
+      [
+        (
+          'Fabricar objetos no mágicos',
+          [
+            _tramo(equipo, 'Para fabricar un objeto no mágico', 'Herramientas'),
+            apartado(equipo, 'Herramientas', 'La sección “Herramientas”',
+                'Materias primas'),
+            apartado(
+                equipo, 'Materias primas', 'Para crear un objeto se', 'Tiempo'),
+            apartado(equipo, 'Tiempo', 'Para determinar cuántos días',
+                'Elaborar pociones'),
+          ].join('\n'),
+        ),
+        (
+          'Elaborar pociones de curación',
+          _tramo(equipo, 'Los personajes que tengan competencia',
+              'Elaborar pergaminos'),
+        ),
+        (
+          'Elaborar pergaminos de conjuro',
+          [
+            _tramo(equipo, 'Un lanzador de conjuros puede', 'Tiempo y coste'),
+            apartado(equipo, 'Tiempo y coste', 'Preparar un pergamino',
+                'Requisitos para inscribir'),
+            apartado(equipo, 'Requisitos para inscribir',
+                'Para elaborar un pergamino', 'Trucos'),
+            apartado(equipo, 'Trucos', 'Si el conjuro inscrito',
+                _tablaPergaminos.first),
+            ..._tablaPergaminos,
+          ].join('\n'),
+        ),
+        (
+          'Fabricar objetos mágicos',
+          [
+            _tramo(magia, 'El capítulo “Equipo” contiene',
+                'Competencia en Conocimiento'),
+            apartado(magia, 'Competencia en Conocimiento arcano',
+                'Para fabricar un objeto mágico, tus', 'Herramientas'),
+            apartado(magia, 'Herramientas', 'La tabla “Herramientas',
+                _tablaHerramientas.first),
+            ..._tablaHerramientas,
+            apartado(magia, 'Conjuros', 'Si un objeto mágico permite',
+                'Tiempo y precio'),
+            apartado(
+                magia,
+                'Tiempo y precio',
+                'Fabricar un objeto mágico conlleva',
+                'Tiempo y precio de fabricación de objetos'),
+            ..._tablaFabricacion,
+          ].join('\n'),
+        ),
+      ],
+    ),
+    entrada(
+      'sentient',
+      'Objetos mágicos conscientes',
+      [
+        _tramo(magia, 'Algunos objetos mágicos tienen consciencia',
+            'Atributos de objetos mágicos'),
+        _tramo(magia, 'Cuando decidas hacer consciente', 'Características'),
+      ],
+      [
+        (
+          'Características',
+          _tramo(magia, 'Un objeto mágico consciente tiene puntuaciones',
+              'Alineamiento'),
+        ),
+        (
+          'Alineamiento',
+          [
+            _tramo(magia, 'Un objeto mágico consciente posee', 'Comunicación'),
+            ..._tablaAlineamiento,
+          ].join('\n'),
+        ),
+        (
+          'Comunicación',
+          [
+            _tramo(magia, 'Un objeto consciente se comunica', 'Sentidos'),
+            ..._tablaComunicacion,
+          ].join('\n'),
+        ),
+        (
+          'Sentidos',
+          [
+            _tramo(magia, 'Un objeto consciente puede apreciar',
+                'Propósito especial'),
+            ..._tablaSentidos,
+          ].join('\n'),
+        ),
+        (
+          'Propósito especial',
+          [
+            _tramo(magia, 'Puedes darle a un objeto consciente',
+                _tablaAlineamiento.first),
+            ..._tablaProposito,
+          ].join('\n'),
+        ),
+        (
+          'Conflicto',
+          _tramo(magia, 'Cuando el portador de un objeto consciente',
+              'Objetos mágicos de la A'),
+        ),
+      ],
+    ),
+  ];
+  return (services: services, toolbox: toolbox);
+}
+
+Future<void> main() async {
+  final lines = await _paginas(212, 221);
 
   // El libro se recorre una sola vez y en orden: [hasta] devuelve los renglones
   // desde donde quedó hasta el título pedido, y deja el cursor después de él.
@@ -431,23 +840,41 @@ Future<void> main() async {
     );
   });
 
+  final extra = await _equipoYObjetos();
+  entries.addAll(extra.toolbox);
+
   const encoder = JsonEncoder.withIndent('  ');
+  File(_services).writeAsStringSync('${encoder.convert(extra.services)}\n');
   File(_toolbox).writeAsStringSync('${encoder.convert(entries)}\n');
 
   final file = File(_items);
   final items = (jsonDecode(file.readAsStringSync()) as List)
       .cast<Map<String, dynamic>>();
-  for (final poison in poisons) {
-    final id = poison['id'] as String;
+  final comidas = [
+    for (final (id, name, costCp) in _comidas)
+      <String, dynamic>{
+        'id': id,
+        'name': name,
+        'source': 'srd_2024',
+        'category': 'gear',
+        'weight': 0.0,
+        'costCp': costCp,
+      },
+  ];
+  for (final item in [...poisons, ...comidas]) {
+    final id = item['id'] as String;
     final at = items.indexWhere((i) => i['id'] == id);
     if (at >= 0) {
-      items[at] = poison;
+      items[at] = item;
       continue;
     }
     // El archivo va ordenado por id.
     final next = items.indexWhere((i) => (i['id'] as String).compareTo(id) > 0);
-    items.insert(next < 0 ? items.length : next, poison);
+    items.insert(next < 0 ? items.length : next, item);
   }
   file.writeAsStringSync('${encoder.convert(items)}\n');
-  stdout.writeln('${entries.length} entradas, ${poisons.length} venenos');
+  stdout.writeln(
+    '${entries.length} entradas, ${extra.services.length} servicios, '
+    '${poisons.length} venenos, ${comidas.length} comidas y bebidas',
+  );
 }

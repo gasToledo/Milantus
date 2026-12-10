@@ -543,7 +543,7 @@ void main() {
       }
     }
 
-    for (final nombre in ['magic_items', 'dm_toolbox']) {
+    for (final nombre in ['magic_items', 'dm_toolbox', 'services']) {
       for (final sufijo in ['', '.en']) {
         final json = jsonDecode(
           File('lib/assets/srd_2024/$nombre$sufijo.json').readAsStringSync(),
@@ -1455,11 +1455,17 @@ void main() {
     }
   });
 
-  test('la caja de herramientas del DM tiene tipo y texto en cada entrada', () {
-    for (final e in repo.dmToolbox.values) {
-      expect(DmToolboxEntry.kinds, contains(e.kind), reason: e.id);
-      expect(e.name, isNotEmpty, reason: e.id);
-      expect(e.description, isNotEmpty, reason: e.id);
+  test('las herramientas del DM y los servicios tienen tipo y texto', () {
+    for (final (entradas, tipos) in [
+      (repo.dmToolbox, DmToolboxEntry.kinds),
+      (repo.services, DmToolboxEntry.serviceKinds),
+    ]) {
+      expect(entradas, isNotEmpty);
+      for (final e in entradas.values) {
+        expect(tipos, contains(e.kind), reason: e.id);
+        expect(e.name, isNotEmpty, reason: e.id);
+        expect(e.description, isNotEmpty, reason: e.id);
+      }
     }
   });
 

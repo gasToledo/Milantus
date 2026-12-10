@@ -51,6 +51,14 @@
     "costCp": 5000
   },
   {
+    "id": "ale-mug",
+    "name": "Cerveza (jarra)",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 4
+  },
+  {
     "id": "amulet",
     "name": "Amuleto",
     "source": "srd_2024",
@@ -177,6 +185,14 @@
     "category": "gear",
     "weight": 2.0,
     "costCp": 200
+  },
+  {
+    "id": "bread-loaf",
+    "name": "Pan (hogaza)",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 2
   },
   {
     "id": "brewers-supplies",
@@ -348,6 +364,14 @@
     "description": "Pesa 100 lb."
   },
   {
+    "id": "cheese-wedge",
+    "name": "Queso (cuña)",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 10
+  },
+  {
     "id": "chest",
     "name": "Cofre",
     "source": "srd_2024",
@@ -386,6 +410,14 @@
     "category": "tool",
     "weight": 5.0,
     "costCp": 500
+  },
+  {
+    "id": "common-wine-bottle",
+    "name": "Vino común",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 20
   },
   {
     "id": "component-pouch",
@@ -599,6 +631,14 @@
     "category": "mount",
     "weight": 10.0,
     "costCp": 5
+  },
+  {
+    "id": "fine-wine-bottle",
+    "name": "Vino de calidad",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 1000
   },
   {
     "id": "flask",
@@ -870,6 +910,54 @@
     "weight": 0.0,
     "costCp": 2500,
     "description": "Capacidad de carga: 195 lb."
+  },
+  {
+    "id": "meal-aristocratic",
+    "name": "Comida aristocrática",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 60
+  },
+  {
+    "id": "meal-comfortable",
+    "name": "Comida copiosa",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 20
+  },
+  {
+    "id": "meal-modest",
+    "name": "Comida modesta",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 10
+  },
+  {
+    "id": "meal-poor",
+    "name": "Comida pobre",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 2
+  },
+  {
+    "id": "meal-squalid",
+    "name": "Comida miserable",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 1
+  },
+  {
+    "id": "meal-wealthy",
+    "name": "Comida lujosa",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 30
   },
   {
     "id": "military-saddle",

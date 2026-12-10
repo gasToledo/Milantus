@@ -1,0 +1,36 @@
+{
+  "nivel-de-vida": {
+    "_es": "486ed84f",
+    "name": "Lifestyle Expenses",
+    "description": "Lifestyle expenses summarize the cost of living in a fantasy world. They cover lodging, food, equipment maintenance, and other necessities.\nAt the start of each week or month (DM's choice), choose a lifestyle below—Wretched, Squalid, Poor, Modest, Comfortable, Wealthy, or Aristocratic—and pay the price to sustain that lifestyle.\nLifestyles have no inherent consequences, but the DM might take them into account when determining risks or how others perceive your character.\nLifestyle · Cost per Day\nWretched · Free\nSqualid · 1 SP\nPoor · 2 SP\nModest · 1 GP\nComfortable · 2 GP\nWealthy · 4 GP\nAristocratic · 10 GP",
+    "sections.0.title": "Wretched",
+    "sections.0.text": "You survive via chance and charity. You're often exposed to natural dangers as a result of sleeping outside.",
+    "sections.1.title": "Squalid",
+    "sections.1.text": "You spend the bare minimum for your necessities. You might be exposed to unhealthy conditions and opportunistic criminals.",
+    "sections.2.title": "Poor",
+    "sections.2.text": "You spend frugally for your necessities.",
+    "sections.3.title": "Modest",
+    "sections.3.text": "You support yourself at an average level.",
+    "sections.4.title": "Comfortable",
+    "sections.4.text": "You spend modestly for your necessities and enjoy a few luxuries.",
+    "sections.5.title": "Wealthy",
+    "sections.5.text": "You're accustomed to the finer things in life and might have servants.",
+    "sections.6.title": "Aristocratic",
+    "sections.6.text": "You pay for the best and might have a staff that supports your lifestyle. Others notice your wealth and might encourage you to share it, either legally or otherwise."
+  },
+  "comida-bebida-y-alojamiento": {
+    "_es": "08b29abb",
+    "name": "Food, Drink, and Lodging",
+    "description": "The Food, Drink, and Lodging table gives prices for food and a single night's lodging. Prices for daily lodging and meals are included in your lifestyle's expenses.\nFood, Drink, and Lodging\nItem · Cost\nAle (mug) · 4 CP\nSqualid Meal · 1 CP\nPoor Meal · 2 CP\nModest Meal · 1 SP\nComfortable Meal · 2 SP\nWealthy Meal · 3 SP\nAristocratic Meal · 6 SP\nInn Stay, Squalid · 7 CP\nInn Stay, Poor · 1 SP\nInn Stay, Modest · 5 SP\nInn Stay, Comfortable · 8 SP\nInn Stay, Wealthy · 2 GP\nInn Stay, Aristocratic · 4 GP\nBread (loaf) · 2 CP\nCheese (wedge) · 1 SP\nCommon Wine (bottle) · 2 SP\nFine Wine (bottle) · 10 GP"
+  },
+  "asalariados": {
+    "_es": "095a3547",
+    "name": "Hirelings",
+    "description": "Skilled hirelings include anyone hired to perform a service that involves a proficiency (including weapon, tool, or skill): a mercenary, an artisan, a scribe, or the like. The pay shown on the Hirelings table is a minimum; some expert hirelings require more pay. Untrained hirelings are hired for work that requires no particular proficiencies; they include laborers and porters.\nHirelings\nService · Cost\nSkilled hireling · 2 GP per day\nUntrained hireling · 2 SP per day\nMessenger · 2 CP per mile"
+  },
+  "servicios-de-lanzamiento-de-conjuros": {
+    "_es": "80466d3f",
+    "name": "Spellcasting Services",
+    "description": "Most settlements contain individuals who are willing to cast spells in exchange for payment. If a spell has expensive components, add the cost of those components to the cost listed in the Spellcasting Services table. The higher the level of a desired spell, the harder it is to find someone to cast it.\nSpellcasting Services\nSpell Level · Availability · Cost\nCantrip · Village, town, or city · 30 GP\n1 · Village, town, or city · 50 GP\n2 · Village, town, or city · 200 GP\n3 · Town or city only · 300 GP\n4–5 · Town or city only · 2,000 GP\n6–8 · City only · 20,000 GP\n9 · City only · 100,000 GP"
+  }
+}
