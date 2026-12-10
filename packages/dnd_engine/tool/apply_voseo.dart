@@ -159,6 +159,13 @@ const _frases = <(String, String)>[
   ('y añade tu modificador', 'y añadí tu modificador'),
   ('toma el resultado máximo', 'tomá el resultado máximo'),
   ('elige una al azar', 'elegí una al azar'),
+  // Del capítulo «Herramientas del juego».
+  (', habla sobre ellas', ', hablá sobre ellas'),
+  (', emplea el estado', ', empleá el estado'),
+  ('Plantéate', 'Planteate'),
+  ('Ten en cuenta', 'Tené en cuenta'),
+  ('Ten cuidado', 'Tené cuidado'),
+  ('Si así lo deseas', 'Si así lo deseás'),
 ];
 
 /// Los sustantivos que el reemplazo por palabra convierte en verbo. Se
@@ -166,6 +173,8 @@ const _frases = <(String, String)>[
 const _deshacer = <(String, String)>[
   ('bastones o lanzás', 'bastones o lanzas'),
   ('causás dignas', 'causas dignas'),
+  // Subjuntivo de «creer», no presente de «crear».
+  ('según creás conveniente', 'según creas conveniente'),
   // «tiras» es el sustantivo (tiras de marfil), no «vos tirás».
   ('tirás de marfil', 'tiras de marfil'),
 ];

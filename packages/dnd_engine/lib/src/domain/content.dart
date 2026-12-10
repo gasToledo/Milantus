@@ -1609,3 +1609,51 @@ class DragonmarkedHouse {
         source: ContentSource.fromJson(j['source'] as String?),
       );
 }
+
+/// Una entrada de la caja de herramientas del DM (trampas, enfermedades,
+/// maldiciones, entorno, miedo y venenos). Es texto de consulta: el motor no
+/// aplica nada de esto.
+class DmToolboxEntry {
+  /// Los tipos de entrada, en el orden en que se listan.
+  static const kinds = [
+    'trap',
+    'disease',
+    'curse',
+    'environment',
+    'fear',
+    'poison',
+  ];
+
+  final String id;
+  final String kind;
+  final String name;
+  final String? subtitle;
+  final String description;
+
+  /// Los subtítulos de una entrada de reglas.
+  final List<({String title, String text})> sections;
+  final ContentSource source;
+
+  const DmToolboxEntry({
+    required this.id,
+    required this.kind,
+    required this.name,
+    this.subtitle,
+    required this.description,
+    this.sections = const [],
+    this.source = ContentSource.srd2024,
+  });
+
+  factory DmToolboxEntry.fromJson(Map<String, dynamic> j) => DmToolboxEntry(
+        id: j['id'] as String,
+        kind: j['kind'] as String,
+        name: j['name'] as String,
+        subtitle: j['subtitle'] as String?,
+        description: j['description'] as String,
+        sections: [
+          for (final s in (j['sections'] as List? ?? const []).cast<Map>())
+            (title: s['title'] as String, text: s['text'] as String),
+        ],
+        source: ContentSource.fromJson(j['source'] as String?),
+      );
+}

@@ -1417,6 +1417,28 @@ void main() {
     }
   });
 
+  test('la caja de herramientas del DM tiene tipo y texto en cada entrada', () {
+    for (final e in repo.dmToolbox.values) {
+      expect(DmToolboxEntry.kinds, contains(e.kind), reason: e.id);
+      expect(e.name, isNotEmpty, reason: e.id);
+      expect(e.description, isNotEmpty, reason: e.id);
+    }
+  });
+
+  test('un veneno con precio es equipo y no objeto mágico', () {
+    // Se compran con oro como el resto del equipo: con rareza, el Códice y el
+    // inventario los tratarían como objetos mágicos.
+    final tipo =
+        RegExp(r'^Veneno (de contacto|ingerido|inhalado|por herida)\n');
+    final venenos =
+        repo.items.values.where((i) => tipo.hasMatch(i.description));
+    expect(venenos, isNotEmpty);
+    for (final v in venenos.where((v) => v.costCp > 0)) {
+      expect(v.category, 'gear', reason: v.id);
+      expect(v.rarity, isNull, reason: v.id);
+    }
+  });
+
   group('traducción al inglés', () {
     // Las superposiciones `X.en.json` (ver `content_translation.dart`). Cada
     // catálogo tiene la suya, con el nombre de cada entrada y ninguna

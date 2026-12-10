@@ -1,0 +1,254 @@
+[
+  {
+    "id": "maldiciones",
+    "kind": "curse",
+    "name": "Maldiciones",
+    "source": "srd_2024",
+    "description": "Una maldición es un castigo mágico que dura un tiempo determinado o hasta que se le ponga fin de algún modo.\nNormalmente, las maldiciones suelen adoptar una de las formas detalladas a continuación.",
+    "sections": [
+      {
+        "title": "Imponer maldición",
+        "text": "Las maldiciones más sencillas son las que crea el conjuro imponer maldición. Sus efectos son limitados y pueden ponérseles fin con el conjuro levantar maldición.\nImponer maldición supone un punto de referencia útil para calibrar la potencia de otras maldiciones. Una maldición que dure 1 minuto equivale a un conjuro de nivel 3, mientras que una que dure hasta que sea disipada equivale a un conjuro de nivel 9."
+      },
+      {
+        "title": "Criaturas malditas",
+        "text": "Las maldiciones se asocian a algunos monstruos, ya sea como parte de su origen o por su capacidad para propagar maldiciones, como pasa con los hombres lobo.\nVos decidís cómo afecta un conjuro como levantar maldición a una criatura de orígenes malditos. Por ejemplo, quizá decidas que una momia se creó mediante una maldición y que solo se puede acabar con ella para siempre lanzando levantar maldición sobre su cadáver."
+      },
+      {
+        "title": "Objetos mágicos malditos",
+        "text": "Los objetos mágicos malditos se crean a propósito o son el resultado de sucesos sobrenaturales. Estos objetos están descritos en “Objetos mágicos”."
+      },
+      {
+        "title": "Maldiciones narrativas",
+        "text": "Una maldición puede manifestarse durante una aventura cuando el hecho de que una criatura viole una prohibición justifique un castigo sobrenatural, como romper un voto, profanar una tumba o asesinar a un inocente. Estas maldiciones pueden tener cualquier efecto que diseñes o ser versiones personalizadas de otros tipos de maldiciones incluidas en esta sección.\nUna criatura afectada por una maldición debería saber por qué se le castiga y ser capaz de averiguar cómo librarse de ella, lo que probablemente consiga enmendando de forma simbólica el mal que cometió. De vos depende cómo afecta un conjuro como levantar maldición a una maldición de tu aventura; por ejemplo, puede que solo suprima sus efectos de manera temporal. En cualquier caso, las maldiciones narrativas deben parecer una magia extraña y potente, arraigada en las leyendas de tu campaña."
+      },
+      {
+        "title": "Maldiciones ambientales",
+        "text": "Algunos lugares están tan imbuidos de maldad que cualquiera que permanezca en ellos sufre una maldición. La posesión demoníaca es un ejemplo de maldición ambiental."
+      },
+      {
+        "title": "Posesión demoníaca",
+        "text": "La posesión demoníaca surge del caos y el mal del Abismo y suele afligir a las criaturas que interactúan con objetos demoníacos o permanecen en lugares profanados, donde los espíritus demoníacos esperan a sus víctimas.\nUna criatura que se vea afectada por una posesión demoníaca deberá superar una tirada de salvación de Carisma con CD 15 o será poseída por una entidad demoníaca incorpórea. Siempre que la criatura poseída saque un 1 en una prueba con d20, la entidad demoníaca tomará el control de ella y determinará su comportamiento a partir de entonces. Al final de cada uno de los siguientes turnos de la criatura poseída, hará una tirada de salvación de Carisma con CD 15 y, si la supera, recuperará el control sobre sí misma.\nTras finalizar un descanso largo, una criatura poseída de esta forma realiza una tirada de salvación de Carisma con CD 15. Si la supera, el efecto acabará para ella. Un conjuro disipar el bien y el mal o cualquier magia que elimine maldiciones también le pondrá fin."
+      }
+    ]
+  },
+  {
+    "id": "enfermedades-magicas",
+    "kind": "disease",
+    "name": "Enfermedades mágicas",
+    "source": "srd_2024",
+    "description": "Una enfermedad mágica es un efecto adverso de origen mágico que, por definición, resulta contagiosa.\nLa aparición de las primeras enfermedades mágicas se atribuye a los alquimistas, a los fabricantes de pociones y a las zonas de magia salvaje. Un brote de una enfermedad tal puede ser el punto de partida de una aventura en la que los personajes buscan la cura e intentan detener la propagación.",
+    "sections": [
+      {
+        "title": "Descanso y recuperación",
+        "text": "Si una criatura infectada con una enfermedad mágica dedica 3 días a recuperarse (sin participar en actividades que interrumpan un descanso largo), al final del periodo de convalecencia hará una tirada de salvación de Constitución con CD 15. Si la supera, la criatura tendrá ventaja en las tiradas de salvación para luchar contra la enfermedad mágica durante las próximas 24 horas."
+      },
+      {
+        "title": "Ejemplos de enfermedades",
+        "text": "Los siguientes ejemplos muestran cómo funcionan las enfermedades mágicas. No dudes en alterar las CD de las tiradas de salvación, los efectos o cualquier otra característica para adaptarlas a tus campañas."
+      }
+    ]
+  },
+  {
+    "id": "fiebre-carcajeante",
+    "kind": "disease",
+    "name": "Fiebre carcajeante",
+    "source": "srd_2024",
+    "subtitle": "Enfermedad mágica",
+    "description": "En ocasiones, las pociones y los elixires de baja calidad están contaminados con la fiebre carcajeante, que solo afecta a humanoides (curiosamente, los gnomos son inmunes). Una criatura sufre los siguientes efectos 1d4 días después de infectarse:\nFiebre. La criatura suma 1 nivel de cansancio, que durará hasta que la enfermedad termine para la criatura.\nRisa incontrolable. Mientras la criatura tenga el estado de cansancio, hace una tirada de salvación de Constitución con CD 13 cada vez que sufra un daño distinto al psíquico. Si la falla, sufrirá 5 (1d10) de daño psíquico, tendrá el estado de incapacitada y se reirá de forma incontrolable. Al final de cada uno de sus turnos, la criatura repetirá la tirada de salvación y, si tiene éxito, se librará del efecto. Tras 1 minuto, tiene éxito automáticamente.\nLuchar contra la enfermedad. Tras cada descanso largo, una criatura infectada deberá hacer una tirada de salvación de Constitución con CD 13. Si supera tres de estas tiradas, pondrá fin a la enfermedad sobre ella y será inmune a la fiebre carcajeante durante 1 año.\nPropagar la enfermedad. Cualquier humanoide que no sea un gnomo y empiece su turno dentro una emanación de 10 pies que surge de una criatura infectada con la fiebre carcajeante deberá superar una tirada de salvación de Constitución con CD 10 o se infectará con la enfermedad. Si la supera, el humanoide no podrá contagiarse de esa criatura infectada en concreto durante las próximas 24 horas."
+  },
+  {
+    "id": "plaga-de-las-alcantarillas",
+    "kind": "disease",
+    "name": "Plaga de las alcantarillas",
+    "source": "srd_2024",
+    "subtitle": "Enfermedad mágica",
+    "description": "Las pociones contaminadas y los residuos alquímicos pueden dar lugar a la plaga de las alcantarillas, que se incuba en cloacas y montones de basura y que a veces transmiten las criaturas que habitan en esas zonas, como otyughs y ratas. Cualquier humanoide que sufra heridas por una criatura contagiada o que entre en contacto con suciedad o despojos contaminados deberá superar una tirada de salvación de Constitución con CD 11 o se infectará con la plaga de las alcantarillas. Una criatura sufre los siguientes efectos 1d4 días después de infectarse:\nFatiga. La criatura suma 1 nivel de cansancio.\nDebilidad. Mientras la criatura tenga al menos un nivel de cansancio, recupera solo la mitad de la cantidad normal de puntos de golpe al gastar dados de puntos de golpe.\nAgitación. Mientras la criatura tenga al menos un nivel de cansancio, finalizar un descanso largo no restaura los puntos de golpe perdidos ni reduce los niveles de cansancio de la criatura.\nLuchar contra la enfermedad. Cada día, al amanecer, una criatura infectada realiza una tirada de salvación de Constitución con CD 11. Si la falla, sumará 1 nivel de cansancio y su fatiga empeorará. Si la supera, su nivel de cansancio disminuirá en 1. Si el nivel de cansancio de la criatura se reduce a 0, la enfermedad termina para ella."
+  },
+  {
+    "id": "vista-podrida",
+    "kind": "disease",
+    "name": "Vista podrida",
+    "source": "srd_2024",
+    "subtitle": "Enfermedad mágica",
+    "description": "Cualquier bestia o humanoide que beba agua contaminada por la vista podrida deberá superar una tirada de salvación de Constitución con CD 15 o tendrá el estado de cegado hasta que termine la enfermedad.\nLuchar contra la enfermedad. La magia, como los conjuros curar o restablecimiento menor, pone fin a la enfermedad de inmediato. Un personaje que sea competente con útiles de herborista puede usarlos para crear una dosis de ungüento no mágico, lo que le llevará 1 hora. Al aplicarlo sobre los ojos de la criatura que sufre la vista podrida, el ungüento suprime la enfermedad de esa criatura durante 24 horas. Si se suprime de esta forma durante 72 horas en total (lo que requiere tres dosis y aplicaciones del ungüento), la enfermedad terminará para la criatura.\nPropagar la enfermedad. Cualquier humanoide cuya piel entre en contacto con la de una criatura infectada por la vista podrida deberá superar una tirada de salvación de Constitución con CD 15 o también se infectará. Si la supera, el humanoide no podrá contagiarse de esa criatura infectada en concreto durante las próximas 24 horas."
+  },
+  {
+    "id": "agua-helada",
+    "kind": "environment",
+    "name": "Agua helada",
+    "source": "srd_2024",
+    "description": "Una criatura puede sumergirse en agua helada durante una cantidad de minutos igual a su puntuación de Constitución antes de sufrir efectos perjudiciales. Cada minuto adicional que pase en esas aguas requerirá que supere una tirada de salvación de Constitución con CD 10 o sumará 1 nivel de cansancio. Las criaturas que tengan resistencia o inmunidad al daño de frío y las criaturas que estén acostumbradas por naturaleza a vivir en aguas gélidas superan automáticamente la tirada."
+  },
+  {
+    "id": "aguas-profundas",
+    "kind": "environment",
+    "name": "Aguas profundas",
+    "source": "srd_2024",
+    "description": "Nadar en aguas profundas (a más de 100 pies de profundidad) presenta una dificultad adicional debido a la presión del agua y la baja temperatura. Después de cada hora que pase nadando en aguas profundas, una criatura que no tenga una velocidad nadando deberá superar una tirada de salvación de Constitución con CD 10 o sumará 1 nivel de cansancio."
+  },
+  {
+    "id": "altitud-elevada",
+    "kind": "environment",
+    "name": "Altitud elevada",
+    "source": "srd_2024",
+    "description": "Viajar en altitudes de 10000 pies o más por encima del nivel del mar es extenuante para la mayoría de criaturas debido a la menor cantidad de oxígeno del aire. Cada hora que pasen viajando por altitudes elevadas cuenta como 2 horas para determinar cuánto tiempo pueden viajar (consultá “Ritmo de viaje”).\nLas criaturas pueden acostumbrarse a las altitudes elevadas si pasan un mínimo de 30 días consecutivos a esa altura. Sin embargo, no podrán acostumbrarse a altitudes de más de 20000 pies a menos que sean nativas de esos entornos."
+  },
+  {
+    "id": "calor-extremo",
+    "kind": "environment",
+    "name": "Calor extremo",
+    "source": "srd_2024",
+    "description": "Cuando la temperatura sea de 38 °C o más, una criatura expuesta al calor extremo y sin acceso a agua potable deberá superar una tirada de salvación de Constitución al final de cada hora o sumará 1 nivel de cansancio. La CD es 5 para la primera hora y aumenta en 1 por cada hora adicional. Las criaturas que lleven armadura media o pesada tienen desventaja en la tirada y las criaturas que tengan resistencia o inmunidad al daño de fuego la superan automáticamente."
+  },
+  {
+    "id": "frio-extremo",
+    "kind": "environment",
+    "name": "Frío extremo",
+    "source": "srd_2024",
+    "description": "Cuando la temperatura sea de −18 °C o menos, una criatura expuesta al frío extremo deberá superar una tirada de salvación de Constitución con CD 10 al final de cada hora o sumará 1 nivel de cansancio. Las criaturas que tengan resistencia o inmunidad al daño de frío superan automáticamente la tirada."
+  },
+  {
+    "id": "hielo-delgado",
+    "kind": "environment",
+    "name": "Hielo delgado",
+    "source": "srd_2024",
+    "description": "El hielo delgado puede aguantar un peso de hasta 3d10 × 10 libras por cada área cuadrada de 10 pies de lado. Si el peso total en un área de hielo delgado excede su límite, ese trozo de hielo se romperá y todas las criaturas situadas en él caerán al agua helada que hay debajo (consultá “Agua helada” anteriormente)."
+  },
+  {
+    "id": "hielo-resbaladizo",
+    "kind": "environment",
+    "name": "Hielo resbaladizo",
+    "source": "srd_2024",
+    "description": "El hielo resbaladizo constituye terreno difícil. Las criaturas que entren en hielo resbaladizo por primera vez en un turno o empiecen su turno allí deberán superar una tirada de salvación de Destreza con CD 10 o tendrán el estado de derribadas."
+  },
+  {
+    "id": "precipitaciones-intensas",
+    "kind": "environment",
+    "name": "Precipitaciones intensas",
+    "source": "srd_2024",
+    "description": "Todo lo que haya dentro de una zona de lluvia o nevada intensa se considera ligeramente oscuro, y las criaturas en ella tendrán desventaja en todas las pruebas de Sabiduría (Percepción). La lluvia intensa también extingue las llamas desprotegidas."
+  },
+  {
+    "id": "viento-fuerte",
+    "kind": "environment",
+    "name": "Viento fuerte",
+    "source": "srd_2024",
+    "description": "El viento fuerte impone desventaja en las tiradas de ataque a distancia con armas, extingue las llamas desprotegidas y dispersa la niebla. Las criaturas voladoras en vientos fuertes deben aterrizar al final de su turno o caerán.\nUn viento fuerte en un desierto puede crear tormentas de arena que imponen desventaja en las pruebas de Sabiduría (Percepción)."
+  },
+  {
+    "id": "miedo-y-estres-psicologico",
+    "kind": "fear",
+    "name": "Miedo y estrés psicológico",
+    "source": "srd_2024",
+    "description": "Debido a la naturaleza de su vocación, los aventureros tienden a ser menos susceptibles al miedo y al estrés psicológico que el pueblo llano. Mientras que un granjero huiría despavorido ante un oso o una aparición, los aventureros están hechos de otra pasta. Ahora bien, ciertas criaturas y efectos del juego pueden aterrorizar o turbar la mente de los aventureros más firmes.\nSi vas a utilizar alguna de estas reglas, hablá sobre ellas con tu grupo al principio de la campaña.",
+    "sections": [
+      {
+        "title": "Efectos de miedo",
+        "text": "Cuando los personajes se topen con algo sobrenatural y aterrador, empleá el estado de asustado como efecto estándar. Por lo general, los efectos de miedo requieren tiradas de salvación de Sabiduría, cuya CD de salvación dependerá de lo aterradora que sea la situación. En la tabla “Muestras de CD de miedos” encontrarás algunos ejemplos.\nNormalmente, una criatura asustada repite la tirada de salvación al final de cada uno de sus turnos y, si tiene éxito, se librará del efecto.\nSegún consideres, una criatura asustada puede verse sujeta a otros efectos mientras dure el estado de asustada. Planteate estos ejemplos:\n• La criatura asustada debe realizar la acción de correr en cada uno de sus turnos y usa su movimiento para alejarse del origen de su miedo.\n• Las tiradas de ataque contra la criatura asustada tienen ventaja.\n• La criatura asustada solo podrá hacer una de estas opciones en sus turnos: moverse, realizar una acción o realizar una acción adicional.\nMuestras de CD de miedos\nEjemplo · CD de salvación\nCuando un personaje abra un sarcófago, de él surge una aparición inofensiva pero aterradora. · 10\nUn personaje activa una trampa mágica que crea una manifestación ilusoria de sus miedos más profundos que solo él puede ver. · 15\nSe abre un portal al Abismo y muestra un reino de tormento, matanzas y pesadillas. · 20"
+      },
+      {
+        "title": "Efectos de estrés psicológico",
+        "text": "Cuando un personaje padezca un efecto que le cause un intenso estrés psicológico, la mejor forma de emularlo es mediante daño psíquico.\nLa tabla “Muestras de efectos de estrés psicológico” proporciona varios ejemplos de esos efectos, junto con sugerencias de CD de tiradas de salvación y daño. El estrés psicológico puede resistirse superando una tirada de salvación de Sabiduría, aunque en ocasiones resulta más adecuada una tirada de salvación de Inteligencia o Carisma. Si la supera, el personaje puede sufrir la mitad de daño en vez de evitarlo por completo, según creas conveniente.\nMuestras de efectos de estrés psicológico\nEjemplo · CD de salvación · Daño psíquico\nUn personaje ingiere una sustancia alucinógena que distorsiona su percepción de la realidad. · 10 · 1d6\nUn personaje toca un ídolo infernal que desgarra su mente y amenaza con hacerla añicos. · 15 · 3d6\nUna trampa mágica lanza a un personaje al Reino Lejano hasta el final de su próximo turno. · 20 · 9d6"
+      },
+      {
+        "title": "Efectos prolongados",
+        "text": "La exposición a un estrés psicológico puede provocar efectos prolongados. Tené en cuenta las siguientes posibilidades:\nEfectos a corto plazo. El personaje tiene los estados de asustado, aturdido o incapacitado durante 1d10 minutos, lo que puede venir acompañado de un comportamiento alarmante o alucinaciones. Estos efectos pueden suprimirse con el conjuro calmar emociones o eliminarse mediante un conjuro restablecimiento menor.\nEfectos a largo plazo. El personaje tiene desventaja en algunas o todas las pruebas de característica durante 1d10 × 10 horas debido a una falta de voluntad o una incapacidad para llevar a cabo ciertas actividades. Por ejemplo, el personaje puede sentirse débil e incapaz de utilizar toda su Fuerza o desconfiar tanto de los demás que las pruebas de Carisma serán más difíciles. Estos efectos pueden suprimirse con el conjuro calmar emociones o eliminarse mediante un conjuro restablecimiento menor.\nEfectos indefinidos. Un efecto indefinido es un efecto a largo plazo (consultá el apartado anterior) que dura hasta que se elimine con un conjuro restablecimiento mayor. También se puede suprimir mediante un conjuro calmar emociones."
+      }
+    ]
+  },
+  {
+    "id": "venenos",
+    "kind": "poison",
+    "name": "Venenos",
+    "source": "srd_2024",
+    "description": "Debido a su naturaleza mortal e insidiosa, los venenos son una de las herramientas favoritas de asesinos y criaturas malvadas.\nPueden encontrarse los siguientes cuatro tipos de venenos:\nContacto. Los venenos de contacto pueden impregnarse en un objeto y conservan su eficacia hasta que alguien toca ese objeto o lo lava. Si un veneno de este tipo entra en contacto con la piel desnuda de cualquier criatura, esta sufrirá sus efectos.\nIngerido. Para que un veneno ingerido afecte a una criatura, esta debe consumir una dosis completa de dicho veneno, que se puede administrar por medio de alimentos o de líquido. Si así lo deseás, podés decidir que una dosis parcial tenga un efecto reducido y, por tanto, que la criatura afectada tenga ventaja en la tirada de salvación o que solo sufra la mitad del daño si la falla.\nInhalado. Los polvos y gases venenosos surten efecto cuando se inhalan. Si se sopla el polvo para esparcirlo o se libera el gas, las criaturas que estén en un cubo de 5 pies de lado se verán afectadas y la nube resultante se disipará justo después. Contener la respiración es inútil frente a los venenos inhalados, ya que afectan a las membranas nasales, a los conductos lagrimales y a otras partes del cuerpo.\nPor herida. Como acción adicional, los venenos de este tipo pueden aplicarse sobre armas, unidades de munición u objetos similares y conservan su eficacia hasta que se administran al causar una herida o hasta que se lava el objeto impregnado. Si una criatura recibe daño cortante o perforante de un objeto recubierto con este tipo de veneno, se verá expuesta a sus efectos.",
+    "sections": [
+      {
+        "title": "Comprar venenos",
+        "text": "Las leyes de algunos escenarios prohíben la posesión y el uso de venenos, aunque un comerciante sospechoso o una apotecaria sin escrúpulos podrían tener un alijo secreto. Los personajes con contactos en el mundo del crimen serán capaces de adquirir venenos de forma fácil, pero el resto tendrán que investigar bien e incluso pagar sobornos para hacerse con el veneno que buscan."
+      },
+      {
+        "title": "Recoger veneno",
+        "text": "Un personaje puede intentar recoger veneno de una criatura venenosa muerta o con el estado de incapacitada. Esta tarea le llevará 1d6 minutos de trabajo y deberá emplear útiles de envenenador y hacer una prueba de Inteligencia (Naturaleza) con CD 20. Si la supera, el personaje recogerá suficiente veneno para una dosis y no se podrá extraer más veneno de esa criatura. Si la falla, el personaje será incapaz de extraer veneno alguno, y si la falla por 5 o más, se verá afectado por el veneno de la criatura."
+      }
+    ]
+  },
+  {
+    "id": "trampas",
+    "kind": "trap",
+    "name": "Trampas",
+    "source": "srd_2024",
+    "description": "Las trampas deben usarse con moderación o perderán su encanto. Un pozo escondido puede ser una sorpresa divertida, pero usar muchas trampas en una aventura puede hacer que los jugadores se vuelvan demasiado precavidos, lo que ralentizará la partida.\nLas mejores trampas son distracciones momentáneas que los personajes experimentados pueden superar en poco tiempo o rompecabezas mortíferos que exijan rapidez mental y trabajo en equipo para superarlos. Las trampas indetectables e inevitables rara vez resultan divertidas.",
+    "sections": [
+      {
+        "title": "Partes de una trampa",
+        "text": "Tras su nombre, la descripción de una trampa incluye la siguiente información:\nGravedad y niveles. Las trampas vienen marcadas como “moderadas” o “mortales” para los personajes de ciertos niveles. Una trampa moderada es poco probable que cause mucho daño a los personajes de los niveles indicados, mientras que una trampa mortal puede herir gravemente a los personajes de esos niveles.\nActivador. Las trampas suelen prepararse para que se activen cuando una criatura entre en una zona o toque un objeto. Algunos ejemplos de activadores serían pisar una placa de presión, tocar un cable trampa, girar un pomo o usar la llave incorrecta en una cerradura.\nDuración. Algunas trampas tienen una duración determinada en asaltos, minutos u horas, mientras que otras indican que sus efectos duran hasta que se destruya o desactive la trampa. Si la duración de una trampa es instantánea, su efecto se resuelve al momento. Si una trampa se reinicia tras activarla, se indicará en su descripción. Si no, la trampa permanecerá inactiva tras cumplir su función.\nTené cuidado al usar una trampa contra personajes de nivel inferior al rango de niveles de la trampa: una trampa moderada en un rango de niveles podría ser mortal para los personajes de rango inferior."
+      }
+    ]
+  },
+  {
+    "id": "aguja-envenenada",
+    "kind": "trap",
+    "name": "Aguja envenenada",
+    "source": "srd_2024",
+    "subtitle": "Trampa moderada (niveles 1–4)",
+    "description": "Activador: Una criatura que no abra bien la cerradura de la trampa o no consiga desarmarla\nDuración: Instantánea\nUna cerradura esconde una aguja envenenada. Si una criatura la abre con cualquier objeto que no sea la llave correcta, la aguja saltará y pinchará a la criatura, que hará una tirada de salvación de Constitución con CD 11. Si la falla, la criatura sufre 5 (1d10) de daño de veneno y tendrá el estado de envenenada durante 1 hora. Si la supera, solo sufrirá la mitad de ese daño.\nEvitar la trampa. La trampa no se activará si la cerradura se abre mediante un conjuro abrir u otro efecto mágico similar.\nDetectar y desarmar. Como acción de buscar, una criatura puede examinar la cerradura trampa y hacer una prueba de Sabiduría (Percepción) con CD 15. Si la supera, detectará la aguja. Una vez detectada la trampa, un personaje puede usar una acción para intentar desarmarla; lo logrará si supera una prueba de Destreza (Juego de manos) con CD 15. Si la falla, la criatura activará la trampa.\nA niveles superiores. Podés adaptar la trampa a niveles superiores incrementando el daño y la CD de salvación, como se muestra en la siguiente tabla.\nNiveles · Daño de veneno · CD de salvación\n5–10 · 11 (2d10) · 13\n11–16 · 22 (4d10) · 15\n17–20 · 55 (10d10) · 17"
+  },
+  {
+    "id": "dardos-envenenados",
+    "kind": "trap",
+    "name": "Dardos envenenados",
+    "source": "srd_2024",
+    "subtitle": "Trampa mortal (niveles 1–4)",
+    "description": "Activador: Una criatura que pise una placa de presión\nDuración: Instantánea, y la trampa se reinicia al principio del siguiente turno si se ha activado menos de tres veces\nSi una criatura pisa la placa de presión de la trampa por primera vez en un turno, unos dardos envenenados saldrán disparados de unos tubos incrustados en las paredes circundantes. Los orificios de los tubos están ocultos por el polvo y las telarañas o camuflados entre bajorrelieves, murales o frescos.\nTodas las criaturas en la trayectoria de los dardos deben superar una tirada de salvación de Destreza con CD 13 o serán alcanzados por 1d3 dardos y sufrirán 3 (1d6) de daño de veneno por cada uno.\nDetectar y desarmar. Como acción de buscar, una criatura puede examinar las paredes y hacer una prueba de Sabiduría (Percepción) con CD 15. Si la supera, detectará los orificios. Taponar los agujeros con cera, tela o residuos evitará que se disparen los dardos.\nComo acción de buscar, una criatura puede examinar la sección del suelo que conforma la placa de presión y hacer una prueba de Sabiduría (Percepción) con CD 15. Si la supera, detectará la placa. Si se introduce una punta de hierro o un objeto similar bajo la placa de presión, se impedirá que se active la trampa.\nA niveles superiores. Podés adaptar la trampa a niveles superiores incrementando el daño de veneno de los dardos de la siguiente forma: 7 (2d6) en los niveles 5–10, 14 (4d6) en los niveles 11–16 o 24 (7d6) en los niveles 17–20."
+  },
+  {
+    "id": "estatua-que-escupe-fuego",
+    "kind": "trap",
+    "name": "Estatua que escupe fuego",
+    "source": "srd_2024",
+    "subtitle": "Trampa mortal (niveles 1–4)",
+    "description": "Activador: Una criatura que pise una placa de presión\nDuración: Instantánea, y la trampa se reinicia al principio del siguiente turno\nCuando una criatura pise la placa de presión de la trampa por primera vez en un turno o empiece su turno allí, una estatua cercana descarga una llamarada mágica en un cono de 15 pies. La estatua puede representar cualquier cosa, como un dragón o un mago. Todas las criaturas situadas en el cono deberán hacer una tirada de salvación de Destreza con CD 15; sufrirán 11 (2d10) de daño de fuego si la fallan o la mitad del daño si la superan.\nDetectar y desarmar. Un conjuro detectar magia revelará un aura de magia de evocación alrededor de la estatua. Como acción de buscar, una criatura a 5 pies o menos de la estatua puede examinarla y hacer una prueba de Sabiduría (Percepción) con CD 10. Si la supera, detectará un glifo diminuto en ella. Una vez encontrado el glifo, un personaje puede emplear una acción de estudiar para examinarlo y hacer una prueba de Inteligencia (Conocimiento arcano) con CD 15. Si la supera, descubrirá que el glifo significa “fuego”. Como acción, un personaje puede usar una herramienta afilada para rayar el glifo, lo que desarma la trampa.\nComo acción de buscar, una criatura puede examinar la sección del suelo que conforma la placa de presión y hacer una prueba de Sabiduría (Percepción) con CD 15. Si la supera, detectará la placa. Si se introduce una punta de hierro o un objeto similar bajo la placa de presión, se impedirá que se active la trampa.\nA niveles superiores. Podés adaptar la trampa a niveles superiores incrementando el daño y el área de efecto, como se muestra en la siguiente tabla.\nNiveles · Daño de fuego · Área de efecto\n5–10 · 22 (4d10) · Cono de 30 pies\n11–16 · 55 (10d10) · Cono de 60 pies\n17–20 · 99 (18d10) · Cono de 120 pies"
+  },
+  {
+    "id": "pozo-con-pinchos",
+    "kind": "trap",
+    "name": "Pozo con pinchos",
+    "source": "srd_2024",
+    "subtitle": "Trampa mortal (niveles 1–4)",
+    "description": "Activador: Una criatura que pise la tapa del pozo\nDuración: Instantánea\nUn pozo de 10 pies de profundidad tiene una tapa con bisagras hecha del mismo material que el suelo que la rodea. Si una criatura pisa la tapa, esta se abrirá como una trampilla, provocando que la criatura caiga a un pozo con afilados pinchos de madera o hierro en el fondo. Una vez activada, la tapa permanecerá abierta.\nUna criatura que caiga en el pozo aterrizará en el fondo y sufrirá 3 (1d6) de daño contundente por la caída más 9 (2d8) de daño perforante de los pinchos.\nDetectar y desarmar. Como acción de estudiar, una criatura puede examinar la sección del suelo que conforma la tapa del pozo y hacer una prueba de Inteligencia (Investigación) con CD 15. Si la supera, descubrirá el pozo. Una vez detectado, se puede introducir una punta de hierro o un objeto similar entre la tapa y el suelo de alrededor para impedir que se abra y poder cruzar sin peligro. La tapa también puede mantenerse cerrada usando un conjuro cerradura arcana u otro efecto mágico similar.\nEscapar. Para subir por las paredes lisas del pozo, una criatura necesita una velocidad trepando, equipo de escalada o efectos mágicos como el conjuro trepar cual arácnido. Podés hacer que el pozo sea más fácil de escalar si añadís grietas en las paredes lo bastante grandes como para que sirvan de apoyos para manos y pies.\nA niveles superiores. Podés adaptar la trampa a niveles superiores incrementando la profundidad del pozo y el daño, como se muestra en la siguiente tabla.\nNiveles · Profundidad del pozo · Daño\n5–10 · 30 pies · 10 (3d6) contundente más 13 (3d8) perforante\n11–16 · 60 pies · 21 (6d6) contundente más 36 (8d8) perforante\n17–20 · 120 pies · 42 (12d6) contundente más 57 (13d8) perforante"
+  },
+  {
+    "id": "pozo-escondido",
+    "kind": "trap",
+    "name": "Pozo escondido",
+    "source": "srd_2024",
+    "subtitle": "Trampa moderada (niveles 1–4)",
+    "description": "Activador: Una criatura que pise la tapa del pozo\nDuración: Instantánea\nEste pozo de 10 pies de profundidad tiene una tapa con bisagras hecha del mismo material que el suelo que la rodea. Si una criatura pisa la tapa, esta se abrirá como una trampilla, provocando que la criatura caiga al pozo. Una vez activada, la tapa permanecerá abierta.\nUna criatura que caiga en el pozo sufrirá 3 (1d6) de daño contundente por la caída.\nDetectar y desarmar. Como acción de estudiar, una criatura puede examinar la sección del suelo que conforma la tapa del pozo y hacer una prueba de Inteligencia (Investigación) con CD 15. Si la supera, descubrirá el pozo. Una vez detectado, se puede introducir una punta de hierro o un objeto similar entre la tapa y el suelo de alrededor para impedir que se abra y poder cruzar sin peligro. La tapa también puede mantenerse cerrada usando un conjuro cerradura arcana u otro efecto mágico similar.\nEscapar. Para subir por las paredes lisas del pozo, una criatura necesita una velocidad trepando, equipo de escalada o efectos mágicos como el conjuro trepar cual arácnido. Podés hacer que el pozo sea más fácil de escalar si añadís grietas en las paredes lo bastante grandes como para que sirvan de apoyos para manos y pies.\nA niveles superiores. Podés adaptar la trampa a niveles superiores incrementando la profundidad del pozo y el daño, como se muestra en la siguiente tabla.\nNiveles · Profundidad del pozo · Daño contundente\n5–10 · 30 pies · 10 (3d6)\n11–16 · 60 pies · 21 (6d6)\n17–20 · 120 pies · 42 (12d6)"
+  },
+  {
+    "id": "red-que-cae",
+    "kind": "trap",
+    "name": "Red que cae",
+    "source": "srd_2024",
+    "subtitle": "Trampa moderada (niveles 1–4)",
+    "description": "Activador: Una criatura que cruce un cable trampa\nDuración: Instantánea\nEsta trampa usa un cable que, al tocarlo, suelta una red lastrada de 10 pies de lado suspendida del techo. El cable trampa está a 3 pulgadas del suelo y se extiende entre dos columnas o árboles.\nLa primera criatura que cruce el cable trampa hace que la red caiga sobre ella. El objetivo deberá superar una tirada de salvación de Destreza con CD 10 o tendrá el estado de apresado hasta que escape. El objetivo la superará automáticamente si es Enorme o más grande. Una criatura puede emplear una acción para hacer una prueba de Fuerza (Atletismo) con CD 10 para liberarse de la red o soltar a otra criatura que esté a su alcance si la supera.\nDetectar y desarmar. Como acción de buscar, una criatura puede examinar la zona de la trampa y hacer una prueba de Sabiduría (Percepción) con CD 11. Si la supera, detectará el cable trampa y la red suspendida. Una vez detectado, el cable trampa puede cortarse o esquivarse fácilmente (no requiere prueba de característica).\nDestruir la red. Reducir a 0 los puntos de golpe de la red liberará a cualquier criatura atrapada en ella (consultá el perfil de la red en “Equipo de aventureros”).\nTender la trampa. Una criatura que tenga herramientas de ladrón y todos los componentes de la trampa, incluida la red, puede intentar tender una. Para ello, deberá superar una prueba de Destreza (Juego de manos) con CD 13. Cada intento de tender la trampa requiere 10 minutos.\nA niveles superiores. Podés adaptar la trampa a niveles superiores incrementando el peso de la red, lo que aumenta la CD de salvación y la CD de la prueba de Fuerza (Atletismo): CD 12 en los niveles 5–10, CD 14 en los niveles 11–16 o CD 16 en los niveles 17–20."
+  },
+  {
+    "id": "roca-rodante",
+    "kind": "trap",
+    "name": "Roca rodante",
+    "source": "srd_2024",
+    "subtitle": "Trampa mortal (niveles 11–16) o trampa moderada (niveles 17–20)",
+    "description": "Activador: Una criatura que pise una placa de presión\nDuración: Hasta que la roca deje de rodar\nCuando una criatura pise una placa de presión oculta, un orbe de 5 pies de radio hecho de piedra sólida saldrá de un compartimento secreto y comenzará a rodar. La roca y todas las criaturas cercanas tiran iniciativa; la roca tiene un bonificador de +8 a esa tirada.\nEn su turno, la roca se mueve 60 pies en una dirección y cambiará de rumbo si un obstáculo la desvía. La roca puede atravesar los espacios de las criaturas y estas pueden atravesar el de la roca tratándolo como terreno difícil. Cada vez que la roca entre en el espacio de una criatura por primera vez en un turno o una criatura entre en el de la roca mientras está rodando, esa criatura deberá superar una tirada de salvación de Destreza con CD 15 o sufrirá 55 (10d10) de daño contundente y tendrá el estado de derribada.\nLa roca se detiene al chocar contra una pared o una barrera similar. No puede doblar esquinas, pero si quienes construyeron la mazmorra eran gente creativa, podrían haber incorporado giros peraltados entre un pasadizo y otro que permitirán a la roca seguir rodando.\nDetectar y desarmar. Como acción de estudiar, una criatura puede examinar la sección del suelo que conforma la placa de presión y hacer una prueba de Inteligencia (Investigación) con CD 15. Si la supera, deducirá para qué sirve. Si se introduce una punta de hierro o un objeto similar bajo la placa de presión, se impedirá que se active la trampa.\nDestruir la roca. La roca es un objeto Grande con una CA de 17, 100 pg, un umbral de daño de 10 e inmunidad al daño psíquico y de veneno.\nRalentizar la roca. Como acción, una criatura puede intentar frenar la roca haciendo una prueba de Fuerza (Atletismo) con CD 20. Si la supera, reduce en 15 pies la distancia que se mueve la roca en su turno. Si se reduce la distancia a 0, dejará de moverse y ya no supondrá ninguna amenaza."
+  },
+  {
+    "id": "techo-que-se-hunde",
+    "kind": "trap",
+    "name": "Techo que se hunde",
+    "source": "srd_2024",
+    "subtitle": "Trampa mortal (niveles 1–4)",
+    "description": "Activador: Una criatura que cruce un cable trampa\nDuración: Instantánea\nEsta trampa utiliza un cable que provoca el derrumbamiento de una sección inestable del techo. El cable se halla a una altura de 3 pulgadas del suelo y está tendido entre dos soportes frágiles que se vienen abajo cuando se tira del cable.\nLa primera criatura que cruce el cable trampa hace que se derrumben los soportes y la sección inestable del techo. Todas las criaturas situadas bajo ella tendrán que realizar una tirada de salvación de Destreza con CD 13; sufrirán 11 (2d10) de daño contundente si la fallan o la mitad del daño si la superan. Los escombros del derrumbe convierten la zona de la trampa en terreno difícil.\nDetectar y desarmar. Como acción de buscar, una criatura puede examinar la zona de la trampa y hacer una prueba de Sabiduría (Percepción) con CD 11. Si la supera, detectará el cable trampa y la sección inestable del techo. Una vez detectado, el cable trampa puede cortarse o esquivarse fácilmente (no requiere prueba de característica).\nA niveles superiores. Podés adaptar la trampa a niveles superiores incrementando el daño y la CD de salvación, como se muestra en la siguiente tabla.\nNiveles · Daño contundente · CD de salvación\n5–10 · 22 (4d10) · 15\n11–16 · 55 (10d10) · 17\n17–20 · 99 (18d10) · 19"
+  }
+]

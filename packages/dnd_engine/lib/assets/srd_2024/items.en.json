@@ -1,7 +1,17 @@
 {
+  "aceite-de-taggit": {
+    "_es": "627a811d",
+    "name": "Oil of Taggit",
+    "description": "Contact poison\nA creature subjected to Oil of Taggit must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 24 hours. The creature also has the Unconscious condition while Poisoned in this way. It wakes up if it takes damage."
+  },
   "acid": {
     "_es": "8c0c7ccc",
     "name": "Acid"
+  },
+  "aguijon-de-arana": {
+    "_es": "6388ed03",
+    "name": "Lolth's Sting",
+    "description": "Injury poison\nA creature subjected to Lolth's Sting must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 hour. If the creature fails the save by 5 or more, the creature also has the Unconscious condition while Poisoned in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
   },
   "airship": {
     "_es": "d499f9da",
@@ -238,6 +248,11 @@
     "name": "Entertainer's Pack",
     "description": "Contains: Backpack, Bedroll, Bell, Bullseye Lantern, 3 × Costume, Mirror, 8 × Oil, 9 × Rations, Tinderbox, Waterskin."
   },
+  "esencia-de-eter": {
+    "_es": "4e67db9e",
+    "name": "Essence of Ether",
+    "description": "Inhaled poison\nA creature subjected to Essence of Ether must succeed on a DC 15 Constitution saving throw or have the Poisoned condition for 8 hours. The creature also has the Unconscious condition while Poisoned in this way. The creature wakes up if it takes damage or if another creature takes an action to shake it awake."
+  },
   "exotic-saddle": {
     "_es": "22ad5c8c",
     "name": "Exotic Saddle"
@@ -321,6 +336,11 @@
     "_es": "d5284a48",
     "name": "Ladder"
   },
+  "lagrimas-de-medianoche": {
+    "_es": "14042723",
+    "name": "Midnight Tears",
+    "description": "Ingested poison\nA creature that ingests Midnight Tears suffers no effect until the stroke of midnight. Any effect that ends the Poisoned condition neutralizes this poison. If the poison hasn't been neutralized before midnight, the creature makes a DC 17 Constitution saving throw, taking 31 (9d6) Poison damage on a failed save or half as much damage on a successful one."
+  },
   "lamp": {
     "_es": "7c30f33e",
     "name": "Lamp"
@@ -336,6 +356,11 @@
   "leatherworkers-tools": {
     "_es": "9271c7c8",
     "name": "Leatherworker's Tools"
+  },
+  "letargo": {
+    "_es": "d4315794",
+    "name": "Torpor",
+    "description": "Ingested poison\nA creature subjected to Torpor poison must succeed on a DC 15 Constitution saving throw or have the Poisoned condition for 4d6 hours. The creature's Speed is halved while the creature is Poisoned in this way."
   },
   "lock": {
     "_es": "9ea2cd39",
@@ -357,6 +382,11 @@
   "magnifying-glass": {
     "_es": "c2ef04e6",
     "name": "Magnifying Glass"
+  },
+  "malicia": {
+    "_es": "f192ffca",
+    "name": "Malice",
+    "description": "Inhaled poison\nA creature subjected to Malice must succeed on a DC 15 Constitution saving throw or have the Poisoned condition for 1 hour. The creature also has the Blinded condition while Poisoned in this way."
   },
   "manacles": {
     "_es": "bb2f5d38",
@@ -382,6 +412,11 @@
   "mirror": {
     "_es": "3ebe5876",
     "name": "Mirror"
+  },
+  "moco-de-carronero": {
+    "_es": "80a933f7",
+    "name": "Crawler Mucus (Contact)",
+    "description": "Contact poison\nA creature subjected to Crawler Mucus (Contact) must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 minute. The creature also has the Paralyzed condition while Poisoned in this way. The creature repeats the save at the end of each of its turns, ending the effect on itself on a success."
   },
   "mule": {
     "_es": "04c76d3a",
@@ -448,6 +483,11 @@
     "_es": "6793051e",
     "name": "Pony",
     "description": "Carrying capacity: 225 lb."
+  },
+  "ponzona-de-serpiente": {
+    "_es": "fcae13f1",
+    "name": "Serpent Venom",
+    "description": "Injury poison\nA creature subjected to Serpent Venom must succeed on a DC 11 Constitution saving throw, taking 10 (3d6) Poison damage on a failed save or half as much damage on a successful one."
   },
   "pot-iron": {
     "_es": "b5e88de0",
@@ -521,6 +561,11 @@
     "name": "Sailing Ship",
     "description": "Speed 2 miles per hour; crew 20; passengers 20; cargo 100 tons; AC 15; 300 HP; damage threshold 15."
   },
+  "sangre-de-asesino": {
+    "_es": "35986ae7",
+    "name": "Assassin's Blood",
+    "description": "Ingested poison\nA creature subjected to Assassin's Blood makes a DC 10 Constitution saving throw. On a failed save, the creature takes 6 (1d12) Poison damage and has the Poisoned condition for 24 hours. On a successful save, the creature takes half as much damage only."
+  },
   "scholars-pack": {
     "_es": "e4a96187",
     "name": "Scholar's Pack",
@@ -579,6 +624,11 @@
     "_es": "6c9e62a1",
     "name": "String"
   },
+  "suero-de-la-verdad": {
+    "_es": "ecb8a6be",
+    "name": "Truth Serum",
+    "description": "Ingested poison\nA creature subjected to Truth Serum must succeed on a DC 11 Constitution saving throw or have the Poisoned condition for 1 hour. The Poisoned creature can't knowingly communicate a lie."
+  },
   "tent": {
     "_es": "6639771f",
     "name": "Tent"
@@ -599,9 +649,29 @@
     "_es": "d3779f9d",
     "name": "Tinker's Tools"
   },
+  "tintura-palida": {
+    "_es": "690b1eb3",
+    "name": "Pale Tincture",
+    "description": "Ingested poison\nA creature subjected to Pale Tincture must succeed on a DC 16 Constitution saving throw or take 3 (1d6) Poison damage and have the Poisoned condition. The Poisoned creature repeats the save every 24 hours, taking 3 (1d6) Poison damage on a failed save. The damage the poison deals can't be healed by any means while the creature remains Poisoned. After seven successful saves against the poison, the creature is no longer Poisoned."
+  },
   "torch": {
     "_es": "ef0ab2c0",
     "name": "Torch"
+  },
+  "vapores-de-othur-quemado": {
+    "_es": "5fc7326a",
+    "name": "Burnt Othur Fumes",
+    "description": "Inhaled poison\nA creature subjected to Burnt Othur Fumes must succeed on a DC 13 Constitution saving throw or take 10 (3d6) Poison damage, and it must repeat the save at the start of each of its turns. On each successive failed save, the creature takes 3 (1d6) Poison damage. After three successful saves, the poison ends."
+  },
+  "veneno-de-guiverno": {
+    "_es": "c0ddda5d",
+    "name": "Wyvern Poison",
+    "description": "Injury poison\nA creature subjected to Wyvern Poison makes a DC 14 Constitution saving throw, taking 24 (7d6) Poison damage on a failed save or half as much damage on a successful one."
+  },
+  "veneno-de-gusano-purpura": {
+    "_es": "66a1c6e1",
+    "name": "Purple Worm Poison",
+    "description": "Injury poison\nA creature subjected to Purple Worm Poison makes a DC 21 Constitution saving throw, taking 35 (10d6) Poison damage on a failed save or half as much damage on a successful one."
   },
   "vial": {
     "_es": "87aa03c6",

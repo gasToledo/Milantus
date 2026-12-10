@@ -137,7 +137,7 @@ const _tablasFlotantes = <({String titulo, String ultima, String duenio})>[
   ),
 ];
 
-List<String> _lines(String raw) {
+List<String> pdfLines(String raw) {
   final footer = RegExp(r'^\s*Documento de referencia del sistema');
   final out = <String>[];
   var afterFooter = false;
@@ -166,7 +166,7 @@ List<String> _lines(String raw) {
 /// Une los renglones del PDF en párrafos. El PDF no marca dónde termina un
 /// párrafo, así que se infiere: un renglón que sigue en minúscula continúa la
 /// oración; una fila de tabla abre renglón; después de un punto se abre otro.
-String _reflow(List<String> lines) {
+String reflow(List<String> lines) {
   final out = StringBuffer();
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
@@ -212,7 +212,7 @@ const _metrosEnPalabras = <(String, String)>[
   ),
 ];
 
-String _unidades(String text) {
+String unidades(String text) {
   for (final (antes, despues) in _medidasEspeciales) {
     text = text.replaceAll(antes, despues);
   }
@@ -273,7 +273,7 @@ Future<void> main() async {
     stderr.writeln('pdftotext falló: ${result.stderr}');
     exit(1);
   }
-  final lines = _lines(result.stdout as String);
+  final lines = pdfLines(result.stdout as String);
   final mudadas = <String, List<String>>{};
   for (final t in _tablasFlotantes) {
     final from = lines.indexOf(t.titulo);
@@ -329,10 +329,10 @@ Future<void> main() async {
       body++;
     }
     final heading = _heading(item['name'] as String);
-    final text = _unidades([
+    final text = unidades([
       lines.sublist(start, body).join(' '),
       if (body < end)
-        _reflow([...lines.sublist(body, end), ...?mudadas[heading]]),
+        reflow([...lines.sublist(body, end), ...?mudadas[heading]]),
     ].join('\n'));
     if (item['description'] != text) {
       changed++;

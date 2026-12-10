@@ -1,11 +1,29 @@
 [
   {
+    "id": "aceite-de-taggit",
+    "name": "Aceite de taggit",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 40000,
+    "description": "Veneno de contacto\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 13 o tendrá el estado de envenenada durante 24 horas. Mientras esté envenenada de esta forma, la criatura también tendrá el estado de inconsciente. La criatura se despertará si recibe algún daño."
+  },
+  {
     "id": "acid",
     "name": "Ácido",
     "source": "srd_2024",
     "category": "gear",
     "weight": 1.0,
     "costCp": 2500
+  },
+  {
+    "id": "aguijon-de-arana",
+    "name": "Aguijón de araña",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 20000,
+    "description": "Veneno por herida\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 13 o tendrá el estado de envenenada durante 1 hora. Si la criatura falla la tirada por 5 o más, también tendrá el estado de inconsciente mientras esté envenenada de esta forma. La criatura se despertará si recibe algún daño o si otra criatura utiliza su acción para despertarla."
   },
   {
     "id": "airship",
@@ -539,6 +557,15 @@
     }
   },
   {
+    "id": "esencia-de-eter",
+    "name": "Esencia de éter",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 30000,
+    "description": "Veneno inhalado\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 15 o tendrá el estado de envenenada durante 8 horas. Mientras esté envenenada de esta forma, la criatura también tendrá el estado de inconsciente. La criatura se despertará si recibe algún daño o si otra criatura utiliza su acción para despertarla."
+  },
+  {
     "id": "exotic-saddle",
     "name": "Silla exótica",
     "source": "srd_2024",
@@ -712,6 +739,15 @@
     "costCp": 10
   },
   {
+    "id": "lagrimas-de-medianoche",
+    "name": "Lágrimas de medianoche",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 150000,
+    "description": "Veneno ingerido\nUna criatura que ingiera este veneno no sufrirá ningún efecto hasta que llegue la medianoche. Cualquier efecto que ponga fin al estado de envenenado neutralizará este veneno. Si no se ha neutralizado antes de medianoche, la criatura hace una tirada de salvación de Constitución con CD 17; sufrirá 31 (9d6) de daño de veneno si la falla o la mitad del daño si la supera."
+  },
+  {
     "id": "lamp",
     "name": "Lámpara",
     "source": "srd_2024",
@@ -742,6 +778,15 @@
     "category": "tool",
     "weight": 5.0,
     "costCp": 500
+  },
+  {
+    "id": "letargo",
+    "name": "Letargo",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 60000,
+    "description": "Veneno ingerido\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 15 o tendrá el estado de envenenada durante 4d6 horas. Su velocidad se reduce a la mitad mientras esté envenenada de esta forma."
   },
   {
     "id": "lock",
@@ -783,6 +828,15 @@
     "category": "gear",
     "weight": 0.0,
     "costCp": 10000
+  },
+  {
+    "id": "malicia",
+    "name": "Malicia",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 25000,
+    "description": "Veneno inhalado\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 15 o tendrá el estado de envenenada durante 1 hora. Mientras esté envenenada de esta forma, la criatura también tendrá el estado de cegada."
   },
   {
     "id": "manacles",
@@ -832,6 +886,15 @@
     "category": "gear",
     "weight": 0.5,
     "costCp": 500
+  },
+  {
+    "id": "moco-de-carronero",
+    "name": "Moco de carroñero",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 20000,
+    "description": "Veneno de contacto\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 13 o tendrá el estado de envenenada durante 1 minuto. Mientras esté envenenada de esta forma, la criatura también tendrá el estado de paralizada. La criatura repetirá la tirada de salvación al final de cada uno de sus turnos y, si tiene éxito, se librará del efecto."
   },
   {
     "id": "mule",
@@ -963,6 +1026,15 @@
     "weight": 0.0,
     "costCp": 3000,
     "description": "Capacidad de carga: 225 lb."
+  },
+  {
+    "id": "ponzona-de-serpiente",
+    "name": "Ponzoña de serpiente",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 20000,
+    "description": "Veneno por herida\nUna criatura que se exponga a este veneno deberá hacer una tirada de salvación de Constitución con CD 11; sufrirá 10 (3d6) de daño de veneno si la falla o la mitad del daño si la supera."
   },
   {
     "id": "pot-iron",
@@ -1126,6 +1198,15 @@
     "description": "Velocidad 2 millas por hora; tripulación 20; pasajeros 20; carga 100 toneladas; CA 15; 300 PG; umbral de daño 15."
   },
   {
+    "id": "sangre-de-asesino",
+    "name": "Sangre de asesino",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 15000,
+    "description": "Veneno ingerido\nUna criatura que se exponga a este veneno hace una tirada de salvación de Constitución con CD 10. Si la falla, la criatura sufrirá 6 (1d12) de daño de veneno y tendrá el estado de envenenada durante 24 horas. Si la supera, solo sufrirá la mitad de ese daño."
+  },
+  {
     "id": "scholars-pack",
     "name": "Paquete de erudito",
     "source": "srd_2024",
@@ -1250,6 +1331,15 @@
     "costCp": 10
   },
   {
+    "id": "suero-de-la-verdad",
+    "name": "Suero de la verdad",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 15000,
+    "description": "Veneno ingerido\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 11 o tendrá el estado de envenenada durante 1 hora. La criatura envenenada no podrá mentir de forma voluntaria."
+  },
+  {
     "id": "tent",
     "name": "Tienda",
     "source": "srd_2024",
@@ -1290,12 +1380,48 @@
     "costCp": 5000
   },
   {
+    "id": "tintura-palida",
+    "name": "Tintura pálida",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 25000,
+    "description": "Veneno ingerido\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 16 o sufrirá 3 (1d6) de daño de veneno y tendrá el estado de envenenada. La criatura envenenada repite la tirada de salvación cada 24 horas; si la falla, recibirá 3 (1d6) de daño de veneno. Mientras la criatura siga envenenada, será imposible curar el daño causado por este veneno. La criatura dejará de estar envenenada cuando supere siete tiradas de salvación contra el veneno."
+  },
+  {
     "id": "torch",
     "name": "Antorcha",
     "source": "srd_2024",
     "category": "gear",
     "weight": 1.0,
     "costCp": 1
+  },
+  {
+    "id": "vapores-de-othur-quemado",
+    "name": "Vapores de othur quemado",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 50000,
+    "description": "Veneno inhalado\nUna criatura que se exponga a este veneno deberá superar una tirada de salvación de Constitución con CD 13; si la falla, sufrirá 10 (3d6) de daño de veneno y deberá repetir la tirada al principio de cada uno de sus turnos. Con cada fallo posterior, sufrirá 3 (1d6) de daño de veneno. Si se supera la tirada de salvación tres veces, el veneno dejará de surtir efecto."
+  },
+  {
+    "id": "veneno-de-guiverno",
+    "name": "Veneno de guiverno",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 120000,
+    "description": "Veneno por herida\nUna criatura que se exponga a este veneno hace una tirada de salvación de Constitución con CD 14; sufrirá 24 (7d6) de daño de veneno si la falla o la mitad del daño si la supera."
+  },
+  {
+    "id": "veneno-de-gusano-purpura",
+    "name": "Veneno de gusano púrpura",
+    "source": "srd_2024",
+    "category": "gear",
+    "weight": 0.0,
+    "costCp": 200000,
+    "description": "Veneno por herida\nUna criatura que se exponga a este veneno hace una tirada de salvación de Constitución con CD 21; sufrirá 35 (10d6) de daño de veneno si la falla o la mitad del daño si la supera."
   },
   {
     "id": "vial",

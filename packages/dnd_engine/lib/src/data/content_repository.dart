@@ -75,6 +75,9 @@ class ContentRepository {
   /// La tabla de baratijas del manual, una fila por tirada del d100.
   final Map<String, Trinket> trinkets;
 
+  /// La caja de herramientas del DM: texto de consulta, sin reglas.
+  final Map<String, DmToolboxEntry> dmToolbox;
+
   /// Los cuatro rangos del Renombre (en orden de puntaje) y las trece casas
   /// dragonmarcadas. Mapas y no listas para que `mergeFrom`/`clear` los traten
   /// como al resto; el orden de los rangos es el de inserción.
@@ -94,6 +97,7 @@ class ContentRepository {
     Map<String, Spell>? spells,
     Map<String, Creature>? creatures,
     Map<String, Trinket>? trinkets,
+    Map<String, DmToolboxEntry>? dmToolbox,
     Map<String, RenownRank>? renownRanks,
     Map<String, DragonmarkedHouse>? dragonmarkedHouses,
   })  : races = races ?? {},
@@ -108,6 +112,7 @@ class ContentRepository {
         spells = spells ?? {},
         creatures = creatures ?? {},
         trinkets = trinkets ?? {},
+        dmToolbox = dmToolbox ?? {},
         renownRanks = renownRanks ?? {},
         dragonmarkedHouses = dragonmarkedHouses ?? {};
 
@@ -278,6 +283,7 @@ class ContentRepository {
       spells,
       creatures,
       trinkets,
+      dmToolbox,
       renownRanks,
       dragonmarkedHouses,
     ]) {
@@ -301,6 +307,7 @@ class ContentRepository {
     spells.addAll(other.spells);
     creatures.addAll(other.creatures);
     trinkets.addAll(other.trinkets);
+    dmToolbox.addAll(other.dmToolbox);
     renownRanks.addAll(other.renownRanks);
     dragonmarkedHouses.addAll(other.dragonmarkedHouses);
   }
@@ -320,6 +327,7 @@ class ContentRepository {
     List<Map<String, dynamic>> spells = const [],
     List<Map<String, dynamic>> creatures = const [],
     List<Map<String, dynamic>> trinkets = const [],
+    List<Map<String, dynamic>> dmToolbox = const [],
     List<Map<String, dynamic>> renownRanks = const [],
     List<Map<String, dynamic>> dragonmarkedHouses = const [],
   }) {
@@ -347,6 +355,10 @@ class ContentRepository {
       },
       trinkets: {
         for (final j in trinkets) j['id'] as String: Trinket.fromJson(j),
+      },
+      dmToolbox: {
+        for (final j in dmToolbox)
+          j['id'] as String: DmToolboxEntry.fromJson(j),
       },
       renownRanks: {
         for (final j in renownRanks) j['id'] as String: RenownRank.fromJson(j),

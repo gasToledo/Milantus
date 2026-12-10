@@ -39,6 +39,8 @@ const fiveEtoolsKinds = {
   'backgrounds': ['background'],
   'classes': ['class'],
   'subclasses': ['subclass'],
+  // Sin lista de 5etools de donde sacar nombres: está acá para `--refresh`.
+  'dm_toolbox': <String>[],
 };
 
 /// Las fuentes 2024 ganan cuando 5etools tiene el mismo nombre en dos
