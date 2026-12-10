@@ -43,6 +43,9 @@ export interface CodexDetail {
   glossary?: { paragraphs: string[]; example?: string; extra?: 'modifiers' | 'conditions' };
   /** Solo las guías: el texto corrido, o los pasos del primer combate, o la
    *  ficha pestaña por pestaña, y el consejo final. */
+  /** Solo las herramientas del DM: el texto del SRD tal cual, con sus
+   *  párrafos con rótulo, viñetas y tablas, que arma `ToolboxBody`. */
+  toolbox?: { text: string; sections: { title: string; text: string }[] };
   guide?: {
     paragraphs: string[];
     steps?: { title: string; text: string }[];
@@ -712,8 +715,11 @@ class Ctx {
       str(e.subtitle) || kind,
       () => ({
         facts: [],
-        prose: str(e.description) || undefined,
-        sections: objs(e.sections).map((s) => ({ title: str(s.title), traits: [{ name: '', description: str(s.text) }] })),
+        sections: [],
+        toolbox: {
+          text: str(e.description),
+          sections: objs(e.sections).map((s) => ({ title: str(s.title), text: str(s.text) })),
+        },
       }),
       kind,
       Object.keys(kinds).indexOf(str(e.kind)),
