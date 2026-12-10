@@ -45,7 +45,7 @@ export default tseslint.config(
     // corta a la mitad y parece que falta algo. Volvió tres veces, por eso la
     // cuida el lint y no la memoria de quien revisa.
     files: ['src/**'],
-    ignores: ['src/codex/CodexPage.tsx', 'src/bestiary/CreatureProfile.tsx'],
+    ignores: ['src/bestiary/CreatureProfile.tsx'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -54,7 +54,7 @@ export default tseslint.config(
             {
               group: ['**/ui/data'],
               importNames: ['READ_PROSE', 'READ_BLOCK'],
-              message: 'La medida de lectura es solo del Códice y del perfil de criatura: en una tarjeta el texto va a todo el ancho.',
+              message: 'La medida de lectura es solo del perfil de criatura: en una tarjeta el texto va a todo el ancho.',
             },
           ],
         },

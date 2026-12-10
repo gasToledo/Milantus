@@ -33,7 +33,7 @@ import { HigherLevelNote } from '../sheet/HigherLevelNote';
 import { SheetFooter, TAB_ICONS, tabLabel } from '../sheet/SheetPanel';
 import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
-import { Eyebrow, Pill, READ_BLOCK, READ_PROSE, SectionHeading, SectionRule } from '../ui/data';
+import { Eyebrow, Pill, SectionHeading, SectionRule } from '../ui/data';
 import { Tooltip } from '../ui/primitives';
 import { NavGroup, NavItem, Shell, SidebarBack } from '../ui/Shell';
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
@@ -561,13 +561,13 @@ export function EntryDetail({
       </div>
       <SectionRule className="my-[22px]" />
 
-      {/* Todos los bloques comparten un ancho (`READ_BLOCK`) y la prosa, un
-          largo de línea (`READ_PROSE`): en pantalla ancha las placas ya no se
-          estiran más allá del texto. Las placas de una fila, a la misma altura. */}
+      {/* Todo va a todo el ancho de la tarjeta: con la medida de lectura el
+          texto quedaba en la mitad y parecía que faltaba algo. Las placas de
+          una fila, a la misma altura. */}
       {detail.facts
         .filter((g) => g.length > 0)
         .map((group, i) => (
-          <dl key={i} className={cx('mb-2.5 grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr))]', READ_BLOCK)}>
+          <dl key={i} className="mb-2.5 grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr))]">
             {group.map((f) => (
               <div key={f.label} className="plaque px-3.5 py-[11px]">
                 <dt className="plaque-label">{f.label}</dt>
@@ -578,26 +578,26 @@ export function EntryDetail({
         ))}
 
       {detail.prose && (
-        <p className={cx('mt-5 text-[16px] leading-[1.65] whitespace-pre-line text-on-surface', READ_PROSE)}>{detail.prose}</p>
+        <p className="mt-5 text-[16px] leading-[1.65] whitespace-pre-line text-on-surface text-pretty">{detail.prose}</p>
       )}
 
       {detail.note && (
         <HigherLevelNote
           label={detail.note.label}
           text={detail.note.text}
-          className={cx('mt-3 text-[16px] leading-[1.65] text-on-surface', READ_PROSE)}
+          className="mt-3 text-[16px] leading-[1.65] text-on-surface text-pretty"
         />
       )}
 
       {detail.sections.map((s) => (
-        <section key={s.title} className={cx('mt-6', READ_BLOCK)}>
+        <section key={s.title} className="mt-6">
           <SectionHeading>{s.title}</SectionHeading>
           <ul className="divide-y divide-hairline">
             {s.traits.map((tr, i) => (
               <li key={`${tr.name}-${i}`} className="py-2.5">
                 {tr.name && <p className="font-medium text-on-surface">{tr.name}</p>}
                 {tr.description && (
-                  <p className={cx('mt-1 text-[14px] leading-[1.55] whitespace-pre-line text-on-surface-variant', READ_PROSE)}>{tr.description}</p>
+                  <p className="mt-1 text-[14px] leading-[1.55] whitespace-pre-line text-on-surface-variant text-pretty">{tr.description}</p>
                 )}
               </li>
             ))}
@@ -667,9 +667,9 @@ function ReadingTrack({ entry, entries }: { entry: CodexEntry; entries: CodexEnt
 function GlossaryBody({ glossary }: { glossary: NonNullable<ReturnType<CodexEntry['detail']>['glossary']> }) {
   const t = useTexts();
   return (
-    <div className={cx('flex flex-col gap-4', READ_BLOCK)}>
+    <div className="flex flex-col gap-4">
       {glossary.paragraphs.map((p, i) => (
-        <p key={i} className={cx('text-[16px] leading-[1.65] text-on-surface', READ_PROSE)}>
+        <p key={i} className="text-[16px] leading-[1.65] text-on-surface text-pretty">
           {p}
         </p>
       ))}
@@ -788,9 +788,8 @@ function toolboxBlocks(text: string, withFacts: boolean): ToolboxBlock[] {
 }
 
 /**
- * Las herramientas del DM. A diferencia del resto del Códice, el texto va a
- * todo el ancho de la tarjeta: son reglas de consulta con tablas y rótulos,
- * no prosa de lectura corrida, y la medida de lectura las dejaba en la mitad.
+ * Las herramientas del DM: el texto del SRD con sus tablas, rótulos y
+ * viñetas, en vez de una sola prosa corrida.
  */
 function ToolboxBody({ toolbox }: { toolbox: NonNullable<ReturnType<CodexEntry['detail']>['toolbox']> }) {
   return (
@@ -883,9 +882,9 @@ function ToolboxBlocks({ blocks }: { blocks: ToolboxBlock[] }) {
 function GuideBody({ guide }: { guide: NonNullable<ReturnType<CodexEntry['detail']>['guide']> }) {
   const t = useTexts();
   return (
-    <div className={cx('flex flex-col gap-4', READ_BLOCK)}>
+    <div className="flex flex-col gap-4">
       {guide.paragraphs.map((p, i) => (
-        <p key={i} className={cx('text-[16px] leading-[1.7] text-on-surface', READ_PROSE)}>
+        <p key={i} className="text-[16px] leading-[1.7] text-on-surface text-pretty">
           {p}
         </p>
       ))}
@@ -901,7 +900,7 @@ function GuideBody({ guide }: { guide: NonNullable<ReturnType<CodexEntry['detail
               </div>
               <div className="pt-1 pb-5">
                 <p className="text-[16px] font-semibold text-on-surface">{s.title}</p>
-                <p className={cx('mt-1 text-[15px] leading-[1.65] text-on-surface', READ_PROSE)}>{s.text}</p>
+                <p className="mt-1 text-[15px] leading-[1.65] text-on-surface text-pretty">{s.text}</p>
               </div>
             </li>
           ))}
