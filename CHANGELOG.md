@@ -2189,3 +2189,27 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
   conscientes.
 - La cerveza, las seis comidas, el pan, el queso y los dos vinos se pueden
   comprar como equipo.
+
+## [2.29.0] - 2026-12-10
+
+### Nuevo
+
+- Golpes Benditos (Clérigo) y Furia Elemental (Druida) se eligen en la ficha; con
+  Lanzamiento Potente, la Sabiduría aparece sumada en cada truco que hace daño.
+- Afinidad Elemental (Hechicero Dracónico) y Resistencia Infernal (Brujo Infernal)
+  piden el tipo de daño y suman la resistencia; la Infernal se puede cambiar.
+- Con Secretos Mágicos, el Bardo puede preparar conjuros de Clérigo, Druida y Mago.
+- Talento Fiable y Poderío Indómito muestran el total mínimo («mín. 15») junto a
+  las habilidades y salvaciones que corresponden.
+- El Rebanaalmas tiene sus Hojas Psíquicas entre los ataques.
+- Hablante de la Naturaleza suma Comunión con la Naturaleza (solo como ritual),
+  Ilusiones Mejoradas suma Ilusión Menor, Aura de Celeridad suma 10 pies de
+  velocidad y Defensas Seductoras, la inmunidad a hechizado.
+
+### Modificado
+
+- Resistencia Infernal ya no dice que solo vale contra daño no mágico.
+
+### Eliminado
+
+- Sin cambios.

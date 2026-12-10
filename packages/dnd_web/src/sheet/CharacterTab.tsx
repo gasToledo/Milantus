@@ -157,6 +157,7 @@ export function CharacterTab({ model }: { model: SheetModel }) {
                       label={labelOf(t.skills, skill)}
                       abbr={ability ? t.abilityAbbr[ability] : undefined}
                       modifier={modifier}
+                      floor={sheet.skillFloors[skill]}
                       proficient={sheet.skillProficiencies.includes(skill)}
                       expertise={sheet.expertiseSkills.includes(skill)}
                       advantage={sheet.skillAdvantages[skill]}

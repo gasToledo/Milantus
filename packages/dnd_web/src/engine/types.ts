@@ -239,7 +239,8 @@ export type InnateSpellUse =
   | 'oncePerLongRest'
   | 'oncePerShortRest'
   | 'proficiencyBonusPerLongRest'
-  | 'abilityModifierPerLongRest';
+  | 'abilityModifierPerLongRest'
+  | 'ritualOnly';
 
 /** Conjuro que concede un rasgo (especie, dote, invocación), con su CD y su
  *  ataque ya calculados. */
@@ -333,6 +334,11 @@ export interface ComputedSheet {
   baseAbilityScores: ByAbility;
   abilityChecks: ByAbility;
   savingThrows: ByAbility;
+  /** Total mínimo de la prueba, la salvación o la habilidad (Talento Fiable,
+   *  Poderío Indómito); solo las que tienen uno. */
+  abilityCheckFloors: Partial<ByAbility>;
+  savingThrowFloors: Partial<ByAbility>;
+  skillFloors: Record<string, number>;
   /** Id de habilidad → modificador total. */
   skillModifiers: Record<string, number>;
   /** Ventajas que valen en toda salvación de cada característica. */

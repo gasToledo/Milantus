@@ -71,6 +71,8 @@ function AbilityBreakdown({ model, ability }: { model: SheetModel; ability: Abil
     ([skill, mod]) => SKILL_ABILITY[skill] === ability && mod !== check,
   );
   const casting = sheet.spellcasting?.ability === ability ? sheet.spellcasting : null;
+  const withFloor = (mod: number, floor: number | undefined) =>
+    floor === undefined ? signed(mod) : `${signed(mod)} · ${t.rollFloor(floor)}`;
   return (
     <>
       <p className="mb-3 text-[13px] text-on-surface-variant">{catalogLabel('abilityRule', ability)}</p>
@@ -90,13 +92,13 @@ function AbilityBreakdown({ model, ability }: { model: SheetModel; ability: Abil
       </div>
       <Line
         label={sheet.savingThrowProficiencies.includes(ability) ? t.breakdownSaveProficient : t.breakdownSave}
-        value={signed(sheet.savingThrows[ability] ?? 0)}
+        value={withFloor(sheet.savingThrows[ability] ?? 0, sheet.savingThrowFloors[ability])}
       />
       {skills.map(([skill, mod]) => {
         const name = labelOf(t.skills, skill);
         return (
           <div key={skill}>
-            <Line label={sheet.expertiseSkills.includes(skill) ? t.breakdownSkillExpertise(name) : name} value={signed(mod)} />
+            <Line label={sheet.expertiseSkills.includes(skill) ? t.breakdownSkillExpertise(name) : name} value={withFloor(mod, sheet.skillFloors[skill])} />
             {(sheet.skillBonuses[skill] ?? []).map((b, i) => (
               <Line key={i} indent label={t.breakdownIncludes(signed(b.amount), b.source)} />
             ))}
@@ -105,7 +107,7 @@ function AbilityBreakdown({ model, ability }: { model: SheetModel; ability: Abil
       })}
       {/* Siempre, y no solo cuando no hay habilidades: bajo Cansancio la prueba
           deja de coincidir con el modificador y esta es la cifra que se tira. */}
-      <Line label={t.breakdownAbilityChecks} value={signed(check)} />
+      <Line label={t.breakdownAbilityChecks} value={withFloor(check, sheet.abilityCheckFloors[ability])} />
       {(sheet.abilityCheckBonuses[ability] ?? []).map((b, i) => (
         <Line key={i} indent label={t.breakdownIncludes(signed(b.amount), b.source)} />
       ))}

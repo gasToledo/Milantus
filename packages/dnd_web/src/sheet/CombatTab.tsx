@@ -856,6 +856,7 @@ function SavesCard({ model }: { model: SheetModel }) {
             kind="save"
             label={t.abilities[ability]}
             modifier={sheet.savingThrows[ability] ?? 0}
+            floor={sheet.savingThrowFloors[ability]}
             proficient={sheet.savingThrowProficiencies.includes(ability)}
             advantage={sheet.saveAdvantages[ability]}
           />

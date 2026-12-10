@@ -24,6 +24,7 @@ export function ProficiencyRow({
   label,
   abbr,
   modifier,
+  floor,
   proficient,
   expertise = false,
   advantage,
@@ -33,6 +34,8 @@ export function ProficiencyRow({
   label: string;
   abbr?: string;
   modifier: number;
+  /** El total no baja de este número, saque lo que saque el dado. */
+  floor?: number;
   proficient: boolean;
   expertise?: boolean;
   /** Las ventajas que valen en toda tirada de la fila, con su fuente. */
@@ -70,6 +73,7 @@ export function ProficiencyRow({
           {abbr}
         </span>
       )}
+      {floor !== undefined && <span className="shrink-0 text-[11px] text-text-muted tabular-nums">{t.rollFloor(floor)}</span>}
       <span className="num w-9 shrink-0 text-right" data-field="modifier">
         {signed(modifier)}
       </span>
