@@ -1,6 +1,7 @@
 import { Fragment, useId, useState, type ReactNode } from 'react';
 import { Check, CircleAlert, type LucideIcon } from 'lucide-react';
 import { fold, type CodexDetail } from '../codex/entries';
+import { SrdTextBody } from '../codex/SrdText';
 import type { Texts } from '../i18n/texts';
 import { Button } from './Button';
 import { cx } from './cx';
@@ -567,6 +568,11 @@ export function DetailBody({ detail }: { detail: CodexDetail }) {
         </dl>
       )}
       {detail.prose && <p className="leading-[1.55] whitespace-pre-line">{detail.prose}</p>}
+      {detail.srdText && (
+        <div className="leading-[1.55]">
+          <SrdTextBody srd={detail.srdText} />
+        </div>
+      )}
       {detail.sections.map((sec) => (
         <section key={sec.title}>
           <Eyebrow className="mb-1.5">{sec.title}</Eyebrow>

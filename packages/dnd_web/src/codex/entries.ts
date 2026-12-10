@@ -43,9 +43,10 @@ export interface CodexDetail {
   glossary?: { paragraphs: string[]; example?: string; extra?: 'modifiers' | 'conditions' };
   /** Solo las guías: el texto corrido, o los pasos del primer combate, o la
    *  ficha pestaña por pestaña, y el consejo final. */
-  /** Solo las herramientas del DM: el texto del SRD tal cual, con sus
-   *  párrafos con rótulo, viñetas y tablas, que arma `ToolboxBody`. */
-  toolbox?: { text: string; sections: { title: string; text: string }[] };
+  /** Las herramientas del DM y los objetos mágicos: el texto del SRD tal cual,
+   *  con sus párrafos con rótulo, viñetas y tablas, que arma `SrdTextBody`.
+   *  Con `facts`, las líneas «Dato: valor» del principio van en placas. */
+  srdText?: { text: string; facts?: boolean; sections: { title: string; text: string }[] };
   guide?: {
     paragraphs: string[];
     steps?: { title: string; text: string }[];
@@ -589,6 +590,7 @@ class Ctx {
         // está en las placas. En un objeto propio es texto de quien lo escribió:
         // cortarla se llevaba el primer párrafo sin avisar.
         const cut = i.source === 'homebrew' ? -1 : description.indexOf('\n');
+        const text = cut < 0 ? description : description.slice(cut + 1);
         return {
           facts: [
             [
@@ -599,7 +601,7 @@ class Ctx {
               ...this.weightAndPrice(i),
             ],
           ],
-          prose: (cut < 0 ? description : description.slice(cut + 1)) || undefined,
+          srdText: text ? { text, sections: [] } : undefined,
           sections: this.equipped(i),
         };
       },
@@ -716,8 +718,9 @@ class Ctx {
       () => ({
         facts: [],
         sections: [],
-        toolbox: {
+        srdText: {
           text: str(e.description),
+          facts: true,
           sections: objs(e.sections).map((s) => ({ title: str(s.title), text: str(s.text) })),
         },
       }),

@@ -2164,3 +2164,16 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.27.0] - 2026-12-10
+
+### Modificado
+
+- En el Códice y en los paneles de detalle, los objetos mágicos se leen con
+  sus tablas, rótulos en negrita y viñetas.
+
+### Corregido
+
+- Las tablas de 40 objetos mágicos, que salían con las columnas mezcladas o en
+  un solo renglón. En inglés suman sus encabezados, y la Vela de invocación
+  recupera los nombres de los planos.
