@@ -264,7 +264,7 @@ const CREDIT_LINK = 'underline decoration-hairline underline-offset-2 hover:text
 function SrdCredit() {
   const t = useTexts();
   return (
-    <p className="mt-2.5 px-2.5 text-[12px] text-text-muted">
+    <p className="mt-3 px-2.5 pb-2 text-[12px] text-text-muted">
       {t.srdCredit.lead}{' '}
       <a href={SRD_URL} target="_blank" rel="noreferrer" className={CREDIT_LINK}>
         {t.srdCredit.doc}
@@ -439,12 +439,14 @@ export function CategoryView({
             ) : (
               <EntryList category={category} entries={visible} all={reading ? entries : null} openId={open?.id ?? null} hrefOf={hrefOf} />
             )}
+            {/* El glosario, los servicios y las herramientas del DM traen texto
+                del SRD 5.2.1. La licencia CC BY se cumple con una línea que
+                nombra la obra y enlaza la fuente y la licencia; la declaración
+                completa está al pie de la portada del Códice. Va adentro de la
+                lista: este `div` es la grilla de dos columnas, y un hermano
+                más de la lista ocupaba el lugar de la entrada abierta. */}
+            {(category === 'glossary' || category === 'services' || category === 'dmToolbox') && <SrdCredit />}
           </section>
-          {/* El glosario, los servicios y las herramientas del DM traen texto
-              del SRD 5.2.1. La licencia CC BY se cumple con una línea que
-              nombra la obra y enlaza la fuente y la licencia; la declaración
-              completa está al pie de la portada del Códice. */}
-          {(category === 'glossary' || category === 'services' || category === 'dmToolbox') && <SrdCredit />}
 
           <div className="codex-detail min-w-0">
             {open ? (
