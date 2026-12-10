@@ -368,6 +368,7 @@ export interface Catalog {
   renown_ranks: JsonObject[];
   dragonmarked_houses: JsonObject[];
   dm_toolbox: JsonObject[];
+  services: JsonObject[];
 }
 
 /** Un cupo de elección de arma (`TargetChoiceSlot` del motor): el arma de pacto. */

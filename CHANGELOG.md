@@ -2177,3 +2177,15 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 - Las tablas de 40 objetos mágicos, que salían con las columnas mezcladas o en
   un solo renglón. En inglés suman sus encabezados, y la Vela de invocación
   recupera los nombres de los planos.
+
+## [2.28.0] - 2026-12-10
+
+### Nuevo
+
+- El Códice suma la categoría «Servicios y nivel de vida»: nivel de vida,
+  comida, bebida y alojamiento, asalariados y conjuros pagados.
+- «Herramientas del DM» suma las reglas de fabricación (objetos no mágicos,
+  pociones de curación, pergaminos y objetos mágicos) y los objetos mágicos
+  conscientes.
+- La cerveza, las seis comidas, el pan, el queso y los dos vinos se pueden
+  comprar como equipo.

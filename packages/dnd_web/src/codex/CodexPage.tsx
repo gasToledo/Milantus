@@ -4,6 +4,7 @@ import {
   BookMarked,
   BookOpen,
   Box,
+  Coins,
   ChevronLeft,
   ChevronRight,
   GitBranch,
@@ -57,6 +58,7 @@ export const ICONS: Record<CodexCategory, LucideIcon> = {
   weapons: Axe,
   armor: ShieldHalf,
   gear: Box,
+  services: Coins,
   dmToolbox: Wrench,
 };
 
@@ -405,9 +407,9 @@ export function CategoryView({
             ) : (
               <EntryList category={category} entries={visible} all={reading ? entries : null} openId={open?.id ?? null} hrefOf={hrefOf} />
             )}
-            {/* El glosario y las herramientas del DM traen texto del SRD 5.2.1: la
-                licencia CC BY exige esta declaración. */}
-            {(category === 'glossary' || category === 'dmToolbox') && (
+            {/* El glosario, los servicios y las herramientas del DM traen texto
+                del SRD 5.2.1: la licencia CC BY exige esta declaración. */}
+            {(category === 'glossary' || category === 'services' || category === 'dmToolbox') && (
               <p className="mt-3 px-2.5 pb-2 text-[12px] leading-[1.5] text-text-muted">{t.glossaryAttribution}</p>
             )}
           </section>

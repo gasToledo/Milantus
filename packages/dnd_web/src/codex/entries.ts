@@ -43,7 +43,7 @@ export interface CodexDetail {
   glossary?: { paragraphs: string[]; example?: string; extra?: 'modifiers' | 'conditions' };
   /** Solo las guías: el texto corrido, o los pasos del primer combate, o la
    *  ficha pestaña por pestaña, y el consejo final. */
-  /** Las herramientas del DM y los objetos mágicos: el texto del SRD tal cual,
+  /** Las herramientas del DM, los servicios y los objetos mágicos: el texto del SRD tal cual,
    *  con sus párrafos con rótulo, viñetas y tablas, que arma `SrdTextBody`.
    *  Con `facts`, las líneas «Dato: valor» del principio van en placas. */
   srdText?: { text: string; facts?: boolean; sections: { title: string; text: string }[] };
@@ -73,7 +73,7 @@ export interface CodexEntry {
 export const CATEGORY_GROUPS: { group: keyof Texts['codexGroups']; categories: CodexCategory[] }[] = [
   { group: 'start', categories: ['glossary', 'guides'] },
   { group: 'character', categories: ['races', 'lineages', 'classes', 'subclasses', 'backgrounds', 'feats'] },
-  { group: 'gear', categories: ['spells', 'magicItems', 'weapons', 'armor', 'gear'] },
+  { group: 'gear', categories: ['spells', 'magicItems', 'weapons', 'armor', 'gear', 'services'] },
   { group: 'dm', categories: ['dmToolbox'] },
 ];
 
@@ -231,10 +231,15 @@ export function codexEntries(category: CodexCategory, catalog: Catalog, t: Texts
       return ctx.sorted(catalog.armor).map((a) => ctx.armor(a));
     case 'gear':
       return ctx.sorted(catalog.items.filter((i) => typeof i.rarity !== 'string')).map((i) => ctx.gear(i));
+    case 'services':
+      return ctx
+        .sorted(catalog.services)
+        .map((e) => ctx.reference(e, t.codexServiceKinds))
+        .sort((a, b) => a.facetRank - b.facetRank);
     case 'dmToolbox':
       return ctx
         .sorted(catalog.dm_toolbox)
-        .map((e) => ctx.toolbox(e))
+        .map((e) => ctx.reference(e, t.codexToolboxKinds))
         .sort((a, b) => a.facetRank - b.facetRank);
   }
 }
@@ -707,10 +712,9 @@ class Ctx {
     return [{ label: t.codexBaseItem, value }];
   }
 
-  /** Una entrada de la caja de herramientas del DM: texto tal cual, con sus
-   *  subtítulos. El filtro es el tipo, en el orden de sus rótulos. */
-  toolbox(e: Json): CodexEntry {
-    const kinds: Record<string, string> = this.t.codexToolboxKinds;
+  /** Una entrada de consulta (herramientas del DM o servicios): texto tal
+   *  cual, con sus subtítulos. El filtro es el tipo, en el orden de [kinds]. */
+  reference(e: Json, kinds: Record<string, string>): CodexEntry {
     const kind = kinds[str(e.kind)] ?? str(e.kind);
     return this.base(
       e,
