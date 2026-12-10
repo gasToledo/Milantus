@@ -67,7 +67,7 @@ function srdBlocks(text: string, withFacts: boolean): SrdBlock[] {
 export function SrdTextBody({ srd }: { srd: NonNullable<CodexDetail['srdText']> }) {
   return (
     <div className="flex flex-col gap-6">
-      <SrdBlocks blocks={srdBlocks(srd.text, srd.facts === true)} />
+      {srd.text && <SrdBlocks blocks={srdBlocks(srd.text, srd.facts === true)} />}
       {srd.sections.map((s) => (
         <section key={s.title}>
           <SectionHeading>{s.title}</SectionHeading>

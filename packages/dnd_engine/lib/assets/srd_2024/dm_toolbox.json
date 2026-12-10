@@ -256,7 +256,7 @@
     "kind": "crafting",
     "name": "Fabricación",
     "source": "srd_2024",
-    "description": "Cómo fabricar objetos no mágicos, pociones de curación, pergaminos de conjuro y objetos mágicos.",
+    "description": "",
     "sections": [
       {
         "title": "Fabricar objetos no mágicos",
@@ -305,7 +305,7 @@
       },
       {
         "title": "Conflicto",
-        "text": "Cuando el portador de un objeto consciente actúa de manera opuesta al alineamiento o propósito del objeto, puede surgir un conflicto. En ese caso, el portador realizará una tirada de salvación de Carisma con CD 12 más el modificador por Carisma del objeto. Si la falla, el objeto exigirá una o más de las siguientes cosas:\nApartalo de mi vista. El objeto exige que quien lo porte se deshaga de cualquier cosa que le parezca repugnante al objeto.\nHora de cambiar de manos. El objeto exige que lo entreguen a otra persona.\nNo me sueltes. El objeto insiste en que lo porten o lo vistan a todas horas.\nPerseguí mis sueños. El objeto exige que quien lo porte persiga los fines del objeto en detrimento de cualquier otro objetivo.\nSi el usuario no cumple con los deseos del objeto, este hará cualquiera de las siguientes cosas:\n• Impedir que quien lo porte se sintonice con él.\n• Suprimir una o varias de sus propiedades activadas.\n• Intentar tomar el control de quien lo porte, que deberá hacer una tirada de salvación de Carisma con CD 12 más el modificador por Carisma del objeto. Si la falla, el portador tendrá el estado de hechizado durante 1d12 horas. Mientras esté hechizado de esta forma, deberá intentar seguir las órdenes del objeto. Si el portador recibe daño, repite la tirada y, si tiene éxito, se librará del efecto. Tanto si el intento de controlar a quien lo porta tiene éxito como si no, el objeto no puede volver a usar esta capacidad hasta el siguiente amanecer."
+        "text": "Cuando el portador de un objeto consciente actúa de manera opuesta al alineamiento o propósito del objeto, puede surgir un conflicto. En ese caso, el portador realizará una tirada de salvación de Carisma con CD 12 más el modificador por Carisma del objeto. Si la falla, el objeto exigirá una o más de las siguientes cosas:\nApartalo de mi vista. El objeto exige que quien lo porte se deshaga de cualquier cosa que le parezca repugnante al objeto.\nCambio de manos. El objeto exige que lo entreguen a otra persona.\nNo me sueltes. El objeto insiste en que lo porten o lo vistan a todas horas.\nPerseguí mis sueños. El objeto exige que quien lo porte persiga los fines del objeto en detrimento de cualquier otro objetivo.\nSi el usuario no cumple con los deseos del objeto, este hará cualquiera de las siguientes cosas:\n• Impedir que quien lo porte se sintonice con él.\n• Suprimir una o varias de sus propiedades activadas.\n• Intentar tomar el control de quien lo porte, que deberá hacer una tirada de salvación de Carisma con CD 12 más el modificador por Carisma del objeto. Si la falla, el portador tendrá el estado de hechizado durante 1d12 horas. Mientras esté hechizado de esta forma, deberá intentar seguir las órdenes del objeto. Si el portador recibe daño, repite la tirada y, si tiene éxito, se librará del efecto. Tanto si el intento de controlar a quien lo porta tiene éxito como si no, el objeto no puede volver a usar esta capacidad hasta el siguiente amanecer."
       }
     ]
   }

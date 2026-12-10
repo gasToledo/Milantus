@@ -527,10 +527,8 @@ Future<
     entrada(
       'crafting',
       'Fabricación',
-      [
-        'Cómo fabricar objetos no mágicos, pociones de curación, pergaminos '
-            'de conjuro y objetos mágicos.',
-      ],
+      // El libro no tiene una introducción común: son cuatro secciones.
+      [],
       [
         (
           'Fabricar objetos no mágicos',
@@ -630,8 +628,10 @@ Future<
         ),
         (
           'Conflicto',
+          // El Códice marca como rótulo hasta cuatro palabras.
           _tramo(magia, 'Cuando el portador de un objeto consciente',
-              'Objetos mágicos de la A'),
+                  'Objetos mágicos de la A')
+              .replaceFirst('Hora de cambiar de manos.', 'Cambio de manos.'),
         ),
       ],
     ),

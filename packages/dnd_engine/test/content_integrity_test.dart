@@ -1464,7 +1464,8 @@ void main() {
       for (final e in entradas.values) {
         expect(tipos, contains(e.kind), reason: e.id);
         expect(e.name, isNotEmpty, reason: e.id);
-        expect(e.description, isNotEmpty, reason: e.id);
+        expect(e.description.isNotEmpty || e.sections.isNotEmpty, isTrue,
+            reason: e.id);
       }
     }
   });
