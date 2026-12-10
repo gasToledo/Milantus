@@ -17,7 +17,7 @@
     "sections.5.text": "Demonic Possession arises from the chaos and evil of the Abyss and commonly besets creatures that interact with demonic objects or linger in desecrated locations, where demonic spirits await victims.\nA creature that becomes the target of Demonic Possession must succeed on a DC 15 Charisma saving throw or be possessed by a bodiless demonic entity. Whenever the possessed creature rolls a 1 on a D20 Test, the demonic entity takes control of the creature and determines the creature's behavior thereafter. At the end of each of the possessed creature's later turns, the creature makes a DC 15 Charisma saving throw, regaining control of itself on a success.\nAfter finishing a Long Rest, a creature with Demonic Possession makes a DC 15 Charisma saving throw. On a successful save, the effect ends on the creature. A Dispel Evil and Good spell or any magic that removes a curse also ends the effect on it."
   },
   "enfermedades-magicas": {
-    "_es": "a2077655",
+    "_es": "d5117249",
     "name": "Magical Contagions",
     "description": "A magical contagion is an adverse effect of magical origin that is contagious by definition.\nAlchemists, potion brewers, and areas of wild magic are credited with creating the first magical contagions. An outbreak of such a contagion can form the basis of an adventure as characters search for a cure and try to stop the contagion's spread.",
     "sections.0.title": "Rest and Recuperation",
@@ -89,7 +89,7 @@
     "description": "Strong wind imposes Disadvantage on ranged attack rolls with weapons. It also extinguishes open flames and disperses fog. A flying creature in a strong wind must land at the end of its turn or fall.\nA strong wind in a desert can create a sandstorm that imposes Disadvantage on Wisdom (Perception) checks."
   },
   "miedo-y-estres-psicologico": {
-    "_es": "ce842593",
+    "_es": "c56e5166",
     "name": "Fear and Mental Stress",
     "description": "Due to the nature of their vocation, adventurers tend to be less susceptible to fear and mental stress than common folk. Whereas a farmer might flee in terror from a bear or an apparition, adventurers are made of sterner stuff. That said, certain creatures and game effects can terrify or fray the mind of even the most stalwart adventurer.\nIf you plan to use any of these rules, discuss them with your players at the start of the campaign.",
     "sections.0.title": "Fear Effects",

@@ -159,6 +159,8 @@ const _frases = <(String, String)>[
   ('y añade tu modificador', 'y añadí tu modificador'),
   ('toma el resultado máximo', 'tomá el resultado máximo'),
   ('elige una al azar', 'elegí una al azar'),
+  ('No dudes en', 'No dudés en'),
+  ('encontrarás algunos ejemplos', 'vas a encontrar algunos ejemplos'),
   // Del capítulo «Herramientas del juego».
   (', habla sobre ellas', ', hablá sobre ellas'),
   (', emplea el estado', ', empleá el estado'),
