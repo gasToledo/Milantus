@@ -17,6 +17,7 @@ import {
   ShieldHalf,
   Users,
   WandSparkles,
+  Wrench,
   X,
   ArrowLeft,
   type LucideIcon,
@@ -55,6 +56,7 @@ export const ICONS: Record<CodexCategory, LucideIcon> = {
   weapons: Axe,
   armor: ShieldHalf,
   gear: Box,
+  dmToolbox: Wrench,
 };
 
 const ALL_CATEGORIES = CATEGORY_GROUPS.flatMap((g) => g.categories);
@@ -402,8 +404,9 @@ export function CategoryView({
             ) : (
               <EntryList category={category} entries={visible} all={reading ? entries : null} openId={open?.id ?? null} hrefOf={hrefOf} />
             )}
-            {/* El glosario resume texto del SRD 5.2.1: la licencia CC BY exige esta declaración. */}
-            {category === 'glossary' && (
+            {/* El glosario y las herramientas del DM traen texto del SRD 5.2.1: la
+                licencia CC BY exige esta declaración. */}
+            {(category === 'glossary' || category === 'dmToolbox') && (
               <p className="mt-3 px-2.5 pb-2 text-[12px] leading-[1.5] text-text-muted">{t.glossaryAttribution}</p>
             )}
           </section>
@@ -592,7 +595,7 @@ export function EntryDetail({
           <ul className="divide-y divide-hairline">
             {s.traits.map((tr, i) => (
               <li key={`${tr.name}-${i}`} className="py-2.5">
-                <p className="font-medium text-on-surface">{tr.name}</p>
+                {tr.name && <p className="font-medium text-on-surface">{tr.name}</p>}
                 {tr.description && (
                   <p className={cx('mt-1 text-[14px] leading-[1.55] whitespace-pre-line text-on-surface-variant', READ_PROSE)}>{tr.description}</p>
                 )}

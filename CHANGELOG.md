@@ -2145,3 +2145,22 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.26.0] - 2026-12-10
+
+### Nuevo
+
+- El Códice suma el grupo «Para el DM», con las Herramientas del DM del SRD 5.2.1:
+  trampas con sus tablas por nivel, enfermedades mágicas, maldiciones, efectos
+  ambientales, miedo y estrés psicológico y las reglas de venenos. Es material de
+  consulta: nada se aplica solo en la ficha ni en el combate.
+- Los 14 venenos de ejemplo se pueden comprar y llevar en el inventario; están en
+  Equipo, con su precio por dosis.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

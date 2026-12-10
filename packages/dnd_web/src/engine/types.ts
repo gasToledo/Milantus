@@ -367,6 +367,7 @@ export interface Catalog {
   trinkets: JsonObject[];
   renown_ranks: JsonObject[];
   dragonmarked_houses: JsonObject[];
+  dm_toolbox: JsonObject[];
 }
 
 /** Un cupo de elección de arma (`TargetChoiceSlot` del motor): el arma de pacto. */

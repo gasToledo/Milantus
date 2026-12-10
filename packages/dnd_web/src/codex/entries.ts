@@ -66,10 +66,11 @@ export interface CodexEntry {
 }
 
 /** Las categorías en el orden del panel, con su grupo de la portada. */
-export const CATEGORY_GROUPS: { group: 'start' | 'character' | 'gear'; categories: CodexCategory[] }[] = [
+export const CATEGORY_GROUPS: { group: keyof Texts['codexGroups']; categories: CodexCategory[] }[] = [
   { group: 'start', categories: ['glossary', 'guides'] },
   { group: 'character', categories: ['races', 'lineages', 'classes', 'subclasses', 'backgrounds', 'feats'] },
   { group: 'gear', categories: ['spells', 'magicItems', 'weapons', 'armor', 'gear'] },
+  { group: 'dm', categories: ['dmToolbox'] },
 ];
 
 /**
@@ -226,6 +227,11 @@ export function codexEntries(category: CodexCategory, catalog: Catalog, t: Texts
       return ctx.sorted(catalog.armor).map((a) => ctx.armor(a));
     case 'gear':
       return ctx.sorted(catalog.items.filter((i) => typeof i.rarity !== 'string')).map((i) => ctx.gear(i));
+    case 'dmToolbox':
+      return ctx
+        .sorted(catalog.dm_toolbox)
+        .map((e) => ctx.toolbox(e))
+        .sort((a, b) => a.facetRank - b.facetRank);
   }
 }
 
@@ -694,6 +700,24 @@ class Ctx {
       ...(only.length > 0 ? [`${t.codexBaseOnly} ${only.join(', ')}`] : []),
     ].join(' · ');
     return [{ label: t.codexBaseItem, value }];
+  }
+
+  /** Una entrada de la caja de herramientas del DM: texto tal cual, con sus
+   *  subtítulos. El filtro es el tipo, en el orden de sus rótulos. */
+  toolbox(e: Json): CodexEntry {
+    const kinds: Record<string, string> = this.t.codexToolboxKinds;
+    const kind = kinds[str(e.kind)] ?? str(e.kind);
+    return this.base(
+      e,
+      str(e.subtitle) || kind,
+      () => ({
+        facts: [],
+        prose: str(e.description) || undefined,
+        sections: objs(e.sections).map((s) => ({ title: str(s.title), traits: [{ name: '', description: str(s.text) }] })),
+      }),
+      kind,
+      Object.keys(kinds).indexOf(str(e.kind)),
+    );
   }
 
   private itemOrder?: string[];

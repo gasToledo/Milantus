@@ -40,6 +40,7 @@ export const CODEX_CATEGORIES = {
   weapons: 'armas',
   armor: 'armaduras',
   gear: 'equipo',
+  dmToolbox: 'herramientas-dm',
 } as const;
 export type CodexCategory = keyof typeof CODEX_CATEGORIES;
 
