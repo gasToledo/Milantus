@@ -241,7 +241,39 @@ function Home({ entries }: { entries: Map<CodexCategory, CodexEntry[]> }) {
           </ul>
         </section>
       ))}
+      <p className="text-[12px] leading-[1.5] text-pretty text-text-muted">
+        {t.srdAttribution.lead}
+        <a href={SRD_URL} target="_blank" rel="noreferrer" className={CREDIT_LINK}>
+          dndbeyond.com/srd
+        </a>
+        {t.srdAttribution.middle}
+        <a href={LICENSE_URL} target="_blank" rel="noreferrer" className={CREDIT_LINK}>
+          creativecommons.org/licenses/by/4.0
+        </a>
+        {t.srdAttribution.end}
+      </p>
     </div>
+  );
+}
+
+const SRD_URL = 'https://www.dndbeyond.com/srd';
+const LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/legalcode';
+const CREDIT_LINK = 'underline decoration-hairline underline-offset-2 hover:text-on-surface-variant hover:decoration-current';
+
+/** La atribución corta del SRD bajo una lista: la obra y la licencia, enlazadas. */
+function SrdCredit() {
+  const t = useTexts();
+  return (
+    <p className="mt-2.5 px-2.5 text-[12px] text-text-muted">
+      {t.srdCredit.lead}{' '}
+      <a href={SRD_URL} target="_blank" rel="noreferrer" className={CREDIT_LINK}>
+        {t.srdCredit.doc}
+      </a>
+      {' · '}
+      <a href={LICENSE_URL} target="_blank" rel="noreferrer" className={CREDIT_LINK}>
+        {t.srdCredit.license}
+      </a>
+    </p>
   );
 }
 
@@ -407,12 +439,12 @@ export function CategoryView({
             ) : (
               <EntryList category={category} entries={visible} all={reading ? entries : null} openId={open?.id ?? null} hrefOf={hrefOf} />
             )}
-            {/* El glosario, los servicios y las herramientas del DM traen texto
-                del SRD 5.2.1: la licencia CC BY exige esta declaración. */}
-            {(category === 'glossary' || category === 'services' || category === 'dmToolbox') && (
-              <p className="mt-3 px-2.5 pb-2 text-[12px] leading-[1.5] text-text-muted">{t.glossaryAttribution}</p>
-            )}
           </section>
+          {/* El glosario, los servicios y las herramientas del DM traen texto
+              del SRD 5.2.1. La licencia CC BY se cumple con una línea que
+              nombra la obra y enlaza la fuente y la licencia; la declaración
+              completa está al pie de la portada del Códice. */}
+          {(category === 'glossary' || category === 'services' || category === 'dmToolbox') && <SrdCredit />}
 
           <div className="codex-detail min-w-0">
             {open ? (

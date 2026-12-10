@@ -2870,7 +2870,12 @@ Los personajes que los jugadores le compartieron se sueltan, y sus fichas siguen
     creatures: 'Criaturas y objetos',
     table: 'Mesa y campaña',
   },
-  glossaryAttribution: 'Esta obra incluye material procedente del documento de referencia del sistema 5.2.1 («SRD 5.2.1») de Wizards of the Coast LLC, disponible en https://www.dndbeyond.com/srd. La licencia sobre el SRD 5.2.1 se concede de acuerdo con la licencia internacional de atribución/reconocimiento 4.0 de Creative Commons, disponible en https://creativecommons.org/licenses/by/4.0/legalcode.',
+  srdCredit: { lead: 'Incluye material del', doc: 'SRD 5.2.1', license: 'CC BY 4.0' },
+  srdAttribution: {
+    lead: 'Esta obra incluye material procedente del documento de referencia del sistema 5.2.1 («SRD 5.2.1») de Wizards of the Coast LLC, disponible en ',
+    middle: '. La licencia sobre el SRD 5.2.1 se concede de acuerdo con la licencia internacional de atribución/reconocimiento 4.0 de Creative Commons, disponible en ',
+    end: '.',
+  },
   glossary: {
     dice: { title: 'Los dados', body: ['D&D usa siete dados distintos, y cada uno se nombra con una «d» y su cantidad de caras: d4, d6, d8, d10, d12 y d20. El séptimo, el d100, se arma con dos d10, uno para las decenas y otro para las unidades. El d20 es el protagonista, porque decide si lo que intentás sale bien; los demás se usan sobre todo para el daño y la curación.'] },
     notation: { title: 'Cómo se lee «2d6+3»', body: ['El número antes de la «d» es cuántos dados tirás, el de después es de cuántas caras son, y lo que sigue al signo se suma al total. «2d6+3» quiere decir: tirá dos dados de seis caras, sumalos y agregale 3.'], example: 'Salen un 4 y un 5, así que el resultado es 4 + 5 + 3 = 12.' },
@@ -5975,7 +5980,12 @@ The characters players shared with it are released, and their sheets remain thei
     creatures: 'Creatures and objects',
     table: 'Table and campaign',
   },
-  glossaryAttribution: 'This work includes material taken from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.',
+  srdCredit: { lead: 'Includes material from the', doc: 'SRD 5.2.1', license: 'CC BY 4.0' },
+  srdAttribution: {
+    lead: 'This work includes material taken from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at ',
+    middle: '. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at ',
+    end: '.',
+  },
   glossary: {
     dice: { title: 'The dice', body: ['D&D uses seven different dice, each named with a “d” and its number of sides: d4, d6, d8, d10, d12 and d20. The seventh, the d100, is made with two d10s, one for the tens and one for the ones. The d20 is the star, because it decides whether what you try works out; the others are used mostly for damage and healing.'] },
     notation: { title: 'How to read “2d6+3”', body: ['The number before the “d” is how many dice you roll, the one after is how many sides they have, and whatever follows the sign is added to the total. “2d6+3” means: roll two six-sided dice, add them up and add 3.'], example: 'You roll a 4 and a 5, so the result is 4 + 5 + 3 = 12.' },
