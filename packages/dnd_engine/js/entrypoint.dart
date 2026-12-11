@@ -877,6 +877,33 @@ String scriptEdit(String scriptJson, String actionJson) => jsonEncode(
       ).toJson(),
     );
 
+/// El mapa de una campaña recién creado, para una imagen de ese aspecto.
+String mapNew(double aspect) => jsonEncode(CampaignMap.draft(aspect).toJson());
+
+CampaignMap _mapa(String mapJson) =>
+    CampaignMap.fromJson((jsonDecode(mapJson) as Map).cast<String, dynamic>());
+
+/// Aplica una edición al mapa (`CampaignMapEdits`) y devuelve el documento
+/// migrado.
+String mapEdit(String mapJson, String actionJson) => jsonEncode(
+      CampaignMapEdits.apply(
+        _mapa(mapJson),
+        (jsonDecode(actionJson) as Map).cast<String, dynamic>(),
+      ).toJson(),
+    );
+
+/// Lo que ve un jugador (`CampaignMap.playerView`): para «Mostrar a la mesa».
+String mapPlayerView(String mapJson) => jsonEncode(_mapa(mapJson).playerView());
+
+/// El estado de cada lugar, para que la lista del DM los agrupe sin copiar la
+/// regla en TypeScript.
+String mapPlaceStates(String mapJson) {
+  final map = _mapa(mapJson);
+  return jsonEncode({
+    for (final p in map.places) p.id: map.placeState(p).name,
+  });
+}
+
 /// Los estados de un guion con su progreso (`ScriptView`).
 String scriptView(String scriptJson, String progressJson) => jsonEncode(
       ScriptView.of(_guion(scriptJson), _progreso(progressJson)).toJson(),
@@ -1938,6 +1965,10 @@ void main() {
   motor['npcEdit'] = npcEdit.toJS;
   motor['scriptNew'] = scriptNew.toJS;
   motor['scriptEdit'] = scriptEdit.toJS;
+  motor['mapNew'] = mapNew.toJS;
+  motor['mapEdit'] = mapEdit.toJS;
+  motor['mapPlayerView'] = mapPlayerView.toJS;
+  motor['mapPlaceStates'] = mapPlaceStates.toJS;
   motor['scriptView'] = scriptView.toJS;
   motor['scriptProgress'] = scriptProgress.toJS;
   motor['scriptCheckOptions'] = scriptCheckOptions.toJS;

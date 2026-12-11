@@ -900,6 +900,59 @@ Future<void> main(List<String> args) async {
       },
     }),
   );
+  // Un lugar a la vista, uno oculto en la zona destapada y uno bajo la niebla.
+  final accionDestapar = {
+    'type': 'fogPaint',
+    'x': .25,
+    'y': .5,
+    'r': .15,
+    'reveal': true,
+  };
+  final mapa = [
+    {'type': 'placeAdd', 'id': 'l1', 'name': 'La posada', 'x': .25, 'y': .5},
+    {
+      'type': 'placeAdd',
+      'id': 'l2',
+      'name': 'El pasadizo',
+      'x': .3,
+      'y': .5,
+      'hidden': true,
+    },
+    {'type': 'placeAdd', 'id': 'l3', 'name': 'La mina', 'x': .8, 'y': .5},
+    {'type': 'tokenPlace', 'member': 'm1', 'x': .2, 'y': .4},
+  ].fold(CampaignMap.draft(1.43), CampaignMapEdits.apply);
+  final mapaDestapado = CampaignMapEdits.apply(mapa, accionDestapar);
+  for (final (nombre, fn, args, esperado) in [
+    ('nuevo', 'mapNew', [1.43], CampaignMap.draft(1.43).toJson()),
+    (
+      'edicion',
+      'mapEdit',
+      [jsonEncode(mapa.toJson()), jsonEncode(accionDestapar)],
+      mapaDestapado.toJson(),
+    ),
+    (
+      'jugador',
+      'mapPlayerView',
+      [jsonEncode(mapaDestapado.toJson())],
+      mapaDestapado.playerView(),
+    ),
+    (
+      'estados',
+      'mapPlaceStates',
+      [jsonEncode(mapaDestapado.toJson())],
+      {
+        for (final p in mapaDestapado.places)
+          p.id: mapaDestapado.placeState(p).name,
+      },
+    ),
+  ]) {
+    File('${out.path}/puente-mapa-$nombre.json').writeAsStringSync(
+      jsonEncode({
+        'bridge': {'fn': fn, 'args': args, 'pure': true},
+        'expected': esperado,
+      }),
+    );
+  }
   // El prompt de un PNJ sin ficha: texto, y el «character» del caso es el PNJ
   // (el verificador le pasa primero ese JSON y después el catálogo).
   final pnjConBloqueRetrato = Npc(
