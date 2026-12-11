@@ -2240,3 +2240,23 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.31.0] - 2026-12-11
+
+### Nuevo
+
+- Una campaña puede tener varios mapas (por ejemplo, uno por ciudad o por acto),
+  cada uno con su nombre, su niebla, sus lugares y sus personajes. Se cambia
+  entre ellos desde la sección «Mapa», y ahí mismo se crean, renombran y borran.
+
+### Modificado
+
+- El interruptor «Visible para los jugadores» es de cada mapa, y prender uno
+  apaga el que estaba: los jugadores ven siempre uno solo, el que está en la
+  mesa.
+- Los mapas que ya existían toman el nombre de su campaña.
+- «Quitar mapa» ahora se llama «Borrar mapa».
+
+### Eliminado
+
+- Sin cambios.

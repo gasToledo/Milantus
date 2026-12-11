@@ -836,12 +836,32 @@ muestra sin la `@`.
 
 ## Mapa de la campaña
 
-Uno por campaña, opcional, en `campaign_maps` (migración `0020_campaign_maps`).
-La clave es `(dm_user_id, campaign_id)`, así que no puede haber dos, y se va en
-cascada con la campaña. En la fila van el documento (`CampaignMap` del motor,
-con su `schemaVersion`: la proporción de la imagen, los lugares, los personajes
-ubicados, la niebla y si es visible) y la imagen (`BYTEA`, con el límite y la
-validación de formato de un retrato), como la portada de un escenario.
+Los que el DM quiera por campaña (uno por ciudad, por acto…), en
+`campaign_maps`, y **uno solo en la mesa**. La clave es `(dm_user_id, id)` y se
+van en cascada con la campaña. En la fila van `name`, `created_at` (el orden de
+la lista), el documento (`CampaignMap` del motor, con su `schemaVersion`: la
+proporción de la imagen, los lugares, los personajes ubicados, la niebla y si es
+visible) y la imagen (`BYTEA`, con el límite y la validación de formato de un
+retrato), como la portada de un escenario. El nombre es de la fila y no del
+documento, así que el motor no cambió al pasar de uno a varios, y renombrar no
+sube `version`: no hay nada que una pestaña abierta pueda pisar. La migración
+`0021_campaign_maps_many` les dio a los que ya existían un id y, de nombre, el
+de su campaña.
+
+### Uno solo en la mesa
+
+Lo garantiza la base y no el cliente: el índice único parcial
+`campaign_maps_one_shared` sobre `(dm_user_id, campaign_id)`, solo para las filas
+con `shared`, hace imposibles dos visibles aunque un handler se equivoque.
+
+Por eso guardar un mapa visible apaga primero el que estaba, en **dos sentencias
+dentro de una transacción** y no en una con CTE: Postgres revisa el índice fila
+por fila y no garantiza en qué orden corren las dos actualizaciones de un CTE.
+Al apagado le sube la `version`, así su pestaña abierta recibe un 409 en vez de
+volver a prenderlo. Y si el guardado da 409, la transacción se deshace entera:
+un guardado que no entra no puede haber dejado a la mesa sin mapa.
+
+### Niebla y versiones
 
 La niebla es una grilla de bits de 128 columnas y las filas que dé la
 proporción: pintar no hace crecer el documento, como pasaría guardando cada
@@ -854,27 +874,31 @@ hace que una segunda pestaña reciba un 409 en vez de pisar. `image_version` sub
 solo con la imagen, y es la que va en `?v=`: el DM guarda varias veces por
 minuto mientras pinta, y si la URL dependiera de `version` cada trazo les haría
 bajar la imagen entera de nuevo a todos los jugadores. Las de un mapa nuevo
-arrancan en la hora y no en 1, porque borrarlo y volver a subirlo no puede
-repetir una versión que un navegador ya tiene en caché.
+arrancan en la hora y no en 1, para no repetir una que un navegador ya tiene en
+caché: la URL de la imagen del jugador no dice de qué mapa es.
 
 | Ruta | Quién | Qué hace |
 | --- | --- | --- |
-| `GET /api/campaigns/<id>/map` | DM | El mapa entero con sus dos versiones. |
-| `PUT /api/campaigns/<id>/map` | DM | Guarda el documento sobre la `version` que leyó; 409 si cambió. |
-| `DELETE /api/campaigns/<id>/map` | DM | Lo borra, imagen incluida. |
-| `PUT /api/campaigns/<id>/map/image` | DM | Sube la imagen y la proporción; la primera crea el mapa. |
-| `GET /api/campaigns/<id>/map/image?v=` | DM | La imagen, cacheada como inmutable. |
+| `GET /api/campaigns/<id>/maps` | DM | La lista: id, nombre, si está visible y las dos versiones. |
+| `POST /api/campaigns/<id>/maps` | DM | Crea uno con nombre, imagen y proporción; nace tapado y oculto. |
+| `GET /api/campaigns/<id>/maps/<mapId>` | DM | El mapa entero con su nombre y sus dos versiones. |
+| `PUT /api/campaigns/<id>/maps/<mapId>` | DM | Guarda el documento sobre la `version` que leyó; 409 si cambió. Si viene visible, apaga el otro. |
+| `DELETE /api/campaigns/<id>/maps/<mapId>` | DM | Lo borra, imagen incluida. |
+| `PUT /api/campaigns/<id>/maps/<mapId>/name` | DM | Lo renombra (de 1 a 80 caracteres). |
+| `PUT /api/campaigns/<id>/maps/<mapId>/image` | DM | Cambia la imagen y la proporción. |
+| `GET /api/campaigns/<id>/maps/<mapId>/image?v=` | DM | La imagen, cacheada como inmutable. |
 | `GET /api/characters/<id>/campaigns/<memberId>/map` | Jugador | El mapa podado y los personajes que se ven en él. |
 | `GET /api/characters/<id>/campaigns/<memberId>/map/image?v=` | Jugador | La imagen, cacheada como inmutable. |
 | `GET /api/characters/<id>/campaigns/<memberId>/map/places/<placeId>/cover` | Jugador | La portada del escenario de un lugar a la vista. |
 
 La ruta del jugador entra por el **id del vínculo** y no por el de la campaña,
-que no le llega (`Campaign.playerView()`).
+que no le llega (`Campaign.playerView()`). Tampoco lleva el id de un mapa:
+siempre es el que está en la mesa.
 
 ### Lo que el jugador nunca recibe
 
-- **El mapa entero**, si el DM no lo marcó visible: ni documento ni imagen. Es
-  un 404, igual que una campaña ajena o una sin mapa.
+- **Los mapas que no están en la mesa**: ni documento, ni imagen, ni nombre. Si
+  no hay ninguno visible es un 404, igual que una campaña ajena o una sin mapas.
 - **Los lugares ocultos o bajo la niebla**, ni su portada.
 - **El `scenarioId`** de los que sí ve: apunta a algo del DM. Del lugar lee el
   nombre, el «Texto para la mesa» y la portada; nunca la descripción del
@@ -898,17 +922,21 @@ que no viaja son los lugares ni las fichas tapadas.
 Es una sola consulta (`_forPlayer` en `campaign_map_repository.dart`, la misma
 para el mapa y para la imagen) que une `campaign_members` con `campaign_maps` y
 exige en el `WHERE` el id del vínculo, la cuenta que pide, su ficha y que el
-mapa esté visible. La portada de un lugar lee el escenario con el `dmUserId` de
-esa fila ya autorizada, nunca con algo de la petición: es la excepción que
-describe `CLAUDE.md`.
+mapa esté visible, que como mucho es uno. La portada de un lugar lee el
+escenario con el `dmUserId` de esa fila ya autorizada, nunca con algo de la
+petición: es la excepción que describe `CLAUDE.md`.
 
 ### Casi en vivo
 
-La ficha consulta el mapa cada 5 s. La respuesta lleva `ETag` (la `version`) y
-`cache-control: private, no-cache`: el navegador la guarda y la revalida solo,
-así que un mapa quieto cuesta un 304 sin cuerpo. La portada de un lugar también
-va con `ETag` y no con `?v=`: el jugador no conoce el escenario ni su fecha, y
-la URL no cambiaría cuando el DM le cambia la portada.
+La ficha consulta el mapa cada 5 s. La respuesta lleva `ETag`
+(`"<mapId>-<version>"`) y `cache-control: private, no-cache`: el navegador la
+guarda y la revalida solo, así que un mapa quieto cuesta un 304 sin cuerpo. El
+id está porque cambiar el mapa de la mesa por otro con el mismo número de
+versión no puede responder 304: el jugador seguiría viendo el anterior.
+
+La portada de un lugar también va con `ETag` y no con `?v=`: el jugador no conoce
+el escenario ni su fecha, y la URL no cambiaría cuando el DM le cambia la
+portada.
 
 ## Música
 
@@ -1046,8 +1074,13 @@ El subgrupo `combate`, dentro del mismo archivo, agrega:
 
 - guardar sobre una versión vieja es un 409, y la proporción solo cambia con la
   imagen;
-- otra cuenta recibe 404 al leer, guardar, subir la imagen o borrar, y el mapa
-  queda igual;
+- otra cuenta recibe 404 al listar, crear, leer, guardar, renombrar, subir la
+  imagen o borrar, y el mapa queda igual;
+- con dos mapas, prender uno apaga el otro y el jugador recibe el nuevo, aun
+  mandando el `ETag` del anterior;
+- un guardado con una versión vieja (409) no apaga el mapa de la mesa;
+- renombrar cambia la lista, y un nombre vacío es un 400;
+- borrar el mapa de la mesa deja al jugador en 404, aunque queden otros;
 - el jugador recibe 404, del mapa y de la imagen, hasta que está visible;
 - no le llegan los lugares ocultos ni los tapados, ni el `scenarioId`;
 - la portada llega solo de un lugar a la vista;
