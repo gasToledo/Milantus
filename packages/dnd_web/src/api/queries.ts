@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import { QueryClient, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { Catalog } from '../engine';
 import type { Lang } from '../i18n/texts';
+import { playerCampaignMapQuery } from './campaignMap';
 import { loadCatalog } from './catalog';
 import { fetchHomebrew, mergeHomebrew, withTableHomebrew, type HomebrewContent } from './homebrew';
 import {
@@ -109,6 +110,20 @@ export const usePlayerCampaigns = (characterId: string) =>
   useQuery({
     queryKey: queryKeys.playerCampaigns(characterId),
     queryFn: ({ signal }) => fetchPlayerCampaigns(characterId, signal),
+  });
+
+/**
+ * El mapa de una mesa, visto por el jugador. Cada 5 s: el DM destapa niebla o lo
+ * hace visible en plena sesión y tiene que aparecer a los pocos segundos; un
+ * mapa sin cambios cuesta un 304. Sigue consultando con 404, así aparece solo
+ * cuando el DM lo enciende. Con la pestaña oculta pausa, como `useTurnStatus`.
+ */
+export const usePlayerCampaignMap = (characterId: string, memberId: string) =>
+  useQuery({
+    ...playerCampaignMapQuery(characterId, memberId),
+    refetchInterval: 5_000,
+    refetchIntervalInBackground: false,
+    staleTime: 0,
   });
 
 /** Con qué campañas está compartido el personaje (el diálogo de Compartir). */

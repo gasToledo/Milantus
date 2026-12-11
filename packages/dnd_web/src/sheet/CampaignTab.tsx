@@ -15,6 +15,7 @@ import { withoutMentionMarks } from '../ui/mentions';
 import { Eyebrow, Pill, SectionHeading } from '../ui/data';
 import { cx } from '../ui/cx';
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
+import { CampaignMapCard } from './CampaignMapCard';
 import type { SheetModel } from './model';
 import { ShareDialog } from './ShareDialog';
 
@@ -64,16 +65,23 @@ export function CampaignTab({ model }: { model: SheetModel }) {
   return (
     <div className="flex flex-col gap-8">
       {campaigns.data.map((pc) => (
-        <CampaignBlock key={pc.memberId} pc={pc} catalog={model.catalog} me={model.character.name} />
+        <CampaignBlock
+          key={pc.memberId}
+          pc={pc}
+          catalog={model.catalog}
+          characterId={model.character.id}
+          me={model.character.name}
+        />
       ))}
     </div>
   );
 }
 
 /** Una mesa de [pc]: la comparten la pestaña Campaña de la ficha y la pantalla
- *  Campañas. [me] es el personaje de ese vínculo, para no listarlo entre
- *  quienes pelearon con él; [catalog] nombra las criaturas de las batallas. */
-export function CampaignBlock({ pc, catalog, me }: { pc: PlayerCampaign; catalog: Catalog; me: string }) {
+ *  Campañas. [me] es el personaje de ese vínculo ([characterId]), para no
+ *  listarlo entre quienes pelearon con él; [catalog] nombra las criaturas de las
+ *  batallas. */
+export function CampaignBlock({ pc, catalog, characterId, me }: { pc: PlayerCampaign; catalog: Catalog; characterId: string; me: string }) {
   const t = useTexts();
   const { campaign } = pc;
   const state = campaign.state === 'paused' || campaign.state === 'finished' ? campaign.state : 'active';
@@ -147,6 +155,8 @@ export function CampaignBlock({ pc, catalog, me }: { pc: PlayerCampaign; catalog
           <TableNotes notes={notes.filter((n) => n.chapterId === current.id)} />
         </section>
       )}
+
+      <CampaignMapCard characterId={characterId} memberId={id} catalog={catalog} />
 
       <div className="flex flex-wrap items-start gap-4">
         <Card

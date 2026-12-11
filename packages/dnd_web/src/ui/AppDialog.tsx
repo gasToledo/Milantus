@@ -42,6 +42,7 @@ export function AppDialog({
   actions,
   width = 480,
   bare = false,
+  sheet = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -57,13 +58,21 @@ export function AppDialog({
   /** Sin cabecera propia: el cuerpo dibuja su título (el tutorial lleva el
    *  medallón arriba). El título queda solo para el lector de pantalla. */
   bare?: boolean;
+  /** En pantallas angostas, hoja pegada abajo y a todo el ancho; en anchas
+   *  sigue centrado. */
+  sheet?: boolean;
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="pop-overlay fixed inset-0 z-40 bg-scrim" />
         <Dialog.Content
-          className="pop-dialog card fixed top-1/2 left-1/2 z-50 flex max-h-[min(85vh,720px)] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden"
+          className={cx(
+            'pop-dialog card fixed top-1/2 left-1/2 z-50 flex max-h-[min(85vh,720px)] w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden',
+            // El `!` del ancho le gana al `maxWidth` en línea.
+            sheet &&
+              'max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:w-full max-sm:max-w-none! max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0',
+          )}
           style={{ maxWidth: width }}
         >
           {bare ? (

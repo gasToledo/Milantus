@@ -1,5 +1,5 @@
-// El mapa de la campaña visto por su DM (`/api/campaigns/<id>/map`). El
-// documento lo escribe el motor; acá solo viaja.
+// El mapa de la campaña: su DM (`/api/campaigns/<id>/map`) y, solo para leer, el
+// jugador. El documento lo escribe el motor; acá solo viaja.
 import { queryOptions } from '@tanstack/react-query';
 import type { CampaignMapDoc } from '../engine';
 import { ApiError } from './client';
@@ -59,3 +59,36 @@ export async function deleteCampaignMap(campaignId: string): Promise<void> {
 
 export const campaignMapImageHref = (campaignId: string, imageVersion: number): string =>
   `${pathFor(campaignId)}/image?v=${imageVersion}`;
+
+export interface PlayerCampaignMap {
+  /** Ya podado por el servidor: lo oculto y lo tapado por la niebla no viaja. */
+  map: CampaignMapDoc;
+  imageVersion: number;
+  members: { id: string; name: string; classId: string }[];
+}
+
+// La ruta del jugador entra por el vínculo y no por la campaña: la campaña que
+// recibe no trae su id.
+const playerPathFor = (characterId: string, memberId: string) =>
+  `/api/characters/${encodeURIComponent(characterId)}/campaigns/${encodeURIComponent(memberId)}/map`;
+
+/** `null` es el 404: oculto y sin mapa responden igual a propósito. */
+export const playerCampaignMapQuery = (characterId: string, memberId: string) =>
+  queryOptions({
+    queryKey: ['characters', characterId, 'campaigns', memberId, 'map'] as const,
+    queryFn: async ({ signal }): Promise<PlayerCampaignMap | null> => {
+      const path = playerPathFor(characterId, memberId);
+      const response = await fetch(path, { signal });
+      if (response.status === 404) return null;
+      if (!response.ok) throw new ApiError(response.status, path);
+      return (await response.json()) as PlayerCampaignMap;
+    },
+  });
+
+export const playerCampaignMapImageHref = (characterId: string, memberId: string, imageVersion: number): string =>
+  `${playerPathFor(characterId, memberId)}/image?v=${imageVersion}`;
+
+/** Sin `?v=`: el servidor la revalida con `ETag`, porque el DM puede cambiar la
+ *  portada del escenario sin tocar el mapa. */
+export const playerPlaceCoverHref = (characterId: string, memberId: string, placeId: string): string =>
+  `${playerPathFor(characterId, memberId)}/places/${encodeURIComponent(placeId)}/cover`;
