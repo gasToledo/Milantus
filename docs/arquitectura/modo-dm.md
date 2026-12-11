@@ -834,6 +834,82 @@ del Registro, no abre el panel lateral ni ofrece el selector de `@` al
 escribir: la descripción no es de una campaña. En la tarjeta de la lista se
 muestra sin la `@`.
 
+## Mapa de la campaña
+
+Uno por campaña, opcional, en `campaign_maps` (migración `0020_campaign_maps`).
+La clave es `(dm_user_id, campaign_id)`, así que no puede haber dos, y se va en
+cascada con la campaña. En la fila van el documento (`CampaignMap` del motor,
+con su `schemaVersion`: la proporción de la imagen, los lugares, los personajes
+ubicados, la niebla y si es visible) y la imagen (`BYTEA`, con el límite y la
+validación de formato de un retrato), como la portada de un escenario.
+
+La niebla es una grilla de bits de 128 columnas y las filas que dé la
+proporción: pintar no hace crecer el documento, como pasaría guardando cada
+trazo. Por eso la proporción solo cambia junto con la imagen (un `PUT` del
+documento con otra es un 400), y cambiar la imagen vuelve a taparlo todo: lo
+destapado era de otra.
+
+Hay **dos versiones** a propósito. `version` sube con cada guardado, y es la que
+hace que una segunda pestaña reciba un 409 en vez de pisar. `image_version` sube
+solo con la imagen, y es la que va en `?v=`: el DM guarda varias veces por
+minuto mientras pinta, y si la URL dependiera de `version` cada trazo les haría
+bajar la imagen entera de nuevo a todos los jugadores. Las de un mapa nuevo
+arrancan en la hora y no en 1, porque borrarlo y volver a subirlo no puede
+repetir una versión que un navegador ya tiene en caché.
+
+| Ruta | Quién | Qué hace |
+| --- | --- | --- |
+| `GET /api/campaigns/<id>/map` | DM | El mapa entero con sus dos versiones. |
+| `PUT /api/campaigns/<id>/map` | DM | Guarda el documento sobre la `version` que leyó; 409 si cambió. |
+| `DELETE /api/campaigns/<id>/map` | DM | Lo borra, imagen incluida. |
+| `PUT /api/campaigns/<id>/map/image` | DM | Sube la imagen y la proporción; la primera crea el mapa. |
+| `GET /api/campaigns/<id>/map/image?v=` | DM | La imagen, cacheada como inmutable. |
+| `GET /api/characters/<id>/campaigns/<memberId>/map` | Jugador | El mapa podado y los personajes que se ven en él. |
+| `GET /api/characters/<id>/campaigns/<memberId>/map/image?v=` | Jugador | La imagen, cacheada como inmutable. |
+| `GET /api/characters/<id>/campaigns/<memberId>/map/places/<placeId>/cover` | Jugador | La portada del escenario de un lugar a la vista. |
+
+La ruta del jugador entra por el **id del vínculo** y no por el de la campaña,
+que no le llega (`Campaign.playerView()`).
+
+### Lo que el jugador nunca recibe
+
+- **El mapa entero**, si el DM no lo marcó visible: ni documento ni imagen. Es
+  un 404, igual que una campaña ajena o una sin mapa.
+- **Los lugares ocultos o bajo la niebla**, ni su portada.
+- **El `scenarioId`** de los que sí ve: apunta a algo del DM. Del lugar lee el
+  nombre, el «Texto para la mesa» y la portada; nunca la descripción del
+  escenario, que el DM escribe para sí.
+- **Las fichas bajo la niebla, salvo la propia** (cada uno sabe dónde está su
+  personaje), ni el nombre de esos personajes: `members` lleva solo a los que
+  quedan en el mapa después de la poda.
+
+La poda es `CampaignMap.playerView()`, en el motor, y el servidor la aplica
+antes de responder. «Mostrar a la mesa» dibuja esa misma vista en el
+dispositivo del DM, sin `self`: la miran todos juntos, así que no se ve a nadie
+bajo la niebla. Quien se fue de la mesa tampoco aparece: sus fichas se sacan al
+leer, porque validarlas al guardar no alcanza.
+
+**Riesgo aceptado:** la niebla se dibuja en el navegador y la imagen viaja
+entera, así que con las herramientas del navegador se ve lo que hay debajo. Lo
+que no viaja son los lugares ni las fichas tapadas.
+
+### La autorización del jugador
+
+Es una sola consulta (`_forPlayer` en `campaign_map_repository.dart`, la misma
+para el mapa y para la imagen) que une `campaign_members` con `campaign_maps` y
+exige en el `WHERE` el id del vínculo, la cuenta que pide, su ficha y que el
+mapa esté visible. La portada de un lugar lee el escenario con el `dmUserId` de
+esa fila ya autorizada, nunca con algo de la petición: es la excepción que
+describe `CLAUDE.md`.
+
+### Casi en vivo
+
+La ficha consulta el mapa cada 5 s. La respuesta lleva `ETag` (la `version`) y
+`cache-control: private, no-cache`: el navegador la guarda y la revalida solo,
+así que un mapa quieto cuesta un 304 sin cuerpo. La portada de un lugar también
+va con `ETag` y no con `?v=`: el jugador no conoce el escenario ni su fecha, y
+la URL no cambiaría cuando el DM le cambia la portada.
+
 ## Música
 
 Las escenas de música viven **dentro del documento de la campaña**
@@ -965,5 +1041,18 @@ El subgrupo `combate`, dentro del mismo archivo, agrega:
 - el hito de una entrada lo pone el servidor y no el cliente, y moverla de
   capítulo lo borra;
 - el jugador no ve el guion ni los hitos.
+
+`packages/dnd_server/test/campaign_map_routes_test.dart` agrega las del mapa:
+
+- guardar sobre una versión vieja es un 409, y la proporción solo cambia con la
+  imagen;
+- otra cuenta recibe 404 al leer, guardar, subir la imagen o borrar, y el mapa
+  queda igual;
+- el jugador recibe 404, del mapa y de la imagen, hasta que está visible;
+- no le llegan los lugares ocultos ni los tapados, ni el `scenarioId`;
+- la portada llega solo de un lugar a la vista;
+- bajo la niebla cada jugador recibe solo su ficha, y la de quien dejó la mesa
+  no viaja;
+- un mapa sin cambios responde 304.
 
 Ninguna se puede relajar para hacer pasar otra cosa.

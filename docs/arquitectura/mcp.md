@@ -68,8 +68,8 @@ expone el guion.
   `destructiveHint`, salida en `structuredContent` más un resumen, y listados
   paginados con `cursor`.
 
-Afuera: borrar, importar respaldos, generar retratos, canjear códigos y
-`/api/feedback`.
+Afuera: borrar, importar respaldos, generar retratos, canjear códigos, el mapa
+de la campaña y `/api/feedback`.
 
 ## Protocolo y operación
 

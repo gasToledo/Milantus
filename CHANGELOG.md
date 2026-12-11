@@ -2213,3 +2213,30 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.30.0] - 2026-12-11
+
+### Nuevo
+
+- Cada campaña puede tener un mapa, en la sección «Mapa» del Modo DM: subís la
+  imagen y marcás en ella los lugares de tus Escenarios, cada uno con un «Texto
+  para la mesa» que es lo único que leen tus jugadores además del nombre y la
+  portada.
+- Una niebla tapa el mapa y la vas destapando (o volviendo a tapar) con un
+  pincel, o toda de una vez. También podés ocultar un lugar aunque esté
+  destapado.
+- Ubicás a los personajes de tu grupo y los movés, igual que a los lugares,
+  arrastrándolos.
+- Vos elegís si el mapa está visible u oculto para los jugadores, y con
+  «Mostrar a la mesa» lo ponés a pantalla completa en tu dispositivo.
+- Cuando está visible, el jugador lo ve en la pestaña Campaña de su ficha y se
+  actualiza solo. No le llegan los lugares ocultos ni los que tapa la niebla, ni
+  dónde están los demás personajes que quedan bajo ella.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

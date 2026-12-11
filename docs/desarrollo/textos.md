@@ -68,6 +68,8 @@ cosas distintas, gana el catálogo.
 | habilidades (lo que se elige en creación) | competencias de clase | Se gana *competencia* en una *habilidad*. |
 | el orden de tus personajes | roster | |
 | guion, hito, bifurcación, camino | — | El guion de un capítulo del Modo DM y sus partes. |
+| niebla, lugar | — | Del mapa de la campaña. Un «lugar» es el punto marcado en el mapa; el «Escenario» es la ficha de la Biblioteca a la que apunta. |
+| Texto para la mesa | — | Lo único que el jugador lee de un lugar, además del nombre. |
 
 Los nombres de reglas que vienen del catálogo («Ataque Adicional», «Acción
 Adicional» como tiempo de lanzamiento) se muestran tal como están ahí.
@@ -181,6 +183,8 @@ el SRD dicen cosas distintas, gana el SRD.
 | Modo DM, Modo Jugador | DM Mode, Player Mode | |
 | mesa | table | Los jugadores de una campaña. |
 | guion, hito, bifurcación, camino | script, milestone, fork, path | El guion de un capítulo del Modo DM. |
+| niebla, lugar | fog, place | Del mapa de la campaña. «Escenario» es *Location*. |
+| Texto para la mesa | Table text | De un lugar del mapa. |
 | Leer en voz alta, Lore, Secreto, Tirada, Reacción, Idea | Read aloud, Lore, Secret, Check, Reaction, Idea | Tipos de nota del guion. |
 | PNJ, Escenario, Ítem, Combate preparado, Escena de música | NPC, Location, Item, Prepared combat, Music scene | Vínculos de un hito. |
 | en curso, en pausa, terminada | in progress, paused, finished | Estados de una campaña. |

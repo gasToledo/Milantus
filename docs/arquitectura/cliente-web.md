@@ -68,6 +68,13 @@ modelo y su test, nunca editando la base.
 - El Registro agrupa las entradas por hito con `groupByMilestone`
   (`dm/notebook.ts`): es presentación, no una regla.
 
+## El mapa de la campaña
+
+`MapCanvas` (`src/dm/map/`) lo comparten el mapa del DM, «Mostrar a la mesa» y
+la ficha del jugador, que lo pide cada 5 s con `usePlayerCampaignMap`
+(`refetchInterval`, en pausa con la pestaña oculta). Qué le llega a cada uno,
+en [Modo DM](modo-dm.md#mapa-de-la-campaña).
+
 ## Cómo se prueba
 
 Los comandos están en `CLAUDE.md` §Comandos y el listón de qué prueba entra,
