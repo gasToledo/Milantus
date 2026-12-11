@@ -12,6 +12,7 @@ import 'package:test/test.dart';
 
 import 'fakes/fake_auth_dependencies.dart';
 import 'fakes/fake_portrait_provider.dart';
+import 'fakes/in_memory_campaign_map_repository.dart';
 import 'fakes/in_memory_campaign_repository.dart';
 import 'fakes/in_memory_chapter_repository.dart';
 import 'fakes/in_memory_character_repository.dart';
@@ -109,6 +110,7 @@ void main() {
       renownGrants: renownGrants,
       settings: InMemorySettingsRepository(),
       scenarios: InMemoryScenarioRepository(campaigns, npcs),
+      campaignMaps: InMemoryCampaignMapRepository(campaigns),
       scripts: InMemoryScriptRepository(),
       mcp: McpDependencies(
         verifier: McpTokenVerifier(

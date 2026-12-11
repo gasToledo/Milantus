@@ -7,6 +7,7 @@ import 'package:shelf/shelf.dart';
 import 'package:test/test.dart';
 
 import 'fakes/fake_auth_dependencies.dart';
+import 'fakes/in_memory_campaign_map_repository.dart';
 import 'fakes/in_memory_campaign_repository.dart';
 import 'fakes/in_memory_chapter_repository.dart';
 import 'fakes/in_memory_character_repository.dart';
@@ -67,6 +68,7 @@ Handler _handler(FakeAuthDependencies auth, {List<String>? lines}) {
     renownGrants: renownGrants,
     settings: InMemorySettingsRepository(),
     scenarios: InMemoryScenarioRepository(campaigns, npcs),
+    campaignMaps: InMemoryCampaignMapRepository(campaigns),
     scripts: InMemoryScriptRepository(),
     clientErrorLog: lines?.add,
   );

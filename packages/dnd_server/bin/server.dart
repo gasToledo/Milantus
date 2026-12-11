@@ -14,6 +14,7 @@ import 'package:dnd_server/src/feedback/feedback_mail.dart';
 import 'package:dnd_server/src/import/import_service.dart' as import_service;
 import 'package:dnd_server/src/portraits/disk_portrait_blob_store.dart';
 import 'package:dnd_server/src/repositories/account_repository.dart';
+import 'package:dnd_server/src/repositories/campaign_map_repository.dart';
 import 'package:dnd_server/src/repositories/campaign_repository.dart';
 import 'package:dnd_server/src/repositories/chapter_repository.dart';
 import 'package:dnd_server/src/repositories/note_repository.dart';
@@ -129,6 +130,7 @@ Future<void> main() async {
       renownGrants: PostgresRenownGrantRepository(pool),
       settings: PostgresSettingsRepository(pool),
       scenarios: PostgresScenarioRepository(pool),
+      campaignMaps: PostgresCampaignMapRepository(pool),
       scripts: PostgresScriptRepository(pool),
       webHandler: webHandler,
       mcp: mcp,

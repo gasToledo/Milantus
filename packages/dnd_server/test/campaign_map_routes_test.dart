@@ -1,0 +1,369 @@
+import 'dart:convert';
+
+import 'package:dnd_engine/dnd_engine.dart';
+import 'package:dnd_server/src/ai/portrait_generation_service.dart';
+import 'package:dnd_server/src/app.dart';
+import 'package:dnd_server/src/import/import_service.dart';
+import 'package:shelf/shelf.dart';
+import 'package:test/test.dart';
+
+import 'fakes/fake_auth_dependencies.dart';
+import 'fakes/fake_portrait_provider.dart';
+import 'fakes/in_memory_campaign_map_repository.dart';
+import 'fakes/in_memory_campaign_repository.dart';
+import 'fakes/in_memory_chapter_repository.dart';
+import 'fakes/in_memory_character_repository.dart';
+import 'fakes/in_memory_encounter_repository.dart';
+import 'fakes/in_memory_event_repository.dart';
+import 'fakes/in_memory_homebrew_repository.dart';
+import 'fakes/in_memory_item_grant_repository.dart';
+import 'fakes/in_memory_level_up_repository.dart';
+import 'fakes/in_memory_note_repository.dart';
+import 'fakes/in_memory_npc_repository.dart';
+import 'fakes/in_memory_portrait_blob_store.dart';
+import 'fakes/in_memory_renown_grant_repository.dart';
+import 'fakes/in_memory_repository_transaction_runner.dart';
+import 'fakes/in_memory_scenario_repository.dart';
+import 'fakes/in_memory_script_repository.dart';
+import 'fakes/in_memory_settings_repository.dart';
+
+/// El mapa de la campaña: el DM lo escribe, y al jugador le llega solo si está
+/// visible y sin lo que no tiene que ver.
+void main() {
+  late FakeAuthDependencies fakeAuth;
+  late Handler handler;
+
+  setUp(() {
+    fakeAuth = FakeAuthDependencies();
+    final characters = InMemoryCharacterRepository();
+    final campaigns = InMemoryCampaignRepository(characters);
+    final chapters = InMemoryChapterRepository(campaigns);
+    final notes = InMemoryNoteRepository(campaigns, chapters);
+    final encounters = InMemoryEncounterRepository(campaigns);
+    final events = InMemoryEventRepository();
+    final npcs = InMemoryNpcRepository(campaigns, characters);
+    final homebrew = InMemoryHomebrewRepository();
+    final levelUps = InMemoryLevelUpRepository(campaigns);
+    final itemGrants = InMemoryItemGrantRepository(characters);
+    final renownGrants = InMemoryRenownGrantRepository(characters);
+    handler = buildHandler(
+      auth: fakeAuth.dependencies,
+      portraits: InMemoryPortraitBlobStore(),
+      generation: PortraitGenerationService([
+        FakePortraitProvider(id: 'pollinations', name: 'Pollinations'),
+      ]),
+      importBackup: ({required userId, required bundle}) async =>
+          const ImportResult(charactersImported: 0, portraitsImported: 0),
+      importHomebrew: ({required userId, required content}) async => 0,
+      characters: characters,
+      campaigns: campaigns,
+      campaignMaps: InMemoryCampaignMapRepository(campaigns),
+      chapters: chapters,
+      notes: notes,
+      encounters: encounters,
+      events: events,
+      npcs: npcs,
+      transactions: InMemoryRepositoryTransactionRunner(
+        characters: characters,
+        campaigns: campaigns,
+        chapters: chapters,
+        events: events,
+        npcs: npcs,
+        encounters: encounters,
+        homebrew: homebrew,
+        levelUps: levelUps,
+        itemGrants: itemGrants,
+        renownGrants: renownGrants,
+      ),
+      homebrew: homebrew,
+      levelUps: levelUps,
+      itemGrants: itemGrants,
+      renownGrants: renownGrants,
+      settings: InMemorySettingsRepository(),
+      scenarios: InMemoryScenarioRepository(campaigns, npcs),
+      scripts: InMemoryScriptRepository(),
+    );
+  });
+
+  const pngBytes = [
+    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, //
+    1, 2, 3, 4,
+  ];
+  final image = base64Encode(pngBytes);
+
+  const dmMap = '/api/campaigns/mesa/map';
+  String playerMapOf(String memberId) =>
+      '/api/characters/sagan/campaigns/$memberId/map';
+
+  Future<String> login(String subject) async {
+    fakeAuth.nextVerifiedSubject = subject;
+    final callback = await handler(
+      Request(
+        'GET',
+        Uri.parse('http://localhost/auth/callback?code=c&state=x'),
+      ),
+    );
+    return RegExp(
+      r'dnd_session=([^;]+)',
+    ).firstMatch(callback.headers['set-cookie']!)!.group(1)!;
+  }
+
+  Future<Response> send(
+    String method,
+    String path, {
+    required String token,
+    Object? body,
+    Map<String, String> headers = const {},
+  }) async => handler(
+    Request(
+      method,
+      Uri.parse('http://localhost$path'),
+      headers: {'cookie': 'dnd_session=$token', ...headers},
+      body: body == null ? null : jsonEncode(body),
+    ),
+  );
+
+  /// La petición que tiene que salir bien: devuelve el cuerpo.
+  Future<Map<String, dynamic>> ok(
+    String method,
+    String path, {
+    required String token,
+    Object? body,
+  }) async {
+    final response = await send(method, path, token: token, body: body);
+    final text = await response.readAsString();
+    expect(response.statusCode, 200, reason: '$method $path: $text');
+    return (jsonDecode(text) as Map).cast<String, dynamic>();
+  }
+
+  Future<int> status(
+    String method,
+    String path, {
+    required String token,
+    Object? body,
+  }) async => (await send(method, path, token: token, body: body)).statusCode;
+
+  /// Un DM con la campaña «mesa» y su mapa recién subido.
+  Future<String> dmWithMap() async {
+    final dm = await login('dm');
+    await ok(
+      'POST',
+      '/api/campaigns',
+      token: dm,
+      body: {
+        'campaign': {'id': 'mesa', 'name': 'La mesa'},
+      },
+    );
+    await ok(
+      'PUT',
+      '$dmMap/image',
+      token: dm,
+      body: {'image': image, 'aspect': 1.5},
+    );
+    return dm;
+  }
+
+  /// Un jugador con su personaje vinculado a la mesa.
+  Future<({String token, String memberId})> joinTable(String dm) async {
+    final player = await login('jugador');
+    await ok(
+      'POST',
+      '/api/characters',
+      token: player,
+      body: {
+        'character': {
+          'id': 'sagan',
+          'name': 'Sagan',
+          'raceId': 'human',
+          'classId': 'fighter',
+          'backgroundId': 'soldier',
+          'assignedScores': <String, dynamic>{},
+        },
+      },
+    );
+    final shared = await ok(
+      'POST',
+      '/api/characters/sagan/share',
+      token: player,
+    );
+    await ok(
+      'POST',
+      '/api/campaigns/mesa/members',
+      token: dm,
+      body: {'code': shared['code']},
+    );
+    final members = await ok('GET', '/api/campaigns/mesa/members', token: dm);
+    return (
+      token: player,
+      memberId: members['members'].single['memberId'] as String,
+    );
+  }
+
+  /// Aplica las acciones del motor sobre lo guardado, como hace el cliente.
+  Future<void> edit(String dm, List<Map<String, dynamic>> actions) async {
+    final current = await ok('GET', dmMap, token: dm);
+    var map = CampaignMap.fromJson(current['map'] as Map<String, dynamic>);
+    for (final action in actions) {
+      map = CampaignMapEdits.apply(map, action);
+    }
+    await ok(
+      'PUT',
+      dmMap,
+      token: dm,
+      body: {'map': map.toJson(), 'version': current['version']},
+    );
+  }
+
+  const share = {'type': 'share', 'shared': true};
+
+  /// Tres lugares sobre un escenario con portada: uno a la vista, uno oculto en
+  /// la misma zona destapada y uno bajo la niebla.
+  Future<void> addPlaces(String dm) async {
+    final scenario = await ok(
+      'POST',
+      '/api/scenarios',
+      token: dm,
+      body: {'name': 'La cripta', 'image': image},
+    );
+    Map<String, dynamic> place(String id, double at, {bool hidden = false}) => {
+      'type': 'placeAdd',
+      'id': id,
+      'name': id,
+      'x': at,
+      'y': at,
+      'hidden': hidden,
+      'scenarioId': scenario['id'],
+    };
+    await edit(dm, [
+      share,
+      {'type': 'fogPaint', 'x': .2, 'y': .2, 'r': .1, 'reveal': true},
+      place('visible', .2),
+      place('oculto', .21, hidden: true),
+      place('niebla', .8),
+    ]);
+  }
+
+  test('el DM sube el mapa, lo guarda y una versión vieja no pisa', () async {
+    final dm = await dmWithMap();
+    final read = await ok('GET', dmMap, token: dm);
+    final body = {'map': read['map'], 'version': read['version']};
+
+    final saved = await ok('PUT', dmMap, token: dm, body: body);
+    expect(saved['version'], greaterThan(read['version'] as int));
+    expect(await status('PUT', dmMap, token: dm, body: body), 409);
+  });
+
+  test('la proporción solo cambia con la imagen', () async {
+    final dm = await dmWithMap();
+    final read = await ok('GET', dmMap, token: dm);
+
+    expect(
+      await status(
+        'PUT',
+        dmMap,
+        token: dm,
+        body: {
+          'map': CampaignMap.draft(2).toJson(),
+          'version': read['version'],
+        },
+      ),
+      400,
+    );
+  });
+
+  test('otra cuenta no lee ni toca el mapa de una campaña ajena', () async {
+    final dm = await dmWithMap();
+    final other = await login('otro');
+    final before = await ok('GET', dmMap, token: dm);
+
+    for (final (method, path, body) in <(String, String, Object?)>[
+      ('GET', dmMap, null),
+      ('PUT', dmMap, {'map': before['map'], 'version': before['version']}),
+      ('PUT', '$dmMap/image', {'image': image, 'aspect': 1.5}),
+      ('GET', '$dmMap/image', null),
+      ('DELETE', dmMap, null),
+    ]) {
+      expect(
+        await status(method, path, token: other, body: body),
+        404,
+        reason: '$method $path',
+      );
+    }
+    expect(await ok('GET', dmMap, token: dm), before);
+  });
+
+  test('el jugador lo recibe solo cuando está visible', () async {
+    final dm = await dmWithMap();
+    final (token: player, :memberId) = await joinTable(dm);
+    final playerMap = playerMapOf(memberId);
+
+    for (final path in [playerMap, '$playerMap/image']) {
+      expect(await status('GET', path, token: player), 404, reason: path);
+    }
+    await edit(dm, [share]);
+    for (final path in [playerMap, '$playerMap/image']) {
+      expect(await status('GET', path, token: player), 200, reason: path);
+    }
+  });
+
+  test('al jugador no le llega lo oculto ni lo que tapa la niebla', () async {
+    final dm = await dmWithMap();
+    final (token: player, :memberId) = await joinTable(dm);
+    final playerMap = playerMapOf(memberId);
+    await addPlaces(dm);
+
+    final places =
+        (await ok('GET', playerMap, token: player))['map']['places'] as List;
+    expect(places.single['id'], 'visible');
+    expect(places.single, isNot(contains('scenarioId')));
+  });
+
+  test('la portada llega solo de un lugar a la vista', () async {
+    final dm = await dmWithMap();
+    final (token: player, :memberId) = await joinTable(dm);
+    final playerMap = playerMapOf(memberId);
+    await addPlaces(dm);
+
+    Future<int> cover(String place) =>
+        status('GET', '$playerMap/places/$place/cover', token: player);
+
+    expect(await cover('visible'), 200);
+    expect(await cover('oculto'), 404);
+    expect(await cover('niebla'), 404);
+  });
+
+  test('un mapa sin cambios responde 304', () async {
+    final dm = await dmWithMap();
+    final (token: player, :memberId) = await joinTable(dm);
+    final playerMap = playerMapOf(memberId);
+    await edit(dm, [share]);
+    final first = await send('GET', playerMap, token: player);
+
+    final again = await send(
+      'GET',
+      playerMap,
+      token: player,
+      headers: {'if-none-match': first.headers['etag']!},
+    );
+    expect(again.statusCode, 304);
+  });
+
+  test('la ficha de quien ya no está en la mesa no viaja', () async {
+    final dm = await dmWithMap();
+    final member = await joinTable(dm);
+    await edit(dm, [
+      {'type': 'tokenPlace', 'member': member.memberId, 'x': .5, 'y': .5},
+    ]);
+    Future<Object?> tokens() async =>
+        (await ok('GET', dmMap, token: dm))['map']['tokens'];
+    expect(await tokens(), contains(member.memberId));
+
+    final left = await send(
+      'DELETE',
+      '/api/campaign-links/${member.memberId}',
+      token: member.token,
+    );
+    expect(left.statusCode, lessThan(300));
+    expect(await tokens(), isEmpty);
+  });
+}

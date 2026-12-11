@@ -26,6 +26,7 @@ import 'package:shelf/shelf_io.dart' as shelf_io;
 
 import 'fakes/fake_auth_dependencies.dart';
 import 'fakes/fake_portrait_provider.dart';
+import 'fakes/in_memory_campaign_map_repository.dart';
 import 'fakes/in_memory_campaign_repository.dart';
 import 'fakes/in_memory_chapter_repository.dart';
 import 'fakes/in_memory_character_repository.dart';
@@ -743,6 +744,7 @@ Future<void> main() async {
   final handler = buildHandler(
     auth: auth.dependencies,
     scenarios: InMemoryScenarioRepository(campaigns, npcs),
+    campaignMaps: InMemoryCampaignMapRepository(campaigns),
     scripts: InMemoryScriptRepository(),
     portraits: portraits,
     generation: PortraitGenerationService([

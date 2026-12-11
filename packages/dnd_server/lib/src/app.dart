@@ -24,6 +24,7 @@ import 'import/npc_bundle.dart';
 import 'mcp/mcp_handler.dart';
 import 'portraits/portrait_blob_store.dart';
 import 'portraits/portrait_image_type.dart';
+import 'repositories/campaign_map_repository.dart';
 import 'repositories/campaign_repository.dart';
 import 'repositories/chapter_repository.dart';
 import 'repositories/character_repository.dart';
@@ -43,6 +44,7 @@ import 'repositories/script_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'util/safe_path.dart';
 
+part 'app_campaign_maps.dart';
 part 'app_item_grants.dart';
 part 'app_mcp.dart';
 part 'app_npcs.dart';
@@ -115,6 +117,7 @@ Handler buildHandler({
   required ImportHomebrewFn importHomebrew,
   required CharacterRepository characters,
   required CampaignRepository campaigns,
+  required CampaignMapRepository campaignMaps,
   required ChapterRepository chapters,
   required NoteRepository notes,
   required EncounterRepository encounters,
@@ -600,6 +603,14 @@ Handler buildHandler({
 
   _mountScenarioRoutes(router, authenticated, scenarios, portraits.maxBytes);
   _mountScriptRoutes(router, authenticated, scripts, campaigns, chapters);
+  _mountCampaignMapRoutes(
+    router,
+    authenticated,
+    campaignMaps,
+    campaigns,
+    scenarios,
+    portraits.maxBytes,
+  );
 
   // El router va primero y solo cae al build web estático ante un 404. Pero
   // `/api/*` y `/auth/*` no pasan nunca por la cascada: la Cascade no
@@ -1143,6 +1154,7 @@ const _notFoundMessages = {
   'character_not_found': 'Personaje no encontrado.',
   'portrait_not_found': 'Retrato no encontrado.',
   'link_not_found': 'Vínculo no encontrado.',
+  'map_not_found': 'Mapa no encontrado.',
   'item_grant_not_found': 'Objeto no encontrado.',
   'renown_grant_not_found': 'Aviso de renombre no encontrado.',
   'entry_not_found': 'Entrada del cuaderno no encontrada.',

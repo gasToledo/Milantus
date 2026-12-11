@@ -599,4 +599,30 @@ CREATE INDEX renown_grants_owner_idx
   ON renown_grants (owner_user_id, character_id, created_at);
 ''',
   ),
+  Migration(
+    id: '0020_campaign_maps',
+    sql: '''
+-- El mapa de una campaña: uno como mucho, del DM, y se va con ella. El
+-- documento es `CampaignMap` del motor; la imagen va en la fila, como la
+-- portada de un escenario.
+--
+-- Hay dos versiones a propósito. `version` sube con cada guardado, y el DM
+-- guarda varias veces por minuto mientras pinta niebla: si la URL de la imagen
+-- dependiera de ella, cada trazo haría bajar de nuevo la imagen entera a todos
+-- los jugadores. `image_version` sube solo cuando cambia la imagen, y es la que
+-- va en `?v=`.
+CREATE TABLE campaign_maps (
+  dm_user_id UUID NOT NULL,
+  campaign_id TEXT NOT NULL,
+  document JSONB NOT NULL,
+  image BYTEA NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  image_version INTEGER NOT NULL DEFAULT 1,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (dm_user_id, campaign_id),
+  FOREIGN KEY (dm_user_id, campaign_id)
+    REFERENCES campaigns (dm_user_id, id) ON DELETE CASCADE
+);
+''',
+  ),
 ];
