@@ -82,3 +82,46 @@ test('lo ajeno y lo inexistente responden igual: 404', async ({ page }) => {
     expect(await ajeno.text()).toBe(await inexistente.text());
   }
 });
+
+test('el mapa: oculto no le llega al jugador, y visible le llega sin el lugar oculto', async ({ request }) => {
+  const dm = { cookie: `dnd_session=${TOKEN_DM}` };
+  const { campaigns } = await api<{ campaigns: { memberId: string; campaign: { name: string } }[] }>(
+    request,
+    `/api/characters/${ELSBETH}/campaigns`,
+  );
+  const { memberId } = campaigns[0]!;
+  // Al jugador no le llega el id de la campaña: se busca en la lista de su DM.
+  const { campaigns: mesas } = await api<{ campaigns: { id: string; name: string }[] }>(request, '/api/campaigns', TOKEN_DM);
+  const campaign = mesas.find((c) => c.name === campaigns[0]!.campaign.name)!;
+  const delDm = `/api/campaigns/${campaign.id}/map`;
+  const delJugador = () =>
+    request.get(`/api/characters/${ELSBETH}/campaigns/${memberId}/map`, { headers: { cookie: `dnd_session=${TOKEN}` } });
+
+  // La imagen más chica que el servidor acepta: un PNG de 1 × 1.
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const subida = await request.put(`${delDm}/image`, { headers: dm, data: { image: png, aspect: 1 } });
+  expect(subida.ok()).toBe(true);
+  const { map, version } = (await subida.json()) as { map: { fog: { bits: string } }; version: number };
+
+  const lugar = (id: string, name: string, hidden: boolean) => ({ id, name, x: 0.5, y: 0.5, hidden, tableText: '' });
+  const documento = {
+    ...map,
+    shared: false,
+    places: [lugar('visible', 'Faro a la vista', false), lugar('oculto', 'Cripta escondida', true)],
+    // Todo destapado: una grilla de 128 × 128 en cero.
+    fog: { ...map.fog, bits: Buffer.alloc(2048).toString('base64') },
+  };
+  const guardado = await request.put(delDm, { headers: dm, data: { map: documento, version } });
+  expect(guardado.ok()).toBe(true);
+  expect((await delJugador()).status()).toBe(404);
+
+  const siguiente = ((await guardado.json()) as { version: number }).version;
+  await request.put(delDm, { headers: dm, data: { map: { ...documento, shared: true }, version: siguiente } });
+  const visto = await delJugador();
+  expect(visto.status()).toBe(200);
+  const texto = await visto.text();
+  expect(texto).toContain('Faro a la vista');
+  expect(texto).not.toContain('Cripta escondida');
+
+  await request.delete(delDm, { headers: dm });
+});

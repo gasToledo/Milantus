@@ -44,6 +44,9 @@ interface DartEngine {
   scriptNew(id: string, name: string): string;
   scriptEdit(scriptJson: string, actionJson: string): string;
   scriptView(scriptJson: string, progressJson: string): string;
+  mapEdit(mapJson: string, actionJson: string): string;
+  mapPlayerView(mapJson: string): string;
+  mapPlaceStates(mapJson: string): string;
   scriptCheckOptions(): string;
   npcPortraitPrompt(npcJson: string, catalogJson: string, style: string, extraText: string): string;
   npcBlock(npcJson: string): string;
@@ -1048,6 +1051,64 @@ export function scriptNew(id: string, name: string): DmScript {
  *  documento para guardar. Una acción imposible o una versión futura lanzan. */
 export function scriptEdit(script: DmScript, action: ScriptAction): DmScript {
   return JSON.parse(engine().scriptEdit(JSON.stringify(script), JSON.stringify(action))) as DmScript;
+}
+
+/** El mapa de una campaña (`CampaignMap.toJson`). Las coordenadas son
+ *  fracciones de la imagen (0..1). */
+export interface CampaignMapDoc {
+  schemaVersion: number;
+  /** Ancho sobre alto de la imagen. */
+  aspect: number;
+  /** Si los jugadores lo ven. */
+  shared: boolean;
+  places: CampaignMapPlace[];
+  /** Por id de miembro de la campaña. */
+  tokens: Record<string, { x: number; y: number }>;
+  /** Grilla de bits (1 es tapado) en base64: la celda `fila * cols + col` es el
+   *  bit `i & 7` del byte `i >> 3`. */
+  fog: { cols: number; rows: number; bits: string };
+}
+
+export interface CampaignMapPlace {
+  id: string;
+  /** No viene en lo que ve un jugador. */
+  scenarioId?: string;
+  name: string;
+  x: number;
+  y: number;
+  hidden: boolean;
+  tableText: string;
+}
+
+/** Las acciones de `CampaignMapEdits`. */
+export type MapAction =
+  | { type: 'share'; shared: boolean }
+  | { type: 'imageChanged'; aspect: number }
+  | { type: 'placeAdd'; id: string; name: string; x: number; y: number; scenarioId?: string; hidden?: boolean; tableText?: string }
+  | { type: 'placeUpdate'; place: string; name?: string; tableText?: string; hidden?: boolean }
+  | { type: 'placeMove'; place: string; x: number; y: number }
+  | { type: 'placeRemove'; place: string }
+  | { type: 'fogPaint'; x: number; y: number; r: number; reveal: boolean }
+  | { type: 'fogAll'; reveal: boolean }
+  | { type: 'tokenPlace'; member: string; x: number; y: number }
+  | { type: 'tokenRemove'; member: string };
+
+export type PlaceState = 'visible' | 'fogged' | 'hidden';
+
+/** Aplica una edición al mapa con el motor y devuelve el documento para
+ *  guardar. Una acción imposible o una versión futura lanzan. */
+export function mapEdit(map: CampaignMapDoc, action: MapAction): CampaignMapDoc {
+  return JSON.parse(engine().mapEdit(JSON.stringify(map), JSON.stringify(action))) as CampaignMapDoc;
+}
+
+/** Lo que ve la mesa: sin los lugares ocultos ni los que están bajo la niebla. */
+export function mapPlayerView(map: CampaignMapDoc): CampaignMapDoc {
+  return JSON.parse(engine().mapPlayerView(JSON.stringify(map))) as CampaignMapDoc;
+}
+
+/** El estado de cada lugar, por id. */
+export function mapPlaceStates(map: CampaignMapDoc): Record<string, PlaceState> {
+  return JSON.parse(engine().mapPlaceStates(JSON.stringify(map))) as Record<string, PlaceState>;
 }
 
 /** Los estados de un guion con su progreso (`ScriptView`). */

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { BookMarked, BookOpen, FlaskConical, PawPrint, Plus, Users, UsersRound, Flame, Contact } from 'lucide-react';
+// `Map` con alias: taparía el de JavaScript.
+import { BookMarked, BookOpen, FlaskConical, Map as MapIcon, PawPrint, Plus, Users, UsersRound, Flame, Contact } from 'lucide-react';
 import type { DmCampaign } from '../api/client';
 import { useTexts } from '../i18n/context';
 import { dmBestiaryHref, dmCampaignHref, dmHomebrewHref, dmNpcsHref, rosterHref, dmHref, type DmSection } from '../router';
@@ -115,6 +116,15 @@ export function DmPanel({
                 icon={BookMarked}
                 label={t.dmSectionChapters}
                 active={current.section === 'capitulos'}
+                internal
+              />
+            </li>
+            <li>
+              <NavItem
+                href={dmCampaignHref(current.campaign.id, 'mapa')}
+                icon={MapIcon}
+                label={t.dmSectionMap}
+                active={current.section === 'mapa'}
                 internal
               />
             </li>

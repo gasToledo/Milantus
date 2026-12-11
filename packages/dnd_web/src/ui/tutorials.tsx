@@ -4,6 +4,7 @@ import {
   AtSign,
   BookOpen,
   Bell,
+  Cloud,
   Dices,
   Eye,
   Flag,
@@ -53,6 +54,7 @@ export type Tutorial =
   | 'dmChapters2'
   | 'dmNotebook'
   | 'dmScript'
+  | 'dmMap'
   | 'dmNpcs'
   | 'dmCombat'
   | 'bestiary'
@@ -70,6 +72,7 @@ const ICONS: Record<Tutorial, LucideIcon[]> = {
   dmChapters2: [BookOpen, Route, Flag],
   dmNotebook: [BookOpen, AtSign],
   dmScript: [Route, MessageSquareQuote, Link, Play],
+  dmMap: [MapIcon, Cloud, Eye],
   dmNpcs: [Users, SlidersHorizontal],
   dmCombat: [Flame, Repeat, Music],
   bestiary: [PawPrint, Pencil],

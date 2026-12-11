@@ -14,6 +14,7 @@ import { BestiaryPage } from '../bestiary/BestiaryPage';
 import { AddFromBestiary } from './combat/AddFromBestiary';
 import { ChapterLogView } from './ChapterLogView';
 import { ChaptersView } from './ChaptersView';
+import { CampaignMapView } from './map/CampaignMapView';
 import { CombatView } from './CombatView';
 import { HomebrewCreatureActions } from './HomebrewCreatureActions';
 import { creatureEditorExit, HomebrewCreatureView } from './HomebrewCreatureView';
@@ -188,9 +189,10 @@ export function DmPage({ view, account }: { view: DmView; account: Account }) {
     const Section = {
       mesa: MesaView,
       capitulos: ChaptersView,
+      mapa: CampaignMapView,
       pnj: CampaignNpcsView,
     }[current.section];
-    tutorial = { mesa: 'dmTable', capitulos: 'dmChapters2', pnj: 'dmNpcs' }[current.section] as Tutorial;
+    tutorial = { mesa: 'dmTable', capitulos: 'dmChapters2', mapa: 'dmMap', pnj: 'dmNpcs' }[current.section] as Tutorial;
     body = <Section key={current.campaign.id} campaign={current.campaign} />;
   }
 

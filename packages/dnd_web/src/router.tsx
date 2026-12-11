@@ -47,7 +47,7 @@ export type CodexCategory = keyof typeof CODEX_CATEGORIES;
 
 /** Las secciones de una campaña en el Modo DM. Mismo criterio de segmentos que
  *  las pestañas de la ficha: en español y sin tildes. */
-export const DM_SECTIONS = ['mesa', 'capitulos', 'pnj', 'combate'] as const;
+export const DM_SECTIONS = ['mesa', 'capitulos', 'mapa', 'pnj', 'combate'] as const;
 export type DmSection = (typeof DM_SECTIONS)[number];
 
 /** Las categorías del Códice que pueden tener homebrew (los objetos se parten
