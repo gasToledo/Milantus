@@ -93,15 +93,19 @@ test('el mapa: oculto no le llega al jugador, y visible le llega sin el lugar oc
   // Al jugador no le llega el id de la campaña: se busca en la lista de su DM.
   const { campaigns: mesas } = await api<{ campaigns: { id: string; name: string }[] }>(request, '/api/campaigns', TOKEN_DM);
   const campaign = mesas.find((c) => c.name === campaigns[0]!.campaign.name)!;
-  const delDm = `/api/campaigns/${campaign.id}/map`;
+  const mapas = `/api/campaigns/${campaign.id}/maps`;
   const delJugador = () =>
     request.get(`/api/characters/${ELSBETH}/campaigns/${memberId}/map`, { headers: { cookie: `dnd_session=${TOKEN}` } });
 
   // La imagen más chica que el servidor acepta: un PNG de 1 × 1.
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-  const subida = await request.put(`${delDm}/image`, { headers: dm, data: { image: png, aspect: 1 } });
-  expect(subida.ok()).toBe(true);
-  const { map, version } = (await subida.json()) as { map: { fog: { bits: string } }; version: number };
+  const crear = async (name: string) => {
+    const creado = await request.post(mapas, { headers: dm, data: { name, image: png, aspect: 1 } });
+    expect(creado.ok()).toBe(true);
+    return (await creado.json()) as { id: string; map: { fog: { bits: string } }; version: number };
+  };
+  const { id, map, version } = await crear('Costa');
+  const delDm = `${mapas}/${id}`;
 
   const lugar = (id: string, name: string, hidden: boolean) => ({ id, name, x: 0.5, y: 0.5, hidden, tableText: '' });
   const documento = {
@@ -123,5 +127,15 @@ test('el mapa: oculto no le llega al jugador, y visible le llega sin el lugar oc
   expect(texto).toContain('Faro a la vista');
   expect(texto).not.toContain('Cripta escondida');
 
-  await request.delete(delDm, { headers: dm });
+  // Un segundo mapa en la mesa apaga al primero, y el jugador recibe ese.
+  const otro = await crear('Ciudad');
+  const enLaMesa = { ...otro.map, shared: true, places: [lugar('puerto', 'Puerto nuevo', false)], fog: documento.fog };
+  expect((await request.put(`${mapas}/${otro.id}`, { headers: dm, data: { map: enLaMesa, version: otro.version } })).ok()).toBe(true);
+  const { maps } = await api<{ maps: { id: string; shared: boolean }[] }>(request, mapas, TOKEN_DM);
+  expect(maps.filter((m) => m.shared).map((m) => m.id)).toEqual([otro.id]);
+  const ahora = await (await delJugador()).text();
+  expect(ahora).toContain('Puerto nuevo');
+  expect(ahora).not.toContain('Faro a la vista');
+
+  for (const mapId of [id, otro.id]) await request.delete(`${mapas}/${mapId}`, { headers: dm });
 });

@@ -1,11 +1,15 @@
-// El mapa de la campaña: su DM (`/api/campaigns/<id>/map`) y, solo para leer, el
-// jugador. El documento lo escribe el motor; acá solo viaja.
+// Los mapas de la campaña: su DM (`/api/campaigns/<id>/maps`) y, solo para leer,
+// el jugador, que recibe nada más que el visible. El documento lo escribe el
+// motor; acá solo viaja.
 import { queryOptions } from '@tanstack/react-query';
 import type { CampaignMapDoc } from '../engine';
 import { ApiError } from './client';
 import { toBase64 } from './portraits';
 
 export interface StoredCampaignMap {
+  id: string;
+  /** De la fila y no del documento: renombrar no sube la versión. */
+  name: string;
   map: CampaignMapDoc;
   /** La del documento: guardar sobre una vieja da 409. */
   version: number;
@@ -13,9 +17,19 @@ export interface StoredCampaignMap {
   imageVersion: number;
 }
 
-const pathFor = (campaignId: string) => `/api/campaigns/${encodeURIComponent(campaignId)}/map`;
+/** Una fila de la lista: sin el documento, con lo que el selector muestra. */
+export interface CampaignMapSummary {
+  id: string;
+  name: string;
+  shared: boolean;
+  version: number;
+  imageVersion: number;
+}
 
-async function send(method: 'PUT' | 'DELETE', path: string, body?: unknown): Promise<Response> {
+const listPath = (campaignId: string) => `/api/campaigns/${encodeURIComponent(campaignId)}/maps`;
+const pathFor = (campaignId: string, mapId: string) => `${listPath(campaignId)}/${encodeURIComponent(mapId)}`;
+
+async function send(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<Response> {
   const response = await fetch(path, {
     method,
     ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
@@ -24,41 +38,63 @@ async function send(method: 'PUT' | 'DELETE', path: string, body?: unknown): Pro
   return response;
 }
 
-/** `null` es «esta campaña no tiene mapa»: el 404 no es un error. */
-export const campaignMapQuery = (campaignId: string) =>
+async function read<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(path, { signal });
+  if (!response.ok) throw new ApiError(response.status, path);
+  return (await response.json()) as T;
+}
+
+/** En el orden en que se crearon. */
+export const campaignMapsQuery = (campaignId: string) =>
   queryOptions({
-    queryKey: ['dm', 'campaigns', campaignId, 'map'] as const,
-    queryFn: async ({ signal }): Promise<StoredCampaignMap | null> => {
-      const path = pathFor(campaignId);
-      const response = await fetch(path, { signal });
-      if (response.status === 404) return null;
-      if (!response.ok) throw new ApiError(response.status, path);
-      return (await response.json()) as StoredCampaignMap;
-    },
+    queryKey: ['dm', 'campaigns', campaignId, 'maps'] as const,
+    queryFn: async ({ signal }) => (await read<{ maps: CampaignMapSummary[] }>(listPath(campaignId), signal)).maps,
   });
 
-/** Sube la imagen (la primera crea el mapa). La proporción se mide acá porque el
- *  servidor no decodifica imágenes y de ella sale la grilla de niebla. */
-export async function uploadCampaignMap(campaignId: string, file: File): Promise<StoredCampaignMap> {
+// `map` en singular para que la clave de la lista no sea prefijo de esta.
+export const campaignMapQuery = (campaignId: string, mapId: string) =>
+  queryOptions({
+    queryKey: ['dm', 'campaigns', campaignId, 'map', mapId] as const,
+    queryFn: ({ signal }) => read<StoredCampaignMap>(pathFor(campaignId, mapId), signal),
+  });
+
+/** La proporción se mide acá porque el servidor no decodifica imágenes y de ella
+ *  sale la grilla de niebla. */
+async function imageBody(file: File): Promise<{ image: string; aspect: number }> {
   const bitmap = await createImageBitmap(file);
   const aspect = bitmap.width / bitmap.height;
   bitmap.close();
-  const image = toBase64(new Uint8Array(await file.arrayBuffer()));
-  return (await send('PUT', `${pathFor(campaignId)}/image`, { image, aspect })).json() as Promise<StoredCampaignMap>;
+  return { image: toBase64(new Uint8Array(await file.arrayBuffer())), aspect };
+}
+
+/** Nace tapado y oculto. */
+export async function createCampaignMap(campaignId: string, name: string, file: File): Promise<StoredCampaignMap> {
+  const body = { name, ...(await imageBody(file)) };
+  return (await send('POST', listPath(campaignId), body)).json() as Promise<StoredCampaignMap>;
+}
+
+/** Cambia la imagen de un mapa. */
+export async function uploadCampaignMap(campaignId: string, mapId: string, file: File): Promise<StoredCampaignMap> {
+  const body = await imageBody(file);
+  return (await send('PUT', `${pathFor(campaignId, mapId)}/image`, body)).json() as Promise<StoredCampaignMap>;
 }
 
 /** Devuelve la versión nueva. */
-export async function saveCampaignMap(campaignId: string, map: CampaignMapDoc, version: number): Promise<number> {
-  const response = await send('PUT', pathFor(campaignId), { map, version });
+export async function saveCampaignMap(campaignId: string, mapId: string, map: CampaignMapDoc, version: number): Promise<number> {
+  const response = await send('PUT', pathFor(campaignId, mapId), { map, version });
   return ((await response.json()) as { version: number }).version;
 }
 
-export async function deleteCampaignMap(campaignId: string): Promise<void> {
-  await send('DELETE', pathFor(campaignId));
+export async function renameCampaignMap(campaignId: string, mapId: string, name: string): Promise<void> {
+  await send('PUT', `${pathFor(campaignId, mapId)}/name`, { name });
 }
 
-export const campaignMapImageHref = (campaignId: string, imageVersion: number): string =>
-  `${pathFor(campaignId)}/image?v=${imageVersion}`;
+export async function deleteCampaignMap(campaignId: string, mapId: string): Promise<void> {
+  await send('DELETE', pathFor(campaignId, mapId));
+}
+
+export const campaignMapImageHref = (campaignId: string, mapId: string, imageVersion: number): string =>
+  `${pathFor(campaignId, mapId)}/image?v=${imageVersion}`;
 
 export interface PlayerCampaignMap {
   /** Ya podado por el servidor: lo oculto y lo tapado por la niebla no viaja. */

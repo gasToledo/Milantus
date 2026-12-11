@@ -2,7 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, typ
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 // `Map` con alias: taparía el de JavaScript.
 import { Map as MapIcon, Monitor } from 'lucide-react';
-import { campaignMapImageHref, campaignMapQuery, deleteCampaignMap, uploadCampaignMap, type StoredCampaignMap } from '../../api/campaignMap';
+import {
+  campaignMapImageHref,
+  campaignMapQuery,
+  campaignMapsQuery,
+  createCampaignMap,
+  deleteCampaignMap,
+  renameCampaignMap,
+  uploadCampaignMap,
+  type StoredCampaignMap,
+} from '../../api/campaignMap';
 import { ApiError, type DmCampaign } from '../../api/client';
 import { useCampaignMembers, useSheetCatalog, useTableCatalog } from '../../api/queries';
 import { scenariosQuery, type Scenario } from '../../api/scenarios';
@@ -17,6 +26,8 @@ import { showNotice } from '../../ui/notices';
 import { AppBusyLabel, AppErrorView } from '../../ui/status';
 import { ScenarioEditorDialog } from '../scenarios/ScenarioEditorDialog';
 import { MapCanvas, spotIn, type MapMember, type Spot } from './MapCanvas';
+import { MAP_IMAGE_TYPES, NewMapDialog, RenameMapDialog } from './MapDialog';
+import { MapPicker } from './MapPicker';
 import { BRUSH_SIZES, CharactersPanel, FogPanel, PlaceCard, PlacesPanel, type BrushSize } from './MapTools';
 import { MapTableView } from './MapTableView';
 import { useMapWriter } from './mapWriter';
@@ -25,48 +36,95 @@ import { PopMenu } from './PopMenu';
 
 type Tool = 'places' | 'fog' | 'characters';
 
-const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
-
 /** El punto tocado, como fracción del mapa. */
 const spotOf = (e: MouseEvent<HTMLElement>): Spot => spotIn(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY);
 
-/** La sección Mapa de una campaña. Lo escribe solo su DM; los jugadores lo ven
- *  si lo marca visible. */
+/** La sección Mapa de una campaña. Sus mapas los escribe solo su DM; los
+ *  jugadores ven el que marca visible. */
 export function CampaignMapView({ campaign }: { campaign: DmCampaign }) {
   const t = useTexts();
   const client = useQueryClient();
-  const query = useQuery(campaignMapQuery(campaign.id));
+  const list = useQuery(campaignMapsQuery(campaign.id));
+  const [picked, setPicked] = useState<string | null>(null);
+  const current = list.data?.find((m) => m.id === picked) ?? list.data?.find((m) => m.shared) ?? list.data?.[0];
+  // Se fija lo que se abrió: si no, apagar el interruptor del mapa en la mesa
+  // saltaría al primero de la lista.
+  if (current && current.id !== picked) setPicked(current.id);
+  const mapId = current?.id ?? '';
+  const query = useQuery({ ...campaignMapQuery(campaign.id, mapId), enabled: !!current });
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const onSaveFailed = useCallback(() => showNotice(t.mapSaveError, 'error'), [t]);
-  const writer = useMapWriter(campaign.id, onSaveFailed);
+  const writer = useMapWriter(campaign.id, mapId, onSaveFailed);
+
+  const uploadFailed = (e: unknown) => showNotice(e instanceof ApiError && e.status === 413 ? t.dmScenarioImageTooLarge : t.mapUploadFail, 'error');
+  const listKey = campaignMapsQuery(campaign.id).queryKey;
+
+  /** Lo pendiente del mapa abierto sale antes de pasar a otro. */
+  const open = async (id: string) => {
+    await writer.settle();
+    setPicked(id);
+  };
+
+  const create = async (name: string, file: File) => {
+    try {
+      await writer.settle();
+      const stored = await createCampaignMap(campaign.id, name, file);
+      await client.cancelQueries({ queryKey: listKey });
+      client.setQueryData(campaignMapQuery(campaign.id, stored.id).queryKey, stored);
+      const { id, version, imageVersion } = stored;
+      client.setQueryData(listKey, (old) => [...(old ?? []), { id, name: stored.name, shared: false, version, imageVersion }]);
+      setPicked(id);
+      return true;
+    } catch (e) {
+      uploadFailed(e);
+      return false;
+    }
+  };
+
+  const rename = async (name: string) => {
+    try {
+      await renameCampaignMap(campaign.id, mapId, name);
+    } catch {
+      showNotice(t.mapSaveError, 'error');
+      return false;
+    }
+    await client.cancelQueries({ queryKey: listKey });
+    client.setQueryData(listKey, (old) => old?.map((m) => (m.id === mapId ? { ...m, name } : m)));
+    client.setQueryData(campaignMapQuery(campaign.id, mapId).queryKey, (old) => old && { ...old, name });
+    return true;
+  };
 
   const upload = async (file: File) => {
     setUploading(true);
     try {
       await writer.settle();
-      const stored = await uploadCampaignMap(campaign.id, file);
-      client.setQueryData(campaignMapQuery(campaign.id).queryKey, stored);
+      const stored = await uploadCampaignMap(campaign.id, mapId, file);
+      client.setQueryData(campaignMapQuery(campaign.id, mapId).queryKey, stored);
     } catch (e) {
-      showNotice(e instanceof ApiError && e.status === 413 ? t.dmScenarioImageTooLarge : t.mapUploadFail, 'error');
+      uploadFailed(e);
     } finally {
       setUploading(false);
     }
   };
-  const pickImage = () => fileRef.current?.click();
 
   const remove = async () => {
     await writer.discard();
-    await deleteCampaignMap(campaign.id);
-    client.setQueryData(campaignMapQuery(campaign.id).queryKey, null);
+    await deleteCampaignMap(campaign.id, mapId);
+    await client.cancelQueries({ queryKey: listKey });
+    client.setQueryData(listKey, (old) => old?.filter((m) => m.id !== mapId));
   };
+
+  const picker = current && list.data && <MapPicker maps={list.data} current={current} onPick={(id) => void open(id)} onNew={() => setCreating(true)} />;
 
   return (
     <div className="flex flex-col gap-4">
       <input
         ref={fileRef}
         type="file"
-        accept={ACCEPT}
+        accept={MAP_IMAGE_TYPES}
         data-field="map-image"
         className="hidden"
         onChange={(e) => {
@@ -75,17 +133,26 @@ export function CampaignMapView({ campaign }: { campaign: DmCampaign }) {
           e.target.value = '';
         }}
       />
-      {query.data ? (
-        <MapEditor campaign={campaign} stored={query.data} writer={writer} uploading={uploading} onChangeImage={pickImage} onDelete={remove} />
+      {current && query.data ? (
+        <MapEditor
+          // Cambiar de mapa descarta la herramienta, el lugar elegido y demás.
+          key={mapId}
+          campaign={campaign}
+          picker={picker}
+          stored={query.data}
+          writer={writer}
+          uploading={uploading}
+          onRename={() => setRenaming(true)}
+          onChangeImage={() => fileRef.current?.click()}
+          onDelete={remove}
+        />
       ) : (
         <>
-          <Header campaign={campaign} />
-          {query.isError ? (
-            <AppErrorView title={t.mapLoadFail} message={t.errorBody} onRetry={() => query.refetch()} />
-          ) : query.data === undefined ? (
+          <Header campaign={campaign} picker={picker} />
+          {list.isError || query.isError ? (
+            <AppErrorView title={t.mapLoadFail} message={t.errorBody} onRetry={() => (list.isError ? list.refetch() : query.refetch())} />
+          ) : !list.data || current ? (
             <AppBusyLabel label={t.mapLoading} />
-          ) : uploading ? (
-            <AppBusyLabel label={t.mapUploading} />
           ) : (
             // Sin la tarjeta de `AppEmptyState`: el lienzo lo muestra suelto,
             // en el medio de la pantalla y con el ícono del mapa.
@@ -94,27 +161,32 @@ export function CampaignMapView({ campaign }: { campaign: DmCampaign }) {
               <p role="status" className="font-display text-[20px] text-on-surface">
                 {t.mapEmpty}
               </p>
-              <Button className="min-h-11" onClick={pickImage}>
+              <Button className="min-h-11" onClick={() => setCreating(true)}>
                 {t.mapUpload}
               </Button>
             </div>
           )}
         </>
       )}
+      {creating && <NewMapDialog onCreate={create} onClose={() => setCreating(false)} />}
+      {renaming && current && <RenameMapDialog initial={current.name} onRename={rename} onClose={() => setRenaming(false)} />}
     </div>
   );
 }
 
-function Header({ campaign, actions }: { campaign: DmCampaign; actions?: ReactNode }) {
+function Header({ campaign, picker, actions }: { campaign: DmCampaign; picker?: ReactNode; actions?: ReactNode }) {
   const t = useTexts();
   return (
     <>
       <header className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-[1_1_200px]">
           <p className="mb-1.5 text-[13px] break-words text-on-surface-variant">{campaign.name}</p>
-          <h1 data-dm-title tabIndex={-1} className="font-display text-[30px] leading-tight font-normal text-on-surface outline-none">
-            {t.dmSectionMap}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3.5">
+            <h1 data-dm-title tabIndex={-1} className="font-display text-[30px] leading-tight font-normal text-on-surface outline-none">
+              {t.dmSectionMap}
+            </h1>
+            {picker}
+          </div>
         </div>
         {actions}
       </header>
@@ -125,23 +197,27 @@ function Header({ campaign, actions }: { campaign: DmCampaign; actions?: ReactNo
 
 function MapEditor({
   campaign,
+  picker,
   stored,
   writer,
   uploading,
+  onRename,
   onChangeImage,
   onDelete,
 }: {
   campaign: DmCampaign;
+  picker: ReactNode;
   stored: StoredCampaignMap;
   writer: ReturnType<typeof useMapWriter>;
   uploading: boolean;
+  onRename: () => void;
   onChangeImage: () => void;
   onDelete: () => Promise<void>;
 }) {
   const t = useTexts();
   const lang = useLang();
   const { map } = stored;
-  const image = campaignMapImageHref(campaign.id, stored.imageVersion);
+  const image = campaignMapImageHref(campaign.id, stored.id, stored.imageVersion);
   const members = useCampaignMembers(campaign.id);
   const catalog = useSheetCatalog(lang);
   const tableCatalog = useTableCatalog(catalog.data, members.data);
@@ -241,6 +317,7 @@ function MapEditor({
         label={t.mapMoreActions}
         className="size-11 rounded-[var(--radius-card)] border border-hairline"
         items={[
+          { label: t.mapRename, onSelect: onRename },
           { label: t.mapChangeImage, onSelect: onChangeImage },
           { label: t.mapDelete, danger: true, onSelect: () => setDeleting(true) },
         ]}
@@ -259,7 +336,7 @@ function MapEditor({
 
   return (
     <>
-      <Header campaign={campaign} actions={actions} />
+      <Header campaign={campaign} picker={picker} actions={actions} />
       {uploading && <AppBusyLabel label={t.mapUploading} />}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
@@ -406,7 +483,7 @@ function MapEditor({
       {deleting && (
         <ConfirmDialog
           title={t.mapDelete}
-          body={t.mapDeleteBody}
+          body={map.shared ? `${t.mapDeleteBody}\n\n${t.mapDeleteShared}` : t.mapDeleteBody}
           confirmLabel={t.mapDelete}
           errorText={t.mapDeleteError}
           onConfirm={onDelete}
