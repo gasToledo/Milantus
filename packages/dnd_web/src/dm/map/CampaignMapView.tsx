@@ -16,7 +16,7 @@ import { SectionRule } from '../../ui/data';
 import { showNotice } from '../../ui/notices';
 import { AppBusyLabel, AppErrorView } from '../../ui/status';
 import { ScenarioEditorDialog } from '../scenarios/ScenarioEditorDialog';
-import { MapCanvas, type MapMember } from './MapCanvas';
+import { MapCanvas, spotIn, type MapMember, type Spot } from './MapCanvas';
 import { BRUSH_SIZES, CharactersPanel, FogPanel, PlaceCard, PlacesPanel, type BrushSize } from './MapTools';
 import { MapTableView } from './MapTableView';
 import { useMapWriter } from './mapWriter';
@@ -24,16 +24,11 @@ import { NewPlaceDialog } from './NewPlaceDialog';
 import { PopMenu } from './PopMenu';
 
 type Tool = 'places' | 'fog' | 'characters';
-type Spot = { x: number; y: number };
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
 
 /** El punto tocado, como fracción del mapa. */
-function spotOf(e: MouseEvent<HTMLElement>): Spot {
-  const box = e.currentTarget.getBoundingClientRect();
-  const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
-  return { x: clamp((e.clientX - box.left) / box.width), y: clamp((e.clientY - box.top) / box.height) };
-}
+const spotOf = (e: MouseEvent<HTMLElement>): Spot => spotIn(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY);
 
 /** La sección Mapa de una campaña. Lo escribe solo su DM; los jugadores lo ven
  *  si lo marca visible. */
@@ -173,6 +168,7 @@ function MapEditor({
   const [deleting, setDeleting] = useState(false);
   const [showing, setShowing] = useState(false);
   const painting = useRef(false);
+  const mapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!moving && !adding) return;
@@ -210,8 +206,14 @@ function MapEditor({
     else if (moving) {
       writer.edit({ type: 'placeMove', place: moving.id, ...spot });
       setMoving(null);
-    } else if (tool === 'characters' && member) writer.edit({ type: 'tokenPlace', member, ...spot });
-    else if (tool === 'places') setSelected(null);
+    } else if (tool === 'places') setSelected(null);
+  };
+
+  /** Una fila del panel soltada en la pantalla: fuera del mapa no pasa nada. */
+  const dropMember = (id: string, clientX: number, clientY: number) => {
+    const box = mapRef.current?.getBoundingClientRect();
+    if (!box || clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom) return;
+    writer.edit({ type: 'tokenPlace', member: id, ...spotIn(box, clientX, clientY) });
   };
 
   const pickTool = (next: Tool) => {
@@ -279,6 +281,7 @@ function MapEditor({
           )}
           <div className="relative">
             <MapCanvas
+              ref={mapRef}
               map={shown}
               image={image}
               members={people}
@@ -303,10 +306,13 @@ function MapEditor({
                       setSelected(null);
                     }
               }
+              onPlaceDrop={!waiting && tool === 'places' ? (id, spot) => writer.edit({ type: 'placeMove', place: id, ...spot }) : undefined}
+              onMemberDrop={!waiting && tool === 'characters' ? (id, spot) => writer.edit({ type: 'tokenPlace', member: id, ...spot }) : undefined}
+              following={moving?.id}
               data-map
               className={cx(
                 'rounded-[var(--radius-card)] border',
-                waiting || tool !== 'places' ? 'cursor-crosshair border-gold' : 'border-hairline',
+                waiting || tool === 'fog' ? 'cursor-crosshair border-gold' : 'border-hairline',
                 // Pintar con el dedo no puede desplazar la página.
                 brushing && 'touch-none',
                 adding && '[&>img]:opacity-55',
@@ -391,7 +397,7 @@ function MapEditor({
             ) : members.isError ? (
               <AppErrorView title={t.dmTableReadFail} onRetry={() => members.refetch()} />
             ) : (
-              <CharactersPanel map={map} members={people} selected={member} onSelect={setMember} onEdit={writer.edit} />
+              <CharactersPanel map={map} members={people} selected={member} onSelect={setMember} onDrop={dropMember} onEdit={writer.edit} />
             )}
           </aside>
         )}

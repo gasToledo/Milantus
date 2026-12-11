@@ -1,5 +1,6 @@
 // El panel lateral de cada herramienta y la tarjeta del lugar tocado.
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MapPin, X } from 'lucide-react';
 import { scenarioImageHref, type Scenario } from '../../api/scenarios';
 import type { CampaignMapDoc, CampaignMapPlace, MapAction, PlaceState } from '../../engine';
@@ -9,6 +10,7 @@ import { Button } from '../../ui/Button';
 import { cx } from '../../ui/cx';
 import { initials, type MapMember } from './MapCanvas';
 import { PopMenu } from './PopMenu';
+import { useDrag } from './useDrag';
 
 const PANEL_TITLE = 'font-display px-1.5 pb-1 text-[18px] text-on-surface';
 const SECTION = 'eyebrow px-1.5 pt-2.5 pb-1';
@@ -165,16 +167,22 @@ export function CharactersPanel({
   members,
   selected,
   onSelect,
+  onDrop,
   onEdit,
 }: {
   map: CampaignMapDoc;
   members: readonly MapMember[];
   selected: string | null;
   onSelect: (id: string) => void;
+  /** La fila se soltó en ese punto de la pantalla. */
+  onDrop: (id: string, clientX: number, clientY: number) => void;
   onEdit: (action: MapAction) => void;
 }) {
   const t = useTexts();
   const chosen = members.find((m) => m.id === selected);
+  const drag = useDrag();
+  /** La ficha que sigue al puntero mientras se arrastra una fila. */
+  const [ghost, setGhost] = useState<{ member: MapMember; x: number; y: number } | null>(null);
   return (
     <>
       <h2 className={PANEL_TITLE}>{t.mapCharacters}</h2>
@@ -193,7 +201,15 @@ export function CharactersPanel({
                 type="button"
                 aria-pressed={selected === member.id}
                 onClick={() => onSelect(member.id)}
-                className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 px-1.5 text-left"
+                {...drag({
+                  move: (e) => setGhost({ member, x: e.clientX, y: e.clientY }),
+                  drop: (e) => {
+                    setGhost(null);
+                    onDrop(member.id, e.clientX, e.clientY);
+                  },
+                  cancel: () => setGhost(null),
+                })}
+                className="flex min-h-12 min-w-0 flex-1 cursor-grab touch-none items-center gap-2.5 px-1.5 text-left"
               >
                 <span
                   aria-hidden="true"
@@ -216,6 +232,17 @@ export function CharactersPanel({
           );
         })}
       </ul>
+      {ghost &&
+        createPortal(
+          <span
+            aria-hidden="true"
+            className="pointer-events-none fixed z-50 flex size-[34px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[2.5px] bg-surface text-[11px] font-bold text-on-surface motion-safe:-translate-y-[calc(50%+2px)] motion-safe:scale-108"
+            style={{ left: ghost.x, top: ghost.y, borderColor: ghost.member.color }}
+          >
+            {initials(ghost.member.name)}
+          </span>,
+          document.body,
+        )}
     </>
   );
 }
