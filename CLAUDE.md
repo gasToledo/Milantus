@@ -82,8 +82,11 @@ necesita Node 22 y, para el motor, el SDK de Dart en el `PATH`. Es el orden
 exacto de CI:
 
 ```bash
-cd packages/dnd_web && npm ci && npm run build:engine && npx tsc --noEmit && npm run build
+cd packages/dnd_web && npm ci && npm run lint && npm run build:engine && npx tsc --noEmit && npm test && npm run build
 ```
+
+`npm test` es Vitest (pruebas de componentes, `src/**/*.test.tsx`); un archivo
+solo: `npx vitest run src/ruta/al.test.tsx`.
 
 Playwright (la prueba de humo contra el servidor real; requiere el `dist` del
 build y el SDK de Dart, porque levanta `dnd_server`) y la paridad Dart↔JS:
@@ -114,7 +117,8 @@ compila igual desde `packages/dnd_engine` con
 
 El stack completo (Postgres + Zitadel + servidor + cloudflared) se levanta con
 `docker compose up -d --build`; el runbook está en
-`docs/operaciones/despliegue.md`.
+`docs/operaciones/despliegue.md`. El aspecto del login de Zitadel no sale de
+su consola sino de un nginx propio, `login-skin/` (ver su `README.md`).
 
 ### Lo que ningún comando de arriba corre
 
@@ -144,7 +148,7 @@ producción** (se decidió que tardar es peor que explotar; se arregla con otro
 commit). Su job `gate` despliega solo
 si cambió algo desplegable desde el último CD exitoso — `packages/dnd_server`,
 `packages/dnd_engine` o `packages/dnd_web`, `docker-compose.yml`,
-`postgres-init/**` o el propio `cd.yml`, sin contar `packages/*/test/` ni
+`postgres-init/**`, `login-skin/**` o el propio `cd.yml`, sin contar `packages/*/test/` ni
 `packages/*/tool/`, que tampoco entran a la imagen (`.dockerignore`). Un commit de solo docs no despliega.
 
 Algo que muerde en el despliegue: `cd.yml` usa `clean: false` porque el `.env`
@@ -345,6 +349,8 @@ En `dnd_web/e2e/` el listón es más alto: lo esencial es que una escritura mand
 lo que da el motor y que la ficha ajena no tenga controles. Una regla va en el
 test del motor, que corre en todas las máquinas, y no se repite en Playwright.
 Un detalle de pantalla (un aviso, un estado apagado) no justifica una prueba.
+Las de componentes (Vitest, `npm test`) siguen el mismo listón: son pocas a
+propósito.
 
 Convenciones del repositorio: nombres de test en español, contenido SRD real
 cargado en `setUpAll` con `ContentRepository.loadFromDirectory` y valores
@@ -381,6 +387,9 @@ mismo cambio.
 - `docs/desarrollo/quiz.md` — estándar de calidad de las preguntas del Quiz.
 - `docs/desarrollo/versionado-y-changelog.md` — versión visible y `CHANGELOG.md`.
 - `docs/operaciones/despliegue.md` — runbook del stack y CI/CD.
+- `docs/recorrido-visual.md` — capturas de la app (1920×1080, en
+  `docs/assets/readme/v2/`). Se sacan a mano, sin script: cuando una pantalla
+  cambia de nombre o de lugar, la captura queda vieja y nadie avisa.
 
 Fuera de Git, y solo en las máquinas que los tengan:
 `docs/arquitectura/multiclase.md` (borrador del modelo de la multiclase) y
