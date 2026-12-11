@@ -235,8 +235,17 @@ class CampaignMap {
   /// Lo que se le manda a un jugador. Los lugares que no ve se sacan acá y no en
   /// la pantalla, para que no viajen; el `scenarioId` tampoco, porque apunta a
   /// algo del DM.
-  Map<String, dynamic> playerView() => {
-        ...toJson(),
+  ///
+  /// Tampoco viajan las fichas bajo la niebla, salvo la de [self]: cada uno sabe
+  /// dónde está su personaje. Sin [self] es la vista que miran todos juntos.
+  Map<String, dynamic> playerView({String? self}) => {
+        ...copyWith(
+          tokens: {
+            for (final e in tokens.entries)
+              if (e.key == self || !fog.isCovered(e.value.x, e.value.y))
+                e.key: e.value,
+          },
+        ).toJson(),
         'places': [
           for (final p in places)
             if (placeState(p) == PlaceState.visible)

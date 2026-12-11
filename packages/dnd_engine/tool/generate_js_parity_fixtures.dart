@@ -919,7 +919,10 @@ Future<void> main(List<String> args) async {
       'hidden': true,
     },
     {'type': 'placeAdd', 'id': 'l3', 'name': 'La mina', 'x': .8, 'y': .5},
+    // Una ficha destapada, una ajena bajo la niebla y la propia, también.
     {'type': 'tokenPlace', 'member': 'm1', 'x': .2, 'y': .4},
+    {'type': 'tokenPlace', 'member': 'm2', 'x': .8, 'y': .4},
+    {'type': 'tokenPlace', 'member': 'm3', 'x': .9, 'y': .4},
   ].fold(CampaignMap.draft(1.43), CampaignMapEdits.apply);
   final mapaDestapado = CampaignMapEdits.apply(mapa, accionDestapar);
   for (final (nombre, fn, args, esperado) in [
@@ -933,8 +936,8 @@ Future<void> main(List<String> args) async {
     (
       'jugador',
       'mapPlayerView',
-      [jsonEncode(mapaDestapado.toJson())],
-      mapaDestapado.playerView(),
+      [jsonEncode(mapaDestapado.toJson()), 'm3'],
+      mapaDestapado.playerView(self: 'm3'),
     ),
     (
       'estados',

@@ -170,17 +170,21 @@ void _mountCampaignMapRoutes(
         if (request.headers['if-none-match'] == etag) {
           return Response.notModified(headers: headers);
         }
-        final map = _withTokensOf(found.stored.map, {
+        // El id de la ruta es el que `findForPlayer` ya autorizó: es la ficha
+        // que quien pide ve aunque esté bajo la niebla.
+        final view = _withTokensOf(found.stored.map, {
           for (final member in found.members) member.memberId,
-        });
+        }).playerView(self: _mapMemberId(request));
+        final tokens = view['tokens'] as Map;
         return Response.ok(
           jsonEncode({
-            'map': map.playerView(),
+            'map': view,
             'imageVersion': found.stored.imageVersion,
-            // Campo por campo, y solo quienes están en el mapa.
+            // Campo por campo, y solo quienes se ven en el mapa: si no, el
+            // nombre del que está tapado viajaría igual.
             'members': [
               for (final member in found.members)
-                if (map.tokens.containsKey(member.memberId))
+                if (tokens.containsKey(member.memberId))
                   {
                     'id': member.memberId,
                     'name': member.name,

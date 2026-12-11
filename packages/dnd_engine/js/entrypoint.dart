@@ -893,7 +893,10 @@ String mapEdit(String mapJson, String actionJson) => jsonEncode(
     );
 
 /// Lo que ve un jugador (`CampaignMap.playerView`): para «Mostrar a la mesa».
-String mapPlayerView(String mapJson) => jsonEncode(_mapa(mapJson).playerView());
+/// [self] es su id de miembro, o `''` si lo miran todos.
+String mapPlayerView(String mapJson, String self) => jsonEncode(
+      _mapa(mapJson).playerView(self: self.isEmpty ? null : self),
+    );
 
 /// El estado de cada lugar, para que la lista del DM los agrupe sin copiar la
 /// regla en TypeScript.

@@ -164,16 +164,20 @@ void main() {
   }
 
   /// Un jugador con su personaje vinculado a la mesa.
-  Future<({String token, String memberId})> joinTable(String dm) async {
-    final player = await login('jugador');
+  Future<({String token, String memberId})> joinTable(
+    String dm, {
+    String subject = 'jugador',
+    String character = 'sagan',
+  }) async {
+    final player = await login(subject);
     await ok(
       'POST',
       '/api/characters',
       token: player,
       body: {
         'character': {
-          'id': 'sagan',
-          'name': 'Sagan',
+          'id': character,
+          'name': character,
           'raceId': 'human',
           'classId': 'fighter',
           'backgroundId': 'soldier',
@@ -183,7 +187,7 @@ void main() {
     );
     final shared = await ok(
       'POST',
-      '/api/characters/sagan/share',
+      '/api/characters/$character/share',
       token: player,
     );
     await ok(
@@ -195,7 +199,11 @@ void main() {
     final members = await ok('GET', '/api/campaigns/mesa/members', token: dm);
     return (
       token: player,
-      memberId: members['members'].single['memberId'] as String,
+      memberId:
+          (members['members'] as List).firstWhere(
+                (m) => m['character']['id'] == character,
+              )['memberId']
+              as String,
     );
   }
 
@@ -351,12 +359,24 @@ void main() {
   test('la ficha de quien ya no está en la mesa no viaja', () async {
     final dm = await dmWithMap();
     final member = await joinTable(dm);
+    final other = await joinTable(dm, subject: 'otra', character: 'bruna');
     await edit(dm, [
-      {'type': 'tokenPlace', 'member': member.memberId, 'x': .5, 'y': .5},
+      share,
+      for (final id in [member.memberId, other.memberId])
+        {'type': 'tokenPlace', 'member': id, 'x': .5, 'y': .5},
     ]);
     Future<Object?> tokens() async =>
         (await ok('GET', dmMap, token: dm))['map']['tokens'];
     expect(await tokens(), contains(member.memberId));
+
+    // Las dos están bajo la niebla: cada jugador recibe solo la suya.
+    final seen = await ok(
+      'GET',
+      playerMapOf(member.memberId),
+      token: member.token,
+    );
+    expect(seen['map']['tokens'].keys, [member.memberId]);
+    expect(seen['members'].single['id'], member.memberId);
 
     final left = await send(
       'DELETE',
@@ -364,6 +384,6 @@ void main() {
       token: member.token,
     );
     expect(left.statusCode, lessThan(300));
-    expect(await tokens(), isEmpty);
+    expect((await tokens() as Map).keys, [other.memberId]);
   });
 }

@@ -86,9 +86,15 @@ void main() {
   });
 
   test('el jugador no recibe lo oculto, lo tapado ni el escenario', () {
-    final places = map.playerView()['places'] as List;
+    final view = edit(map, [
+      {'type': 'tokenPlace', 'member': 'ajeno', 'x': .8, 'y': .4},
+      {'type': 'tokenPlace', 'member': 'yo', 'x': .9, 'y': .4},
+    ]).playerView(self: 'yo');
+    final places = view['places'] as List;
     expect(places.map((p) => (p as Map)['id']), ['a']);
     expect(places.single as Map, isNot(contains('scenarioId')));
+    // «m» está destapado; «yo», bajo la niebla pero es quien mira.
+    expect((view['tokens'] as Map).keys, ['m', 'yo']);
   });
 
   test('las ediciones rechazan errores y acotan las coordenadas', () {

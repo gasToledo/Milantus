@@ -45,7 +45,7 @@ interface DartEngine {
   scriptEdit(scriptJson: string, actionJson: string): string;
   scriptView(scriptJson: string, progressJson: string): string;
   mapEdit(mapJson: string, actionJson: string): string;
-  mapPlayerView(mapJson: string): string;
+  mapPlayerView(mapJson: string, self: string): string;
   mapPlaceStates(mapJson: string): string;
   scriptCheckOptions(): string;
   npcPortraitPrompt(npcJson: string, catalogJson: string, style: string, extraText: string): string;
@@ -1101,9 +1101,10 @@ export function mapEdit(map: CampaignMapDoc, action: MapAction): CampaignMapDoc 
   return JSON.parse(engine().mapEdit(JSON.stringify(map), JSON.stringify(action))) as CampaignMapDoc;
 }
 
-/** Lo que ve la mesa: sin los lugares ocultos ni los que están bajo la niebla. */
-export function mapPlayerView(map: CampaignMapDoc): CampaignMapDoc {
-  return JSON.parse(engine().mapPlayerView(JSON.stringify(map))) as CampaignMapDoc;
+/** Lo que ve la mesa: sin los lugares ocultos, ni lo que está bajo la niebla.
+ *  Con `self` (un id de miembro), su ficha queda aunque esté tapada. */
+export function mapPlayerView(map: CampaignMapDoc, self = ''): CampaignMapDoc {
+  return JSON.parse(engine().mapPlayerView(JSON.stringify(map), self)) as CampaignMapDoc;
 }
 
 /** El estado de cada lugar, por id. */
