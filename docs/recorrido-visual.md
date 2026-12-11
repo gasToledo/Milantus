@@ -217,9 +217,9 @@ Cada sección sigue un flujo de uso. Abrí una imagen para verla en su tamaño o
 
 [![Capítulo preparado para empezar](assets/readme/v2/dm-capitulo-listo.png)](assets/readme/v2/dm-capitulo-listo.png)
 
-### Notas privadas y compartidas del Cuaderno
+### Notas privadas y compartidas en el Registro del capítulo
 
-[![Notas privadas y compartidas del Cuaderno](assets/readme/v2/dm-cuaderno-notas.png)](assets/readme/v2/dm-cuaderno-notas.png)
+[![Notas privadas y compartidas en el Registro del capítulo](assets/readme/v2/dm-registro-notas.png)](assets/readme/v2/dm-registro-notas.png)
 
 ### Los PNJ de una campaña antes de agregarlos
 
@@ -294,9 +294,9 @@ Cada sección sigue un flujo de uso. Abrí una imagen para verla en su tamaño o
 
 [![Estado de los participantes cerca del final](assets/readme/v2/dm-combate-ultima-ronda.png)](assets/readme/v2/dm-combate-ultima-ronda.png)
 
-### El combate guardado en el Cuaderno
+### Los combates guardados en el Registro del capítulo
 
-[![El combate guardado en el Cuaderno](assets/readme/v2/dm-cuaderno-combate.png)](assets/readme/v2/dm-cuaderno-combate.png)
+[![Los combates guardados en el Registro del capítulo](assets/readme/v2/dm-registro-combate.png)](assets/readme/v2/dm-registro-combate.png)
 
 </details>
 
