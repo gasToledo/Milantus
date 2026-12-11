@@ -4,6 +4,9 @@ import 'package:dnd_engine/dnd_engine.dart';
 import 'package:postgres/postgres.dart';
 
 class StoredCampaignMap {
+  /// El id y el nombre son de la fila, no del documento.
+  final String id;
+  final String name;
   final CampaignMap map;
 
   /// Sube con cada guardado: es lo que detecta que otra pestaña ya escribió.
@@ -13,11 +16,22 @@ class StoredCampaignMap {
   final int imageVersion;
 
   const StoredCampaignMap({
+    required this.id,
+    required this.name,
     required this.map,
     required this.version,
     required this.imageVersion,
   });
 }
+
+/// Un renglón de la lista del DM: sin el documento ni la imagen.
+typedef CampaignMapSummary = ({
+  String id,
+  String name,
+  bool shared,
+  int version,
+  int imageVersion,
+});
 
 typedef CampaignMapMember = ({String memberId, String name, String classId});
 
@@ -35,35 +49,66 @@ class PlayerCampaignMap {
   });
 }
 
-/// El mapa de cada campaña. Todo lo del DM filtra por `dm_user_id = quien pide`
-/// **dentro del `WHERE`**: lo ajeno y lo inexistente devuelven lo mismo. Lo del
-/// jugador parte de su propia fila de `campaign_members` y exige además que el
-/// DM haya marcado el mapa como visible, en la misma consulta.
+/// Los mapas de cada campaña, de los que uno como mucho está visible. Todo lo
+/// del DM filtra por `dm_user_id = quien pide` **dentro del `WHERE`**: lo ajeno
+/// y lo inexistente devuelven lo mismo. Lo del jugador parte de su propia fila
+/// de `campaign_members` y exige además que el DM haya marcado el mapa como
+/// visible, en la misma consulta.
 abstract class CampaignMapRepository {
-  Future<StoredCampaignMap?> find(String dmUserId, String campaignId);
+  /// La lista de la campaña, en orden de creación.
+  Future<List<CampaignMapSummary>> list(String dmUserId, String campaignId);
 
-  /// Crea el mapa si no existe o le cambia la imagen. `null` si la campaña no
-  /// es de [dmUserId]. Sube `version` e `image_version`, que en un mapa nuevo
+  Future<StoredCampaignMap?> find(
+    String dmUserId,
+    String campaignId,
+    String mapId,
+  );
+
+  /// `null` si la campaña no es de [dmUserId]. Las versiones de un mapa nuevo
   /// arrancan en la hora.
-  Future<StoredCampaignMap?> saveImage(
+  Future<StoredCampaignMap?> create(
     String dmUserId,
     String campaignId, {
+    required String name,
+    required Uint8List image,
+    required CampaignMap map,
+  });
+
+  /// Cambia la imagen de uno que existe y sube `version` e `image_version`.
+  /// `null` si no existe.
+  Future<StoredCampaignMap?> saveImage(
+    String dmUserId,
+    String campaignId,
+    String mapId, {
     required Uint8List image,
     required CampaignMap map,
   });
 
   /// Reemplaza el documento si la versión guardada es [expectedVersion], y
-  /// devuelve la nueva. `null` si cambió o si no existe.
+  /// devuelve la nueva. `null` si cambió o si no existe. Si [map] viene
+  /// visible, apaga el que lo estaba en la campaña; con `null` no apaga nada.
   Future<int?> save(
     String dmUserId,
     String campaignId,
+    String mapId,
     CampaignMap map, {
     required int expectedVersion,
   });
 
-  Future<Uint8List?> readImage(String dmUserId, String campaignId);
+  Future<bool> rename(
+    String dmUserId,
+    String campaignId,
+    String mapId,
+    String name,
+  );
 
-  Future<bool> delete(String dmUserId, String campaignId);
+  Future<Uint8List?> readImage(
+    String dmUserId,
+    String campaignId,
+    String mapId,
+  );
+
+  Future<bool> delete(String dmUserId, String campaignId, String mapId);
 
   /// `null` si está oculto, es ajeno o no existe.
   Future<PlayerCampaignMap?> findForPlayer({
@@ -81,9 +126,10 @@ abstract class CampaignMapRepository {
 }
 
 class PostgresCampaignMapRepository implements CampaignMapRepository {
-  final Session _session;
+  /// Un [Pool] y no una `Session` suelta: [save] abre su propia transacción.
+  final Pool _pool;
 
-  const PostgresCampaignMapRepository(this._session);
+  const PostgresCampaignMapRepository(this._pool);
 
   /// La autorización del jugador, una sola vez para el mapa y para la imagen:
   /// así no pueden terminar pidiendo cosas distintas.
@@ -100,14 +146,83 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
       AND (cm.document ->> 'shared')::boolean
   ''';
 
+  static const _columns = 'id, name, document, version, image_version';
+
+  static const _oneOfMine = '''
+    WHERE dm_user_id = @dmUserId AND campaign_id = @campaignId AND id = @mapId
+  ''';
+
   @override
-  Future<StoredCampaignMap?> find(String dmUserId, String campaignId) async {
-    final rows = await _session.execute(
+  Future<List<CampaignMapSummary>> list(
+    String dmUserId,
+    String campaignId,
+  ) async {
+    final rows = await _pool.execute(
       Sql.named('''
-        SELECT document, version, image_version FROM campaign_maps
+        SELECT id, name, (document ->> 'shared')::boolean AS shared,
+               version, image_version
+        FROM campaign_maps
         WHERE dm_user_id = @dmUserId AND campaign_id = @campaignId
+        ORDER BY created_at, id
       '''),
       parameters: _owner(dmUserId, campaignId),
+    );
+    return [
+      for (final row in rows.map((r) => r.toColumnMap()))
+        (
+          id: row['id'] as String,
+          name: row['name'] as String,
+          shared: row['shared'] as bool,
+          version: row['version'] as int,
+          imageVersion: row['image_version'] as int,
+        ),
+    ];
+  }
+
+  @override
+  Future<StoredCampaignMap?> find(
+    String dmUserId,
+    String campaignId,
+    String mapId,
+  ) async {
+    final rows = await _pool.execute(
+      Sql.named('SELECT $_columns FROM campaign_maps $_oneOfMine'),
+      parameters: _one(dmUserId, campaignId, mapId),
+    );
+    return rows.isEmpty ? null : _stored(rows.single.toColumnMap());
+  }
+
+  @override
+  Future<StoredCampaignMap?> create(
+    String dmUserId,
+    String campaignId, {
+    required String name,
+    required Uint8List image,
+    required CampaignMap map,
+  }) async {
+    // `SELECT … FROM campaigns` y no `VALUES`: sin una campaña propia no hay
+    // fila que insertar, así que no se le puede crear un mapa a una ajena.
+    //
+    // Las versiones de un mapa nuevo arrancan en la hora y no en 1: así no
+    // repiten una que un navegador ya tiene en caché (la imagen es `immutable`
+    // por `?v=`, y el mapa se revalida por `ETag`).
+    final rows = await _pool.execute(
+      Sql.named('''
+        INSERT INTO campaign_maps
+          (dm_user_id, campaign_id, id, name, document, image,
+           version, image_version)
+        SELECT dm_user_id, id, gen_random_uuid()::text, @name, @document, @image,
+               extract(epoch FROM now())::int, extract(epoch FROM now())::int
+        FROM campaigns
+        WHERE dm_user_id = @dmUserId AND id = @campaignId
+        RETURNING $_columns
+      '''),
+      parameters: {
+        ..._owner(dmUserId, campaignId),
+        'name': TypedValue(Type.text, name),
+        'document': TypedValue(Type.jsonb, map.toJson()),
+        'image': TypedValue(Type.byteArray, image),
+      },
     );
     return rows.isEmpty ? null : _stored(rows.single.toColumnMap());
   }
@@ -115,35 +230,21 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
   @override
   Future<StoredCampaignMap?> saveImage(
     String dmUserId,
-    String campaignId, {
+    String campaignId,
+    String mapId, {
     required Uint8List image,
     required CampaignMap map,
   }) async {
-    // `SELECT … FROM campaigns` y no `VALUES`: sin una campaña propia no hay
-    // fila que insertar, así que no se le puede crear un mapa a una ajena (ni
-    // pisar el que tenga).
-    //
-    // Las versiones de un mapa nuevo arrancan en la hora y no en 1: borrar y
-    // volver a subir no puede repetir una que un navegador ya tiene en caché
-    // (la imagen es `immutable` por `?v=`, y el mapa se revalida por `ETag`).
-    final rows = await _session.execute(
+    final rows = await _pool.execute(
       Sql.named('''
-        INSERT INTO campaign_maps
-          (dm_user_id, campaign_id, document, image, version, image_version)
-        SELECT dm_user_id, id, @document, @image,
-               extract(epoch FROM now())::int, extract(epoch FROM now())::int
-        FROM campaigns
-        WHERE dm_user_id = @dmUserId AND id = @campaignId
-        ON CONFLICT (dm_user_id, campaign_id) DO UPDATE
-        SET document = excluded.document,
-            image = excluded.image,
-            version = campaign_maps.version + 1,
-            image_version = campaign_maps.image_version + 1,
-            updated_at = now()
-        RETURNING document, version, image_version
+        UPDATE campaign_maps
+        SET document = @document, image = @image, version = version + 1,
+            image_version = image_version + 1, updated_at = now()
+        $_oneOfMine
+        RETURNING $_columns
       '''),
       parameters: {
-        ..._owner(dmUserId, campaignId),
+        ..._one(dmUserId, campaignId, mapId),
         'document': TypedValue(Type.jsonb, map.toJson()),
         'image': TypedValue(Type.byteArray, image),
       },
@@ -155,48 +256,92 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
   Future<int?> save(
     String dmUserId,
     String campaignId,
+    String mapId,
     CampaignMap map, {
     required int expectedVersion,
-  }) async {
-    final rows = await _session.execute(
+  }) => _pool.runTx((tx) async {
+    // Prender uno apaga el otro, en dos sentencias y en este orden. No en una
+    // sola con CTE: Postgres revisa el índice único fila por fila y no
+    // garantiza en qué orden corren las dos actualizaciones de un CTE.
+    //
+    // Al apagado le sube la versión: así su pestaña abierta recibe un 409 en
+    // vez de volver a prenderlo.
+    if (map.shared) {
+      await tx.execute(
+        Sql.named('''
+          UPDATE campaign_maps
+          SET document = jsonb_set(document, '{shared}', 'false'),
+              version = version + 1, updated_at = now()
+          WHERE dm_user_id = @dmUserId AND campaign_id = @campaignId
+            AND id <> @mapId AND (document ->> 'shared')::boolean
+        '''),
+        parameters: _one(dmUserId, campaignId, mapId),
+      );
+    }
+    final rows = await tx.execute(
       Sql.named('''
         UPDATE campaign_maps
         SET document = @document, version = version + 1, updated_at = now()
         WHERE dm_user_id = @dmUserId AND campaign_id = @campaignId
-          AND version = @expectedVersion
+          AND id = @mapId AND version = @expectedVersion
         RETURNING version
       '''),
       parameters: {
-        ..._owner(dmUserId, campaignId),
+        ..._one(dmUserId, campaignId, mapId),
         'document': TypedValue(Type.jsonb, map.toJson()),
         // `bigInteger`: el número viene del cliente, y uno que no entra en 32
         // bits tiene que ser una versión vieja y no un 500.
         'expectedVersion': TypedValue(Type.bigInteger, expectedVersion),
       },
     );
-    return rows.isEmpty ? null : rows.single.single as int;
+    if (rows.isEmpty) {
+      // Un guardado que no entra no puede haber apagado al otro.
+      await tx.rollback();
+      return null;
+    }
+    return rows.single.single as int;
+  });
+
+  @override
+  Future<bool> rename(
+    String dmUserId,
+    String campaignId,
+    String mapId,
+    String name,
+  ) async {
+    // Sin subir `version`: el nombre no está en el documento, así que no hay
+    // nada que una pestaña abierta pueda pisar.
+    final rows = await _pool.execute(
+      Sql.named('''
+        UPDATE campaign_maps SET name = @name, updated_at = now()
+        $_oneOfMine
+      '''),
+      parameters: {
+        ..._one(dmUserId, campaignId, mapId),
+        'name': TypedValue(Type.text, name),
+      },
+    );
+    return rows.affectedRows > 0;
   }
 
   @override
-  Future<Uint8List?> readImage(String dmUserId, String campaignId) async {
-    final rows = await _session.execute(
-      Sql.named('''
-        SELECT image FROM campaign_maps
-        WHERE dm_user_id = @dmUserId AND campaign_id = @campaignId
-      '''),
-      parameters: _owner(dmUserId, campaignId),
+  Future<Uint8List?> readImage(
+    String dmUserId,
+    String campaignId,
+    String mapId,
+  ) async {
+    final rows = await _pool.execute(
+      Sql.named('SELECT image FROM campaign_maps $_oneOfMine'),
+      parameters: _one(dmUserId, campaignId, mapId),
     );
     return rows.isEmpty ? null : _bytes(rows.single.single);
   }
 
   @override
-  Future<bool> delete(String dmUserId, String campaignId) async {
-    final rows = await _session.execute(
-      Sql.named('''
-        DELETE FROM campaign_maps
-        WHERE dm_user_id = @dmUserId AND campaign_id = @campaignId
-      '''),
-      parameters: _owner(dmUserId, campaignId),
+  Future<bool> delete(String dmUserId, String campaignId, String mapId) async {
+    final rows = await _pool.execute(
+      Sql.named('DELETE FROM campaign_maps $_oneOfMine'),
+      parameters: _one(dmUserId, campaignId, mapId),
     );
     return rows.affectedRows > 0;
   }
@@ -207,9 +352,10 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
     required String characterId,
     required String memberId,
   }) async {
-    final rows = await _session.execute(
+    final rows = await _pool.execute(
       Sql.named('''
-        SELECT cm.dm_user_id, cm.document, cm.version, cm.image_version,
+        SELECT cm.dm_user_id, cm.id, cm.name, cm.document, cm.version,
+               cm.image_version,
                (
                  SELECT jsonb_agg(
                           jsonb_build_object(
@@ -255,7 +401,7 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
     required String characterId,
     required String memberId,
   }) async {
-    final rows = await _session.execute(
+    final rows = await _pool.execute(
       Sql.named('SELECT cm.image $_forPlayer'),
       parameters: _player(ownerUserId, characterId, memberId),
     );
@@ -263,6 +409,8 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
   }
 
   StoredCampaignMap _stored(Map<String, dynamic> row) => StoredCampaignMap(
+    id: row['id'] as String,
+    name: row['name'] as String,
     map: CampaignMap.fromJson((row['document'] as Map).cast<String, dynamic>()),
     version: row['version'] as int,
     imageVersion: row['image_version'] as int,
@@ -274,6 +422,12 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
     'dmUserId': TypedValue(Type.uuid, dmUserId),
     'campaignId': TypedValue(Type.text, campaignId),
   };
+
+  Map<String, TypedValue> _one(
+    String dmUserId,
+    String campaignId,
+    String mapId,
+  ) => {..._owner(dmUserId, campaignId), 'mapId': TypedValue(Type.text, mapId)};
 
   Map<String, TypedValue> _player(
     String ownerUserId,

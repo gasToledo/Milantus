@@ -91,7 +91,10 @@ void main() {
   ];
   final image = base64Encode(pngBytes);
 
-  const dmMap = '/api/campaigns/mesa/map';
+  const dmMaps = '/api/campaigns/mesa/maps';
+
+  /// La ruta del mapa que sube [dmWithMap].
+  late String dmMap;
   String playerMapOf(String memberId) =>
       '/api/characters/sagan/campaigns/$memberId/map';
 
@@ -143,6 +146,17 @@ void main() {
     Object? body,
   }) async => (await send(method, path, token: token, body: body)).statusCode;
 
+  /// Sube un mapa a la mesa y devuelve su ruta.
+  Future<String> newMap(String dm, String name) async {
+    final created = await ok(
+      'POST',
+      dmMaps,
+      token: dm,
+      body: {'name': name, 'image': image, 'aspect': 1.5},
+    );
+    return '$dmMaps/${created['id']}';
+  }
+
   /// Un DM con la campaña «mesa» y su mapa recién subido.
   Future<String> dmWithMap() async {
     final dm = await login('dm');
@@ -154,12 +168,7 @@ void main() {
         'campaign': {'id': 'mesa', 'name': 'La mesa'},
       },
     );
-    await ok(
-      'PUT',
-      '$dmMap/image',
-      token: dm,
-      body: {'image': image, 'aspect': 1.5},
-    );
+    dmMap = await newMap(dm, 'La ciudad');
     return dm;
   }
 
@@ -208,15 +217,19 @@ void main() {
   }
 
   /// Aplica las acciones del motor sobre lo guardado, como hace el cliente.
-  Future<void> edit(String dm, List<Map<String, dynamic>> actions) async {
-    final current = await ok('GET', dmMap, token: dm);
+  Future<void> edit(
+    String dm,
+    List<Map<String, dynamic>> actions, {
+    String? path,
+  }) async {
+    final current = await ok('GET', path ?? dmMap, token: dm);
     var map = CampaignMap.fromJson(current['map'] as Map<String, dynamic>);
     for (final action in actions) {
       map = CampaignMapEdits.apply(map, action);
     }
     await ok(
       'PUT',
-      dmMap,
+      path ?? dmMap,
       token: dm,
       body: {'map': map.toJson(), 'version': current['version']},
     );
@@ -289,6 +302,9 @@ void main() {
       ('PUT', dmMap, {'map': before['map'], 'version': before['version']}),
       ('PUT', '$dmMap/image', {'image': image, 'aspect': 1.5}),
       ('GET', '$dmMap/image', null),
+      ('GET', dmMaps, null),
+      ('POST', dmMaps, {'name': 'Intruso', 'image': image, 'aspect': 1.5}),
+      ('PUT', '$dmMap/name', {'name': 'Intruso'}),
       ('DELETE', dmMap, null),
     ]) {
       expect(
@@ -298,6 +314,78 @@ void main() {
       );
     }
     expect(await ok('GET', dmMap, token: dm), before);
+  });
+
+  test('prender un mapa apaga el que estaba en la mesa', () async {
+    final dm = await dmWithMap();
+    final (token: player, :memberId) = await joinTable(dm);
+    final second = await newMap(dm, 'La cripta');
+    await edit(dm, [share]);
+    final first = await send('GET', playerMapOf(memberId), token: player);
+    await edit(dm, [
+      share,
+      {'type': 'fogPaint', 'x': .5, 'y': .5, 'r': .1, 'reveal': true},
+    ], path: second);
+
+    final list = (await ok('GET', dmMaps, token: dm))['maps'] as List;
+    expect([for (final map in list) map['shared']], [false, true]);
+    // Con el `ETag` del anterior no hay 304: es otro mapa.
+    final now = await send(
+      'GET',
+      playerMapOf(memberId),
+      token: player,
+      headers: {'if-none-match': first.headers['etag']!},
+    );
+    expect(now.statusCode, 200);
+    final seen = jsonDecode(await now.readAsString()) as Map;
+    final shown = await ok('GET', second, token: dm);
+    expect(seen['map']['fog'], shown['map']['fog']);
+  });
+
+  test('un guardado viejo no apaga el mapa de la mesa', () async {
+    final dm = await dmWithMap();
+    final second = await newMap(dm, 'La cripta');
+    await edit(dm, [share]);
+    final read = await ok('GET', second, token: dm);
+    final map = CampaignMapEdits.apply(
+      CampaignMap.fromJson(read['map'] as Map<String, dynamic>),
+      share,
+    );
+
+    expect(
+      await status(
+        'PUT',
+        second,
+        token: dm,
+        body: {'map': map.toJson(), 'version': (read['version'] as int) - 1},
+      ),
+      409,
+    );
+    expect((await ok('GET', dmMap, token: dm))['map']['shared'], isTrue);
+  });
+
+  test(
+    'renombrar cambia la lista, y el nombre no puede quedar vacío',
+    () async {
+      final dm = await dmWithMap();
+      Future<int> rename(String name) =>
+          status('PUT', '$dmMap/name', token: dm, body: {'name': name});
+
+      expect(await rename('  El puerto  '), 204);
+      expect(await rename('   '), 400);
+      final list = (await ok('GET', dmMaps, token: dm))['maps'] as List;
+      expect(list.single['name'], 'El puerto');
+    },
+  );
+
+  test('borrar el mapa de la mesa deja al jugador sin mapa', () async {
+    final dm = await dmWithMap();
+    final (token: player, :memberId) = await joinTable(dm);
+    await newMap(dm, 'La cripta');
+    await edit(dm, [share]);
+
+    expect(await status('DELETE', dmMap, token: dm), 204);
+    expect(await status('GET', playerMapOf(memberId), token: player), 404);
   });
 
   test('el jugador lo recibe solo cuando está visible', () async {

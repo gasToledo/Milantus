@@ -625,4 +625,36 @@ CREATE TABLE campaign_maps (
 );
 ''',
   ),
+  Migration(
+    id: '0021_campaign_maps_many',
+    sql: '''
+-- Una campaña pasa a tener varios mapas (uno por ciudad, por acto…), cada uno
+-- con su nombre, y uno solo en la mesa. El id y el nombre son de la fila: el
+-- documento `CampaignMap` sigue siendo el de un mapa.
+ALTER TABLE campaign_maps
+  ADD COLUMN id TEXT,
+  ADD COLUMN name TEXT,
+  ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT now();
+
+-- Los mapas que ya existen: un id nuevo y, de nombre, el de su campaña.
+UPDATE campaign_maps m
+SET id = gen_random_uuid()::text, name = c.name
+FROM campaigns c
+WHERE c.dm_user_id = m.dm_user_id AND c.id = m.campaign_id;
+
+ALTER TABLE campaign_maps
+  ALTER COLUMN id SET NOT NULL,
+  ALTER COLUMN name SET NOT NULL,
+  DROP CONSTRAINT campaign_maps_pkey,
+  ADD PRIMARY KEY (dm_user_id, id);
+
+CREATE INDEX campaign_maps_campaign_idx
+  ON campaign_maps (dm_user_id, campaign_id, created_at);
+
+-- Uno solo visible por campaña, aunque un handler se equivoque.
+CREATE UNIQUE INDEX campaign_maps_one_shared
+  ON campaign_maps (dm_user_id, campaign_id)
+  WHERE (document ->> 'shared')::boolean;
+''',
+  ),
 ];

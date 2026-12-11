@@ -1,7 +1,7 @@
 part of 'app.dart';
 
-/// El mapa de la campaña: el DM lo ve y lo escribe entero; el jugador solo lo
-/// lee, si el DM lo marcó visible, y podado por `CampaignMap.playerView()`.
+/// Los mapas de la campaña: el DM los ve y los escribe enteros; el jugador solo
+/// lee el que el DM marcó visible, y podado por `CampaignMap.playerView()`.
 void _mountCampaignMapRoutes(
   Router router,
   Handler Function(Handler) authenticated,
@@ -10,7 +10,8 @@ void _mountCampaignMapRoutes(
   ScenarioRepository scenarios,
   int maxImageBytes,
 ) {
-  const dm = '/api/campaigns/<id>/map';
+  const dm = '/api/campaigns/<id>/maps';
+  const one = '$dm/<mapId>';
   const player = '/api/characters/<id>/campaigns/<memberId>/map';
 
   /// La respuesta del DM. Las fichas de quien ya no está en la mesa se sacan al
@@ -22,6 +23,8 @@ void _mountCampaignMapRoutes(
   ) async {
     final members = await campaigns.listMembers(dmUserId, campaignId);
     return _jsonOk({
+      'id': stored.id,
+      'name': stored.name,
       'map': _withTokensOf(stored.map, {
         for (final member in members) member.memberId,
       }).toJson(),
@@ -29,6 +32,23 @@ void _mountCampaignMapRoutes(
       'imageVersion': stored.imageVersion,
     });
   }
+
+  /// Las rutas de un mapa. Un id que no es un UUID no puede ser de ninguno.
+  Handler forMap(
+    Future<Response> Function(Request, String campaignId, String mapId) handle,
+  ) => authenticated((request) async {
+    final campaignId = _mapCampaignId(request);
+    final mapId = request.params['mapId']!;
+    return isUuid(mapId)
+        ? handle(request, campaignId, mapId)
+        : _notFound('map_not_found');
+  });
+
+  /// Para las rutas cuyo cuerpo trae la imagen entera.
+  Future<Map<String, dynamic>> imageBody(Request request) => _readJsonBody(
+    request,
+    maxBytes: _base64JsonLimit(maxImageBytes) + _defaultJsonBodyBytes,
+  );
 
   Future<PlayerCampaignMap?> findForPlayer(Request request) async {
     final memberId = _mapMemberId(request);
@@ -46,62 +66,96 @@ void _mountCampaignMapRoutes(
       dm,
       authenticated((request) async {
         final campaignId = _mapCampaignId(request);
-        final stored = await maps.find(request.userId, campaignId);
-        return stored == null
-            ? _notFound('map_not_found')
-            : dmView(request.userId, campaignId, stored);
+        // La lista de una campaña ajena saldría vacía; tiene que ser 404, como
+        // todo lo demás que no es suyo.
+        if (await campaigns.find(request.userId, campaignId) == null) {
+          return _notFound('map_not_found');
+        }
+        return _jsonOk({
+          'maps': [
+            for (final map in await maps.list(request.userId, campaignId))
+              {
+                'id': map.id,
+                'name': map.name,
+                'shared': map.shared,
+                'version': map.version,
+                'imageVersion': map.imageVersion,
+              },
+          ],
+        });
       }),
     )
-    ..put(
-      '$dm/image',
-      authenticated((request) async {
-        final campaignId = _mapCampaignId(request);
-        final body = await _readJsonBody(
-          request,
-          maxBytes: _base64JsonLimit(maxImageBytes) + _defaultJsonBodyBytes,
-        );
-        final rawImage = body['image'];
-        final aspect = body['aspect'];
-        if (rawImage is! String) {
-          throw const FormatException('La imagen tiene que estar en Base64.');
-        }
-        if (aspect is! num || !aspect.isFinite || aspect < 0.1 || aspect > 10) {
-          throw const FormatException('La proporción de la imagen no vale.');
-        }
-        final image = _decodeBase64(
-          rawImage,
-          maxBytes: maxImageBytes,
-          label: 'La imagen',
-        );
-        if (sniffPortraitImageType(image) == null) {
-          throw const FormatException(
-            'La imagen tiene que ser PNG, JPEG, WebP o GIF.',
-          );
-        }
-        // ponytail: un guardado de otra pestaña entre esta lectura y la
-        // escritura se pierde; si molesta, `saveImage` tiene que pedir la
-        // versión esperada como `save`.
-        final current = await maps.find(request.userId, campaignId);
-        final stored = await maps.saveImage(
-          request.userId,
-          campaignId,
-          image: image,
-          map: current == null
-              ? CampaignMap.draft(aspect.toDouble())
-              : CampaignMapEdits.apply(current.map, {
-                  'type': 'imageChanged',
-                  'aspect': aspect,
-                }),
-        );
-        return stored == null
-            ? _notFound('map_not_found')
-            : dmView(request.userId, campaignId, stored);
-      }),
-    )
-    ..put(
+    ..post(
       dm,
       authenticated((request) async {
         final campaignId = _mapCampaignId(request);
+        final body = await imageBody(request);
+        final name = _mapName(body['name']);
+        final (:image, :aspect) = _mapUpload(body, maxImageBytes);
+        final stored = await maps.create(
+          request.userId,
+          campaignId,
+          name: name,
+          image: image,
+          map: CampaignMap.draft(aspect),
+        );
+        return stored == null
+            ? _notFound('map_not_found')
+            : dmView(request.userId, campaignId, stored);
+      }),
+    )
+    ..get(
+      one,
+      forMap((request, campaignId, mapId) async {
+        final stored = await maps.find(request.userId, campaignId, mapId);
+        return stored == null
+            ? _notFound('map_not_found')
+            : dmView(request.userId, campaignId, stored);
+      }),
+    )
+    ..put(
+      '$one/image',
+      forMap((request, campaignId, mapId) async {
+        final (:image, :aspect) = _mapUpload(
+          await imageBody(request),
+          maxImageBytes,
+        );
+        // ponytail: un guardado de otra pestaña entre esta lectura y la
+        // escritura se pierde; si molesta, `saveImage` tiene que pedir la
+        // versión esperada como `save`.
+        final current = await maps.find(request.userId, campaignId, mapId);
+        if (current == null) return _notFound('map_not_found');
+        final stored = await maps.saveImage(
+          request.userId,
+          campaignId,
+          mapId,
+          image: image,
+          map: CampaignMapEdits.apply(current.map, {
+            'type': 'imageChanged',
+            'aspect': aspect,
+          }),
+        );
+        return stored == null
+            ? _notFound('map_not_found')
+            : dmView(request.userId, campaignId, stored);
+      }),
+    )
+    ..put(
+      '$one/name',
+      forMap((request, campaignId, mapId) async {
+        final name = _mapName((await _readJsonBody(request))['name']);
+        final renamed = await maps.rename(
+          request.userId,
+          campaignId,
+          mapId,
+          name,
+        );
+        return renamed ? Response(204) : _notFound('map_not_found');
+      }),
+    )
+    ..put(
+      one,
+      forMap((request, campaignId, mapId) async {
         final body = await _readJsonBody(request);
         final document = body['map'];
         final version = body['version'];
@@ -112,7 +166,7 @@ void _mountCampaignMapRoutes(
           throw const FormatException('Falta "version" (entero).');
         }
         final map = CampaignMap.fromJson(document);
-        final current = await maps.find(request.userId, campaignId);
+        final current = await maps.find(request.userId, campaignId, mapId);
         if (current == null) return _notFound('map_not_found');
         // El aspecto solo cambia con la imagen: cambiarlo acá deja la niebla
         // con otra grilla.
@@ -124,6 +178,7 @@ void _mountCampaignMapRoutes(
         final saved = await maps.save(
           request.userId,
           campaignId,
+          mapId,
           map,
           expectedVersion: version,
         );
@@ -140,20 +195,16 @@ void _mountCampaignMapRoutes(
       }),
     )
     ..get(
-      '$dm/image',
-      authenticated((request) async {
-        return _mapImage(
-          await maps.readImage(request.userId, _mapCampaignId(request)),
-        );
-      }),
+      '$one/image',
+      forMap(
+        (request, campaignId, mapId) async =>
+            _mapImage(await maps.readImage(request.userId, campaignId, mapId)),
+      ),
     )
     ..delete(
-      dm,
-      authenticated((request) async {
-        final deleted = await maps.delete(
-          request.userId,
-          _mapCampaignId(request),
-        );
+      one,
+      forMap((request, campaignId, mapId) async {
+        final deleted = await maps.delete(request.userId, campaignId, mapId);
         return deleted ? Response(204) : _notFound('map_not_found');
       }),
     )
@@ -162,7 +213,9 @@ void _mountCampaignMapRoutes(
       authenticated((request) async {
         final found = await findForPlayer(request);
         if (found == null) return _notFound('map_not_found');
-        final etag = '"${found.stored.version}"';
+        // Con el id: si el DM cambia el mapa de la mesa por otro con el mismo
+        // número de versión, un 304 dejaría al jugador viendo el anterior.
+        final etag = '"${found.stored.id}-${found.stored.version}"';
         // `no-cache` y no `no-store`: el navegador guarda la respuesta y la
         // revalida, así consultar cada pocos segundos un mapa quieto cuesta un
         // 304 sin cuerpo.
@@ -269,6 +322,41 @@ String? _mapMemberId(Request request) {
 
 String _mapCharacterId(Request request) =>
     requireSafePathSegment(request.params['id']!, label: 'id de personaje');
+
+String _mapName(Object? raw) {
+  final name = raw is String ? raw.trim() : '';
+  if (name.isEmpty || name.length > 80) {
+    throw const FormatException(
+      'El nombre del mapa tiene que tener entre 1 y 80 caracteres.',
+    );
+  }
+  return name;
+}
+
+({Uint8List image, double aspect}) _mapUpload(
+  Map<String, dynamic> body,
+  int maxImageBytes,
+) {
+  final rawImage = body['image'];
+  final aspect = body['aspect'];
+  if (rawImage is! String) {
+    throw const FormatException('La imagen tiene que estar en Base64.');
+  }
+  if (aspect is! num || !aspect.isFinite || aspect < 0.1 || aspect > 10) {
+    throw const FormatException('La proporción de la imagen no vale.');
+  }
+  final image = _decodeBase64(
+    rawImage,
+    maxBytes: maxImageBytes,
+    label: 'La imagen',
+  );
+  if (sniffPortraitImageType(image) == null) {
+    throw const FormatException(
+      'La imagen tiene que ser PNG, JPEG, WebP o GIF.',
+    );
+  }
+  return (image: image, aspect: aspect.toDouble());
+}
 
 CampaignMap _withTokensOf(CampaignMap map, Set<String> memberIds) =>
     map.copyWith(
