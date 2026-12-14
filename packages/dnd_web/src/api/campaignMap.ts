@@ -101,6 +101,7 @@ export interface PlayerCampaignMap {
   map: CampaignMapDoc;
   /** Cuál de los mapas de la campaña está en la mesa. */
   mapId: string;
+  name: string;
   imageVersion: number;
   members: { id: string; name: string; classId: string }[];
 }

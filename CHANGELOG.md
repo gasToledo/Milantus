@@ -2260,3 +2260,22 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.32.0] - 2026-12-14
+
+### Nuevo
+
+- En la ficha del jugador, la tarjeta del mapa muestra el nombre del mapa que
+  está en la mesa («Mapa · La cripta»), y se actualiza si el DM lo renombra.
+
+### Modificado
+
+- Al cambiar el mapa de la mesa, el jugador ya no puede ver la imagen del mapa
+  anterior: dos mapas con el mismo número de imagen compartían la caché.
+- Si dos pestañas del DM ponen dos mapas distintos en la mesa a la vez, la
+  segunda recibe el aviso de que el mapa cambió en vez de un error, y el
+  selector vuelve a marcar cuál está en la mesa.
+
+### Eliminado
+
+- Sin cambios.

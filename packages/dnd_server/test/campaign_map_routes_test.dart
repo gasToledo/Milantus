@@ -428,20 +428,33 @@ void main() {
     expect(await cover('niebla'), 404);
   });
 
-  test('un mapa sin cambios responde 304', () async {
+  test('un mapa sin cambios responde 304, y uno renombrado no', () async {
     final dm = await dmWithMap();
     final (token: player, :memberId) = await joinTable(dm);
     final playerMap = playerMapOf(memberId);
     await edit(dm, [share]);
     final first = await send('GET', playerMap, token: player);
-
-    final again = await send(
+    Future<Response> again() => send(
       'GET',
       playerMap,
       token: player,
       headers: {'if-none-match': first.headers['etag']!},
     );
-    expect(again.statusCode, 304);
+
+    expect((await again()).statusCode, 304);
+    // Renombrar no sube la versión: el nombre nuevo igual tiene que llegar.
+    expect(
+      await status(
+        'PUT',
+        '$dmMap/name',
+        token: dm,
+        body: {'name': 'El puerto'},
+      ),
+      204,
+    );
+    final renamed = await again();
+    expect(renamed.statusCode, 200);
+    expect(jsonDecode(await renamed.readAsString())['name'], 'El puerto');
   });
 
   test('la ficha de quien ya no está en la mesa no viaja', () async {

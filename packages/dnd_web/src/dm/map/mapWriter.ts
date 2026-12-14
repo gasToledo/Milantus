@@ -53,9 +53,16 @@ export function useMapWriter(campaignId: string, mapId: string, onFailed: () => 
         queue.schedule(mapId, { client, campaignId, map }, (ok) => {
           if (ok) return;
           // Un 409 (otra pestaña lo cambió) o un corte: lo pendiente se
-          // descarta y se relee, porque reintentar volvería a chocar.
+          // descarta y se relee, porque reintentar volvería a chocar. La lista
+          // también: si el choque fue con otro mapa que se puso en la mesa, la
+          // marca «En la mesa» del selector quedaría en el equivocado.
           onFailed();
-          void queue.drop(mapId).then(() => client.invalidateQueries({ queryKey }));
+          void queue.drop(mapId).then(() =>
+            Promise.all([
+              client.invalidateQueries({ queryKey }),
+              client.invalidateQueries({ queryKey: campaignMapsQuery(campaignId).queryKey }),
+            ]),
+          );
         });
       },
       /** Antes de cambiar la imagen o de pasar a otro mapa: lo pendiente sale

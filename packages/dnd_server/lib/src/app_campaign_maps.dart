@@ -214,8 +214,12 @@ void _mountCampaignMapRoutes(
         final found = await findForPlayer(request);
         if (found == null) return _notFound('map_not_found');
         // Con el id: si el DM cambia el mapa de la mesa por otro con el mismo
-        // número de versión, un 304 dejaría al jugador viendo el anterior.
-        final etag = '"${found.stored.id}-${found.stored.version}"';
+        // número de versión, un 304 dejaría al jugador viendo el anterior. Y con
+        // el nombre, porque renombrar no sube la versión. En Base64: un
+        // encabezado no admite acentos.
+        final stored = found.stored;
+        final name = base64Url.encode(utf8.encode(stored.name));
+        final etag = '"${stored.id}-${stored.version}-$name"';
         // `no-cache` y no `no-store`: el navegador guarda la respuesta y la
         // revalida, así consultar cada pocos segundos un mapa quieto cuesta un
         // 304 sin cuerpo.
@@ -235,6 +239,7 @@ void _mountCampaignMapRoutes(
             // El id va en la URL de la imagen: `imageVersion` sola puede
             // repetirse entre dos mapas, y la imagen se guarda como `immutable`.
             'mapId': found.stored.id,
+            'name': found.stored.name,
             'imageVersion': found.stored.imageVersion,
             // Campo por campo, y solo quienes se ven en el mapa: si no, el
             // nombre del que está tapado viajaría igual.

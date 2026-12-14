@@ -21,7 +21,7 @@ export function CampaignMapCard({ characterId, memberId, catalog }: { characterI
   const place = data?.map.places.find((p) => p.id === selected);
 
   return (
-    <Card id={`map-${memberId}`} title={t.dmSectionMap} icon={MapIcon}>
+    <Card id={`map-${memberId}`} title={data ? t.mapTitleFor(data.name) : t.dmSectionMap} icon={MapIcon}>
       {data ? (
         <>
           {/* En el teléfono el mapa entero quedaría ilegible: ocupa 440 px de

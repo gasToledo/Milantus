@@ -929,10 +929,16 @@ petición: es la excepción que describe `CLAUDE.md`.
 ### Casi en vivo
 
 La ficha consulta el mapa cada 5 s. La respuesta lleva `ETag`
-(`"<mapId>-<version>"`) y `cache-control: private, no-cache`: el navegador la
-guarda y la revalida solo, así que un mapa quieto cuesta un 304 sin cuerpo. El
-id está porque cambiar el mapa de la mesa por otro con el mismo número de
-versión no puede responder 304: el jugador seguiría viendo el anterior.
+(`"<mapId>-<version>-<nombre en Base64>"`) y `cache-control: private, no-cache`:
+el navegador la guarda y la revalida solo, así que un mapa quieto cuesta un 304
+sin cuerpo. El id está porque cambiar el mapa de la mesa por otro con el mismo
+número de versión no puede responder 304: el jugador seguiría viendo el
+anterior. El nombre, porque el jugador lo ve en el título de la tarjeta y
+renombrar no sube la versión.
+
+La imagen se pide con `?v=<mapId>-<imageVersion>` y se guarda como `immutable`:
+la ruta del jugador es la misma para todos los mapas de la campaña, y
+`imageVersion` sola puede repetirse entre dos.
 
 La portada de un lugar también va con `ETag` y no con `?v=`: el jugador no conoce
 el escenario ni su fecha, y la URL no cambiaría cuando el DM le cambia la
