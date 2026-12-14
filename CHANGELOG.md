@@ -2295,3 +2295,25 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.34.0] - 2026-12-14
+
+### Nuevo
+
+- El mapa de la campaña se puede acercar y recorrer en las tres vistas (el Modo
+  DM, «Mostrar a la mesa» y la ficha del jugador): con la rueda o dos dedos,
+  arrastrando y con los botones de la esquina.
+- Las fichas del mapa muestran el retrato de cada personaje. Quien no tiene, sigue
+  con sus iniciales.
+- En la ficha del jugador, «Mi personaje» acerca el mapa y lo centra en su ficha.
+- El DM puede «Señalar» un punto del mapa: los jugadores ven un pulso ahí
+  durante unos segundos.
+
+### Modificado
+
+- En el teléfono, el mapa del jugador ya no se recorre deslizando de costado: se
+  arrastra.
+
+### Eliminado
+
+- Sin cambios.

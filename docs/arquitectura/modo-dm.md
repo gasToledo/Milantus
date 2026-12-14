@@ -890,6 +890,8 @@ caché: la URL de la imagen del jugador no dice de qué mapa es.
 | `GET /api/characters/<id>/campaigns/<memberId>/map` | Jugador | El mapa podado y los personajes que se ven en él. |
 | `GET /api/characters/<id>/campaigns/<memberId>/map/image?v=` | Jugador | La imagen, cacheada como inmutable. |
 | `GET /api/characters/<id>/campaigns/<memberId>/map/places/<placeId>/cover` | Jugador | La portada del escenario de un lugar a la vista. |
+| `GET /api/characters/<id>/campaigns/<memberId>/map/portraits/<otherMemberId>/<archivo>` | Jugador | El retrato de un compañero a la vista en el mapa. |
+| `POST /api/campaigns/<id>/maps/<mapId>/ping` | DM | «Señalar»: un punto `{x, y}` del mapa, de 0 a 1. |
 
 La ruta del jugador entra por el **id del vínculo** y no por el de la campaña,
 que no le llega (`Campaign.playerView()`). Tampoco lleva el id de un mapa:
@@ -925,6 +927,28 @@ exige en el `WHERE` el id del vínculo, la cuenta que pide, su ficha y que el
 mapa esté visible, que como mucho es uno. La portada de un lugar lee el
 escenario con el `dmUserId` de esa fila ya autorizada, nunca con algo de la
 petición: es la excepción que describe `CLAUDE.md`.
+
+### Los retratos del grupo
+
+Es la única vía por la que un jugador lee algo del almacenamiento de otra cuenta,
+así que exige cuatro cosas y cualquiera que falle responde el mismo 404
+(`portrait_not_found`): vínculo propio con un mapa en la mesa (`_forPlayer`),
+`otherMemberId` de la campaña **con ficha en la vista ya podada** de quien pide
+(uno bajo la niebla no expone su retrato), y el nombre del archivo igual al
+retrato actual de ese compañero. El `ownerUserId` con el que se lee el archivo
+sale de la fila que la consulta del jugador ya autorizó, nunca de la petición, y
+no viaja al cliente.
+
+El `ETag` del mapa no cambia por un retrato nuevo, igual que no cambia por el
+nombre de un personaje: se ve con la próxima respuesta que sí cambie.
+
+### Señalar
+
+El punto señalado vive **en memoria del servidor**, no en el documento del mapa
+ni le sube la `version`. Dura 8 s: con la ficha consultando cada 5, toda pestaña
+abierta lo ve una vez. Mientras dura, la respuesta del jugador trae `ping` y su
+`ETag` termina en `-p<id>`, para que no salga un 304. Solo lo puede mandar el DM
+del mapa. Se pierde al reiniciar y no se comparte entre réplicas.
 
 ### Casi en vivo
 
@@ -1092,6 +1116,9 @@ El subgrupo `combate`, dentro del mismo archivo, agrega:
 - la portada llega solo de un lugar a la vista;
 - bajo la niebla cada jugador recibe solo su ficha, y la de quien dejó la mesa
   no viaja;
-- un mapa sin cambios responde 304.
+- un mapa sin cambios responde 304;
+- el jugador lee el retrato de un compañero a la vista, y no el de uno bajo la
+  niebla ni con otro nombre de archivo;
+- lo que el DM señala le llega al jugador con otro `ETag`, y otro DM recibe 404.
 
 Ninguna se puede relajar para hacer pasar otra cosa.
