@@ -96,6 +96,10 @@ export function Medallion({
           // el círculo recortado llene el medallón.
           src={thumbnailUrl(shownUrl, frame ? size / frame[2] : size)}
           alt=""
+          // Sin esto, arrastrar una ficha del mapa (o una fila de Personajes)
+          // levanta la imagen con el arrastre nativo y el puntero no le llega
+          // a quien mueve la ficha.
+          draggable={false}
           onError={() => setFailed(shown)}
           onLoad={(e) => {
             const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
