@@ -2279,3 +2279,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.33.0] - 2026-12-14
+
+### Nuevo
+
+- Sin cambios.
+
+### Modificado
+
+- En la ficha, si el personaje está en más de una campaña, la pestaña Campaña
+  muestra una pestaña por mesa en vez de apilarlas: se cambia de una a otra sin
+  bajar hasta el final. Con una sola campaña se ve como antes.
+
+### Eliminado
+
+- Sin cambios.

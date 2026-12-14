@@ -5,6 +5,16 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { Link, navigate } from '../router';
 
+/** El aspecto de la tira y de cada pestaña, compartido con las pestañas que no
+ *  son URLs (las campañas de la ficha). El filete va pintado de fondo y no como
+ *  borde: así el subrayado de la pestaña activa lo tapa sin salirse 1 px de la
+ *  tira, que con `overflow-x-auto` se volvía scrolleable en vertical (una barra
+ *  fantasma). */
+export const TAB_LIST =
+  'flex gap-1 overflow-x-auto bg-[linear-gradient(var(--hairline),var(--hairline))] bg-[length:100%_1px] bg-bottom bg-no-repeat';
+export const TAB_TRIGGER =
+  'flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-[14px] text-on-surface-variant transition-colors duration-[120ms] ease-out hover:text-on-surface data-[state=active]:border-gold data-[state=active]:font-semibold data-[state=active]:text-gold';
+
 /**
  * Pestañas **enlazables**: cada una es una URL propia (se comparte, se abre en
  * otra pestaña, «atrás» vuelve a la anterior), y además se manejan como
@@ -41,17 +51,11 @@ export function LinkTabs({
     >
       <TabsPrimitive.List
         aria-label={label}
-        // El filete va pintado de fondo y no como borde: así el subrayado de la
-        // pestaña activa lo tapa sin salirse 1 px de la tira, que con
-        // `overflow-x-auto` se volvía scrolleable en vertical (una barra fantasma).
-        className={`flex gap-1 overflow-x-auto bg-[linear-gradient(var(--hairline),var(--hairline))] bg-[length:100%_1px] bg-bottom bg-no-repeat ${listClassName ?? ''}`}
+        className={`${TAB_LIST} ${listClassName ?? ''}`}
       >
         {tabs.map(({ value: v, label: l, href, icon: Icon }) => (
           <TabsPrimitive.Trigger key={v} value={v} asChild>
-            <Link
-              href={href}
-              className="flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-[14px] text-on-surface-variant transition-colors duration-[120ms] ease-out hover:text-on-surface data-[state=active]:border-gold data-[state=active]:font-semibold data-[state=active]:text-gold"
-            >
+            <Link href={href} className={TAB_TRIGGER}>
               {Icon && <Icon size={16} aria-hidden="true" />}
               {l}
             </Link>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import * as Collapsible from '@radix-ui/react-collapsible';
+import * as Tabs from '@radix-ui/react-tabs';
 import { BookOpen, ChevronRight, Coins, Flag, Share2, Swords } from 'lucide-react';
 import type { PlayerBattle, PlayerCampaign, PlayerNote } from '../api/client';
 import { usePlayerCampaigns } from '../api/queries';
@@ -14,6 +15,7 @@ import { MarkdownText } from '../ui/MarkdownText';
 import { withoutMentionMarks } from '../ui/mentions';
 import { Eyebrow, Pill, SectionHeading } from '../ui/data';
 import { cx } from '../ui/cx';
+import { TAB_LIST, TAB_TRIGGER } from '../ui/disclosure';
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
 import { CampaignMapCard } from './CampaignMapCard';
 import type { SheetModel } from './model';
@@ -35,6 +37,7 @@ export function CampaignTab({ model }: { model: SheetModel }) {
   const t = useTexts();
   const campaigns = usePlayerCampaigns(model.character.id);
   const [sharing, setSharing] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
 
   if (campaigns.isError) {
     return <AppErrorView title={t.campaignsLoadError} message={t.errorBody} onRetry={() => campaigns.refetch()} />;
@@ -61,19 +64,29 @@ export function CampaignTab({ model }: { model: SheetModel }) {
     );
   }
 
-  // Con varias campañas se apilan, sin selector: son una o dos.
+  const block = (pc: PlayerCampaign) => (
+    <CampaignBlock pc={pc} catalog={model.catalog} characterId={model.character.id} me={model.character.name} />
+  );
+  if (campaigns.data.length === 1) return block(campaigns.data[0]!);
+
+  // Con varias, una pestaña por mesa: apiladas, la segunda quedaba lejos, debajo
+  // de todo lo de la primera. Sin URL propia (a diferencia de `LinkTabs`): es
+  // un detalle de la pestaña Campaña. Si la elegida se va (el DM cortó el
+  // vínculo), vuelve a la primera.
+  const current = campaigns.data.find((pc) => pc.memberId === picked) ?? campaigns.data[0]!;
   return (
-    <div className="flex flex-col gap-8">
-      {campaigns.data.map((pc) => (
-        <CampaignBlock
-          key={pc.memberId}
-          pc={pc}
-          catalog={model.catalog}
-          characterId={model.character.id}
-          me={model.character.name}
-        />
-      ))}
-    </div>
+    <Tabs.Root value={current.memberId} onValueChange={setPicked} className="flex flex-col gap-5">
+      <Tabs.List aria-label={t.campaignTabsLabel} className={TAB_LIST}>
+        {campaigns.data.map((pc) => (
+          <Tabs.Trigger key={pc.memberId} value={pc.memberId} className={TAB_TRIGGER}>
+            {pc.campaign.name}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+      <Tabs.Content value={current.memberId} className="focus-visible:outline-offset-4">
+        {block(current)}
+      </Tabs.Content>
+    </Tabs.Root>
   );
 }
 

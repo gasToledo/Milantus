@@ -2692,6 +2692,7 @@ Los personajes que los jugadores le compartieron se sueltan, y sus fichas siguen
   dmToday: 'hoy',
   dmYesterday: 'ayer',
   dmDaysAgo: (n: number) => `hace ${n} días`,
+  campaignTabsLabel: 'Campañas del personaje',
   campaignEmpty: 'Este personaje todavía no está en ninguna campaña.',
   campaignEmptyHint: 'Compartilo con tu DM y acá va a aparecer lo que jueguen.',
   campaignPartyAlso: (n: number, names: string) =>
@@ -5893,6 +5894,7 @@ The characters players shared with it are released, and their sheets remain thei
   dmToday: 'today',
   dmYesterday: 'yesterday',
   dmDaysAgo: (n: number) => `${n} days ago`,
+  campaignTabsLabel: 'Character campaigns',
   campaignEmpty: 'This character isn’t in any campaign yet.',
   campaignEmptyHint: 'Share it with your DM and what you play will show up here.',
   campaignPartyAlso: (n: number, names: string) =>
