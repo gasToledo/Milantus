@@ -232,6 +232,9 @@ void _mountCampaignMapRoutes(
         return Response.ok(
           jsonEncode({
             'map': view,
+            // El id va en la URL de la imagen: `imageVersion` sola puede
+            // repetirse entre dos mapas, y la imagen se guarda como `immutable`.
+            'mapId': found.stored.id,
             'imageVersion': found.stored.imageVersion,
             // Campo por campo, y solo quienes se ven en el mapa: si no, el
             // nombre del que está tapado viajaría igual.

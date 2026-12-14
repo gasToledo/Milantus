@@ -259,7 +259,24 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
     String mapId,
     CampaignMap map, {
     required int expectedVersion,
-  }) => _pool.runTx((tx) async {
+  }) async {
+    try {
+      return await _saveTx(dmUserId, campaignId, mapId, map, expectedVersion);
+    } on UniqueViolationException {
+      // Dos pestañas prendieron dos mapas a la vez: ninguna vio el de la otra
+      // al apagar, y el índice frenó a la segunda. Para ella es un guardado
+      // viejo (409): relee y ve el de la mesa.
+      return null;
+    }
+  }
+
+  Future<int?> _saveTx(
+    String dmUserId,
+    String campaignId,
+    String mapId,
+    CampaignMap map,
+    int expectedVersion,
+  ) => _pool.runTx((tx) async {
     // Prender uno apaga el otro, en dos sentencias y en este orden. No en una
     // sola con CTE: Postgres revisa el índice único fila por fila y no
     // garantiza en qué orden corren las dos actualizaciones de un CTE.

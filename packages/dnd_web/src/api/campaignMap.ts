@@ -99,6 +99,8 @@ export const campaignMapImageHref = (campaignId: string, mapId: string, imageVer
 export interface PlayerCampaignMap {
   /** Ya podado por el servidor: lo oculto y lo tapado por la niebla no viaja. */
   map: CampaignMapDoc;
+  /** Cuál de los mapas de la campaña está en la mesa. */
+  mapId: string;
   imageVersion: number;
   members: { id: string; name: string; classId: string }[];
 }
@@ -121,8 +123,10 @@ export const playerCampaignMapQuery = (characterId: string, memberId: string) =>
     },
   });
 
-export const playerCampaignMapImageHref = (characterId: string, memberId: string, imageVersion: number): string =>
-  `${playerPathFor(characterId, memberId)}/image?v=${imageVersion}`;
+// La ruta es la misma para todos los mapas de la campaña: el id en `v` evita que
+// otro mapa con la misma `imageVersion` salga de la caché.
+export const playerCampaignMapImageHref = (characterId: string, memberId: string, mapId: string, imageVersion: number): string =>
+  `${playerPathFor(characterId, memberId)}/image?v=${encodeURIComponent(mapId)}-${imageVersion}`;
 
 /** Sin `?v=`: el servidor la revalida con `ETag`, porque el DM puede cambiar la
  *  portada del escenario sin tocar el mapa. */

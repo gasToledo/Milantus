@@ -35,7 +35,7 @@ export function CampaignMapCard({ characterId, memberId, catalog }: { characterI
             <div className="mx-auto w-[calc(440px*var(--aspect))] sm:w-full" style={{ '--aspect': data.map.aspect } as CSSProperties}>
               <MapCanvas
                 map={data.map}
-                image={playerCampaignMapImageHref(characterId, memberId, data.imageVersion)}
+                image={playerCampaignMapImageHref(characterId, memberId, data.mapId, data.imageVersion)}
                 members={data.members.map((m) => ({ id: m.id, name: m.name, color: classAccent(catalog, m.classId) }))}
                 selectedPlace={selected}
                 onPlace={setSelected}
