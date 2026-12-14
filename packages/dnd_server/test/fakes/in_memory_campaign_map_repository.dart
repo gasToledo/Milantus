@@ -206,6 +206,15 @@ class InMemoryCampaignMapRepository implements CampaignMapRepository {
             memberId: member.memberId,
             name: member.character.name,
             classId: member.character.classId,
+            ownerUserId: member.ownerUserId,
+            characterId: member.character.id,
+            portrait: campaignMapPortrait(
+              member.character.portraitPaths.firstOrNull,
+              member.character.portraitFrames[member
+                  .character
+                  .portraitPaths
+                  .firstOrNull],
+            ),
           ),
       ],
     );

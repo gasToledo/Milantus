@@ -8,11 +8,19 @@ void _mountCampaignMapRoutes(
   CampaignMapRepository maps,
   CampaignRepository campaigns,
   ScenarioRepository scenarios,
-  int maxImageBytes,
+  PortraitBlobStore portraits,
 ) {
   const dm = '/api/campaigns/<id>/maps';
   const one = '$dm/<mapId>';
   const player = '/api/characters/<id>/campaigns/<memberId>/map';
+  final maxImageBytes = portraits.maxBytes;
+
+  // El punto que el DM acaba de señalar, por id de mapa.
+  // ponytail: en memoria, se pierde al reiniciar y no se comparte entre
+  // réplicas; pasar a una columna de campaign_maps si alguna vez hay más de una
+  // instancia.
+  final pings = <String, ({double x, double y, int id, DateTime at})>{};
+  var lastPing = 0;
 
   /// La respuesta del DM. Las fichas de quien ya no está en la mesa se sacan al
   /// leer: validarlas al guardar no alcanza, porque se puede ir después.
@@ -60,6 +68,27 @@ void _mountCampaignMapRoutes(
             memberId: memberId,
           );
   }
+
+  /// El que se señaló hace poco en [mapId]; el vencido se borra al leerlo.
+  /// Con la ficha consultando cada 5 s, 8 alcanzan para que toda pestaña
+  /// abierta lo vea una vez.
+  ({double x, double y, int id, DateTime at})? pingOf(String mapId) {
+    final ping = pings[mapId];
+    if (ping == null) return null;
+    if (DateTime.now().difference(ping.at) < const Duration(seconds: 8)) {
+      return ping;
+    }
+    pings.remove(mapId);
+    return null;
+  }
+
+  /// Lo que este jugador ve del mapa: fichas de quienes siguen en la mesa y
+  /// podado por la niebla. El id de la ruta es el que `findForPlayer` ya
+  /// autorizó: es la ficha que quien pide ve aunque esté tapada.
+  Map<String, dynamic> playerViewOf(Request request, PlayerCampaignMap found) =>
+      _withTokensOf(found.stored.map, {
+        for (final member in found.members) member.memberId,
+      }).playerView(self: _mapMemberId(request));
 
   router
     ..get(
@@ -201,6 +230,20 @@ void _mountCampaignMapRoutes(
             _mapImage(await maps.readImage(request.userId, campaignId, mapId)),
       ),
     )
+    ..post(
+      '$one/ping',
+      forMap((request, campaignId, mapId) async {
+        final body = await _readJsonBody(request);
+        final x = _mapFraction(body['x']);
+        final y = _mapFraction(body['y']);
+        if (await maps.find(request.userId, campaignId, mapId) == null) {
+          return _notFound('map_not_found');
+        }
+        // No pasa por el documento ni le sube la versión.
+        pings[mapId] = (x: x, y: y, id: ++lastPing, at: DateTime.now());
+        return Response(204);
+      }),
+    )
     ..delete(
       one,
       forMap((request, campaignId, mapId) async {
@@ -219,7 +262,11 @@ void _mountCampaignMapRoutes(
         // encabezado no admite acentos.
         final stored = found.stored;
         final name = base64Url.encode(utf8.encode(stored.name));
-        final etag = '"${stored.id}-${stored.version}-$name"';
+        // El ping no sube la versión: va al final del `ETag`, o un 304 se lo
+        // comería.
+        final ping = pingOf(stored.id);
+        final suffix = ping == null ? '' : '-p${ping.id}';
+        final etag = '"${stored.id}-${stored.version}-$name$suffix"';
         // `no-cache` y no `no-store`: el navegador guarda la respuesta y la
         // revalida, así consultar cada pocos segundos un mapa quieto cuesta un
         // 304 sin cuerpo.
@@ -227,11 +274,7 @@ void _mountCampaignMapRoutes(
         if (request.headers['if-none-match'] == etag) {
           return Response.notModified(headers: headers);
         }
-        // El id de la ruta es el que `findForPlayer` ya autorizó: es la ficha
-        // que quien pide ve aunque esté bajo la niebla.
-        final view = _withTokensOf(found.stored.map, {
-          for (final member in found.members) member.memberId,
-        }).playerView(self: _mapMemberId(request));
+        final view = playerViewOf(request, found);
         final tokens = view['tokens'] as Map;
         return Response.ok(
           jsonEncode({
@@ -250,8 +293,11 @@ void _mountCampaignMapRoutes(
                     'id': member.memberId,
                     'name': member.name,
                     'classId': member.classId,
+                    'portrait': member.portrait?.file,
+                    'frame': member.portrait?.frame,
                   },
             ],
+            if (ping != null) 'ping': {'x': ping.x, 'y': ping.y, 'id': ping.id},
           }),
           headers: {...headers, 'content-type': 'application/json'},
         );
@@ -270,6 +316,41 @@ void _mountCampaignMapRoutes(
                   memberId: memberId,
                 ),
         );
+      }),
+    )
+    ..get(
+      '$player/portraits/<otherMemberId>/<fileName>',
+      authenticated((request) async {
+        final found = await findForPlayer(request);
+        if (found == null) return _notFound('portrait_not_found');
+        // Solo quien tiene ficha en lo que este jugador ve: el retrato de uno
+        // tapado por la niebla no sale.
+        final otherId = request.params['otherMemberId'];
+        final tokens = playerViewOf(request, found)['tokens'] as Map;
+        final other = found.members
+            .where((m) => m.memberId == otherId && tokens.containsKey(otherId))
+            .firstOrNull;
+        final file = request.params['fileName'];
+        if (other == null || other.portrait?.file != file) {
+          return _notFound('portrait_not_found');
+        }
+        final width = int.tryParse(request.url.queryParameters['w'] ?? '');
+        // El `ownerUserId` no es de quien pide: sale de una fila que la consulta
+        // del jugador ya autorizó, nunca de la petición.
+        final blob = await portraits.read(
+          userId: other.ownerUserId,
+          portraitKey: '${other.characterId}/$file',
+          width: width != null && width > 0 ? width : null,
+        );
+        return blob == null
+            ? _notFound('portrait_not_found')
+            : Response.ok(
+                blob.bytes,
+                headers: {
+                  'content-type': blob.contentType,
+                  'cache-control': 'private, max-age=31536000, immutable',
+                },
+              );
       }),
     )
     ..get(
@@ -339,6 +420,14 @@ String _mapName(Object? raw) {
     );
   }
   return name;
+}
+
+/// Un punto del mapa como fracción, igual que los lugares y las fichas.
+double _mapFraction(Object? raw) {
+  if (raw is! num || !(raw >= 0 && raw <= 1)) {
+    throw const FormatException('El punto tiene que estar entre 0 y 1.');
+  }
+  return raw.toDouble();
 }
 
 ({Uint8List image, double aspect}) _mapUpload(

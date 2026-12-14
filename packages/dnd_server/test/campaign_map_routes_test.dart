@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dnd_engine/dnd_engine.dart';
 import 'package:dnd_server/src/ai/portrait_generation_service.dart';
@@ -31,6 +32,7 @@ import 'fakes/in_memory_settings_repository.dart';
 /// visible y sin lo que no tiene que ver.
 void main() {
   late FakeAuthDependencies fakeAuth;
+  late InMemoryPortraitBlobStore portraits;
   late Handler handler;
 
   setUp(() {
@@ -46,9 +48,10 @@ void main() {
     final levelUps = InMemoryLevelUpRepository(campaigns);
     final itemGrants = InMemoryItemGrantRepository(characters);
     final renownGrants = InMemoryRenownGrantRepository(characters);
+    portraits = InMemoryPortraitBlobStore();
     handler = buildHandler(
       auth: fakeAuth.dependencies,
-      portraits: InMemoryPortraitBlobStore(),
+      portraits: portraits,
       generation: PortraitGenerationService([
         FakePortraitProvider(id: 'pollinations', name: 'Pollinations'),
       ]),
@@ -172,6 +175,15 @@ void main() {
     return dm;
   }
 
+  Map<String, dynamic> sheetOf(String character) => {
+    'id': character,
+    'name': character,
+    'raceId': 'human',
+    'classId': 'fighter',
+    'backgroundId': 'soldier',
+    'assignedScores': <String, dynamic>{},
+  };
+
   /// Un jugador con su personaje vinculado a la mesa.
   Future<({String token, String memberId})> joinTable(
     String dm, {
@@ -183,16 +195,7 @@ void main() {
       'POST',
       '/api/characters',
       token: player,
-      body: {
-        'character': {
-          'id': character,
-          'name': character,
-          'raceId': 'human',
-          'classId': 'fighter',
-          'backgroundId': 'soldier',
-          'assignedScores': <String, dynamic>{},
-        },
-      },
+      body: {'character': sheetOf(character)},
     );
     final shared = await ok(
       'POST',
@@ -456,6 +459,84 @@ void main() {
     expect(renamed.statusCode, 200);
     expect(jsonDecode(await renamed.readAsString())['name'], 'El puerto');
   });
+
+  test(
+    'el jugador lee el retrato de un compañero a la vista, y no el de uno bajo '
+    'la niebla',
+    () async {
+      final dm = await dmWithMap();
+      final player = await joinTable(dm);
+
+      /// Un compañero con retrato guardado en su cuenta.
+      Future<({String memberId, String file})> mate(String name) async {
+        final joined = await joinTable(dm, subject: name, character: name);
+        final me = await ok('GET', '/api/me', token: joined.token);
+        final key = await portraits.save(
+          userId: me['userId'] as String,
+          characterId: name,
+          bytes: Uint8List.fromList(pngBytes),
+        );
+        final list = await ok('GET', '/api/characters', token: joined.token);
+        // La misma ficha que creó `joinTable`, ahora con su retrato.
+        await ok(
+          'PUT',
+          '/api/characters/$name',
+          token: joined.token,
+          body: {
+            'expectedVersion': (list['characters'] as List).single['version'],
+            'character': {
+              ...sheetOf(name),
+              'portraitPaths': [key],
+            },
+          },
+        );
+        return (memberId: joined.memberId, file: key.split('/').last);
+      }
+
+      final seen = await mate('bruna');
+      final fogged = await mate('carla');
+      await edit(dm, [
+        share,
+        {'type': 'fogPaint', 'x': .2, 'y': .2, 'r': .1, 'reveal': true},
+        {'type': 'tokenPlace', 'member': seen.memberId, 'x': .2, 'y': .2},
+        {'type': 'tokenPlace', 'member': fogged.memberId, 'x': .8, 'y': .8},
+      ]);
+      Future<int> portrait(String memberId, String file) => status(
+        'GET',
+        '${playerMapOf(player.memberId)}/portraits/$memberId/$file',
+        token: player.token,
+      );
+
+      expect(await portrait(seen.memberId, seen.file), 200);
+      expect(await portrait(fogged.memberId, fogged.file), 404);
+      expect(await portrait(seen.memberId, fogged.file), 404);
+    },
+  );
+
+  test(
+    'el ping del DM le llega al jugador, y otro DM no puede señalar',
+    () async {
+      final dm = await dmWithMap();
+      final (token: player, :memberId) = await joinTable(dm);
+      await edit(dm, [share]);
+      Future<Response> read() =>
+          send('GET', playerMapOf(memberId), token: player);
+      final before = await read();
+      const point = {'x': .25, 'y': .75};
+
+      expect(await status('POST', '$dmMap/ping', token: dm, body: point), 204);
+      final after = await read();
+      final ping = jsonDecode(await after.readAsString())['ping'] as Map;
+      expect({'x': ping['x'], 'y': ping['y']}, point);
+      expect(after.headers['etag'], isNot(before.headers['etag']));
+
+      final other = await login('otro');
+      expect(
+        await status('POST', '$dmMap/ping', token: other, body: point),
+        404,
+      );
+    },
+  );
 
   test('la ficha de quien ya no está en la mesa no viaja', () async {
     final dm = await dmWithMap();

@@ -33,7 +33,26 @@ typedef CampaignMapSummary = ({
   int imageVersion,
 });
 
-typedef CampaignMapMember = ({String memberId, String name, String classId});
+/// El primer retrato de un compañero: el nombre del archivo y su encuadre.
+typedef CampaignMapPortrait = ({String file, List<double>? frame});
+
+/// [ownerUserId] y [characterId] no viajan nunca al cliente: son para leer el
+/// archivo del retrato desde el almacenamiento de su dueño.
+typedef CampaignMapMember = ({
+  String memberId,
+  String name,
+  String classId,
+  String ownerUserId,
+  String characterId,
+  CampaignMapPortrait? portrait,
+});
+
+/// De lo que guarda el documento a lo que se muestra. Un encuadre torcido
+/// queda en `null` y el cliente centra.
+CampaignMapPortrait? campaignMapPortrait(String? key, Object? frame) =>
+    key == null
+    ? null
+    : (file: key.split('/').last, frame: Character.normalizeFrame(frame));
 
 /// Lo que ve un jugador: el mapa (todavía entero: la poda la hace el handler
 /// con `playerView()`), de quién es y los personajes de la campaña.
@@ -381,7 +400,12 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
                             'classId', COALESCE(
                               ch.document ->> 'classId',
                               ch.document -> 'classHistory' ->> 0
-                            )
+                            ),
+                            'ownerUserId', other.owner_user_id,
+                            'characterId', other.character_id,
+                            'portrait', ch.document -> 'portraitPaths' ->> 0,
+                            'frame', ch.document -> 'portraitFrames'
+                              -> (ch.document -> 'portraitPaths' ->> 0)
                           )
                           ORDER BY ch.name
                         )
@@ -407,6 +431,12 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
             memberId: member['id'] as String,
             name: member['name'] as String,
             classId: member['classId'] as String,
+            ownerUserId: member['ownerUserId'] as String,
+            characterId: member['characterId'] as String,
+            portrait: campaignMapPortrait(
+              member['portrait'] as String?,
+              member['frame'],
+            ),
           ),
       ],
     );

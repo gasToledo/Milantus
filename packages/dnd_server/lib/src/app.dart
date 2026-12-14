@@ -609,7 +609,7 @@ Handler buildHandler({
     campaignMaps,
     campaigns,
     scenarios,
-    portraits.maxBytes,
+    portraits,
   );
 
   // El router va primero y solo cae al build web estático ante un 404. Pero
