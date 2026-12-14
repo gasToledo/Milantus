@@ -8,6 +8,7 @@ import {
   campaignMapsQuery,
   createCampaignMap,
   deleteCampaignMap,
+  pingCampaignMap,
   renameCampaignMap,
   uploadCampaignMap,
   type StoredCampaignMap,
@@ -23,18 +24,21 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { cx } from '../../ui/cx';
 import { SectionRule } from '../../ui/data';
 import { showNotice } from '../../ui/notices';
+import { memberPortrait } from '../../ui/portrait';
 import { AppBusyLabel, AppErrorView } from '../../ui/status';
 import { ScenarioEditorDialog } from '../scenarios/ScenarioEditorDialog';
 import { MapCanvas, spotIn, type MapMember, type Spot } from './MapCanvas';
 import { MAP_IMAGE_TYPES, NewMapDialog, RenameMapDialog } from './MapDialog';
 import { MapPicker } from './MapPicker';
-import { BRUSH_SIZES, CharactersPanel, FogPanel, PlaceCard, PlacesPanel, type BrushSize } from './MapTools';
+import { BRUSH_SIZES, CharactersPanel, FogPanel, PingPanel, PlaceCard, PlacesPanel, type BrushSize } from './MapTools';
 import { MapTableView } from './MapTableView';
+import { MapViewport } from './MapViewport';
 import { useMapWriter } from './mapWriter';
 import { NewPlaceDialog } from './NewPlaceDialog';
 import { PopMenu } from './PopMenu';
+import { usePing } from './usePing';
 
-type Tool = 'places' | 'fog' | 'characters';
+type Tool = 'places' | 'fog' | 'characters' | 'ping';
 
 /** El punto tocado, como fracción del mapa. */
 const spotOf = (e: MouseEvent<HTMLElement>): Spot => spotIn(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY);
@@ -226,9 +230,14 @@ function MapEditor({
     () =>
       (members.data ?? []).map((m) => {
         const character = m.character as unknown as CharacterFields;
-        return { id: m.memberId, name: character.name, color: tableCatalog ? classAccent(tableCatalog, character.classId) : 'var(--gold)' };
+        return {
+          id: m.memberId,
+          name: character.name,
+          color: tableCatalog ? classAccent(tableCatalog, character.classId) : 'var(--gold)',
+          portrait: memberPortrait(campaign.id, m.memberId, m.character),
+        };
       }),
-    [members.data, tableCatalog],
+    [members.data, tableCatalog, campaign.id],
   );
 
   const [tool, setTool] = useState<Tool>('places');
@@ -243,6 +252,7 @@ function MapEditor({
   const [openScenario, setOpenScenario] = useState<Scenario | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [showing, setShowing] = useState(false);
+  const [ping, showPing] = usePing();
   const painting = useRef(false);
   const mapRef = useRef<HTMLDivElement>(null);
 
@@ -283,12 +293,18 @@ function MapEditor({
       writer.edit({ type: 'placeMove', place: moving.id, ...spot });
       setMoving(null);
     } else if (tool === 'places') setSelected(null);
+    else if (tool === 'ping') {
+      showPing({ ...spot, id: (ping?.id ?? 0) + 1 });
+      void pingCampaignMap(campaign.id, stored.id, spot).catch(() => showNotice(t.mapSaveError, 'error'));
+    }
   };
 
   /** Una fila del panel soltada en la pantalla: fuera del mapa no pasa nada. */
   const dropMember = (id: string, clientX: number, clientY: number) => {
-    const box = mapRef.current?.getBoundingClientRect();
-    if (!box || clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom) return;
+    // Con zoom el mapa sigue por debajo del panel: cuenta solo lo que se ve.
+    const seen = mapRef.current?.closest('[data-map-view]')?.getBoundingClientRect();
+    if (!seen || clientX < seen.left || clientX > seen.right || clientY < seen.top || clientY > seen.bottom) return;
+    const box = mapRef.current!.getBoundingClientRect();
     writer.edit({ type: 'tokenPlace', member: id, ...spotIn(box, clientX, clientY) });
   };
 
@@ -332,6 +348,7 @@ function MapEditor({
     ['places', t.mapPlaces],
     ['fog', t.mapFog],
     ['characters', t.mapCharacters],
+    ['ping', t.mapPing],
   ];
 
   return (
@@ -357,65 +374,89 @@ function MapEditor({
             </div>
           )}
           <div className="relative">
-            <MapCanvas
-              ref={mapRef}
-              map={shown}
-              image={image}
-              members={people}
-              translucent
-              states={states}
-              selectedPlace={moving?.id ?? selected}
-              selectedMember={tool === 'characters' ? member : null}
-              onPlace={
-                waiting
-                  ? undefined
-                  : (id) => {
-                      setTool('places');
-                      setSelected(id);
-                    }
-              }
-              onMember={
-                waiting
-                  ? undefined
-                  : (id) => {
-                      setTool('characters');
-                      setMember(id);
-                      setSelected(null);
-                    }
-              }
-              onPlaceDrop={!waiting && tool === 'places' ? (id, spot) => writer.edit({ type: 'placeMove', place: id, ...spot }) : undefined}
-              onMemberDrop={!waiting && tool === 'characters' ? (id, spot) => writer.edit({ type: 'tokenPlace', member: id, ...spot }) : undefined}
-              following={moving?.id}
-              data-map
+            <MapViewport
+              aspect={map.aspect}
+              initial="fit"
+              pannable={!brushing && !waiting}
+              onPinchStart={() => (painting.current = false)}
+              crosshair={waiting || tool === 'fog' || tool === 'ping'}
               className={cx(
-                'rounded-[var(--radius-card)] border',
-                waiting || tool === 'fog' ? 'cursor-crosshair border-gold' : 'border-hairline',
-                // Pintar con el dedo no puede desplazar la página.
-                brushing && 'touch-none',
-                adding && '[&>img]:opacity-55',
+                'rounded-[var(--radius-card)] border bg-plaque',
+                waiting || tool === 'fog' || tool === 'ping' ? 'border-gold' : 'border-hairline',
               )}
-              onClick={onMapClick}
-              onPointerDown={(e) => {
-                if (!brushing || e.button !== 0 || (e.target as Element).closest('button')) return;
-                e.currentTarget.setPointerCapture(e.pointerId);
-                painting.current = true;
-                paint(e);
-              }}
-              onPointerMove={(e) => {
-                if (moving) setMoving({ id: moving.id, spot: spotOf(e) });
-                else if (painting.current) paint(e);
-              }}
-              onPointerUp={() => (painting.current = false)}
-              onPointerCancel={() => (painting.current = false)}
+              style={{ aspectRatio: map.aspect }}
+              after={(view) =>
+                !waiting &&
+                tool === 'places' &&
+                place && (
+                  <PlaceCard
+                    key={place.id}
+                    at={view.toBox(place)}
+                    place={place}
+                    state={states[place.id]!}
+                    scenario={scenarioOf(place)}
+                    onClose={() => setSelected(null)}
+                    onEdit={writer.edit}
+                    onOpenScenario={opener(place)}
+                  />
+                )
+              }
             >
-              {adding?.spot && (
-                <span
-                  aria-hidden="true"
-                  className="absolute size-9 -translate-x-1/2 -translate-y-full rounded-full border-[1.5px] border-dashed border-text-muted bg-plaque outline-2 outline-offset-[3px] outline-[var(--gold-light)]"
-                  style={{ left: `${adding.spot.x * 100}%`, top: `${adding.spot.y * 100}%` }}
-                />
-              )}
-            </MapCanvas>
+              <MapCanvas
+                ref={mapRef}
+                map={shown}
+                image={image}
+                members={people}
+                ping={ping}
+                translucent
+                states={states}
+                selectedPlace={moving?.id ?? selected}
+                selectedMember={tool === 'characters' ? member : null}
+                onPlace={
+                  waiting
+                    ? undefined
+                    : (id) => {
+                        setTool('places');
+                        setSelected(id);
+                      }
+                }
+                onMember={
+                  waiting
+                    ? undefined
+                    : (id) => {
+                        setTool('characters');
+                        setMember(id);
+                        setSelected(null);
+                      }
+                }
+                onPlaceDrop={!waiting && tool === 'places' ? (id, spot) => writer.edit({ type: 'placeMove', place: id, ...spot }) : undefined}
+                onMemberDrop={!waiting && tool === 'characters' ? (id, spot) => writer.edit({ type: 'tokenPlace', member: id, ...spot }) : undefined}
+                following={moving?.id}
+                data-map
+                className={cx(adding && '[&>img]:opacity-55')}
+                onClick={onMapClick}
+                onPointerDown={(e) => {
+                  if (!brushing || e.button !== 0 || !e.isPrimary || (e.target as Element).closest('button')) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  painting.current = true;
+                  paint(e);
+                }}
+                onPointerMove={(e) => {
+                  if (moving) setMoving({ id: moving.id, spot: spotOf(e) });
+                  else if (painting.current && e.isPrimary) paint(e);
+                }}
+                onPointerUp={() => (painting.current = false)}
+                onPointerCancel={() => (painting.current = false)}
+              >
+                {adding?.spot && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute size-9 -translate-x-1/2 -translate-y-full rounded-full border-[1.5px] border-dashed border-text-muted bg-plaque outline-2 outline-offset-[3px] outline-[var(--gold-light)]"
+                    style={{ left: `${adding.spot.x * 100}%`, top: `${adding.spot.y * 100}%` }}
+                  />
+                )}
+              </MapCanvas>
+            </MapViewport>
             {adding && (
               <div className="absolute top-4 left-1/2 z-10 flex w-max max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-3.5 rounded-[var(--radius-pill)] border border-hairline bg-surface py-2 pr-2 pl-[18px] text-[14px] text-on-surface">
                 <span role="status">{t.mapPickSpot}</span>
@@ -434,17 +475,6 @@ function MapEditor({
                   setAdding(null);
                   setSelected(id);
                 }}
-              />
-            )}
-            {!waiting && tool === 'places' && place && (
-              <PlaceCard
-                key={place.id}
-                place={place}
-                state={states[place.id]!}
-                scenario={scenarioOf(place)}
-                onClose={() => setSelected(null)}
-                onEdit={writer.edit}
-                onOpenScenario={opener(place)}
               />
             )}
           </div>
@@ -469,6 +499,8 @@ function MapEditor({
                   setAdding({});
                 }}
               />
+            ) : tool === 'ping' ? (
+              <PingPanel />
             ) : tool === 'fog' ? (
               <FogPanel reveal={reveal} size={size} onReveal={setReveal} onSize={setSize} onEdit={writer.edit} />
             ) : members.isError ? (
@@ -490,7 +522,7 @@ function MapEditor({
           onClose={() => setDeleting(false)}
         />
       )}
-      {showing && <MapTableView map={map} image={image} members={people} onClose={() => setShowing(false)} />}
+      {showing && <MapTableView map={map} image={image} members={people} ping={ping} onClose={() => setShowing(false)} />}
     </>
   );
 }

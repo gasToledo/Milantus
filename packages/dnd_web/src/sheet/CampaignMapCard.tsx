@@ -1,12 +1,16 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Map as MapIcon } from 'lucide-react';
-import { playerCampaignMapImageHref, playerPlaceCoverHref } from '../api/campaignMap';
+import { playerCampaignMapImageHref, playerMapPortraitHref, playerPlaceCoverHref } from '../api/campaignMap';
 import { usePlayerCampaignMap } from '../api/queries';
-import { MapCanvas } from '../dm/map/MapCanvas';
+import { initials, MapCanvas } from '../dm/map/MapCanvas';
+import { MapViewport } from '../dm/map/MapViewport';
+import { usePing } from '../dm/map/usePing';
 import type { Catalog } from '../engine';
 import { useTexts } from '../i18n/context';
 import { AppDialog } from '../ui/AppDialog';
 import { Card } from '../ui/Card';
+import { Medallion } from '../ui/Medallion';
+import { withFrame } from '../ui/portrait';
 import { AppBusyLabel, AppErrorView } from '../ui/status';
 import { classAccent } from './sheetStyle';
 
@@ -20,28 +24,68 @@ export function CampaignMapCard({ characterId, memberId, catalog }: { characterI
   // Se busca en lo último que llegó: si el DM oculta el lugar, la hoja se cierra.
   const place = data?.map.places.find((p) => p.id === selected);
 
+  const members = data?.members.map((m) => ({
+    id: m.id,
+    name: m.name,
+    color: classAccent(catalog, m.classId),
+    portrait: m.portrait ? withFrame(playerMapPortraitHref(characterId, memberId, m.id, m.portrait), m.frame) : null,
+  }));
+  const me = members?.find((m) => m.id === memberId);
+
+  const [ping, showPing] = usePing();
+  /** El último pulso mostrado: un 200 que lo repite no lo reinicia. */
+  const seenPing = useRef<number | null>(null);
+  const incoming = data?.ping;
+  const { dataUpdatedAt } = query;
+  useEffect(() => {
+    // Lo que sale de la caché al volver a la pestaña puede traer uno viejo.
+    if (!incoming || incoming.id === seenPing.current || Date.now() - dataUpdatedAt > 8000) return;
+    seenPing.current = incoming.id;
+    showPing(incoming);
+  }, [incoming, dataUpdatedAt, showPing]);
+
   return (
     <Card id={`map-${memberId}`} title={data ? t.mapTitleFor(data.name) : t.dmSectionMap} icon={MapIcon}>
       {data ? (
         <>
-          {/* En el teléfono el mapa entero quedaría ilegible: ocupa 440 px de
-              alto y se recorre de costado. */}
-          <div
+          {/* En el teléfono el mapa entero quedaría ilegible: abre a 440 px de
+              alto y se recorre arrastrando. */}
+          <MapViewport
+            key={data.mapId}
+            aspect={data.map.aspect}
+            initial="fill-height"
+            tight
             role="region"
-            tabIndex={0}
             aria-label={t.mapImageAlt}
-            className="overflow-auto rounded-[var(--radius-card)] border border-hairline bg-plaque"
+            className="h-[440px] rounded-[var(--radius-card)] border border-hairline bg-plaque sm:h-auto sm:[aspect-ratio:var(--aspect)]"
+            style={{ '--aspect': data.map.aspect } as CSSProperties}
+            extra={(view) => {
+              const mine = data.map.tokens[memberId];
+              return (
+                mine &&
+                me && (
+                  <button
+                    type="button"
+                    onClick={() => view.centerOn(mine, Math.max(view.z, 3))}
+                    className="absolute bottom-2.5 left-2.5 flex h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-hairline bg-surface pr-3.5 pl-2.5 text-[14px] text-on-surface"
+                  >
+                    <Medallion name={me.name} accent={me.color} size={26} portrait={me.portrait} initials={initials(me.name)} initialsSize={9} />
+                    {t.mapFindMe}
+                  </button>
+                )
+              );
+            }}
           >
-            <div className="mx-auto w-[calc(440px*var(--aspect))] sm:w-full" style={{ '--aspect': data.map.aspect } as CSSProperties}>
-              <MapCanvas
-                map={data.map}
-                image={playerCampaignMapImageHref(characterId, memberId, data.mapId, data.imageVersion)}
-                members={data.members.map((m) => ({ id: m.id, name: m.name, color: classAccent(catalog, m.classId) }))}
-                selectedPlace={selected}
-                onPlace={setSelected}
-              />
-            </div>
-          </div>
+            <MapCanvas
+              map={data.map}
+              image={playerCampaignMapImageHref(characterId, memberId, data.mapId, data.imageVersion)}
+              members={members!}
+              tokenSize={34}
+              ping={ping}
+              selectedPlace={selected}
+              onPlace={setSelected}
+            />
+          </MapViewport>
           <p className="mt-3 text-[13px] text-text-muted sm:hidden">{t.mapSwipeHint}</p>
         </>
       ) : data === null ? (

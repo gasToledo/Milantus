@@ -3,6 +3,7 @@
 // motor; acá solo viaja.
 import { queryOptions } from '@tanstack/react-query';
 import type { CampaignMapDoc } from '../engine';
+import type { PortraitFrame } from '../ui/portrait';
 import { ApiError } from './client';
 import { toBase64 } from './portraits';
 
@@ -93,8 +94,20 @@ export async function deleteCampaignMap(campaignId: string, mapId: string): Prom
   await send('DELETE', pathFor(campaignId, mapId));
 }
 
+/** «Señalar»: un pulso en ese punto para los jugadores. No toca el documento. */
+export async function pingCampaignMap(campaignId: string, mapId: string, spot: { x: number; y: number }): Promise<void> {
+  await send('POST', `${pathFor(campaignId, mapId)}/ping`, spot);
+}
+
 export const campaignMapImageHref = (campaignId: string, mapId: string, imageVersion: number): string =>
   `${pathFor(campaignId, mapId)}/image?v=${imageVersion}`;
+
+/** El punto señalado. [id] cambia con cada toque: es como se sabe si ya se vio. */
+export interface MapPing {
+  x: number;
+  y: number;
+  id: number;
+}
 
 export interface PlayerCampaignMap {
   /** Ya podado por el servidor: lo oculto y lo tapado por la niebla no viaja. */
@@ -103,7 +116,8 @@ export interface PlayerCampaignMap {
   mapId: string;
   name: string;
   imageVersion: number;
-  members: { id: string; name: string; classId: string }[];
+  members: { id: string; name: string; classId: string; portrait: string | null; frame: PortraitFrame | null }[];
+  ping?: MapPing;
 }
 
 // La ruta del jugador entra por el vínculo y no por la campaña: la campaña que
@@ -128,6 +142,10 @@ export const playerCampaignMapQuery = (characterId: string, memberId: string) =>
 // otro mapa con la misma `imageVersion` salga de la caché.
 export const playerCampaignMapImageHref = (characterId: string, memberId: string, mapId: string, imageVersion: number): string =>
   `${playerPathFor(characterId, memberId)}/image?v=${encodeURIComponent(mapId)}-${imageVersion}`;
+
+/** El retrato de un compañero que está a la vista en el mapa. */
+export const playerMapPortraitHref = (characterId: string, memberId: string, otherId: string, file: string): string =>
+  `${playerPathFor(characterId, memberId)}/portraits/${encodeURIComponent(otherId)}/${encodeURIComponent(file)}`;
 
 /** Sin `?v=`: el servidor la revalida con `ETag`, porque el DM puede cambiar la
  *  portada del escenario sin tocar el mapa. */

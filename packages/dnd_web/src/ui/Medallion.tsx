@@ -29,6 +29,9 @@ export function Medallion({
   portrait = null,
   viewable = false,
   ring,
+  initials,
+  initialsSize = Math.round(size * 0.32),
+  border,
 }: {
   name: string;
   accent: string | null;
@@ -44,6 +47,12 @@ export function Medallion({
   /** Otro color solo para el aro (el carmesí de «no puede actuar» en la
    *  Mesa); el degradado sigue con el de la clase. */
   ring?: string;
+  /** Las fichas del mapa: sin retrato muestran estas iniciales, en sans negrita
+   *  sobre fondo liso, en vez de la inicial de la ficha. */
+  initials?: string;
+  initialsSize?: number;
+  /** El grosor del aro en px, si no es el de 2. */
+  border?: number;
 }) {
   const t = useTexts();
   // La dirección que falló, no un booleano: si el retrato cambia, se vuelve a
@@ -66,15 +75,18 @@ export function Medallion({
     transition: 'border-color 180ms ease-out',
     width: size,
     height: size,
-    fontSize: Math.round(size * 0.44),
+    fontSize: initials === undefined ? Math.round(size * 0.44) : initialsSize,
+    borderWidth: border,
     background:
-      'radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 40%, transparent), var(--plaque))',
+      initials === undefined
+        ? 'radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 40%, transparent), var(--plaque))'
+        : 'var(--surface)',
   } as CSSProperties;
   const circle = (
     <div
       aria-hidden="true"
       style={style}
-      className={`font-display relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--ring,var(--accent))] text-on-surface ${
+      className={`${initials === undefined ? 'font-display' : 'font-bold'} relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--ring,var(--accent))] text-on-surface ${
         muted ? 'opacity-55 grayscale' : ''
       }`}
     >
@@ -94,7 +106,7 @@ export function Medallion({
           data-portrait
         />
       ) : (
-        Array.from(name)[0]?.toUpperCase()
+        (initials ?? Array.from(name)[0]?.toUpperCase())
       )}
     </div>
   );

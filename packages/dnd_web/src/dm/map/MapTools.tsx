@@ -8,6 +8,7 @@ import { useTexts } from '../../i18n/context';
 import { AppDialog } from '../../ui/AppDialog';
 import { Button } from '../../ui/Button';
 import { cx } from '../../ui/cx';
+import { Medallion } from '../../ui/Medallion';
 import { initials, type MapMember } from './MapCanvas';
 import { PopMenu } from './PopMenu';
 import { useDrag } from './useDrag';
@@ -100,6 +101,16 @@ export function PlacesPanel({
       >
         {t.mapAddPlace}
       </button>
+    </>
+  );
+}
+
+export function PingPanel() {
+  const t = useTexts();
+  return (
+    <>
+      <h2 className={PANEL_TITLE}>{t.mapPing}</h2>
+      <p className="px-1.5 py-1 text-[14px] leading-normal text-on-surface">{t.mapPingHint}</p>
     </>
   );
 }
@@ -211,13 +222,7 @@ export function CharactersPanel({
                 })}
                 className="flex min-h-12 min-w-0 flex-1 cursor-grab touch-none items-center gap-2.5 px-1.5 text-left"
               >
-                <span
-                  aria-hidden="true"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 bg-surface text-[11px] font-bold text-on-surface"
-                  style={{ borderColor: member.color }}
-                >
-                  {initials(member.name)}
-                </span>
+                <Medallion name={member.name} accent={member.color} size={36} portrait={member.portrait} initials={initials(member.name)} initialsSize={11} />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[14px] break-words text-on-surface">{member.name}</span>
                   <span className="text-[12px] text-on-surface-variant">{placed ? t.mapOnMap : t.mapOffMap}</span>
@@ -236,10 +241,10 @@ export function CharactersPanel({
         createPortal(
           <span
             aria-hidden="true"
-            className="pointer-events-none fixed z-50 flex size-[34px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[2.5px] bg-surface text-[11px] font-bold text-on-surface motion-safe:-translate-y-[calc(50%+2px)] motion-safe:scale-108"
-            style={{ left: ghost.x, top: ghost.y, borderColor: ghost.member.color }}
+            className="pointer-events-none fixed z-50 flex -translate-x-1/2 -translate-y-1/2 rounded-full motion-safe:-translate-y-[calc(50%+2px)] motion-safe:scale-108"
+            style={{ left: ghost.x, top: ghost.y }}
           >
-            {initials(ghost.member.name)}
+            <Medallion name={ghost.member.name} accent={ghost.member.color} size={38} portrait={ghost.member.portrait} initials={initials(ghost.member.name)} border={2.5} />
           </span>,
           document.body,
         )}
@@ -254,7 +259,10 @@ export function PlaceCard({
   onClose,
   onEdit,
   onOpenScenario,
+  at,
 }: {
+  /** Dónde se ve el pin, como fracción de la caja del mapa: sigue al zoom. */
+  at: { x: number; y: number };
   place: CampaignMapPlace;
   state: PlaceState;
   scenario: Scenario | undefined;
@@ -267,10 +275,12 @@ export function PlaceCard({
   const [text, setText] = useState('');
   // Al lado del pin, del lado donde sobra lugar. En un teléfono va debajo del
   // mapa, donde estas posiciones no cuentan.
-  const x = place.x * 100;
+  // Con zoom el pin puede quedar fuera de la caja: la tarjeta no lo sigue más
+  // allá del borde.
+  const x = Math.min(Math.max(at.x * 100, 0), 100);
   const position = {
     ...(x > 55 ? { right: `${103 - x}%` } : { left: `${x + 3}%` }),
-    top: `${Math.min(Math.max(place.y * 100 - 25, 3), 38)}%`,
+    top: `${Math.min(Math.max(at.y * 100 - 25, 3), 38)}%`,
   };
   return (
     <div role="dialog" aria-label={place.name} className="card fade-in z-10 mt-2.5 overflow-hidden md:absolute md:mt-0 md:w-[300px]" style={position}>

@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { MapPin } from 'lucide-react';
+import type { MapPing } from '../../api/campaignMap';
 import type { CampaignMapDoc, CampaignMapPlace, PlaceState } from '../../engine';
 import { useTexts } from '../../i18n/context';
 import { cx } from '../../ui/cx';
+import { Medallion } from '../../ui/Medallion';
 import { useDrag } from './useDrag';
 
 /** Un personaje ubicable: su nombre y el color de su clase. */
@@ -10,6 +12,8 @@ export interface MapMember {
   id: string;
   name: string;
   color: string;
+  /** La dirección con su encuadre, como la de `memberPortrait`. */
+  portrait: string | null;
 }
 
 export const initials = (name: string): string =>
@@ -68,6 +72,8 @@ export function MapCanvas({
   members,
   translucent = false,
   large = false,
+  tokenSize = 38,
+  ping,
   states,
   selectedPlace,
   selectedMember,
@@ -88,6 +94,10 @@ export function MapCanvas({
   translucent?: boolean;
   /** Pines y fichas más grandes, para leer de lejos. */
   large?: boolean;
+  /** El diámetro de las fichas; [large] manda 50. */
+  tokenSize?: number;
+  /** El punto que el DM está señalando. */
+  ping?: MapPing | null;
   /** El estado de cada lugar, para decirlo en el nombre del pin. */
   states?: Record<string, PlaceState>;
   selectedPlace?: string | null;
@@ -103,6 +113,7 @@ export function MapCanvas({
   children?: ComponentProps<'div'>['children'];
 }) {
   const t = useTexts();
+  const size = large ? 50 : tokenSize;
   const tap = (fn: () => void) => (e: MouseEvent) => {
     e.stopPropagation();
     fn();
@@ -220,14 +231,24 @@ export function MapCanvas({
           title: member.name,
           'aria-label': member.name,
           className: cx(
-            'absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[2.5px] bg-surface font-bold text-on-surface',
-            large ? 'size-11 text-[14px]' : 'size-[34px] text-[11px]',
+            'absolute flex -translate-x-1/2 -translate-y-1/2 rounded-full',
             selectedMember === member.id && 'outline-2 outline-offset-2 outline-[var(--gold-light)]',
             lifted ? cx(HELD, 'motion-safe:-translate-y-[calc(50%+2px)]') : SLIDE,
             onMemberDrop && 'cursor-grab touch-none',
           ),
-          style: { ...at(spot.x, spot.y), borderColor: member.color },
+          style: at(spot.x, spot.y),
         };
+        const face = (
+          <Medallion
+            name={member.name}
+            accent={member.color}
+            size={size}
+            portrait={member.portrait}
+            initials={initials(member.name)}
+            initialsSize={large ? 15 : undefined}
+            border={large ? 3 : 2.5}
+          />
+        );
         return onMember ? (
           <button
             key={member.id}
@@ -236,15 +257,35 @@ export function MapCanvas({
             onClick={tap(() => onMember(member.id))}
             {...(onMemberDrop && grab(key, stored, (to) => onMemberDrop(member.id, to)))}
           >
-            {initials(member.name)}
+            {face}
           </button>
         ) : (
           <span key={member.id} role="img" {...props}>
-            {initials(member.name)}
+            {face}
           </span>
         );
       })}
+      {ping && <Pulse key={ping.id} ping={ping} compact={size < 38} />}
       {children}
+    </div>
+  );
+}
+
+/** Dos aros que se abren y un punto. Sin movimiento queda un aro quieto. */
+function Pulse({ ping, compact }: { ping: MapPing; compact: boolean }) {
+  const centered = 'absolute -translate-x-1/2 -translate-y-1/2 rounded-full';
+  const ring = cx(centered, 'border-[3px] border-[var(--gold-light)]', compact ? 'size-[84px]' : 'size-[110px]');
+  const moving = 'motion-safe:animate-[map-ping_1.6s_ease-out_infinite_backwards]';
+  return (
+    <div aria-hidden="true" data-map-ping className="pointer-events-none absolute inset-0 z-20">
+      <span className={cx(ring, moving, 'motion-reduce:scale-55 motion-reduce:opacity-90')} style={at(ping.x, ping.y)} />
+      <span className={cx(ring, moving, 'motion-reduce:hidden')} style={{ ...at(ping.x, ping.y), animationDelay: '0.8s' }} />
+      {/* El anillo es del color de la niebla, que es oscura en los dos temas. */}
+      <span
+        data-theme-preview="dark"
+        className={cx(centered, 'bg-[var(--gold-light)] ring-[3px] ring-plaque', compact ? 'size-3' : 'size-3.5')}
+        style={at(ping.x, ping.y)}
+      />
     </div>
   );
 }
