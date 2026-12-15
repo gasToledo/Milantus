@@ -1008,15 +1008,15 @@ body {
   }
 }
 
-/* El trasfondo como un manuscrito: la primera letra en capitular, Georgia en
-   oro y tres renglones de alto. Con `float`, que anda en todos lados
-   (`initial-letter` no). Solo si arranca con un párrafo: un título no lleva. */
-.drop-cap > p:first-child::first-letter {
-  float: left;
-  margin: 0.06em 0.12em 0 0;
+/* El trasfondo como un manuscrito: la primera letra alzada, en Georgia y oro,
+   sobre el renglón. Era una capitular de tres renglones, y cuando el texto
+   abría con una línea corta se leía como un título y separaba la letra de su
+   palabra («M e dijeron»). Solo si arranca con un párrafo: un título no
+   lleva. */
+.raised-initial > p:first-child::first-letter {
   font-family: var(--font-display);
-  font-size: 3.5em;
-  line-height: 0.8;
+  font-size: 2.2em;
+  line-height: 1;
   color: var(--gold);
 }
 

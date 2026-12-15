@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useSheetCatalog } from '../api/queries';
 import { bestiary, type BestiaryRow, type Catalog } from '../engine';
 import { fold } from '../codex/entries';
@@ -7,6 +7,7 @@ import { useListFitsViewport } from '../codex/listHeight';
 import { useLang, useTexts } from '../i18n/context';
 import { bestiaryHref, dmBestiaryHref, Link } from '../router';
 import { DmHeader } from '../dm/DmHeader';
+import { BackButton } from '../ui/BackButton';
 import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { Pill } from '../ui/data';
@@ -296,14 +297,17 @@ function Browser({
             {open ? (
               <>
                 {/* Sin `back`: ver el Atrás del Códice. */}
-                <Link
-                  href={hrefOf()}
-                  className="codex-back mb-3 inline-flex items-center gap-1.5 text-[13px] text-on-surface-variant transition-colors duration-[120ms] ease-out hover:text-gold"
-                >
-                  <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-                  {t.luBack}
-                </Link>
-                <CreatureProfile profile={open.profile} row={open.row} catalog={catalog} headerAction={profileAction?.(open, catalog)} />
+                <CreatureProfile
+                  profile={open.profile}
+                  row={open.row}
+                  catalog={catalog}
+                  headerAction={profileAction?.(open, catalog)}
+                  leading={
+                    <div className="codex-back">
+                      <BackButton href={hrefOf()} label={t.backTo(t.bestiaryTitle)} />
+                    </div>
+                  }
+                />
               </>
             ) : (
               <p className="card p-6 text-on-surface-variant">{t.bestiaryPick}</p>

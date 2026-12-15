@@ -580,6 +580,10 @@ if (typeof window !== 'undefined') {
 type ScreenBack = { href: string; steps: number };
 const screenBack = (): ScreenBack | undefined => window.history.state?.milantusBack;
 
+/** Adónde vuelve un `Link back` desde acá, si se entró navegando: para que su
+ *  rótulo nombre el destino real y no el de la URL de respaldo. */
+export const screenBackHref = (): string | undefined => screenBack()?.href;
+
 function sheetKey(pathname: string): string | undefined {
   const route = matchRoute(pathname);
   if (route.name === 'character') return `character:${route.id}`;

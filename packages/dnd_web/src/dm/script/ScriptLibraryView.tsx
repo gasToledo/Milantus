@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Copy, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Copy, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { ApiError, createScript, deleteScript, duplicateScript, type DmScript, type DmStoredScript } from '../../api/client';
 import { queryKeys, useScript, useScripts } from '../../api/queries';
 import { dropScriptSave, flushScriptSave } from '../../api/scriptSave';
@@ -8,6 +8,7 @@ import { fold } from '../../codex/entries';
 import { scriptNew } from '../../engine';
 import { useTexts } from '../../i18n/context';
 import { dmScriptsHref, Link, navigate } from '../../router';
+import { BackButton } from '../../ui/BackButton';
 import { Button } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { useDeferredFocus } from '../../ui/focus';
@@ -175,12 +176,7 @@ function ScriptPage({ id }: { id: string }) {
   const [renameFailed, setRenameFailed] = useState(false);
   const writer = useScriptWriter(id, () => setRenameFailed(true));
 
-  const back = (
-    <Link back href={dmScriptsHref()} className="inline-flex items-center gap-1.5 self-start text-[13px] text-on-surface-variant hover:text-gold">
-      <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-      {t.luBack}
-    </Link>
-  );
+  const back = <BackButton back href={dmScriptsHref()} label={t.backTo(t.scLibraryTab)} />;
 
   if (!query.data) {
     return (
@@ -216,8 +212,8 @@ function ScriptPage({ id }: { id: string }) {
         }}
         layout={(actions, body) => (
           <div className="flex flex-col gap-5">
-            {back}
             <DmHeader
+              leading={back}
               title={script.name}
               actions={
                 <>

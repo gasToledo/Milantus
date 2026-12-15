@@ -35,6 +35,7 @@ export function PortraitPage({ model, write }: { model: SheetModel; write: Sheet
     caption,
     accent: accentFor(model),
     backHref: characterHref(character.id),
+    backLabel: t.backToSheet,
     paths: character.portraitPaths ?? [],
     prompts: character.portraitPrompts ?? {},
     framing: { source: character, save: (key, x, y, s) => write.act({ type: 'framePortrait', key, x, y, s }) },

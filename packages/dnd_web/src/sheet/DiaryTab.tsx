@@ -792,7 +792,7 @@ export function BackgroundText({ text, label }: { text: string; label: string })
   return (
     <ScrollArea type="auto" label={label} viewportClassName="max-h-[min(420px,60vh)]">
       <div className="pr-3" data-field="background">
-        <MarkdownText text={text} className="drop-cap text-[15px] leading-[1.65] text-on-surface" />
+        <MarkdownText text={text} className="raised-initial text-[15px] leading-[1.65] text-on-surface" />
       </div>
     </ScrollArea>
   );

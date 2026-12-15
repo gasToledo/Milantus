@@ -26,6 +26,7 @@ export function SheetTabs({
   listClassName,
   panelClassName = 'pt-4',
   leading,
+  tabsEnd,
 }: {
   model: SheetModel;
   tabs: readonly SheetTab[];
@@ -37,6 +38,8 @@ export function SheetTabs({
   /** Lo que va a la izquierda del nombre (el retrato, donde el panel no lo
    *  muestra). */
   leading?: ReactNode;
+  /** Una acción de toda la ficha al final de la tira (exportar). */
+  tabsEnd?: ReactNode;
 }) {
   const t = useTexts();
   return (
@@ -46,6 +49,7 @@ export function SheetTabs({
         label={t.sheetTabsLabel}
         value={active}
         listClassName={listClassName}
+        end={tabsEnd}
         tabs={tabs.map((tabId) => ({ value: tabId, label: tabLabel(t, tabId), href: hrefOf(tabId), icon: TAB_ICONS[tabId] }))}
       >
         {/* `key`: cada pestaña entra con su fundido (`tab-in`) en vez de

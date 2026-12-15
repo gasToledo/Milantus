@@ -46,7 +46,7 @@ Radix directo salvo para algo que esos envoltorios no cubran.
 | `Switch` | Encendido/apagado con rótulo | El pulgar se mueve: el estado no depende solo del color. `labelledBy` (el id de un rótulo que ya dibuja quien lo usa, como una fila de Ajustes) evita repetir su `<label>` y lo nombra por `aria-labelledby` |
 | `ScrollArea` | Zona con scroll propio y barra fina (las nativas toman el mismo tema desde `index.css`: `scrollbar-color` con el filete) | La usa el panel lateral; un texto que crece hasta un tope lo lleva en `viewportClassName`, con `label` para que se enfoque con el teclado y `type="auto"` para que la barra avise que hay más (el trasfondo) |
 | `Toast` / `ToastViewport` | Avisos (`showAppMessage`) | Ícono, color y texto; error 6 s, el resto 3 s. **Siempre lleva X** (`closeNotice`): se cierra sola, pero también se descarta. `action` es el «Deshacer» (`onUndo`) y alarga a 6 s. `duration` gana sobre ese cálculo. `icon` (+ `iconTone`) reemplaza al ícono del tono por el de lo que pasó, en un cuadro de 30 px; `progress` suma una barra de 2 px que se vacía en lo que dura el aviso (se frena con el puntero; sin animaciones no se dibuja): los usan los avisos de la cola (`PendingEvents`). **Una sola columna, en `Enabled`**: ninguna pantalla monta su `ToastProvider` ni su viewport (dos fijos en la misma esquina se pisan); solo dibuja su `<Toast>` |
-| `LinkTabs` / `TabPanel` | Pestañas **que son URLs** | Flechas para moverse, Enter para abrir; cada pestaña es un enlace real |
+| `LinkTabs` / `TabPanel` | Pestañas **que son URLs** | Flechas para moverse, Enter para abrir; cada pestaña es un enlace real. `end` pone una acción de todo lo que recorren al final de la tira (exportar la ficha del jugador en el Modo DM), fuera del `tablist` |
 | `TAB_LIST` / `TAB_TRIGGER` (`src/ui/disclosure.tsx`) | El aspecto de `LinkTabs` para pestañas **sin URL**, sobre Radix Tabs directo | Las campañas de la pestaña Campaña cuando el personaje está en más de una; con una sola no hay tira |
 | `Accordion` | Lista de entradas plegables (rasgos, dotes) | Varias abiertas a la vez; el botón va dentro de un encabezado. Lo plegado es un `FoldContent`: Ctrl+F lo encuentra y lo abre |
 | `FoldContent` (`src/ui/disclosure.tsx`) | El cuerpo plegable de `Card` y `Accordion`: `hidden="until-found"` en vez de desmontar | Todo plegable nuevo cuyo texto alguien pueda querer buscar en la página |
@@ -265,6 +265,14 @@ entró, con su URL completa. Cambiar de pestaña dentro de una ficha conserva es
 origen y deja cada pestaña en el historial del navegador. Si se entró por URL
 directa, el `href` del enlace indica el destino de respaldo.
 
+El «Atrás» del contenido es `BackButton` (`src/ui/BackButton.tsx`): un botón
+redondo de 44 px junto al retrato de una ficha o, sin retrato, junto al título
+de la pantalla (`leading` de `SheetTabs`, `DmHeader`, `EntryDetail` y
+`CreatureProfile`). No lleva texto: el destino va en el tooltip y en el nombre
+accesible («Volver a la Mesa», `backTo`). Las fichas del Modo DM también se abren
+desde el combate, y `Link back` vuelve al origen real: su rótulo sale de
+`backLabelFor`, que lo nombra. El del panel lateral sigue siendo `SidebarBack`.
+
 `src/router.tsx`: `useRoute()` y `Link` (un `<a href>` de verdad que, con
 clic simple, navega sin recargar). Los enlaces fuera de la aplicación son `<a>` comunes.
 Una pestaña que el usuario querría compartir o recargar es una ruta
@@ -404,7 +412,7 @@ no toma el foco ni bloquea el combate.
 
 Cada sección es una ruta bajo `/dm/campanas/:id/` (el Bestiario, la Biblioteca y el Homebrew, herramientas de la cuenta, bajo `/dm/bestiario`, `/dm/pnj`, `/dm/escenarios`, `/dm/guiones` y `/dm/homebrew`) y comparte tres piezas:
 `DmPanel` (el panel: interruptor, herramientas, campañas, secciones),
-`DmHeader` (título Georgia 30, pill con el estado, `actions` a su derecha y la regla ornamental; el
+`DmHeader` (título Georgia 30, `leading` antes para el `BackButton`, pill con el estado, `actions` a su derecha y la regla ornamental; el
 `h1` es el título) y `DmPage`, que resuelve la campaña por id y es la única que
 sabe distinguir «cargando», «error» y «no se encontró» (una campaña ajena y una
 inexistente son la misma pantalla). Desde 6b escribe campañas y la Mesa y desde 6c capítulos, notas y el reparto de objetos (abajo); lo demás sigue de solo lectura.

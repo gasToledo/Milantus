@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Copy, Download, Pencil, PawPrint, Plus, Search, Trash2, Upload, X, type LucideIcon } from 'lucide-react';
+import { Copy, Download, Pencil, PawPrint, Plus, Search, Trash2, Upload, X, type LucideIcon } from 'lucide-react';
 import { CATEGORIES, downloadText } from '../api/homebrew';
 import { useHomebrew, useSheetCatalog } from '../api/queries';
 import { CategoryView, ICONS } from '../codex/CodexPage';
@@ -16,6 +16,7 @@ import {
   navigate,
   type HomebrewCategory,
 } from '../router';
+import { BackButton } from '../ui/BackButton';
 import { Button, ButtonLink } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { showNotice } from '../ui/notices';
@@ -104,8 +105,14 @@ export function HomebrewView({ category, entryId }: { category: HomebrewCategory
 
   const failed = catalog.queries.filter((q) => q.isError);
   const total = own ? [...own.codex.values()].reduce((n, l) => n + l.length, own.creatures.length) : 0;
-  const headerWith = (actions?: ReactNode) => (
-    <DmHeader title={t.navHomebrew} kicker={own ? t.dmHomebrewCount(total) : undefined} actions={actions} />
+  // Una categoría lleva el «Atrás» a la portada antes del título.
+  const headerWith = (actions?: ReactNode, inCategory = false) => (
+    <DmHeader
+      leading={inCategory ? <BackToHome /> : undefined}
+      title={t.navHomebrew}
+      kicker={own ? t.dmHomebrewCount(total) : undefined}
+      actions={actions}
+    />
   );
   const header = headerWith();
 
@@ -157,6 +164,7 @@ export function HomebrewView({ category, entryId }: { category: HomebrewCategory
         {duplicate}
         {create}
       </>,
+      true,
     );
     const picker = picking && (
       <DuplicateFromCatalogDialog
@@ -174,7 +182,6 @@ export function HomebrewView({ category, entryId }: { category: HomebrewCategory
     if (own.codex.get(category)!.length === 0) {
       return (
         <div className="flex flex-col gap-4">
-          <BackToHome />
           {categoryHeader}
           {picker}
           <AppEmptyState
@@ -192,7 +199,6 @@ export function HomebrewView({ category, entryId }: { category: HomebrewCategory
     }
     return (
       <div className="flex flex-col gap-4">
-        <BackToHome />
         <CategoryView
           key={category}
           category={category}
@@ -254,13 +260,7 @@ function BackToHome() {
     // Va a la portada, no «atrás»: hojear el Homebrew no apila historial
     // (`browseKey` del router), así que atrás es la pantalla de antes de
     // entrar. Con el mismo fundido con que se entró a la categoría.
-    <Link
-      href={dmHomebrewHref()}
-      className="inline-flex items-center gap-1.5 self-start text-[13px] text-on-surface-variant transition-colors duration-[120ms] ease-out hover:text-gold"
-    >
-      <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-      {t.luBack}
-    </Link>
+    <BackButton href={dmHomebrewHref()} label={t.backTo(t.navHomebrew)} />
   );
 }
 
@@ -275,7 +275,7 @@ function Home({
 }: {
   own: { codex: Map<(typeof HOMEBREW_CATEGORIES)[number], CodexEntry[]>; creatures: Own[] };
   total: number;
-  headerWith: (actions?: ReactNode) => ReactNode;
+  headerWith: (actions?: ReactNode, inCategory?: boolean) => ReactNode;
 }) {
   const t = useTexts();
   const homebrew = useHomebrew();
@@ -435,7 +435,7 @@ function CreatureList({
 }: {
   creatures: OwnCreature[];
   catalog: Catalog;
-  headerWith: (actions?: ReactNode) => ReactNode;
+  headerWith: (actions?: ReactNode, inCategory?: boolean) => ReactNode;
 }) {
   const t = useTexts();
   const [picking, setPicking] = useState(false);
@@ -451,12 +451,12 @@ function CreatureList({
   );
   return (
     <div className="flex flex-col gap-4">
-      <BackToHome />
       {headerWith(
         <>
           {duplicate}
           {create}
         </>,
+        true,
       )}
       {picking && (
         <DuplicateFromCatalogDialog

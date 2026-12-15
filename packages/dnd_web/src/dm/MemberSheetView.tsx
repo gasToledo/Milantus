@@ -1,14 +1,15 @@
 import { useEffect, useMemo } from 'react';
-import { ArrowLeft, FileDown } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 import type { DmCampaign } from '../api/client';
 import { membersPollMs, useCampaignMembers, useSheetCatalog, useTableCatalog } from '../api/queries';
 import { useLang, useTexts } from '../i18n/context';
-import { dmCampaignHref, dmMemberHref, Link, MEMBER_SHEET_TABS, navigate, type SheetTab } from '../router';
+import { dmCampaignHref, dmMemberHref, MEMBER_SHEET_TABS, navigate, type SheetTab } from '../router';
 import { downloadSheetMarkdown } from '../sheet/aiExport';
 import { computeModel } from '../sheet/compute';
 import { SheetTabs } from '../sheet/SheetTabs';
 import { accentFor, type SheetModel } from '../sheet/model';
-import { Button } from '../ui/Button';
+import { Tooltip } from '../ui/primitives';
+import { BackButton, backLabelFor } from '../ui/BackButton';
 import { Medallion } from '../ui/Medallion';
 import { memberPortrait } from '../ui/portrait';
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
@@ -64,13 +65,7 @@ export function MemberSheetView({
   }, [raw, tableCatalog]);
 
   const back = (
-    <Link back
-      href={dmCampaignHref(campaign.id)}
-      className="inline-flex items-center gap-1.5 self-start text-[13px] text-on-surface-variant hover:text-gold"
-    >
-      <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-      {t.luBack}
-    </Link>
+    <BackButton back href={dmCampaignHref(campaign.id)} label={backLabelFor(t, dmCampaignHref(campaign.id), t.backToTable)} />
   );
 
   const failed = [members, ...catalog.queries].filter((q) => q.isError);
@@ -98,13 +93,31 @@ export function MemberSheetView({
         active={tab ?? 'personaje'}
         hrefOf={(tabId) => dmMemberHref(campaign.id, memberId, tabId)}
         leading={
-          <Medallion
-            name={computed.model.character.name}
-            accent={accentFor(computed.model)}
-            size={64}
-            portrait={memberPortrait(campaign.id, memberId, computed.model.character)}
-            viewable
-          />
+          <>
+            {back}
+            <Medallion
+              name={computed.model.character.name}
+              accent={accentFor(computed.model)}
+              size={64}
+              portrait={memberPortrait(campaign.id, memberId, computed.model.character)}
+              viewable
+            />
+          </>
+        }
+        tabsEnd={
+          // Un ícono al final de la tira y no un botón con filete arriba a la
+          // derecha, que desentonaba solo, lejos de la ficha que exporta.
+          <Tooltip content={t.actionExportAi}>
+            <button
+              type="button"
+              aria-label={t.actionExportAi}
+              data-action="member-export-ai"
+              onClick={() => downloadSheetMarkdown(computed.model, t, lang, { withDiary: false })}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-nav)] text-on-surface-variant hover:text-gold"
+            >
+              <FileDown size={18} aria-hidden="true" />
+            </button>
+          </Tooltip>
         }
       />
     );
@@ -112,15 +125,9 @@ export function MemberSheetView({
 
   return (
     <div className="flex flex-col gap-4" data-member-sheet={memberId}>
-      {/* La ficha que el DM ve, sin el Diario: lo mismo que la pantalla. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        {back}
-        {computed?.ok && (
-          <Button tone="secondary" icon={FileDown} data-action="member-export-ai" onClick={() => downloadSheetMarkdown(computed.model, t, lang, { withDiary: false })}>
-            {t.actionExportAi}
-          </Button>
-        )}
-      </div>
+      {/* La ficha que el DM ve, sin el Diario: lo mismo que la pantalla. El
+          «Atrás» va junto al retrato; sin ficha (cargando, error), solo. */}
+      {!computed?.ok && back}
       {body}
     </div>
   );

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Camera, Download, EllipsisVertical, Pencil, Plus, Presentation, Trash2, X } from 'lucide-react';
+import { Camera, Download, EllipsisVertical, Pencil, Plus, Presentation, Trash2, X } from 'lucide-react';
 import { ApiError, deleteNpc, saveCharacter, type StoredNpc } from '../../api/client';
 import { dropPending } from '../../api/characterSave';
 import { dropNpcSave, flushNpcSave, retryNpcSave } from '../../api/npcSave';
@@ -13,6 +13,7 @@ import { dmNpcBlockHref, dmNpcPortraitHref, dmNpcSheetHref, dmNpcsHref, Link, na
 import { signed } from '../../sheet/format';
 import { BackgroundEditor, DiaryEntries, type DiaryEditor } from '../../sheet/DiaryTab';
 import { type SheetNotify } from '../../sheet/writer';
+import { BackButton } from '../../ui/BackButton';
 import { Button, ButtonLink } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { cx } from '../../ui/cx';
@@ -88,14 +89,12 @@ export function NpcDetailView({ npcId }: { npcId: string }) {
 
   const back = (
     // Vuelve con el mismo fundido con que se entró desde la Biblioteca.
-    <Link
+    <BackButton
       back
       href={dmNpcsHref()}
       onClick={(e) => backClick(e, () => navigateBack(dmNpcsHref()))}
-      className="inline-flex items-center gap-1.5 self-start text-[13px] text-on-surface-variant hover:text-gold">
-      <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-      {t.luBack}
-    </Link>
+      label={t.backTo(t.dmNpcLibrary)}
+    />
   );
 
   if (stored.error instanceof ApiError && stored.error.status === 404) {
@@ -193,26 +192,29 @@ export function NpcDetailView({ npcId }: { npcId: string }) {
   };
   return (
     <div className="@container flex flex-col gap-5" data-npc={npc.id}>
-      {back}
       {/* Grilla y no `flex-wrap`: al partirse, el ⋮ caía solo debajo de la voz. Se mide
           el contenedor porque el panel lateral es invisible para el ancho de ventana;
-          504 es medallón 76 + 18 + 300 de texto + 18 + 92 de los dos botones. */}
-      <header className="grid grid-cols-[1fr_auto] items-start gap-x-[18px] gap-y-4 @[504px]:grid-cols-[auto_minmax(0,1fr)_auto]">
-        {/* El medallón abre el visor; la cámara, el taller. Son dos destinos. */}
-        <div className="relative size-[76px] shrink-0">
-          <Medallion name={npc.name} accent={null} size={76} portrait={npcPortrait(stored.data)} viewable />
-          <Tooltip content={t.actionPortrait}>
-            <Link
-              href={dmNpcPortraitHref(npc.id)}
-              aria-label={t.actionPortrait}
-              data-action="npc-portrait"
-              className="absolute -right-1.5 -bottom-1.5 inline-flex size-8 items-center justify-center rounded-full border border-hairline bg-surface text-gold before:absolute before:-inset-1.5 before:content-['']"
-            >
-              <Camera size={16} aria-hidden="true" />
-            </Link>
-          </Tooltip>
+          562 es «Atrás» 44 + 14 + medallón 76 + 18 + 300 de texto + 18 + 92 de los dos
+          botones. */}
+      <header className="grid grid-cols-[1fr_auto] items-start gap-x-[18px] gap-y-4 @[562px]:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <div className="flex items-center gap-3.5">
+          {back}
+          {/* El medallón abre el visor; la cámara, el taller. Son dos destinos. */}
+          <div className="relative size-[76px] shrink-0">
+            <Medallion name={npc.name} accent={null} size={76} portrait={npcPortrait(stored.data)} viewable />
+            <Tooltip content={t.actionPortrait}>
+              <Link
+                href={dmNpcPortraitHref(npc.id)}
+                aria-label={t.actionPortrait}
+                data-action="npc-portrait"
+                className="absolute -right-1.5 -bottom-1.5 inline-flex size-8 items-center justify-center rounded-full border border-hairline bg-surface text-gold before:absolute before:-inset-1.5 before:content-['']"
+              >
+                <Camera size={16} aria-hidden="true" />
+              </Link>
+            </Tooltip>
+          </div>
         </div>
-        <div className="col-span-2 row-start-2 flex min-w-0 flex-col gap-2 @[504px]:col-span-1 @[504px]:col-start-2 @[504px]:row-start-1">
+        <div className="col-span-2 row-start-2 flex min-w-0 flex-col gap-2 @[562px]:col-span-1 @[562px]:col-start-2 @[562px]:row-start-1">
           <div className="flex items-start gap-1">
             <h1 data-npc-title tabIndex={-1} className="font-display min-w-0 text-[28px] leading-tight break-words text-on-surface outline-none">
               {npc.name}

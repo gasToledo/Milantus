@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ChevronRight, EllipsisVertical, Expand, MapPin, Pencil, Plus, ScrollText, Search, Trash2, Users } from 'lucide-react';
+import { ChevronRight, EllipsisVertical, Expand, MapPin, Pencil, Plus, ScrollText, Search, Trash2, Users } from 'lucide-react';
 import {
   deleteScenario, scenarioCharacterId, scenarioCharacterPortrait, scenarioCharactersQuery, scenarioImageHref,
   scenarioQuery, scenariosQuery, type Scenario, type ScenarioCharacter,
@@ -12,6 +12,7 @@ import { fold } from '../../codex/entries';
 import { movedOrder } from '../../dashboard/roster';
 import { useTexts } from '../../i18n/context';
 import { dmMemberHref, dmNpcsHref, dmScenariosHref, Link, navigate } from '../../router';
+import { BackButton } from '../../ui/BackButton';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
@@ -341,12 +342,7 @@ function ScenarioPage({ id }: { id: string }) {
     void client.invalidateQueries({ queryKey: scenariosQuery.queryKey });
   };
 
-  const back = (
-    <Link back href={dmScenariosHref()} className="inline-flex items-center gap-1.5 self-start text-[13px] text-on-surface-variant hover:text-gold">
-      <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-      {t.luBack}
-    </Link>
-  );
+  const back = <BackButton back href={dmScenariosHref()} label={t.backTo(t.dmLibraryScenarios)} />;
 
   if (query.isError || !scenario) {
     return (
@@ -370,8 +366,8 @@ function ScenarioPage({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-5" data-scenario={scenario.id}>
-      {back}
       <header className="flex items-start gap-x-[18px]">
+        {back}
         <h1 data-dm-title tabIndex={-1} className="font-display min-w-0 flex-1 text-[28px] leading-tight break-words text-on-surface outline-none">
           {scenario.name}
         </h1>

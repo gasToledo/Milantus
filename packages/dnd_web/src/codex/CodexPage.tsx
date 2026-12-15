@@ -20,7 +20,6 @@ import {
   WandSparkles,
   Wrench,
   X,
-  ArrowLeft,
   type LucideIcon,
 } from 'lucide-react';
 import { APP_VERSION } from '../api/client';
@@ -32,6 +31,7 @@ import { backClick } from '../ui/backClick';
 import { signed } from '../sheet/format';
 import { HigherLevelNote } from '../sheet/HigherLevelNote';
 import { SheetFooter, TAB_ICONS, tabLabel } from '../sheet/SheetPanel';
+import { BackButton } from '../ui/BackButton';
 import { Button } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { Eyebrow, Pill, SectionHeading, SectionRule } from '../ui/data';
@@ -452,15 +452,18 @@ export function CategoryView({
             {open ? (
               <>
                 {/* Sin `back`: hojear no apila historial, y la pantalla
-                    anterior ya no es la lista sino la que abrió el catálogo. */}
-                <Link
-                  href={hrefOf(category)}
-                  className="codex-back mb-3 inline-flex items-center gap-1.5 text-[13px] text-on-surface-variant hover:text-gold"
-                >
-                  <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-                  {t.luBack}
-                </Link>
-                <EntryDetail entry={open} reading={reading ? { category, entries } : null} actions={detailActions?.(open)} />
+                    anterior ya no es la lista sino la que abrió el catálogo.
+                    `codex-back`: lado a lado la lista ya está a la vista. */}
+                <EntryDetail
+                  entry={open}
+                  reading={reading ? { category, entries } : null}
+                  actions={detailActions?.(open)}
+                  leading={
+                    <div className="codex-back">
+                      <BackButton href={hrefOf(category)} label={t.backTo(t.codexCategories[category])} />
+                    </div>
+                  }
+                />
               </>
             ) : (
               <p className="card p-6 text-on-surface-variant">{t.codexPickEntry}</p>
@@ -546,9 +549,12 @@ export function EntryDetail({
   entry,
   reading,
   actions,
+  leading,
 }: {
   entry: CodexEntry;
   actions?: ReactNode;
+  /** Antes del título: el «Atrás» a la lista, en teléfono. */
+  leading?: ReactNode;
   /** El glosario: la categoría y su lista completa, para la pista de lectura
    *  y el anterior y el siguiente. */
   reading: { category: CodexCategory; entries: CodexEntry[] } | null;
@@ -584,14 +590,17 @@ export function EntryDetail({
               <span className="sr-only">{t.sourceLabel(source)}</span>
             </Pill>
           )}
-          {/* `tabIndex`: en teléfono el foco viene acá al abrir la entrada. */}
-          <h2
-            id="codex-entry-title"
-            tabIndex={-1}
-            className="font-display mt-3.5 text-[34px] leading-[1.1] text-balance break-words text-on-surface outline-none"
-          >
-            {entry.name}
-          </h2>
+          <div className="mt-3.5 flex items-center gap-3">
+            {leading}
+            {/* `tabIndex`: en teléfono el foco viene acá al abrir la entrada. */}
+            <h2
+              id="codex-entry-title"
+              tabIndex={-1}
+              className="font-display min-w-0 text-[34px] leading-[1.1] text-balance break-words text-on-surface outline-none"
+            >
+              {entry.name}
+            </h2>
+          </div>
           {!reading && entry.subtitle && <p className="mt-1.5 text-[15px] text-on-surface-variant italic">{entry.subtitle}</p>}
         </div>
         {actions && <div className="flex shrink-0 gap-2">{actions}</div>}

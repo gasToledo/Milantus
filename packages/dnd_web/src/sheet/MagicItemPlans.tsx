@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { codexEntries } from '../codex/entries';
 import {
   catalogLabel,
@@ -10,8 +10,8 @@ import {
   type MagicPlansView,
 } from '../engine';
 import { useLang, useTexts } from '../i18n/context';
-import { Link } from '../router';
 import { AppDialog } from '../ui/AppDialog';
+import { BackButton } from '../ui/BackButton';
 import { Button, ButtonLink } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { Eyebrow } from '../ui/data';
@@ -160,14 +160,8 @@ function Plans({ model, write, view }: { model: SheetModel; write: SheetWriter; 
 
   return (
     <div className="flex min-h-full flex-col gap-4" data-page="magic-plans">
-      <header className="flex flex-col gap-1">
-        <Link back
-          href={back}
-          className="inline-flex min-h-9 items-center gap-1.5 self-start text-[13px] text-gold no-underline hover:text-on-surface"
-        >
-          <ArrowLeft size={14} aria-hidden="true" />
-          {t.luBack}
-        </Link>
+      <header className="flex items-center gap-3.5">
+        <BackButton back href={back} label={t.backToSheet} />
         <h1 className="font-display text-[24px] text-on-surface">{t.mpTitle}</h1>
       </header>
 

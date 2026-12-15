@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowUpCircle, FileDown, Printer } from 'lucide-react';
+import { ArrowUpCircle, FileDown, Printer } from 'lucide-react';
 import { flushSave, hasUnsavedChanges, onStale, retrySave, useSaveState } from '../../api/characterSave';
 import { ApiError } from '../../api/client';
 import { canLevelUp, type CharacterJson } from '../../engine';
@@ -9,7 +9,6 @@ import { useLang, useTexts } from '../../i18n/context';
 import {
   dmNpcSheetHref,
   dmNpcsHref,
-  Link,
   navigate,
   NPC_SHEET_TABS,
   npcSheetRoutes,
@@ -23,6 +22,7 @@ import { PrintSheet, usePrintSheet } from '../../sheet/PrintSheet';
 import { downloadSheetMarkdown } from '../../sheet/aiExport';
 import { SpellEditor } from '../../sheet/SpellEditor';
 import { WildShapeForms } from '../../sheet/WildShapeForms';
+import { BackButton, backLabelFor } from '../../ui/BackButton';
 import { Button, ButtonLink } from '../../ui/Button';
 import { computeModel } from '../../sheet/compute';
 import { SheetTabs } from '../../sheet/SheetTabs';
@@ -115,12 +115,8 @@ export function NpcSheetView({ npcId, tab, screen }: { npcId: string; tab: Sheet
     };
   }, [sheetId, client]);
 
-  const back = (
-    <Link back href={dmNpcsHref(npcId)} className="inline-flex items-center gap-1.5 self-start text-[13px] text-on-surface-variant hover:text-gold">
-      <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-      {t.luBack}
-    </Link>
-  );
+  const name = typeof stored.data?.npc.name === 'string' ? stored.data.npc.name : '';
+  const back = <BackButton back href={dmNpcsHref(npcId)} label={backLabelFor(t, dmNpcsHref(npcId), t.backTo(name || t.dmNpcLibrary))} />;
 
   const failed = [stored, ...catalog.queries].filter((q) => q.isError);
   let body;
@@ -155,13 +151,16 @@ export function NpcSheetView({ npcId, tab, screen }: { npcId: string; tab: Sheet
         active={tab ?? 'personaje'}
         hrefOf={(tabId) => dmNpcSheetHref(npcId, tabId)}
         leading={
-          <Medallion
-            name={model.character.name}
-            accent={accentFor(model)}
-            size={64}
-            portrait={ownPortrait(model.character)}
-            viewable
-          />
+          <>
+            {back}
+            <Medallion
+              name={model.character.name}
+              accent={accentFor(model)}
+              size={64}
+              portrait={ownPortrait(model.character)}
+              viewable
+            />
+          </>
         }
       />
     );
@@ -171,8 +170,9 @@ export function NpcSheetView({ npcId, tab, screen }: { npcId: string; tab: Sheet
     <div className="flex flex-col gap-4" data-npc-sheet={npcId}>
       {/* La barra se parte en dos filas si no entra. */}
       <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${screen ? 'justify-end' : 'justify-between'}`}>
-        {/* Cada pantalla de edición trae su propio «volver». */}
-        {!screen && back}
+        {/* Cada pantalla de edición trae su propio «volver»; la ficha lo
+            lleva junto al retrato. Sin ficha (cargando, error), va acá. */}
+        {!screen && !model && back}
         {model && (
           <div className="flex flex-wrap items-center gap-2">
             <SaveStatusBadge state={saveState} onRetry={() => retrySave(sheetId)} />

@@ -28,6 +28,7 @@ export function CreatureProfile({
   summary = false,
   kindNote,
   headerAction,
+  leading,
 }: {
   profile: Profile;
   row: BestiaryRow;
@@ -43,6 +44,8 @@ export function CreatureProfile({
   /** Se suma a la línea de tipo («con espacio de nivel 5»). */
   kindNote?: string;
   headerAction?: ReactNode;
+  /** Antes del nombre: el «Atrás» a la lista, en teléfono. */
+  leading?: ReactNode;
 }) {
   const t = useTexts();
   const source = (t.sources as Record<string, string>)[profile.source ?? ''];
@@ -71,12 +74,15 @@ export function CreatureProfile({
           en su placa. Compacto, el desafío queda en la banda de cifras. */}
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h2
-            id="creature-title"
-            className={cx('font-display break-words text-on-surface', compact ? 'text-[16px]' : 'text-[34px] leading-[1.1] text-balance')}
-          >
-            {profile.name}
-          </h2>
+          <div className="flex items-center gap-3">
+            {leading}
+            <h2
+              id="creature-title"
+              className={cx('font-display min-w-0 break-words text-on-surface', compact ? 'text-[16px]' : 'text-[34px] leading-[1.1] text-balance')}
+            >
+              {profile.name}
+            </h2>
+          </div>
           <p className={cx('text-on-surface-variant italic', compact ? 'mt-1 text-[13px]' : 'mt-1.5 text-[15px]')}>
             {kindNote ? `${row.kind} · ${kindNote}` : row.kind}
           </p>

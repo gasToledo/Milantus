@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, ChevronDown, Crop, History, Image as ImageIcon, Sparkles, Trash2, Upload, X } from 'lucide-react';
+import { Check, ChevronDown, Crop, History, Image as ImageIcon, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { ApiError } from '../api/client';
 import {
   deletePortrait,
@@ -15,8 +15,8 @@ import {
 import { portraitStyles } from '../engine';
 import { useTexts } from '../i18n/context';
 import type { Texts } from '../i18n/texts';
-import { Link } from '../router';
 import { AppDialog } from '../ui/AppDialog';
+import { BackButton } from '../ui/BackButton';
 import { cx } from '../ui/cx';
 import { staggerIndex } from '../ui/motion';
 import { Eyebrow, PLAQUE_BUTTON } from '../ui/data';
@@ -157,6 +157,8 @@ export interface PortraitOwner {
   caption: string;
   accent: string | null;
   backHref: string;
+  /** El nombre del «Atrás»: «Volver a la ficha», «Volver a Bruna». */
+  backLabel: string;
   paths: string[];
   prompts: Record<string, string>;
   detailsLabel: string;
@@ -387,14 +389,8 @@ export function PortraitWorkshop({ owner }: { owner: PortraitOwner }) {
 
   return (
     <div className="flex min-h-full flex-col gap-4" data-page="portrait">
-      <header className="flex flex-col gap-1">
-        <Link back
-          href={owner.backHref}
-          className="inline-flex min-h-9 items-center gap-1.5 self-start text-[13px] text-gold no-underline hover:text-on-surface"
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          {t.luBack}
-        </Link>
+      <header className="flex items-center gap-3.5">
+        <BackButton back href={owner.backHref} label={owner.backLabel} />
         <h1 className="font-display text-[28px] leading-[1.1] text-on-surface">{t.actionPortrait}</h1>
       </header>
 

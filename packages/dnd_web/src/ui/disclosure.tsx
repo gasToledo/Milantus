@@ -10,8 +10,8 @@ import { cx } from './cx';
  *  borde: así el subrayado de la pestaña activa lo tapa sin salirse 1 px de la
  *  tira, que con `overflow-x-auto` se volvía scrolleable en vertical (una barra
  *  fantasma). */
-export const TAB_LIST =
-  'flex gap-1 overflow-x-auto bg-[linear-gradient(var(--hairline),var(--hairline))] bg-[length:100%_1px] bg-bottom bg-no-repeat';
+const TAB_RULE = 'bg-[linear-gradient(var(--hairline),var(--hairline))] bg-[length:100%_1px] bg-bottom bg-no-repeat';
+export const TAB_LIST = `flex gap-1 overflow-x-auto ${TAB_RULE}`;
 export const TAB_TRIGGER =
   'flex shrink-0 items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-[14px] text-on-surface-variant transition-colors duration-[120ms] ease-out hover:text-on-surface data-[state=active]:border-gold data-[state=active]:font-semibold data-[state=active]:text-gold';
 
@@ -30,6 +30,7 @@ export function LinkTabs({
   value,
   tabs,
   listClassName,
+  end,
   children,
 }: {
   label: string;
@@ -38,8 +39,27 @@ export function LinkTabs({
    *  lateral de la ficha desde 900 px). */
   listClassName?: string;
   tabs: { value: string; label: string; href: string; icon?: LucideIcon }[];
+  /** Una acción de todo lo que las pestañas recorren (exportar la ficha), al
+   *  final de la tira y sobre el mismo filete. Va afuera de la lista: dentro
+   *  de un `tablist` solo puede haber pestañas. */
+  end?: ReactNode;
   children: ReactNode;
 }) {
+  const list = (
+    <TabsPrimitive.List
+      aria-label={label}
+      className={cx(TAB_LIST, end ? 'min-w-0 flex-1' : listClassName)}
+    >
+      {tabs.map(({ value: v, label: l, href, icon: Icon }) => (
+        <TabsPrimitive.Trigger key={v} value={v} asChild>
+          <Link href={href} className={TAB_TRIGGER}>
+            {Icon && <Icon size={16} aria-hidden="true" />}
+            {l}
+          </Link>
+        </TabsPrimitive.Trigger>
+      ))}
+    </TabsPrimitive.List>
+  );
   return (
     <TabsPrimitive.Root
       value={value}
@@ -49,19 +69,14 @@ export function LinkTabs({
         if (tab) navigate(tab.href);
       }}
     >
-      <TabsPrimitive.List
-        aria-label={label}
-        className={`${TAB_LIST} ${listClassName ?? ''}`}
-      >
-        {tabs.map(({ value: v, label: l, href, icon: Icon }) => (
-          <TabsPrimitive.Trigger key={v} value={v} asChild>
-            <Link href={href} className={TAB_TRIGGER}>
-              {Icon && <Icon size={16} aria-hidden="true" />}
-              {l}
-            </Link>
-          </TabsPrimitive.Trigger>
-        ))}
-      </TabsPrimitive.List>
+      {end ? (
+        <div className={cx('flex items-center gap-1', TAB_RULE, listClassName)}>
+          {list}
+          {end}
+        </div>
+      ) : (
+        list
+      )}
       {children}
     </TabsPrimitive.Root>
   );

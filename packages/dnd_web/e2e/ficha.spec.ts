@@ -22,7 +22,7 @@ test('el retrato vuelve a la pestaña de la ficha desde la que se abrió', async
   const combate = `/personajes/${BRUNILDA}/combate`;
   await page.goto(combate);
   await page.getByRole('link', { name: t.actionPortrait, exact: true }).click();
-  await page.getByRole('main').getByRole('link', { name: t.luBack, exact: true }).click();
+  await page.getByRole('main').getByRole('link', { name: t.backToSheet, exact: true }).click();
   await expect(page).toHaveURL(combate);
 });
 

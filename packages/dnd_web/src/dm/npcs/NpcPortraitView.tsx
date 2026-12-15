@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import { ApiError, type StoredNpc } from '../../api/client';
 import { useSaveState } from '../../api/characterSave';
 import { retryNpcSave } from '../../api/npcSave';
@@ -13,9 +12,10 @@ import {
   type NpcView,
 } from '../../engine';
 import { useLang, useTexts } from '../../i18n/context';
-import { dmNpcsHref, Link } from '../../router';
+import { dmNpcsHref } from '../../router';
 import { PortraitWorkshop, type PortraitOwner } from '../../sheet/PortraitWorkshop';
 import { useNpcSheetWriter, type SheetNotify, type SheetWriter } from '../../sheet/writer';
+import { BackButton } from '../../ui/BackButton';
 import { Toast, type ToastTone } from '../../ui/primitives';
 import { AppBusyLabel, AppErrorView, Notice } from '../../ui/status';
 import { kindOf, npcTypeLine } from './npc';
@@ -65,12 +65,8 @@ export function NpcPortraitView({ npcId }: { npcId: string }) {
     [stored.data, catalog.data],
   );
 
-  const back = (
-    <Link back href={dmNpcsHref(npcId)} className="inline-flex items-center gap-1.5 self-start text-[13px] text-on-surface-variant hover:text-gold">
-      <ArrowLeft size={16} aria-hidden="true" className="text-gold" />
-      {t.luBack}
-    </Link>
-  );
+  // Solo sin taller (cargando, error): el taller trae su propio «Atrás».
+  const back = <BackButton back href={dmNpcsHref(npcId)} label={t.backTo(view?.npc.name ?? t.dmNpcLibrary)} />;
 
   let body;
   const failed = [stored, ...catalog.queries].filter((q) => q.isError);
@@ -147,7 +143,7 @@ function NpcWorkshop({
     [sheet, npc, catalog],
   );
 
-  const common = { name: npc.name, accent: null, backHref: dmNpcsHref(npcId), notify, buildPrompt };
+  const common = { name: npc.name, accent: null, backHref: dmNpcsHref(npcId), backLabel: t.backTo(npc.name), notify, buildPrompt };
 
   let owner: PortraitOwner;
   if (sheet) {

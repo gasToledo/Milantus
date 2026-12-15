@@ -1,14 +1,15 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, Info, ListChecks, TriangleAlert } from 'lucide-react';
+import { Info, ListChecks, TriangleAlert } from 'lucide-react';
 import { SHEET_PILL } from './ArrangeableColumns';
 import { nameOf } from '../api/catalog';
 import { codexEntries } from '../codex/entries';
 import { choicesView, inventoryOf, type AbilityId, type Catalog, type CharacterJson, type ChoicesView, type SheetWarning } from '../engine';
 import { useLang, useTexts } from '../i18n/context';
 import type { Lang, Texts } from '../i18n/texts';
-import { Link, navigate } from '../router';
+import { navigate } from '../router';
 import { ABILITIES } from './vocabulary';
 import { AppDialog } from '../ui/AppDialog';
+import { BackButton } from '../ui/BackButton';
 import { Button, ButtonLink } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { Eyebrow } from '../ui/data';
@@ -722,14 +723,8 @@ function ChoicesScreen({ model, write, view }: { model: SheetModel; write: Sheet
 
   return (
     <div className="flex min-h-full flex-col gap-4" data-page="choices">
-      <header className="flex flex-col gap-1">
-        <Link back
-          href={back}
-          className="inline-flex min-h-9 items-center gap-1.5 self-start text-[13px] text-gold no-underline hover:text-on-surface"
-        >
-          <ArrowLeft size={14} aria-hidden="true" />
-          {t.luBack}
-        </Link>
+      <header className="flex items-center gap-3.5">
+        <BackButton back href={back} label={t.backToSheet} />
         <h1 className="font-display text-[24px] text-on-surface">{t.chTitle}</h1>
       </header>
 

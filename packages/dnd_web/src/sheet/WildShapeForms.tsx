@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Info, X } from 'lucide-react';
+import { Info, X } from 'lucide-react';
 import { asProfile, type CreatureProfile as Profile } from '../bestiary/creature';
 import { CreatureProfile } from '../bestiary/CreatureProfile';
 import { bestiary, type BestiaryRow } from '../engine';
 import { useTexts } from '../i18n/context';
-import { Link } from '../router';
 import { AppDialog } from '../ui/AppDialog';
+import { BackButton } from '../ui/BackButton';
 import { Button, ButtonLink } from '../ui/Button';
 import { Pill } from '../ui/data';
 import { Notice } from '../ui/status';
@@ -86,14 +86,8 @@ export function WildShapeForms({ model, write }: { model: SheetModel; write: She
 
   return (
     <div className="flex min-h-full flex-col gap-4" data-page="wild-shape-forms">
-      <header className="flex flex-col gap-1">
-        <Link back
-          href={back}
-          className="inline-flex min-h-9 items-center gap-1.5 self-start text-[13px] text-gold no-underline hover:text-on-surface"
-        >
-          <ArrowLeft size={14} aria-hidden="true" />
-          {t.luBack}
-        </Link>
+      <header className="flex items-center gap-3.5">
+        <BackButton back href={back} label={t.backToSheet} />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-[24px] text-on-surface">{t.wsFormsTitle}</h1>
           <Pill highlighted={full}>{t.luCount(slot.chosen.length, slot.count)}</Pill>

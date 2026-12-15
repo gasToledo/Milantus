@@ -136,7 +136,7 @@ test('la ficha de un jugador abierta desde el combate vuelve al combate', async 
   const ficha = page.locator('[data-member-sheet]');
   await ficha.getByRole('tab', { name: t.tabCombat, exact: true }).click();
   await page.reload();
-  await ficha.getByRole('link', { name: t.luBack, exact: true }).click();
+  await ficha.getByRole('link', { name: t.backTo(t.dmSectionCombat), exact: true }).click();
   await expect(page).toHaveURL(`${baseURL}${COMBATE}`);
 });
 
