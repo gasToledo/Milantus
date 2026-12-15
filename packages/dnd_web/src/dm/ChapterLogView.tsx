@@ -26,6 +26,7 @@ import { useListTransition, vtName } from '../ui/listTransition';
 import { Toast, type ToastTone } from '../ui/primitives';
 import { MoveToChapterDialog } from './MoveToChapterDialog';
 import { useLang, useTexts } from '../i18n/context';
+import { BackButton } from '../ui/BackButton';
 import { Button, ButtonLink } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { cx } from '../ui/cx';
@@ -462,12 +463,8 @@ ${shownKeys}`, { retry: true, scroll: true });
 
   return (
     <div className={cx('flex flex-col gap-5', readingClass)}>
-      {chapterId !== null && (
-        <Link href={dmCampaignHref(campaign.id, 'capitulos')} className="-mb-3 self-start text-[13px] text-text-muted hover:text-gold">
-          {t.dmSectionChapters}
-        </Link>
-      )}
       <DmHeader
+        leading={chapterId !== null && <BackButton href={dmCampaignHref(campaign.id, 'capitulos')} label={t.backTo(t.dmSectionChapters)} />}
         title={chapterId === null ? t.dmNoChapter : (chapter?.name ?? t.dmSectionChapters)}
         kicker={chapter ? chapterStatusLabel(t, chapter) : undefined}
         actions={

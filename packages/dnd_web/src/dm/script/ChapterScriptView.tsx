@@ -5,7 +5,8 @@ import { attachChapterScript, createScript, type DmCampaign, type DmChapter } fr
 import { queryKeys, useCampaignChapters, useCampaignNpcs, useChapterScript, useScripts, useSheetCatalog } from '../../api/queries';
 import { npcViews, scriptNew, scriptView } from '../../engine';
 import { useLang, useTexts } from '../../i18n/context';
-import { dmCampaignHref, Link, navigate } from '../../router';
+import { dmCampaignHref, navigate } from '../../router';
+import { BackButton } from '../../ui/BackButton';
 import { Button, ButtonLink } from '../../ui/Button';
 import { cx } from '../../ui/cx';
 import { useDeferredFocus } from '../../ui/focus';
@@ -79,11 +80,7 @@ export function ChapterScriptView({
   const mode: ScriptMode =
     !wide || asked === 'juego' || (asked !== 'editar' && chapter?.state === 'active') ? 'play' : 'edit';
 
-  const back = chapter && (
-    <Link href={dmCampaignHref(campaign.id, 'capitulos')} className="-mb-3 self-start text-[13px] text-text-muted hover:text-gold">
-      {t.dmSectionChapters}
-    </Link>
-  );
+  const back = chapter && <BackButton href={dmCampaignHref(campaign.id, 'capitulos')} label={t.backTo(t.dmSectionChapters)} />;
   const menu = chapter && (
     <ChapterMenu
       campaignId={campaign.id}
@@ -98,8 +95,8 @@ export function ChapterScriptView({
   );
   const page = (actions: ReactNode, body: ReactNode, count?: number) => (
     <div className="flex flex-col gap-5">
-      {back}
       <DmHeader
+        leading={back}
         title={chapter?.name ?? t.dmSectionChapters}
         kicker={chapter ? chapterStatusLabel(t, chapter) : undefined}
         below={
