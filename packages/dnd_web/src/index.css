@@ -148,6 +148,20 @@ body {
   overflow-x: hidden;
 }
 
+/* Los textos largos (diario, notas, descripciones) crecen con lo escrito en
+   vez de leerse por una ventanita con scroll. Con `field-sizing` las `rows` ya
+   no fijan el alto: el piso lo pone `min-block-size` y el techo deja la
+   barra de acciones del diálogo a la vista. Donde falta (navegadores viejos)
+   quedan las `rows` de siempre. En `base`: un `h-[…]` o `min-h-…` de un
+   campo le gana, y ese no crece. */
+@layer base {
+  textarea {
+    field-sizing: content;
+    min-block-size: 5lh;
+    max-block-size: 60dvh;
+  }
+}
+
 /* Los tokens de arriba como utilidades de Tailwind (`bg-surface`,
    `text-gold`…). `inline` deja la referencia `var(--x)` sin resolver: el tema
    claro cambia las variables y las utilidades lo siguen, sin repetir valores.
@@ -910,9 +924,10 @@ body {
 }
 
 /* Todo lo que se pliega (las tarjetas, los rasgos y dotes del `Accordion`, el
-   grupo plegable del panel) se abre y se cierra recorriendo su alto, que Radix
-   mide en `--radix-collapsible-content-height` (el `Accordion` también la
-   pone); Radix espera al fin de la animación para desmontar lo cerrado. El
+   grupo plegable del panel) se abre y se cierra recorriendo su alto, medido en
+   `--radix-collapsible-content-height`: la pone Radix o, en las tarjetas y el
+   `Accordion`, `FoldContent`. Los dos esperan al fin de la animación para
+   ocultar lo cerrado. El
    recorte va en los cuadros de la animación y no en la regla: abierto, no le
    come el contorno de foco a los controles del borde. Con «reducir movimiento»
    la duración en cero lo deja de golpe. */

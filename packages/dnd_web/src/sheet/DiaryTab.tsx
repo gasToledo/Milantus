@@ -295,7 +295,7 @@ export function BackgroundEditor({
             value={draft}
             onChange={(e) => type(e.target.value)}
             onBlur={flush}
-            className="w-full resize-y rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 py-2 text-[14px] text-on-surface"
+            className="min-h-[12lh] w-full resize-y rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 py-2 text-[14px] text-on-surface"
           />
           <p className="mt-2 text-[12px] text-text-muted">{t.diaryMarkdownHint}</p>
         </>

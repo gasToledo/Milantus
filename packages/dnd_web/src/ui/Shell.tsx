@@ -6,6 +6,7 @@ import { useTexts } from '../i18n/context';
 import { useAccountSave } from '../settings/useAccountSave';
 import { Link, useRoute } from '../router';
 import { useTheme, type ThemeMode } from '../theme/theme';
+import { useCloseWatcher } from './AppDialog';
 import { cx } from './cx';
 import {
   DropdownMenu,
@@ -51,6 +52,7 @@ export function Shell({
   const { pathname } = useRoute();
   // Navegar desde el cajón lo cierra: el destino es lo que se quería ver.
   useEffect(() => setOpen(false), [pathname]);
+  useCloseWatcher(open, () => setOpen(false));
 
   const hasPanel = panel !== undefined || footer !== undefined;
   const content = (

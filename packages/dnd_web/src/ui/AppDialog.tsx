@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import type { LucideIcon } from 'lucide-react';
 import { cx } from './cx';
@@ -15,6 +15,46 @@ export interface DialogAction {
   closes?: boolean;
   /** Apagada: «Comprar» cuando la bolsa no alcanza. */
   disabled?: boolean;
+}
+
+type CloseWatcherLike = { onclose: (() => void) | null; destroy(): void };
+
+/**
+ * Cierra lo abierto con el «atrás» del sistema (el gesto o el botón de
+ * Android). Un diálogo de Radix no lo escucha, y como cada pestaña es una URL,
+ * «atrás» cambiaba de pantalla con el diálogo abierto y se perdía lo escrito.
+ * `CloseWatcher` existe en Chrome y Edge; donde falta, todo queda como antes.
+ *
+ * `Esc` también es un pedido de cierre, pero de ese se encarga Radix (sabe si
+ * lo tiene que cerrar primero un menú o un selector de adentro): el vigía lo
+ * ignora, así nadie recibe el cierre dos veces.
+ */
+export function useCloseWatcher(open: boolean, close: () => void) {
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
+  useEffect(() => {
+    const Watcher = (window as { CloseWatcher?: new () => CloseWatcherLike }).CloseWatcher;
+    if (!open || !Watcher) return;
+    const watcher = new Watcher();
+    // El pedido de cierre llega en la misma tarea que el `keydown`: el
+    // `setTimeout` borra la marca recién después.
+    let escape = false;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      escape = true;
+      setTimeout(() => (escape = false));
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    watcher.onclose = () => {
+      if (!escape) closeRef.current();
+    };
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true);
+      watcher.destroy();
+    };
+  }, [open]);
 }
 
 const TONE: Record<NonNullable<DialogAction['tone']>, string> = {
@@ -62,6 +102,7 @@ export function AppDialog({
    *  sigue centrado. */
   sheet?: boolean;
 }) {
+  useCloseWatcher(open, () => onOpenChange(false));
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>

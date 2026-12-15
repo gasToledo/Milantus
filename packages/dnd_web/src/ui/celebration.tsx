@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
+import { useCloseWatcher } from './AppDialog';
 import { cx } from './cx';
 
 /**
@@ -26,6 +27,7 @@ export function CelebrationShell({
   actions: ReactNode;
   onDismiss: () => void;
 }) {
+  useCloseWatcher(true, onDismiss);
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onDismiss()}>
       <Dialog.Portal>

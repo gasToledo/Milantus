@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { useTexts } from '../i18n/context';
+import { useCloseWatcher } from './AppDialog';
 import { Tooltip } from './primitives';
 
 /**
@@ -24,6 +25,7 @@ export function PortraitViewer({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTexts();
+  useCloseWatcher(open, () => onOpenChange(false));
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>

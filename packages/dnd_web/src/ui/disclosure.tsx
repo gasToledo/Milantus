@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
-import * as AccordionPrimitive from '@radix-ui/react-accordion';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import * as CollapsiblePrimitive from '@radix-ui/react-collapsible';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { Link, navigate } from '../router';
+import { cx } from './cx';
 
 /** El aspecto de la tira y de cada pestaña, compartido con las pestañas que no
  *  son URLs (las campañas de la ficha). El filete va pintado de fondo y no como
@@ -84,10 +84,86 @@ export function TabPanel({
 }
 
 /**
+ * El cuerpo de algo que se pliega, que el «Buscar en la página» del navegador
+ * encuentra aunque esté cerrado: plegado lleva `hidden="until-found"` y, si la
+ * búsqueda cae adentro, el navegador lo muestra y avisa con `beforematch`
+ * ([onFound] lo abre). El `Collapsible` de Radix no sirve para esto: desmonta
+ * lo cerrado, y Ctrl+F no encontraba un rasgo ni un conjuro plegados. Donde
+ * falta `until-found` (Safari) queda un `hidden` común, como antes.
+ *
+ * Anima con las mismas `.fold-content` de `index.css`: mide el alto en
+ * `--radix-collapsible-content-height`, la variable que esas reglas leen, y
+ * oculta recién al terminar de plegarse. Al montar y al abrirse por una
+ * búsqueda no anima: el navegador ya está llevando la vista al resultado, y un
+ * alto que crece lo correría.
+ */
+export function FoldContent({
+  id,
+  open,
+  onFound,
+  className,
+  children,
+}: {
+  id: string;
+  open: boolean;
+  onFound: () => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Lo último que se mostró: anima solo un cambio de verdad, no el montaje
+  // (ni el segundo de `StrictMode`) ni la apertura por una búsqueda.
+  const shown = useRef<boolean | null>(null);
+  const onFoundRef = useRef(onFound);
+  useLayoutEffect(() => {
+    onFoundRef.current = onFound;
+  });
+
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const found = () => {
+      shown.current = true;
+      onFoundRef.current();
+    };
+    el.addEventListener('beforematch', found);
+    return () => el.removeEventListener('beforematch', found);
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const changed = shown.current !== null && shown.current !== open;
+    shown.current = open;
+    if (open) el.removeAttribute('hidden');
+    if (!changed) {
+      delete el.dataset.state;
+      if (!open) el.setAttribute('hidden', 'until-found');
+      return;
+    }
+    el.style.setProperty('--radix-collapsible-content-height', `${el.scrollHeight}px`);
+    el.dataset.state = open ? 'open' : 'closed';
+    if (open) return;
+    // `getAnimations` ya ve la animación recién pedida; con «reducir
+    // movimiento» dura cero y oculta enseguida.
+    let cancelled = false;
+    void Promise.all(el.getAnimations().map((a) => a.finished))
+      .then(() => !cancelled && el.setAttribute('hidden', 'until-found'))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} id={id} className={cx('fold-content', className)}>
+      {children}
+    </div>
+  );
+}
+
+/**
  * Lista de entradas plegables (rasgos, dotes): varias abiertas a la vez, todas
- * cerradas al empezar. Radix pone el botón con `aria-expanded` dentro de un
- * encabezado de nivel [headingLevel], así que la lista se recorre por
- * títulos.
+ * cerradas al empezar. El botón, con `aria-expanded`, va dentro de un
+ * encabezado de nivel [headingLevel], así que la lista se recorre por títulos.
  */
 export function Accordion({
   items,
@@ -97,34 +173,54 @@ export function Accordion({
   headingLevel?: 3 | 4;
 }) {
   return (
-    <AccordionPrimitive.Root type="multiple" className="divide-y divide-hairline">
-      {items.map((item) => {
-        const trigger = (
-          <AccordionPrimitive.Trigger className="group flex w-full items-center gap-2 rounded-[var(--radius-nav)] py-2 text-left">
-            <span className="min-w-0 flex-1 font-medium break-words text-on-surface">{item.title}</span>
-            {item.meta}
-            <ChevronDown
-              size={16}
-              aria-hidden="true"
-              className="shrink-0 text-text-muted transition-transform group-data-[state=open]:rotate-180"
-            />
-          </AccordionPrimitive.Trigger>
-        );
-        return (
-        <AccordionPrimitive.Item key={item.id} value={item.id} className="py-0.5">
-          <AccordionPrimitive.Header asChild>
-            {headingLevel === 3 ? <h3 className="flex">{trigger}</h3> : <h4 className="flex">{trigger}</h4>}
-          </AccordionPrimitive.Header>
-          {/* Se despliega y se pliega animando el alto (`.fold-content` en
-              `index.css`). El margen va adentro: en el `Content` quedaría fuera
-              del alto que se anima y saltaría al final. */}
-          <AccordionPrimitive.Content className="fold-content text-[13px] whitespace-pre-line text-on-surface-variant">
-            <div className="pb-2.5">{item.content}</div>
-          </AccordionPrimitive.Content>
-        </AccordionPrimitive.Item>
-        );
-      })}
-    </AccordionPrimitive.Root>
+    <div className="divide-y divide-hairline">
+      {items.map((item) => (
+        <AccordionItem key={item.id} item={item} headingLevel={headingLevel} />
+      ))}
+    </div>
+  );
+}
+
+function AccordionItem({
+  item,
+  headingLevel,
+}: {
+  item: { title: ReactNode; meta?: ReactNode; content: ReactNode };
+  headingLevel: 3 | 4;
+}) {
+  const [open, setOpen] = useState(false);
+  const contentId = useId();
+  const H = headingLevel === 3 ? 'h3' : 'h4';
+  return (
+    <div className="py-0.5">
+      <H className="flex">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={contentId}
+          onClick={() => setOpen(!open)}
+          className="group flex w-full items-center gap-2 rounded-[var(--radius-nav)] py-2 text-left"
+        >
+          <span className="min-w-0 flex-1 font-medium break-words text-on-surface">{item.title}</span>
+          {item.meta}
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className="shrink-0 text-text-muted transition-transform group-aria-expanded:rotate-180"
+          />
+        </button>
+      </H>
+      {/* El margen va adentro: en el cuerpo quedaría fuera del alto que se
+          anima y saltaría al final. */}
+      <FoldContent
+        id={contentId}
+        open={open}
+        onFound={() => setOpen(true)}
+        className="text-[13px] whitespace-pre-line text-on-surface-variant"
+      >
+        <div className="pb-2.5">{item.content}</div>
+      </FoldContent>
+    </div>
   );
 }
 
