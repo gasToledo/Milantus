@@ -90,7 +90,7 @@ export function FamilyFilter({
 }) {
   const present = FAMILIES.filter((f) => rows.some((r) => r.family === f));
   return (
-    <div role="group" aria-label={label} className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap">
+    <div role="group" aria-label={label} className="scroll-fade flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap">
       {(['all', ...present] as const).map((f) => (
         <button
           key={f}

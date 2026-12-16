@@ -454,7 +454,7 @@ function Places({
       role="tablist"
       aria-label={t.gearPlaces}
       onKeyDown={keys}
-      className="flex flex-wrap gap-2 @max-[620px]:-mx-4 @max-[620px]:flex-nowrap @max-[620px]:overflow-x-auto @max-[620px]:px-4"
+      className="scroll-fade flex flex-wrap gap-2 @max-[620px]:-mx-4 @max-[620px]:flex-nowrap @max-[620px]:overflow-x-auto @max-[620px]:px-4"
     >
       {pill(null, t.invLoose, <span className="text-text-muted tabular-nums">{looseCount}</span>)}
       {containers.map((c) => {

@@ -2842,6 +2842,9 @@ Los personajes que los jugadores le compartieron se sueltan, y sus fichas siguen
   shareStopped: (campaign: string) => `Ya no se comparte con ${campaign}.`,
   turnNext: 'Preparate, seguís vos.',
   turnActive: 'Es tu turno.',
+  // El título de la pestaña, para quien tiene otra al frente.
+  turnTabNext: 'Seguís vos',
+  turnTabActive: '▶ Es tu turno',
 
   // Códice (las cadenas salen de `app_es.arb`).
   codexTitle: 'Códice',
@@ -6053,6 +6056,8 @@ The characters players shared with it are released, and their sheets remain thei
   shareStopped: (campaign: string) => `No longer shared with ${campaign}.`,
   turnNext: 'Get ready, you’re up next.',
   turnActive: 'It’s your turn.',
+  turnTabNext: 'You’re up next',
+  turnTabActive: '▶ Your turn',
 
   codexTitle: 'Codex',
   codexIntro: 'All the game content to read: the SRD 5.2.1 and your homebrew.',

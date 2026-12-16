@@ -569,7 +569,7 @@ function SummaryStep({
         <div
           role="radiogroup"
           aria-label={t.luWhichClass}
-          className="grid auto-cols-[200px] grid-flow-col gap-2 overflow-x-auto pb-2"
+          className="scroll-fade grid auto-cols-[200px] grid-flow-col gap-2 overflow-x-auto pb-2"
         >
           {classes.map((c) => {
             const level = sheet.classLevels[c.id];

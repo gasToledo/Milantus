@@ -5,7 +5,7 @@
 // para la ficha. El contrato de la API no cambia: las funciones de
 // `client.ts` siguen siendo las que piden.
 import { useMemo } from 'react';
-import { QueryClient, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { QueryClient, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { Catalog } from '../engine';
 import type { Lang } from '../i18n/texts';
 import { playerCampaignMapQuery } from './campaignMap';
@@ -34,6 +34,7 @@ import {
   fetchScript,
   fetchScripts,
   fetchTurn,
+  type TurnStatus,
 } from './client';
 
 export function createQueryClient(): QueryClient {
@@ -116,7 +117,8 @@ export const usePlayerCampaigns = (characterId: string) =>
  * El mapa de una mesa, visto por el jugador. Cada 5 s: el DM destapa niebla o lo
  * hace visible en plena sesión y tiene que aparecer a los pocos segundos; un
  * mapa sin cambios cuesta un 304. Sigue consultando con 404, así aparece solo
- * cuando el DM lo enciende. Con la pestaña oculta pausa, como `useTurnStatus`.
+ * cuando el DM lo enciende. Con la pestaña oculta pausa, como `useTurnStatus`
+ * fuera de combate.
  */
 export const usePlayerCampaignMap = (characterId: string, memberId: string) =>
   useQuery({
@@ -141,22 +143,29 @@ export const useCharacterShares = (characterId: string) =>
  * viajara por esa cola, una ronda vieja dejaría avisos de «es tu turno»
  * acumulados para siempre.
  *
- * Cada 20 s fuera de combate y cada 5 s con uno abierto. Con la pestaña oculta
- * pausa (`refetchIntervalInBackground` queda en `false`): nadie lee el cartel
- * y un teléfono con la ficha abierta en segundo plano no tiene por qué gastar
- * batería ni datos; al volver, `refetchOnWindowFocus` lo pone al día.
+ * Cada 20 s fuera de combate y cada 5 s con uno abierto. Fuera de combate,
+ * con la pestaña oculta pausa: un teléfono con la ficha en segundo plano no
+ * tiene por qué gastar batería ni datos, y al volver `refetchOnWindowFocus` lo
+ * pone al día. En combate sigue aunque la pestaña esté oculta: el título de la
+ * pestaña y la vibración (`TurnBanner`) son justamente para quien no está
+ * mirando.
  */
-export const useTurnStatus = (characterId: string, enabled: boolean) =>
-  useQuery({
+export function useTurnStatus(characterId: string, enabled: boolean) {
+  // Lo último que se supo: la consulta misma redibuja al cambiar, así que leer
+  // la caché alcanza para decidir si seguir en segundo plano.
+  const last = useQueryClient().getQueryData<TurnStatus>(queryKeys.turn(characterId)) ?? 'none';
+  return useQuery({
     queryKey: queryKeys.turn(characterId),
     queryFn: ({ signal }) => fetchTurn(characterId, signal),
     enabled,
     refetchInterval: (q) => ((q.state.data ?? 'none') === 'none' ? 20_000 : 5_000),
+    refetchIntervalInBackground: last !== 'none',
     refetchOnWindowFocus: true,
     staleTime: 0,
     // No poder leerlo no interrumpe la ficha: se reintenta en el próximo ciclo.
     retry: false,
   });
+}
 
 /** Las campañas que dirige la cuenta: el panel del Modo DM y su contenido. Solo
  *  se piden dentro del Modo DM: el Modo Jugador no las necesita. */

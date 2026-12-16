@@ -182,7 +182,7 @@ export function SpellTabs({
   plain?: boolean;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-2 overflow-x-auto pb-1">
+    <div role="tablist" aria-label={label} className="scroll-fade flex gap-2 overflow-x-auto pb-1">
       {tabs.map((x) => {
         const on = x.key === current;
         return (

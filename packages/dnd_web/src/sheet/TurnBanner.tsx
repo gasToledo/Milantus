@@ -1,6 +1,9 @@
+import { useEffect, useRef } from 'react';
 import { Hourglass, Zap } from 'lucide-react';
+import type { TurnStatus } from '../api/client';
 import { useTurnStatus } from '../api/queries';
 import { useTexts } from '../i18n/context';
+import { useWakeLock } from '../ui/wakeLock';
 
 /**
  * El cartel de turno de la ficha propia: «Preparate,
@@ -16,7 +19,32 @@ import { useTexts } from '../i18n/context';
  */
 export function TurnBanner({ characterId }: { characterId: string }) {
   const t = useTexts();
-  const turn = useTurnStatus(characterId, true).data ?? 'none';
+  const status = useTurnStatus(characterId, true);
+  const turn = status.data ?? 'none';
+
+  // En combate la pantalla no se apaga entre turno y turno.
+  useWakeLock(turn !== 'none');
+
+  // Un pulso corto al pasar a «Es tu turno», para quien no está mirando. No con
+  // la primera lectura: quien abre la ficha con el turno en curso ya ve el
+  // cartel. En el iPhone `vibrate` no existe y queda solo el cartel.
+  const previous = useRef<TurnStatus | null>(null);
+  const loaded = status.isSuccess;
+  useEffect(() => {
+    if (!loaded) return;
+    if (turn === 'active' && previous.current !== null && previous.current !== 'active') navigator.vibrate?.(200);
+    previous.current = turn;
+  }, [turn, loaded]);
+
+  // Con otra pestaña al frente, el título dice lo mismo que el cartel.
+  useEffect(() => {
+    if (turn !== 'next' && turn !== 'active') return;
+    const base = document.title;
+    document.title = `${turn === 'active' ? t.turnTabActive : t.turnTabNext} · ${base}`;
+    return () => {
+      document.title = base;
+    };
+  }, [turn, t]);
 
   return (
     <div role="status" className="sticky top-[var(--topbar-height)] shell:top-0 z-20 empty:hidden">

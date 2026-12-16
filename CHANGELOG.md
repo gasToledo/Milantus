@@ -2317,3 +2317,25 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.35.0] - 2026-12-16
+
+### Nuevo
+
+- Con un combate abierto, la ficha propia y el combate del DM no dejan que el
+  teléfono apague la pantalla.
+- El teléfono vibra al llegar tu turno (donde el navegador lo permite) y el
+  título de la pestaña dice «Seguís vos» o «Es tu turno», también con otra
+  pestaña al frente: durante el combate el turno se sigue consultando con la
+  pestaña oculta.
+
+### Modificado
+
+- Las filas que se deslizan de costado en el teléfono (familias del catálogo,
+  pestañas de la Campaña, fila del Equipo, pasos de los asistentes y clases de
+  la subida de nivel) se desvanecen del lado donde queda más, y cada
+  deslizamiento frena con un elemento entero.
+
+### Eliminado
+
+- Sin cambios.

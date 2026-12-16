@@ -76,7 +76,7 @@ export function CampaignTab({ model }: { model: SheetModel }) {
   const current = campaigns.data.find((pc) => pc.memberId === picked) ?? campaigns.data[0]!;
   return (
     <Tabs.Root value={current.memberId} onValueChange={setPicked} className="flex flex-col gap-5">
-      <Tabs.List aria-label={t.campaignTabsLabel} className={TAB_LIST}>
+      <Tabs.List aria-label={t.campaignTabsLabel} className={`scroll-fade ${TAB_LIST}`}>
         {campaigns.data.map((pc) => (
           <Tabs.Trigger key={pc.memberId} value={pc.memberId} className={TAB_TRIGGER}>
             {pc.campaign.name}

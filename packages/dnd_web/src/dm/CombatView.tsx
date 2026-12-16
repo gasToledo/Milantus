@@ -53,6 +53,7 @@ import { npcTypeLine } from './npcs/npc';
 import { prefersReducedMotion } from '../ui/motion';
 import { nameOf } from '../api/catalog';
 import { ConcSavePill } from './ConcSavePill';
+import { useWakeLock } from '../ui/wakeLock';
 
 /** Las seis columnas de la planilla de la lámina, **las mismas armando y en
  *  curso**, para que no cambie de forma al empezar: iniciativa, combatiente, PG,
@@ -104,6 +105,8 @@ export function CombatView({ campaign, onMusicOffer }: { campaign: DmCampaign; o
   const t = useTexts();
   const lang = useLang();
   const encounter = useCampaignEncounter(campaign.id);
+  // Con un combate abierto (preparándose o en curso) la pantalla no se apaga.
+  useWakeLock(!!encounter.data);
   const members = useCampaignMembers(campaign.id, { every: encounter.data ? membersPollMs(true) : undefined });
   const npcs = useCampaignNpcs(campaign.id);
   const chapters = useCampaignChapters(campaign.id);

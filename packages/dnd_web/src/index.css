@@ -2345,3 +2345,62 @@ body {
     padding-right: 0;
   }
 }
+
+/* Las filas que se deslizan de costado en el teléfono (familias del catálogo,
+   pestañas de la Campaña, fila del Equipo, pasos de los asistentes, clases de
+   la subida de nivel): el contenido se desvanece solo del lado donde queda
+   más. Una fila cortada justo entre dos chips parecía completa. Es una máscara
+   atada al scroll de la propia fila: sin listeners, y cuando todo entra (en la
+   computadora, donde la fila se acomoda en renglones) la línea de tiempo queda
+   inactiva y no hay borde. Cada deslizamiento frena con un chip entero.
+   ponytail: sin respaldo para navegadores sin animaciones atadas al scroll; la
+   barra fina sigue a la vista, y un IntersectionObserver lo cubriría si hiciera
+   falta. */
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+.scroll-fade {
+  --fade-size: 2.5rem;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: reveal-fade-start linear both, hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  /* Un chip enfocado con el teclado no queda adentro del desvanecido. */
+  scroll-padding-inline: var(--fade-size);
+  scroll-snap-type: x mandatory;
+  & > * {
+    scroll-snap-align: start;
+  }
+}
+/* No es movimiento sino un borde quieto que sigue al dedo: las dos reglas de
+   «reducir movimiento» de más arriba lo congelarían en un estado falso (un
+   borde desvanecido del lado donde no hay nada). */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-fade {
+    animation-duration: auto !important;
+  }
+}
+:root[data-motion='reduce'] .scroll-fade {
+  animation-duration: auto !important;
+  animation-timeline: scroll(self inline) !important;
+}
