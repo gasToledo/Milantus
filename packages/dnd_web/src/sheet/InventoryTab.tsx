@@ -805,15 +805,14 @@ function CoinInput({ value, label, onCommit }: { value: number; label: string; o
   };
   return (
     <input
-      type="number"
+      type="text"
       inputMode="numeric"
-      min={0}
       aria-label={label}
       value={text}
-      onChange={(e) => setText(e.target.value)}
+      onChange={(e) => /^\d*$/.test(e.target.value) && setText(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className="w-full bg-transparent text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+      className="w-full bg-transparent text-center tabular-nums"
       // El foco lo dice el borde dorado de la placa (`focus-within`): el contorno
       // global de `:focus-visible` dibujaba un segundo recuadro adentro. Va en
       // línea porque esa regla está fuera de las capas y le gana a `outline-none`.
@@ -891,12 +890,11 @@ function EntryDialog({ ask, write, onClose }: { ask: Ask; write: SheetWriter; on
         ) : (
           <input
             id="entry-value"
-            type="number"
+            type="text"
             inputMode="numeric"
-            min={1}
             autoFocus
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => /^\d*$/.test(e.target.value) && setValue(e.target.value)}
             className={cx(field, 'num h-9')}
           />
         )}
@@ -1173,14 +1171,12 @@ function MoveDialog({
           </button>
           <input
             id="move-quantity"
-            type="number"
+            type="text"
             inputMode="numeric"
-            min={1}
-            max={line.quantity}
             autoFocus
             value={text}
-            onChange={(e) => setText(e.target.value)}
-            className="num h-11 w-16 rounded-[var(--radius-nav)] border border-hairline bg-plaque text-center text-[16px] text-on-surface [appearance:textfield] focus:border-gold [&::-webkit-inner-spin-button]:appearance-none"
+            onChange={(e) => /^\d*$/.test(e.target.value) && setText(e.target.value)}
+            className="num h-11 w-16 rounded-[var(--radius-nav)] border border-hairline bg-plaque text-center text-[16px] text-on-surface focus:border-gold"
             // El foco lo dice el borde dorado (ver `CoinInput`).
             style={{ outline: 'none' }}
           />

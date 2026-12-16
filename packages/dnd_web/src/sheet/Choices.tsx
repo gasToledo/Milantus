@@ -259,12 +259,13 @@ function ScoreField({ ability, model }: { ability: AbilityId; model: SheetModel 
       </label>
       <input
         id={`score-${ability}`}
-        type="number"
+        type="text"
         inputMode="numeric"
         data-field={`score-${ability}`}
         value={typed ?? base ?? ''}
         onBlur={() => setTyped(null)}
         onChange={(e) => {
+          if (!/^\d*$/.test(e.target.value)) return;
           setTyped(e.target.value);
           const n = Number.parseInt(e.target.value, 10);
           if (!Number.isNaN(n)) model.write?.act({ type: 'setAssignedScore', ability, value: n });

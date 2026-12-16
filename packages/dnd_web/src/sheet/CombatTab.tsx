@@ -369,11 +369,10 @@ export function AmountControls({
       </label>
       <input
         id={id}
-        type="number"
+        type="text"
         inputMode="numeric"
-        min={0}
         value={amount}
-        onChange={(e) => setAmount(e.target.value)}
+        onChange={(e) => /^\d*$/.test(e.target.value) && setAmount(e.target.value)}
         placeholder={t.hpAmount}
         className="num h-9 w-[110px] rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 text-[14px] text-on-surface transition-colors duration-[120ms] ease-out placeholder:font-normal placeholder:text-text-muted hover:border-on-surface-variant"
       />
@@ -1208,13 +1207,11 @@ function PointsDialog({ ask, onClose, model }: { ask: PointsAsk; onClose: () => 
         </label>
         <input
           id="points-amount"
-          type="number"
+          type="text"
           inputMode="numeric"
-          min={1}
-          max={ask.limit}
           autoFocus
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => /^\d*$/.test(e.target.value) && setValue(e.target.value)}
           className="num mt-2 h-9 w-full rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 text-[14px] text-on-surface"
         />
       </form>

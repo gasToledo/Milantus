@@ -307,7 +307,8 @@ function useNpcTab(
                 <span className="eyebrow mb-1.5 block">{t.encWhatTheyGot}</span>
                 <input
                   type="text"
-                  inputMode="numeric"
+                  // Sin `inputMode="numeric"`: en el iPhone abre un teclado sin «-», y una
+                  // iniciativa puede ser negativa. El filtro ya deja pasar solo dígitos y el signo.
                   value={initiative}
                   onChange={(e) => NUMBER_FILTER.test(e.target.value) && setInitiative(e.target.value)}
                   data-field="add-initiative"

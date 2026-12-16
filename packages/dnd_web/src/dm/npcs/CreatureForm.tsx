@@ -23,6 +23,7 @@ import { Eyebrow } from '../../ui/data';
 import { DmHeader } from '../DmHeader';
 import { Select, Tooltip } from '../../ui/primitives';
 import { SpellTabs, WIZARD_ASIDE, WizardFooter } from '../../ui/wizard';
+import { useUnloadWarning } from '../../ui/unloadWarning';
 
 type TabKey = 'basics' | 'traits' | 'actions';
 
@@ -132,13 +133,7 @@ export function CreatureForm({
       leaveRef.current = null;
     };
   });
-  // Cambios sin guardar: el navegador avisa antes de cerrar o recargar.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  useUnloadWarning(dirty);
 
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
   const errors = tried ? draft.errors : {};

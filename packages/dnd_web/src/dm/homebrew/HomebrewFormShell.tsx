@@ -9,6 +9,7 @@ import { cx } from '../../ui/cx';
 import { Eyebrow } from '../../ui/data';
 import type { CodexDetail } from '../../codex/entries';
 import { DetailBody, WIZARD_ASIDE, WizardFooter } from '../../ui/wizard';
+import { useUnloadWarning } from '../../ui/unloadWarning';
 
 /** La ficha del Códice de lo que se está armando: es la vista previa de los
  *  tres formularios, la misma que lee el jugador. */
@@ -142,13 +143,7 @@ export function HomebrewFormShell({
       leaveRef.current = null;
     };
   });
-  // Cambios sin guardar: el navegador avisa antes de cerrar o recargar.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  useUnloadWarning(dirty);
 
   return (
     <>

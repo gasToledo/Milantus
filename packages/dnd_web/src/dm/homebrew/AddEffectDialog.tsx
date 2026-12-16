@@ -109,11 +109,12 @@ export function AddEffectDialog({
         <label key={field.id} className="flex flex-col gap-1.5">
           <span className="text-[12px] text-text-muted">{label}</span>
           <input
-            type="number"
+            type="text"
             inputMode="numeric"
             data-field="effect-amount"
             value={String(values.amount)}
-            onChange={(e) => set('amount', e.target.value)}
+            // Con signo, como admitía `type="number"`: un efecto también resta.
+            onChange={(e) => /^-?\d*$/.test(e.target.value) && set('amount', e.target.value)}
             className={cx(INPUT, 'w-[140px] border-hairline font-bold tabular-nums')}
           />
         </label>

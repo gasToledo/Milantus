@@ -91,6 +91,7 @@ import {
 } from '../ui/wizard';
 import type { Account } from '../api/client';
 import { announceCreated, type CreatedData } from './CreatedCelebration';
+import { useUnloadWarning } from '../ui/unloadWarning';
 import { DetailsStep, EquipmentStep, ProficienciesStep, ReviewStep, SpellsStep, type Focus, type StepProps } from './ChoiceSteps';
 
 const STEPS = [
@@ -176,6 +177,7 @@ export function CreationPage({
   const catalog = useSheetCatalog(lang);
   const [touched, setTouched] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  useUnloadWarning(touched);
   const leaveHref = npc ? (npc.campaignId ? dmCampaignHref(npc.campaignId, 'pnj') : dmNpcsHref()) : rosterHref();
   const exit = () => {
     if (touched) setConfirming(true);
@@ -1126,15 +1128,14 @@ function ScoreRow({
   if (method === 'manual') {
     control = (
       <input
-        type="number"
+        type="text"
         inputMode="numeric"
-        min={s.manualRange[0]}
-        max={s.manualRange[1]}
         aria-label={t.abilities[ability]}
         value={typed ?? base ?? ''}
         onFocus={onFocus}
         onBlur={() => setTyped(null)}
         onChange={(e) => {
+          if (!/^\d*$/.test(e.target.value)) return;
           setTyped(e.target.value);
           const n = Number.parseInt(e.target.value, 10);
           act({ type: 'setManualScore', ability, value: Number.isNaN(n) ? null : n });

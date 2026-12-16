@@ -364,12 +364,11 @@ export function TradeDialog({
         {PRICE_COINS.map((k) => (
           <label key={k} className="flex items-center gap-1.5 rounded-[var(--radius-nav)] border border-hairline bg-plaque px-2.5">
             <input
-              type="number"
+              type="text"
               inputMode="numeric"
-              min={0}
               aria-label={t.coins[k].name}
               value={price[k]}
-              onChange={(e) => setPrice({ ...price, [k]: e.target.value })}
+              onChange={(e) => /^\d*$/.test(e.target.value) && setPrice({ ...price, [k]: e.target.value })}
               className="num h-9 w-16 bg-transparent text-right text-[14px] text-on-surface outline-none"
             />
             <span aria-hidden="true" className="text-[12px] text-text-muted">

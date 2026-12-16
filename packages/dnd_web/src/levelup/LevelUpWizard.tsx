@@ -23,6 +23,7 @@ import { Button, ButtonLink } from '../ui/Button';
 import { cx } from '../ui/cx';
 import { MarkdownText } from '../ui/MarkdownText';
 import { CelebrationHeading, CelebrationPills, CelebrationShell, celebrationDelay } from '../ui/celebration';
+import { useUnloadWarning } from '../ui/unloadWarning';
 import { AfterCard, Block, DetailBody, matchesQuery, Option, ReviewRow, SpellPickBlock, Status, StepRail, Tag, WIZARD_ASIDE, WizardFooter } from '../ui/wizard';
 
 type StepId =
@@ -74,6 +75,9 @@ export function LevelUpWizard({ model, write }: { model: SheetModel; write: Shee
   const [stepId, setStepId] = useState<StepId>('resumen');
   const [focus, setFocus] = useState<Focus>(null);
   const [featQuery, setFeatQuery] = useState('');
+  // Recién abierta no hay nada que perder; pasado el resumen, otra clase o
+  // una tirada de PG, recargar borraría lo elegido sin avisar.
+  useUnloadWarning(stepId !== 'resumen' || draft.classId !== character.classId || rolled !== null);
 
   const fullDraft = useMemo<LevelUpDraft>(
     () => ({ ...draft, hpRoll: hpMode === 'roll' ? rolled : null }),
@@ -243,10 +247,8 @@ export function LevelUpWizard({ model, write }: { model: SheetModel; write: Shee
                   <label className="flex items-center gap-2 text-[12.5px] text-on-surface-variant">
                     {t.luRollManual(view.hitDie)}
                     <input
-                      type="number"
+                      type="text"
                       inputMode="numeric"
-                      min={1}
-                      max={view.hitDie}
                       value={rolled ?? ''}
                       onChange={(e) => {
                         const n = Number.parseInt(e.target.value, 10);

@@ -49,7 +49,8 @@ export function NumberPromptDialog({
       <input
         id={id}
         type="text"
-        inputMode="numeric"
+        // Sin `inputMode="numeric"`: en el iPhone abre un teclado sin «-», y una
+        // iniciativa puede ser negativa. El filtro ya deja pasar solo dígitos y el signo.
         autoFocus
         value={text}
         onChange={(e) => NUMBER_FILTER.test(e.target.value) && setText(e.target.value)}
