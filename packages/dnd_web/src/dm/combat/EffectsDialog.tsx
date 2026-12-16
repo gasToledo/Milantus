@@ -7,6 +7,7 @@ import { cx } from '../../ui/cx';
 import { Eyebrow, SectionRule } from '../../ui/data';
 import { Tooltip } from '../../ui/primitives';
 import { conditionOfTag, storedLabel } from './conditions';
+import { isEnter } from '../../ui/keys';
 
 type Advantage = 'advantage' | 'disadvantage' | null;
 
@@ -166,7 +167,7 @@ export function EffectsDialog({
             placeholder={t.dmNoteEffectHint}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && addTyped()}
+            onKeyDown={(e) => isEnter(e) && addTyped()}
             className="h-10 min-w-0 flex-1 rounded-[8px] border border-hairline bg-plaque px-3 text-[14px] text-on-surface"
           />
           <Tooltip content={t.dmNoteEffect}>

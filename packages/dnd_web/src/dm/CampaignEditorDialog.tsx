@@ -3,6 +3,7 @@ import { useTexts } from '../i18n/context';
 import { AppDialog } from '../ui/AppDialog';
 import { Select } from '../ui/primitives';
 import { stateLabel, type CampaignState } from './campaigns';
+import { isEnter } from '../ui/keys';
 
 export interface CampaignDraft {
   name: string;
@@ -71,7 +72,7 @@ export function CampaignEditorDialog({
               setName(e.target.value);
               setMissingName(false);
             }}
-            onKeyDown={(e) => e.key === 'Enter' && void save()}
+            onKeyDown={(e) => isEnter(e) && void save()}
             aria-invalid={missingName}
             data-field="campaign-name"
             className={`${field} h-[38px] ${missingName ? 'border-crimson' : 'border-hairline'}`}

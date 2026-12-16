@@ -30,6 +30,7 @@ import { coinLabels, ItemCatalogDialog, TradeDialog, type CatalogRow, type Trade
 import type { SheetModel } from './model';
 import { TransmuteDialog } from './TransmuteDialog';
 import type { SheetWriter } from './writer';
+import { isEnter } from '../ui/keys';
 
 /** Las familias en que se agrupa la mochila: primero lo que se empuña,
  *  después lo que se gasta y al final
@@ -811,7 +812,7 @@ function CoinInput({ value, label, onCommit }: { value: number; label: string; o
       value={text}
       onChange={(e) => /^\d*$/.test(e.target.value) && setText(e.target.value)}
       onBlur={commit}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      onKeyDown={(e) => isEnter(e) && e.currentTarget.blur()}
       className="w-full bg-transparent text-center tabular-nums"
       // El foco lo dice el borde dorado de la placa (`focus-within`): el contorno
       // global de `:focus-visible` dibujaba un segundo recuadro adentro. Va en

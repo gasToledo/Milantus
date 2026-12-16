@@ -5,6 +5,7 @@ import { AppDialog } from '../ui/AppDialog';
 import { MentionPanel } from './mentions/MentionPanel';
 import { MentionTextarea } from './mentions/MentionTextarea';
 import { useMentionTargets, type MentionTarget } from './mentions/targets';
+import { isEnter } from '../ui/keys';
 
 /**
  * Nombre y objetivo de un capítulo (`chapter_editor_dialog.dart`): sirve para
@@ -77,7 +78,7 @@ export function ChapterEditorDialog({
               setName(e.target.value);
               setMissingName(false);
             }}
-            onKeyDown={(e) => e.key === 'Enter' && void save()}
+            onKeyDown={(e) => isEnter(e) && void save()}
             aria-invalid={missingName}
             data-field="chapter-name"
             className={`${field} h-[38px] ${missingName ? '!border-crimson' : ''}`}

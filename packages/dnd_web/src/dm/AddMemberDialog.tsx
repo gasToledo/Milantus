@@ -4,6 +4,7 @@ import { addCampaignMember, ApiError, fetchCampaignMembers, type CampaignMember,
 import { queryKeys } from '../api/queries';
 import { useTexts } from '../i18n/context';
 import { AppDialog } from '../ui/AppDialog';
+import { isEnter } from '../ui/keys';
 
 /**
  * Canjear el código que el jugador sacó de «Compartir». El código se manda tal
@@ -73,7 +74,7 @@ export function AddMemberDialog({
             setCode(e.target.value);
             setError(null);
           }}
-          onKeyDown={(e) => e.key === 'Enter' && void add()}
+          onKeyDown={(e) => isEnter(e) && void add()}
           aria-invalid={error === 'invalid'}
           autoCapitalize="characters"
           autoComplete="off"

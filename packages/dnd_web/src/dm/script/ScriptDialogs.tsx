@@ -16,6 +16,7 @@ import { Option, SearchableList } from '../../ui/wizard';
 import { StepButton } from '../ChapterItemsField';
 import { isWholeNumber, NUMBER_FILTER } from '../combat/NumberPromptDialog';
 import { usePreparedCombat } from './play';
+import { isEnter } from '../../ui/keys';
 
 const FIELD = 'text-[14px] text-on-surface rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3';
 
@@ -57,7 +58,7 @@ function Field({
         <input
           {...shared}
           onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
+          onKeyDown={(e) => isEnter(e) && onEnter?.()}
           className={`${FIELD} h-[38px] placeholder:text-text-muted ${invalid ? '!border-crimson' : ''}`}
         />
       )}

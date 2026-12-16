@@ -10,6 +10,7 @@ import { Popover, PopoverContent } from '../../ui/primitives';
 import { NewNpcDialog } from '../npcs/NewNpcDialog';
 import { ScenarioEditorDialog } from '../scenarios/ScenarioEditorDialog';
 import type { MentionTarget } from './targets';
+import { isEnter } from '../../ui/keys';
 
 /** Cuántos se ofrecen por grupo: el selector es para nombrar, no para hojear. */
 const PER_GROUP = 6;
@@ -167,7 +168,7 @@ export function MentionTextarea({
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
       setActive((current + step + flat.length) % flat.length);
-    } else if (event.key === 'Enter' || event.key === 'Tab') {
+    } else if (isEnter(event) || event.key === 'Tab') {
       event.preventDefault();
       choose(flat[current]!);
     } else if (event.key === 'Escape') {

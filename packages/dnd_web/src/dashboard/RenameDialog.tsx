@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTexts } from '../i18n/context';
 import { AppDialog } from '../ui/AppDialog';
+import { isEnter } from '../ui/keys';
 
 /**
  * «Editar nombre»: lo usan la lista y la ficha. Se monta solo mientras está
@@ -54,7 +55,7 @@ export function RenameDialog({
           autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && void save()}
+          onKeyDown={(e) => isEnter(e) && void save()}
           data-field="rename"
           className="h-[38px] rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 text-[14px] text-on-surface"
         />

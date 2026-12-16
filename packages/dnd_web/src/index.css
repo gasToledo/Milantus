@@ -162,6 +162,29 @@ body {
   }
 }
 
+/* En pantalla táctil, un botón de solo ícono (los que llevan `aria-label`) se
+   toca en 44 × 44 px aunque se dibuje más chico: un `::after` invisible lo
+   agranda hasta ese mínimo y nada cambia a la vista. `min(0px, …)` no achica
+   el área de los que ya miden 44 o más. Quedan afuera los que ya usan `after:`
+   (el enlace estirado de las tarjetas, que no tiene que quedar acotado al
+   botón). En `base`: un `absolute` o `fixed` del botón le gana a `relative`.
+   ponytail: dos botones de menos de 44 px pegados se pisan unos píxeles en el
+   hueco entre ellos, y el de después gana ese borde; si algún par molesta, se
+   separan. Y uno pegado al borde de una lista con scroll la estira esos
+   píxeles: se le da margen a la lista. */
+@layer base {
+  @media (pointer: coarse) {
+    :where(button, a, [role='button'])[aria-label]:not([class*='after:']) {
+      position: relative;
+    }
+    :where(button, a, [role='button'])[aria-label]:not([class*='after:'])::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
 /* Los tokens de arriba como utilidades de Tailwind (`bg-surface`,
    `text-gold`…). `inline` deja la referencia `var(--x)` sin resolver: el tema
    claro cambia las variables y las utilidades lo siguen, sin repetir valores.

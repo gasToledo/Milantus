@@ -9,6 +9,7 @@ import { signed } from '../sheet/format';
 import { AppDialog } from '../ui/AppDialog';
 import { Pill } from '../ui/data';
 import { Select } from '../ui/primitives';
+import { isEnter } from '../ui/keys';
 
 /** Lo más que un aviso mueve (el tope de `adjustRenownEarned`). */
 const MAX_AMOUNT = 20;
@@ -156,7 +157,7 @@ export function RenownNoticeDialog({
             maxLength={200}
             autoComplete="off"
             onChange={(e) => setReason(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && void send()}
+            onKeyDown={(e) => isEnter(e) && void send()}
             data-field="renown-reason"
             className="h-10 rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 text-[14px] text-on-surface"
           />

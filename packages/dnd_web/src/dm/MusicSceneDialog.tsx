@@ -5,6 +5,7 @@ import { musicSource } from '../engine';
 import { useTexts } from '../i18n/context';
 import { AppDialog } from '../ui/AppDialog';
 import { Switch } from '../ui/primitives';
+import { isEnter } from '../ui/keys';
 
 /**
  * Crea una escena de música o edita [current] (`music_scene_dialog.dart`). Se
@@ -102,7 +103,7 @@ export function MusicSceneDialog({
               setUrl(e.target.value);
               setBadUrl(false);
             }}
-            onKeyDown={(e) => e.key === 'Enter' && void save()}
+            onKeyDown={(e) => isEnter(e) && void save()}
             aria-invalid={badUrl}
             data-field="scene-url"
             className={`${field} ${badUrl ? 'border-crimson' : 'border-hairline'}`}

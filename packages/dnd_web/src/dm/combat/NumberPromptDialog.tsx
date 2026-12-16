@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useTexts } from '../../i18n/context';
 import { AppDialog } from '../../ui/AppDialog';
+import { isEnter } from '../../ui/keys';
 
 /** Lo que se acepta tecleando: un `-` adelante y dígitos (una iniciativa puede
  *  ser negativa con una Destreza baja). */
@@ -54,7 +55,7 @@ export function NumberPromptDialog({
         autoFocus
         value={text}
         onChange={(e) => NUMBER_FILTER.test(e.target.value) && setText(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && submit()}
+        onKeyDown={(e) => isEnter(e) && submit()}
         data-field="number-prompt"
         className="h-10 w-full rounded-[8px] border border-hairline bg-plaque px-3 text-[14px] text-on-surface"
       />

@@ -3,6 +3,7 @@ import { useNpcs } from '../../api/queries';
 import { useTexts } from '../../i18n/context';
 import { AppDialog } from '../../ui/AppDialog';
 import { normalizeTags } from './npc';
+import { isEnter } from '../../ui/keys';
 
 /** La voz: una o dos líneas para interpretarlo. Vacía se borra. */
 export function NpcSpeechDialog({ current, onSubmit, onClose }: { current: string; onSubmit: (text: string) => void; onClose: () => void }) {
@@ -64,7 +65,7 @@ export function NpcTagDialog({ present, onSubmit, onClose }: { present: readonly
             autoFocus
             value={text}
             onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && submit(text)}
+            onKeyDown={(e) => isEnter(e) && submit(text)}
             data-field="npc-tag"
             className="h-[38px] rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 text-[14px] text-on-surface"
           />

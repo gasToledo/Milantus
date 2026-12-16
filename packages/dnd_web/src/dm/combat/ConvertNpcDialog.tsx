@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ApiError } from '../../api/client';
 import { useTexts } from '../../i18n/context';
 import { AppDialog } from '../../ui/AppDialog';
+import { isEnter } from '../../ui/keys';
 
 export function ConvertNpcDialog({ current, onConvert, onClose }: {
   current: string;
@@ -45,7 +46,7 @@ export function ConvertNpcDialog({ current, onConvert, onClose }: {
           disabled={busy}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => event.key === 'Enter' && void convert()}
+          onKeyDown={(event) => isEnter(event) && void convert()}
           className="h-[38px] rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 text-[14px] text-on-surface"
         />
       </label>
