@@ -306,8 +306,12 @@ Handler mcpHandler({
           return _rpc(
             id,
             result: {
+              // El JSON va también como texto, como pide la especificación
+              // para quien no lee `structuredContent`: Gemini se quedaba solo
+              // con el resumen y sin ningún id para seguir.
               'content': [
                 {'type': 'text', 'text': out.summary},
+                {'type': 'text', 'text': jsonEncode(out.data)},
               ],
               'structuredContent': out.data,
               'isError': false,

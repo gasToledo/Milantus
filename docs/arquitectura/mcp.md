@@ -117,6 +117,9 @@ de la campaña y `/api/feedback`.
   POST por mensaje, respuesta JSON, sin SSE ni sesión. Escrito a mano: `dart_mcp`
   no trae Streamable HTTP y `mcp_dart` es una dependencia grande para cuatro
   métodos.
+- Cada resultado lleva el dato en `structuredContent` y, además, el mismo JSON
+  como texto después del resumen: los clientes que no leen `structuredContent`
+  (Gemini) se quedaban sin ids.
 - Un `Origin` que no sea la propia app responde 403.
 - Tope de 60 llamadas por minuto y por cuenta (429).
 - `mcp_audit_log`: cuenta, herramienta y resultado, sin argumentos, 90 días.
