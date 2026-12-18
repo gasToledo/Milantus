@@ -336,13 +336,28 @@ Handler mcpHandler({
   };
 }
 
-const String _instructions =
-    'Milantus es una app de D&D 5e (reglas 2024) con fichas de personaje y '
-    'un Modo DM. Estas herramientas leen y operan la cuenta de quien se '
-    'conectó: sus personajes, las campañas que dirige o en las que juega, su '
-    'homebrew y el catálogo SRD. Los números de una ficha los calcula '
-    'Milantus: no los recalcules. Las fichas de otros jugadores no se '
-    'escriben nunca, ni siquiera como DM. Borrar se hace desde la app.';
+/// Lo primero que lee el modelo al conectarse: qué es Milantus, qué puede y
+/// qué no, y en qué orden se usan las herramientas. Cada herramienta trae su
+/// detalle en su descripción; acá va lo que cruza varias.
+const String _instructions = """
+Milantus es una app de D&D 5e (reglas 2024, SRD en español) con fichas de personaje y un Modo DM. Estas herramientas operan sobre la cuenta de quien se conectó y nada más.
+
+Cómo arrancar:
+- Personajes: listar_personajes → ver_personaje. Los ids salen siempre de una herramienta de listado; no los inventes salvo los del guion, que se eligen al crearlos.
+- Campañas: listar_campanas dice en cuáles la cuenta es DM y en cuáles juega (y con qué personaje). ver_campana devuelve la vista que corresponde a ese rol.
+- Catálogo: buscar_catalogo, con nombres en español.
+
+Reglas que no se negocian:
+- Milantus calcula todos los números de una ficha. Citálos tal cual; nunca recalcules CA, bonificadores ni PG. Milantus no tira dados: el daño o la curación llegan ya tirados.
+- Solo se escriben fichas propias. Como DM, las fichas de los jugadores no se tocan nunca: subir de nivel, dar oro u objetos se hace con los avisos de la app.
+- Lo ajeno responde igual que lo inexistente («no encontrado»). No es un error para reintentar con otro id.
+- Lo privado del DM (notas sin compartir, guiones, escenas de música) nunca llega a un jugador. Compartir algo con los jugadores (crear_nota con compartida, avanzar_guion con compartir) es publicarlo: hacelo solo si el DM lo pidió.
+- Borrar, importar, canjear códigos, retratos, el mapa y el combate en vivo se hacen desde la app.
+
+Guiones (solo DM): un guion prepara un capítulo. Es una línea de pasos; cada paso es un hito o una bifurcación de 2 a 4 caminos. Cada hito lleva notas (texto para leer en voz alta, saber, secretos, tiradas, reacciones, ideas) y vínculos (PNJ, combates preparados, objetos, escenarios, música). Vive en la Biblioteca y se reusa: el mismo guion puede estar en capítulos de varias campañas, y editarlo cambia todos; cada capítulo lleva su propio progreso. Flujo: crear_guion (con sus acciones) → asignar_guion al capítulo → avanzar_guion mientras se juega. Antes de editar o avanzar, ver_guion: de ahí salen los ids y el hito actual. Las notas de crear_nota quedan marcadas con el hito en marcha.
+
+Errores: una herramienta que falla devuelve isError con el motivo en español; leelo y corregí el pedido. Hay un tope de 60 llamadas por minuto.
+""";
 
 Response _toolError(Object? id, String message) => _rpc(
   id,

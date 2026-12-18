@@ -139,6 +139,104 @@ List<McpTool> _mcpTools({
     },
   };
 
+  final capituloId = str('Id del capítulo, de ver_campana.');
+  final guionId = str('Id del guion, de listar_guiones.');
+
+  /// El capítulo de una campaña propia, como `onChapter` en las rutas del
+  /// guion: las dos se validan antes de tocar nada.
+  Future<(String, String)> ownChapter(String userId, McpArgs args) async {
+    final campaign = await ownCampaign(userId, args.str('campanaId'));
+    final chapterId = requireSafePathSegment(args.str('capituloId'));
+    if (await chapters.find(userId, campaign.id, chapterId) == null) {
+      throw const McpToolError('Capítulo no encontrado.');
+    }
+    return (campaign.id, chapterId);
+  }
+
+  Future<Script> ownScript(String userId, String id) async {
+    final stored = await scripts.find(userId, requireSafePathSegment(id));
+    if (stored == null) throw const McpToolError('Guion no encontrado.');
+    return stored.script;
+  }
+
+  /// El guion de un capítulo con su progreso y la vista que calcula el motor,
+  /// igual que la respuesta de `/api/campaigns/<id>/chapters/<id>/script`.
+  Future<McpResult> chapterScriptResult(
+    String userId,
+    String campaignId,
+    String chapterId,
+  ) async {
+    final current = await scripts.forChapter(userId, campaignId, chapterId);
+    if (current == null) {
+      return McpResult({'guion': null}, 'El capítulo no tiene guion.');
+    }
+    final view = ScriptView.of(current.script, current.progress);
+    final now = view.currentId == null
+        ? null
+        : current.script.milestone(view.currentId!);
+    return McpResult(
+      {
+        'guion': current.script.toJson(),
+        'progreso': current.progress.toJson(),
+        'vista': view.toJson(),
+        'campanasQueLoUsan': current.campaigns,
+      },
+      switch (view) {
+        ScriptView(finished: true) => '${current.script.name}: terminado.',
+        ScriptView(awaitingFork: final fork?) =>
+          '${current.script.name}: toca elegir camino en «$fork».',
+        _ when now != null =>
+          '${current.script.name}: ahora «${now.title.isEmpty ? now.id : now.title}».',
+        _ => '${current.script.name}: sin hitos.',
+      },
+    );
+  }
+
+  /// Aplica las acciones de `ScriptEdits` en orden. Lo que el motor deja
+  /// pasar en silencio porque en la app no puede ocurrir (una nota o un
+  /// vínculo ilegibles quedan igual) acá es un error: el modelo creería que
+  /// lo guardó.
+  Script applyEdits(Script script, Object? raw) {
+    if (raw is! List || raw.any((a) => a is! Map<String, dynamic>)) {
+      throw const McpToolError(
+        '«acciones» tiene que ser una lista de objetos.',
+      );
+    }
+    var result = script;
+    for (final (i, action) in raw.cast<Map<String, dynamic>>().indexed) {
+      final where = 'Acción ${i + 1} (${action['type']})';
+      if (action['type'] == 'saveNote') {
+        final note = action['note'];
+        if (ScriptNote.tryFromJson(note) == null ||
+            (note is Map &&
+                note['check'] != null &&
+                ScriptCheck.tryFromJson(note['check']) == null)) {
+          throw McpToolError('$where: la nota no se puede leer.');
+        }
+      }
+      if (action['type'] == 'saveLink' &&
+          ScriptLink.tryFromJson(action['link']) == null) {
+        throw McpToolError('$where: el vínculo no se puede leer.');
+      }
+      try {
+        result = ScriptEdits.apply(result, action);
+      } on FormatException catch (e) {
+        throw McpToolError('$where: ${e.message}');
+      } on TypeError {
+        // El motor confía en los tipos que manda la app; el modelo puede
+        // mandar otros. Nada se guardó todavía.
+        throw McpToolError('$where: algún campo tiene un tipo equivocado.');
+      }
+    }
+    return result;
+  }
+
+  final acciones = <String, dynamic>{
+    'type': 'array',
+    'items': {'type': 'object'},
+    'description': _scriptActionsHelp,
+  };
+
   const catalogKinds = [
     'conjuros',
     'criaturas',
@@ -153,8 +251,9 @@ List<McpTool> _mcpTools({
       name: 'listar_personajes',
       title: 'Listar personajes',
       description:
-          'Los personajes jugadores de la cuenta, con nivel y especie. Usala '
-          'para conseguir el personajeId que piden las demás herramientas.',
+          'Los personajes jugadores de la cuenta (no los PNJ), con nivel y '
+          'especie. Es el punto de partida: de acá sale el personajeId que '
+          'piden las demás herramientas.',
       properties: {'cursor': mcpCursorProperty},
       scope: McpScope.lectura,
       run: (who, args) async {
@@ -175,15 +274,21 @@ List<McpTool> _mcpTools({
       name: 'ver_personaje',
       title: 'Ver ficha',
       description:
-          'La ficha calculada de un personaje propio: CA, PG, velocidad, '
-          'características, salvaciones, ataques, recursos con sus usos y '
-          'conjuros. Los números ya vienen calculados por Milantus.',
+          'La ficha calculada de un personaje propio: CA, PG (actuales, '
+          'máximos y temporales), condiciones, Cansancio, velocidad, '
+          'características con modificador y salvación, habilidades (id en '
+          'inglés → modificador, competencia y pericia), rasgos, ataques, '
+          'recursos con sus usos gastados, conjuros, monedas e inventario. '
+          'Los números ya vienen con todas las reglas aplicadas (Forma '
+          'Salvaje y Cansancio incluidos): citálos tal cual, no los '
+          'recalcules.',
       properties: {'personajeId': personajeId},
       required: ['personajeId'],
       scope: McpScope.lectura,
       run: (who, args) async {
         final c = await ownCharacter(who.userId, args);
-        final s = sheetOf(c, await contentFor(who.userId));
+        final repo = await contentFor(who.userId);
+        final s = sheetOf(c, repo);
         return McpResult(
           {
             'id': c.id,
@@ -205,12 +310,40 @@ List<McpTool> _mcpTools({
                 },
             },
             'percepcionPasiva': s.passivePerception,
+            'habilidades': {
+              for (final k in Skill.values)
+                k.id: {
+                  'modificador': s.skillModifier(k.id),
+                  'competente': s.skillProficiencies.contains(k.id),
+                  'pericia': s.expertiseSkills.contains(k.id),
+                },
+            },
+            'resistencias': s.resistances.toList(),
+            'inmunidades': s.immunities.toList(),
+            'inmunidadesACondiciones': s.conditionImmunities.toList(),
+            'idiomas': s.languages.toList(),
+            'rasgos': [for (final p in s.passives) p.toJson()],
             'ataques': [for (final a in s.attacks) a.toJson()],
             'recursos': [
               for (final r in s.resources)
                 {...r.toJson(), 'usados': c.combat.resourceUsage[r.key] ?? 0},
             ],
             if (s.spellcasting != null) 'conjuros': s.spellcasting!.toJson(),
+            // Lo que lleva no es un resultado de reglas: sale del personaje,
+            // con el nombre del catálogo para que se entienda sin buscarlo.
+            'monedas': c.coins,
+            'inventario': [
+              for (final e in c.inventory)
+                {
+                  'nombre': e.customName.trim().isNotEmpty
+                      ? e.customName
+                      : repo.weapon(e.itemId)?.name ??
+                            repo.armor[e.itemId]?.name ??
+                            repo.item(e.itemId)?.name ??
+                            e.itemId,
+                  ...e.toJson(),
+                },
+            ],
           },
           '${c.name}, nivel ${s.level}: CA ${s.armorClass}, PG ${c.combat.currentHp}/${s.maxHp}.',
         );
@@ -221,7 +354,9 @@ List<McpTool> _mcpTools({
       title: 'Listar campañas',
       description:
           'Las campañas que la cuenta dirige (rol «dm») y aquellas en que '
-          'juega con alguno de sus personajes (rol «jugador»).',
+          'juega con alguno de sus personajes (rol «jugador», con el '
+          'personajeId con que juega). Una misma campaña aparece una vez por '
+          'cada personaje propio que está en ella.',
       properties: {'cursor': mcpCursorProperty},
       scope: McpScope.lectura,
       run: (who, args) async {
@@ -255,9 +390,13 @@ List<McpTool> _mcpTools({
       name: 'ver_campana',
       title: 'Ver campaña',
       description:
-          'Una campaña. Si la dirige la cuenta, la vista del DM: capítulos, '
-          'jugadores, registro y PNJ. Si juega en ella, pasá también el '
-          'personajeId y devuelve lo que ve ese jugador.',
+          'Una campaña. Si la dirige la cuenta, la vista del DM: la campaña, '
+          'sus capítulos (id, estado planned/active/completed y objetivo en '
+          'summary), los jugadores, todas las notas del Registro y los PNJ. '
+          'Si juega en ella, pasá también el personajeId (de '
+          'listar_campanas) y devuelve solo lo que ve ese jugador: el '
+          'capítulo en curso, los cerrados, las notas que el DM compartió, '
+          'el grupo y las batallas. Lo privado del DM no llega nunca.',
       properties: {
         'campanaId': campanaId,
         'personajeId': str('Solo como jugador: el personaje con que juega.'),
@@ -306,16 +445,12 @@ List<McpTool> _mcpTools({
         );
         final p = projections.where((p) => p.campaign.id == id).firstOrNull;
         if (p == null) throw const McpToolError('Campaña no encontrada.');
-        // La misma poda que `_listPlayerCampaignsHandler`.
+        // La misma función que la ficha del jugador: antes esto copiaba la
+        // poda a mano y se perdía el capítulo en curso y las notas
+        // compartidas.
         return McpResult({
           'rol': 'jugador',
-          'campana': p.campaign.playerView(),
-          'grupo': p.party,
-          'capitulos': [
-            for (final c in p.chapters)
-              if (c.state == ChapterState.completed) _playerChapterJson(c),
-          ],
-          'batallas': [for (final l in p.battles) l.playerView().toJson()],
+          ..._playerCampaignJson(p),
         }, '${p.campaign.name}, como jugador.');
       },
     ),
@@ -324,8 +459,10 @@ List<McpTool> _mcpTools({
       title: 'Ver combate',
       description:
           'El combate en curso. Como DM, pasá campanaId y devuelve el '
-          'encuentro entero con su iniciativa. Como jugador, pasá personajeId '
-          'y devuelve lo que ese jugador ve del turno.',
+          'encuentro entero: combatientes, iniciativa, ronda y de quién es '
+          'el turno. Como jugador, pasá personajeId y devuelve lo que ese '
+          'jugador ve del turno («none» si no hay combate). Solo lectura: el '
+          'combate se lleva desde la app.',
       properties: {'campanaId': campanaId, 'personajeId': personajeId},
       scope: McpScope.lectura,
       run: (who, args) async {
@@ -354,8 +491,12 @@ List<McpTool> _mcpTools({
       name: 'buscar_catalogo',
       title: 'Buscar en el catálogo',
       description:
-          'Busca en el catálogo SRD 2024 más el homebrew de la cuenta. Con '
-          'texto filtra por nombre; con id devuelve la entrada completa.',
+          'Busca en el catálogo SRD 2024 más el homebrew de la cuenta. Los '
+          'nombres están en español y los ids en inglés o en español sin '
+          'tildes. Con texto filtra por parte del nombre (paginado); con id '
+          'devuelve la entrada completa (de una clase, solo dado de golpe y '
+          'salvaciones). Sirve también para ver el esquema antes de '
+          'crear_homebrew y para los creatureId de un combate preparado.',
       properties: {
         'tipo': str('Qué buscar.', catalogKinds),
         'texto': str('Parte del nombre, sin importar mayúsculas.'),
@@ -440,7 +581,9 @@ List<McpTool> _mcpTools({
     McpTool(
       name: 'listar_homebrew',
       title: 'Listar homebrew',
-      description: 'El contenido propio de la cuenta, por categoría.',
+      description:
+          'El contenido homebrew de la cuenta, por categoría. La entrada '
+          'completa se lee con buscar_catalogo.',
       properties: {
         'categoria': str('Solo esta categoría.', homebrewCategories),
         'cursor': mcpCursorProperty,
@@ -464,7 +607,9 @@ List<McpTool> _mcpTools({
       name: 'listar_pnj',
       title: 'Listar PNJ',
       description:
-          'Los PNJ de la biblioteca del DM, con las campañas en que están.',
+          'Los PNJ de la biblioteca del DM, con las campañas en que están y '
+          'su estado en cada una (alive, dead, unknown). El id está en '
+          'npc.id.',
       properties: {'cursor': mcpCursorProperty},
       scope: McpScope.lectura,
       run: (who, args) async {
@@ -494,8 +639,10 @@ List<McpTool> _mcpTools({
       title: 'Daño o curación',
       description:
           'Aplica daño, curación o PG temporales a un personaje propio, con '
-          'las mismas reglas de la ficha (los temporales absorben primero, a '
-          '0 PG queda inconsciente).',
+          'las mismas reglas de la ficha: los temporales absorben primero y '
+          'no se suman a los que ya tiene (queda el mayor), la curación no '
+          'pasa del máximo y a 0 PG queda inconsciente. La cantidad ya '
+          'tirada; Milantus no tira dados. Devuelve los PG resultantes.',
       properties: {
         'personajeId': personajeId,
         'tipo': str('Qué aplicar.', ['dano', 'curacion', 'pg_temporales']),
@@ -529,7 +676,10 @@ List<McpTool> _mcpTools({
     McpTool(
       name: 'gestionar_condicion',
       title: 'Condición',
-      description: 'Pone o saca una condición a un personaje propio.',
+      description:
+          'Pone o saca una condición a un personaje propio. Los ids están en '
+          'inglés (poisoned = Envenenado, prone = Derribado…). El Cansancio '
+          'no es una condición de esta lista: se maneja en la app.',
       properties: {
         'personajeId': personajeId,
         'condicion': str('Id de la condición.', conditionIds),
@@ -556,7 +706,10 @@ List<McpTool> _mcpTools({
       title: 'Descanso',
       description:
           'Un descanso corto o largo de un personaje propio, como el botón de '
-          'la ficha: recupera PG, recursos y espacios según la regla.',
+          'la ficha: recupera recursos y espacios según la regla; el largo '
+          'además devuelve los PG y la mitad de los Dados de Golpe y baja un '
+          'nivel de Cansancio. '
+          'El corto no gasta Dados de Golpe: eso se hace en la app.',
       properties: {
         'personajeId': personajeId,
         'tipo': str('Qué descanso.', ['corto', 'largo']),
@@ -600,13 +753,20 @@ List<McpTool> _mcpTools({
       name: 'crear_nota',
       title: 'Crear nota',
       description:
-          'Agrega una nota al registro de una campaña que dirige la cuenta, '
-          'dentro de uno de sus capítulos (ver_campana los lista).',
+          'Agrega una nota al Registro de una campaña que dirige la cuenta, '
+          'dentro de uno de sus capítulos (ver_campana los lista). Privada '
+          'por defecto; con compartida=true la ven los jugadores, solo si el '
+          'capítulo está en curso o cerrado. Compartí solo si el DM lo '
+          'pidió.',
       properties: {
         'campanaId': campanaId,
         'capituloId': str('Id del capítulo.'),
         'titulo': str('Título.'),
         'texto': str('Texto de la nota.'),
+        'compartida': {
+          'type': 'boolean',
+          'description': 'true la muestra a los jugadores. Por defecto, no.',
+        },
       },
       required: ['campanaId', 'capituloId', 'titulo'],
       scope: McpScope.escritura,
@@ -619,6 +779,7 @@ List<McpTool> _mcpTools({
             chapterId: args.str('capituloId'),
             title: args.str('titulo'),
             body: args.optStr('texto') ?? '',
+            shared: args.has('compartida') && args.boolean('compartida'),
             updatedAt: DateTime.now().toUtc(),
           ),
           chapters,
@@ -638,8 +799,9 @@ List<McpTool> _mcpTools({
       title: 'Crear PNJ',
       description:
           'Crea un PNJ narrativo (sin estadísticas) en la biblioteca del DM. '
-          'Con campanaId lo suma también a esa campaña. El bloque de '
-          'estadísticas se elige después en la app.',
+          'Con campanaId lo suma también a esa campaña, vivo. El bloque de '
+          'estadísticas o la ficha se eligen después en la app. Devuelve el '
+          'id, que sirve para vincularlo a un hito del guion.',
       properties: {
         'nombre': str('Nombre.'),
         ...npcProps,
@@ -678,7 +840,9 @@ List<McpTool> _mcpTools({
       title: 'Actualizar PNJ',
       description:
           'Cambia el nombre o los datos narrativos de un PNJ de la '
-          'biblioteca. Solo se tocan los campos que se pasan.',
+          'biblioteca. Solo se tocan los campos que se pasan; un texto vacío '
+          'lo borra, y etiquetas reemplaza la lista entera. No cambia sus '
+          'estadísticas ni su estado en una campaña.',
       properties: {
         'pnjId': str('Id del PNJ, de listar_pnj.'),
         'nombre': str('Nombre.'),
@@ -707,9 +871,11 @@ List<McpTool> _mcpTools({
       description:
           'Crea una entrada homebrew de la cuenta (arma, armadura, objeto, '
           'dote, especie, trasfondo, conjuro o criatura). El documento sigue '
-          'el mismo esquema que el catálogo, con "source": "homebrew"; los '
-          'efectos se validan con el motor antes de guardar. Usá '
-          'buscar_catalogo con id para ver un ejemplo del esquema.',
+          'el mismo esquema que el catálogo, con "source": "homebrew" y un id '
+          'que no esté en uso; los efectos se validan con el motor antes de '
+          'guardar y un error dice qué falta. Antes, mirá una entrada '
+          'parecida con buscar_catalogo (con id) y copiá su forma. No pisa '
+          'una entrada existente.',
       properties: {
         'categoria': str('Categoría.', homebrewCategories),
         'documento': {
@@ -732,5 +898,268 @@ List<McpTool> _mcpTools({
         return McpResult({'id': id}, '${doc['name'] ?? id} creado.');
       },
     ),
+    McpTool(
+      name: 'listar_guiones',
+      title: 'Listar guiones',
+      description:
+          'La Biblioteca de guiones del DM: cada uno con su cantidad de hitos '
+          'y cuántas campañas lo usan. Un guion es privado del DM; ningún '
+          'jugador lo ve.',
+      properties: {'cursor': mcpCursorProperty},
+      scope: McpScope.lectura,
+      run: (who, args) async {
+        final all = await scripts.listForDm(who.userId);
+        final items = [
+          for (final s in all)
+            {
+              'id': s.script.id,
+              'nombre': s.script.name,
+              'hitos': s.script.milestones.length,
+              'campanasQueLoUsan': s.campaigns,
+            },
+        ];
+        return McpResult(mcpPage(items, args), '${all.length} guiones.');
+      },
+    ),
+    McpTool(
+      name: 'ver_guion',
+      title: 'Ver guion',
+      description:
+          'Un guion completo. Con guionId, el documento de la Biblioteca. Con '
+          'campanaId y capituloId, el guion de ese capítulo con su progreso y '
+          'la «vista»: el estado de cada hito (reached, current, pending, '
+          'notTaken), el hito actual (currentId), la bifurcación que espera '
+          'elección (awaitingFork) y si terminó. Leelo antes de editar o '
+          'avanzar: los ids de pasos, hitos y notas salen de acá.',
+      properties: {
+        'guionId': guionId,
+        'campanaId': campanaId,
+        'capituloId': capituloId,
+      },
+      scope: McpScope.lectura,
+      run: (who, args) async {
+        if (args.has('guionId') == args.has('campanaId')) {
+          throw const McpToolError(
+            'Pasá guionId, o campanaId con capituloId; no las dos cosas.',
+          );
+        }
+        if (args.has('guionId')) {
+          final stored = await scripts.find(
+            who.userId,
+            requireSafePathSegment(args.str('guionId')),
+          );
+          if (stored == null) throw const McpToolError('Guion no encontrado.');
+          return McpResult({
+            'guion': stored.script.toJson(),
+            'campanasQueLoUsan': stored.campaigns,
+          }, stored.script.name);
+        }
+        final (campaignId, chapterId) = await ownChapter(who.userId, args);
+        return chapterScriptResult(who.userId, campaignId, chapterId);
+      },
+    ),
+    McpTool(
+      name: 'crear_guion',
+      title: 'Crear guion',
+      description:
+          'Crea un guion en la Biblioteca del DM, opcionalmente con sus pasos '
+          'ya escritos en «acciones» (las mismas de editar_guion). Si alguna '
+          'acción falla no se crea nada. Para usarlo en un capítulo, después '
+          'asignar_guion.',
+      properties: {'nombre': str('Nombre del guion.'), 'acciones': acciones},
+      required: ['nombre'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        final script = applyEdits(
+          Script.draft(
+            id: 'guion-${DateTime.now().microsecondsSinceEpoch}',
+            name: args.str('nombre'),
+          ),
+          args.raw['acciones'] ?? const [],
+        );
+        final stored = await scripts.create(who.userId, script);
+        return McpResult(
+          {'guion': stored.toJson()},
+          'Guion «${stored.name}» creado con ${stored.milestones.length} hitos.',
+        );
+      },
+    ),
+    McpTool(
+      name: 'editar_guion',
+      title: 'Editar guion',
+      description:
+          'Aplica una lista de acciones a un guion de la Biblioteca, en orden. '
+          'Todas o ninguna: si una falla, el guion queda como estaba y el '
+          'error dice cuál. El guion se comparte entre las campañas que lo '
+          'usan (ver campanasQueLoUsan): editarlo cambia todas. Devuelve el '
+          'guion resultante.',
+      properties: {'guionId': guionId, 'acciones': acciones},
+      required: ['guionId', 'acciones'],
+      scope: McpScope.escritura,
+      destructive: true,
+      run: (who, args) async {
+        final current = await ownScript(who.userId, args.str('guionId'));
+        final edited = applyEdits(current, args.raw['acciones']);
+        if (!await scripts.save(who.userId, edited)) {
+          throw const McpToolError('Guion no encontrado.');
+        }
+        return McpResult({
+          'guion': edited.toJson(),
+        }, 'Guion «${edited.name}» guardado.');
+      },
+    ),
+    McpTool(
+      name: 'asignar_guion',
+      title: 'Asignar guion',
+      description:
+          'Pone un guion de la Biblioteca en un capítulo de una campaña que '
+          'dirige la cuenta, o se lo saca si no se pasa guionId. Asignar '
+          'siempre empieza el progreso de cero, también con el mismo guion; '
+          'sacarlo no borra el guion de la Biblioteca.',
+      properties: {
+        'campanaId': campanaId,
+        'capituloId': capituloId,
+        'guionId': str(
+          'El guion a poner. Sin él, el capítulo queda sin guion.',
+        ),
+      },
+      required: ['campanaId', 'capituloId'],
+      scope: McpScope.escritura,
+      destructive: true,
+      run: (who, args) async {
+        final (campaignId, chapterId) = await ownChapter(who.userId, args);
+        if (!args.has('guionId')) {
+          await scripts.detach(who.userId, campaignId, chapterId);
+          return McpResult({'guion': null}, 'El capítulo quedó sin guion.');
+        }
+        final script = await ownScript(who.userId, args.str('guionId'));
+        await scripts.attach(who.userId, campaignId, chapterId, script.id);
+        return chapterScriptResult(who.userId, campaignId, chapterId);
+      },
+    ),
+    McpTool(
+      name: 'avanzar_guion',
+      title: 'Avanzar guion',
+      description:
+          'Lo que hace el DM con el guion mientras juega, en un capítulo. '
+          '«alcanzar» marca el hito actual (hitoId = vista.currentId) como '
+          'alcanzado; si el paso siguiente es una bifurcación, caminoId elige '
+          'el camino. Con una bifurcación esperando y sin hito actual, va solo '
+          'caminoId. «volver» hace actual un hito ya alcanzado o un camino no '
+          'tomado (hitoId). «compartir» publica una nota del guion (notaId) '
+          'en el Registro, visible para los jugadores; solo las de tipo '
+          'readAloud, lore o secret. Devuelve el guion con la vista nueva.',
+      properties: {
+        'campanaId': campanaId,
+        'capituloId': capituloId,
+        'accion': str('Qué hacer.', ['alcanzar', 'volver', 'compartir']),
+        'hitoId': str('Para alcanzar y volver.'),
+        'caminoId': str('Para alcanzar cuando toca elegir camino.'),
+        'notaId': str('Para compartir.'),
+      },
+      required: ['campanaId', 'capituloId', 'accion'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        final action = args.oneOf('accion', [
+          'alcanzar',
+          'volver',
+          'compartir',
+        ]);
+        final (campaignId, chapterId) = await ownChapter(who.userId, args);
+        final current = await scripts.forChapter(
+          who.userId,
+          campaignId,
+          chapterId,
+        );
+        if (current == null) {
+          throw const McpToolError('El capítulo no tiene guion.');
+        }
+        final script = current.script;
+        final progress = ScriptProgressOps.apply(
+          script,
+          current.progress,
+          switch (action) {
+            'alcanzar' => {
+              'type': 'reach',
+              'milestone': args.optStr('hitoId'),
+              'path': args.optStr('caminoId'),
+            },
+            'volver' => {'type': 'goBack', 'milestone': args.str('hitoId')},
+            _ => {'type': 'markShared', 'note': args.str('notaId')},
+          },
+        );
+        if (action == 'compartir') {
+          // Como `sharedNote` de la web: la nota del Registro toma el título
+          // del hito si la del guion no tiene («Leer en voz alta»). Va
+          // después de validar que se puede compartir, para no dejar una
+          // nota publicada por una acción rechazada.
+          final id = args.str('notaId');
+          final milestone = script.milestones.firstWhere(
+            (m) => m.notes.any((n) => n.id == id),
+          );
+          final note = milestone.notes.firstWhere((n) => n.id == id);
+          await notes.create(
+            who.userId,
+            campaignId,
+            await _stampedNote(
+              await _validateNote(
+                Note(
+                  id: 'note-${DateTime.now().microsecondsSinceEpoch}',
+                  chapterId: chapterId,
+                  title: note.title.isEmpty ? milestone.title : note.title,
+                  body: note.body,
+                  shared: true,
+                ),
+                chapters,
+                who.userId,
+                campaignId,
+              ),
+              scripts,
+              who.userId,
+              campaignId,
+            ),
+          );
+        }
+        await scripts.saveProgress(who.userId, campaignId, chapterId, progress);
+        return chapterScriptResult(who.userId, campaignId, chapterId);
+      },
+    ),
   ];
 }
+
+/// Cómo se escriben las acciones de `ScriptEdits`. Es lo que el modelo lee
+/// para armar un guion: tiene que alcanzar sin ver el código.
+const _scriptActionsHelp =
+    'Acciones de edición, cada una un objeto con "type". Todos los ids los '
+    'elegís vos (cortos, sin espacios ni barras) y tienen que ser únicos en '
+    'todo el guion: pasos, hitos, notas y vínculos comparten el espacio. '
+    'Un guion es una línea de pasos; cada paso es un hito o una bifurcación '
+    'de 2 a 4 caminos, y cada camino es un hito.\n'
+    '- {"type":"setName","name"}\n'
+    '- {"type":"addMilestone","id","title","after"?}: after = id del paso al '
+    'que sigue; sin él va al final.\n'
+    '- {"type":"addFork","id","paths":[id1,id2],"after"?}: nace con dos '
+    'caminos vacíos; completalos con setMilestone.\n'
+    '- {"type":"addPath","fork","id"}  - {"type":"removePath","fork","path"}\n'
+    '- {"type":"removeStep","step"}  - {"type":"moveStep","step","to"}: to = '
+    'índice destino.\n'
+    '- {"type":"setMilestone","milestone","title"?,"description"?,'
+    '"condition"?,"endsHere"?}: condition («Si aceptan») y endsHere («Termina '
+    'acá») son para caminos de una bifurcación.\n'
+    '- {"type":"saveNote","milestone","note":{"id","kind","title","body",'
+    '"check"?}}: agrega o reemplaza por id. kind: readAloud (texto para leer '
+    'en voz alta, sin título), lore, secret, check (tirada), reaction (cómo '
+    'reacciona alguien), idea. check = {"ability": STR|DEX|CON|INT|WIS|CHA, '
+    '"skill"?: id en inglés (perception, stealth, insight…), "dc": 1-30}.\n'
+    '- {"type":"removeNote","milestone","note"}  - {"type":"moveNote",'
+    '"milestone","note","to"}\n'
+    '- {"type":"saveLink","milestone","link"}: link es uno de '
+    '{"type":"npc","id","npcId","name"} (npcId de listar_pnj), '
+    '{"type":"encounter","id","name","creatures":[{"creatureId","name",'
+    '"count"}]} (creatureId de buscar_catalogo), {"type":"item","id",'
+    '"item":{"category": weapons|armor|items,"itemId","name","quantity"}}, '
+    '{"type":"scenario","id","scenarioId","name"} o {"type":"music","id",'
+    '"sceneId","name"}.\n'
+    '- {"type":"removeLink","milestone","link"}';

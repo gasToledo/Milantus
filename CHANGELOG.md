@@ -2339,3 +2339,27 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.36.0] - 2026-12-18
+
+### Nuevo
+
+- El conector de Claude trabaja con los guiones del Modo DM: lista y lee la
+  Biblioteca, crea y edita guiones (hitos, bifurcaciones, notas y vínculos),
+  los asigna a un capítulo, avanza hitos, elige caminos y comparte notas con
+  los jugadores, con las mismas reglas que la app.
+
+### Modificado
+
+- Las instrucciones del conector son una guía completa para la IA: por dónde
+  arrancar, qué no se negocia, qué se hace solo en la app y cómo se usa el
+  guion; cada herramienta explica de dónde sale cada id y qué devuelve.
+- Por el conector, un jugador ve de su campaña lo mismo que en la ficha: el
+  capítulo en curso y las notas que compartió el DM, que antes faltaban.
+- La ficha del conector suma habilidades, rasgos, resistencias, idiomas,
+  monedas e inventario.
+- Las notas que crea el conector se pueden compartir con los jugadores.
+
+### Eliminado
+
+- Sin cambios.

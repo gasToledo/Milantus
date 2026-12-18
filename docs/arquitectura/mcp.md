@@ -46,8 +46,7 @@ autorizarse pidiéndolo.
 autorización es la del `WHERE`, y lo ajeno responde igual que lo inexistente.
 Las validaciones que antes vivían solo en un handler (la nota en un capítulo
 propio, crear y editar un PNJ) son funciones que usan los dos caminos. Las notas
-de `crear_nota` llevan el hito en marcha igual que las de la app; el conector no
-expone el guion.
+de `crear_nota` llevan el hito en marcha igual que las de la app.
 
 | Lectura | Escritura |
 |---|---|
@@ -55,15 +54,42 @@ expone el guion.
 | `listar_campanas`, `ver_campana` | `gestionar_condicion`, `descanso` |
 | `ver_encuentro`, `buscar_catalogo` | `crear_nota` |
 | `listar_homebrew`, `listar_pnj`, `ver_eventos` | `crear_pnj`, `actualizar_pnj`, `crear_homebrew` |
+| `listar_guiones`, `ver_guion` | `crear_guion`, `editar_guion`, `asignar_guion`, `avanzar_guion` |
 
 - **La ficha** sale de `CharacterCompiler` con la Forma Salvaje y el Cansancio
   encima, como en la app. El servidor carga el catálogo SRD al arrancar
   (`DND_CONTENT_DIR`, que el Dockerfile copia a la imagen) y le suma el
-  homebrew de la cuenta en cada llamada.
+  homebrew de la cuenta en cada llamada. Trae también habilidades, rasgos,
+  resistencias e idiomas; las monedas y el inventario salen del personaje
+  (no son reglas), con el nombre del catálogo resuelto.
 - **Daño, condiciones y descansos** usan `CombatOps` sobre un personaje
   propio. El DM no escribe fichas ajenas tampoco por acá.
-- **Campañas:** la vista del DM si la dirige; si juega, `playerView()` con la
-  misma poda que `/api/characters/<id>/campaigns`.
+- **Campañas:** la vista del DM si la dirige; si juega, `_playerCampaignJson`,
+  **la misma función** que `/api/characters/<id>/campaigns`: capítulo en curso,
+  notas compartidas y poda en un solo lugar. Antes el MCP copiaba la poda a
+  mano y se perdían esas dos cosas.
+- **Compartir** es publicar: `crear_nota` es privada salvo `compartida`, y
+  `avanzar_guion` con `compartir`. Las instrucciones le piden al modelo que lo
+  haga solo si el DM lo pidió.
+- **Guion:** las mismas reglas del motor que la app, sin nada propio.
+  `crear_guion` y `editar_guion` reciben una lista de acciones de
+  `ScriptEdits` y las aplican **todas o ninguna**; lo que el motor deja pasar
+  en silencio porque la app no lo manda (una nota o un vínculo ilegibles, un
+  campo de otro tipo) acá es un error, porque el modelo creería que lo
+  guardó. `avanzar_guion` traduce `alcanzar`, `volver` y `compartir` a
+  `ScriptProgressOps`; compartir crea la nota visible en el Registro como
+  `sharedNote` de la web, recién después de que el motor acepta la acción.
+  Todo pasa por `campaigns.find` y `chapters.find` de la cuenta, como
+  `onChapter` en `app_scripts.dart`.
+- **Lo que lee el modelo:** las `instructions` de `mcp_handler.dart` son la
+  guía general (por dónde arrancar, qué no se negocia, qué se hace solo en la
+  app, qué es un guion y su flujo), y cada descripción dice cuándo usar la
+  herramienta, de dónde sale cada id y qué devuelve. Una descripción que
+  afirma una regla (temporales, descansos) tiene que coincidir con
+  `CombatOps`: ningún test lo compara. Además
+  `_scriptActionsHelp` en `app_mcp.dart` es la referencia de cada acción. Un
+  cambio en `ScriptEdits`, `ScriptNote` o `ScriptLink` pide actualizar ese
+  texto: ningún test lo compara.
 - Esquemas con `additionalProperties: false`, anotaciones `readOnlyHint` /
   `destructiveHint`, salida en `structuredContent` más un resumen, y listados
   paginados con `cursor`.
@@ -85,7 +111,8 @@ de la campaña y `/api/feedback`.
 
 `packages/dnd_server/test/mcp_test.dart`, con tokens firmados por una clave del
 propio test: sin token, vencido y con otra audiencia (401 con la metadata);
-solo lectura intentando escribir (403); `Origin` ajeno; y que la ficha y la
-campaña de otra cuenta no se vean ni se toquen, comparando el documento antes y
-después. Corre contra los dobles en memoria: el SQL de `mcp_audit_repository`
+solo lectura intentando escribir (403); `Origin` ajeno; que la ficha, la
+campaña y el guion de otra cuenta no se vean ni se toquen, comparando el
+documento antes y después; y que una edición del guion con una acción rota no
+guarde las anteriores. Corre contra los dobles en memoria: el SQL de `mcp_audit_repository`
 y la conexión con Zitadel se prueban con el stack real.

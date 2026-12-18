@@ -1458,6 +1458,46 @@ bool _isVisibleChapter(PlayerCampaignProjection projection, String chapterId) =>
       (c) => c.id == chapterId && c.state == ChapterState.completed,
     );
 
+/// Lo que un jugador ve de una campaña. Lo comparten la ruta y el MCP para
+/// que la poda viva en un solo lugar.
+Map<String, dynamic> _playerCampaignJson(
+  PlayerCampaignProjection projection,
+) => {
+  'memberId': projection.memberId,
+  // Con su objetivo: es el único capítulo cuyo `summary` llega a un
+  // jugador. Se repite el estado por si la consulta cambia. El orden
+  // del Cuaderno no viaja, igual que en `_playerChapterJson`.
+  'currentChapter': switch (projection.currentChapter) {
+    final chapter? when chapter.state == ChapterState.active =>
+      chapter.toJson()..remove('entryOrder'),
+    _ => null,
+  },
+  'sharedNotes': [
+    for (final note in projection.sharedNotes)
+      if (note.shared && _isVisibleChapter(projection, note.chapterId))
+        {
+          'id': note.id,
+          'chapterId': note.chapterId,
+          'title': note.title,
+          'body': note.body,
+          if (note.updatedAt != null)
+            'updatedAt': note.updatedAt!.toIso8601String(),
+        },
+  ],
+  // `playerView` y no `toJson`: las escenas de música son del DM. La
+  // consulta ya las poda; esto cubre un cambio futuro en ella.
+  'campaign': projection.campaign.playerView(),
+  'party': projection.party,
+  'chapters': [
+    for (final chapter in projection.chapters)
+      if (chapter.state == ChapterState.completed) _playerChapterJson(chapter),
+  ],
+  // `playerView` y no `toJson`: el registro del DM nombra a sus PNJ y
+  // marca aliados y neutrales, y nada de eso puede llegar a la ficha
+  // de un jugador. La misma función poda en el doble de pruebas.
+  'battles': [for (final log in projection.battles) log.playerView().toJson()],
+};
+
 /// La campaña vista desde la ficha del jugador: en qué mesa está su personaje,
 /// qué capítulos se cerraron y qué batallas se pelearon.
 ///
@@ -1501,45 +1541,7 @@ Future<Response> _listPlayerCampaignsHandler(
   );
 
   final payload = [
-    for (final projection in projections)
-      {
-        'memberId': projection.memberId,
-        // Con su objetivo: es el único capítulo cuyo `summary` llega a un
-        // jugador. Se repite el estado por si la consulta cambia. El orden
-        // del Cuaderno no viaja, igual que en `_playerChapterJson`.
-        'currentChapter': switch (projection.currentChapter) {
-          final chapter? when chapter.state == ChapterState.active =>
-            chapter.toJson()..remove('entryOrder'),
-          _ => null,
-        },
-        'sharedNotes': [
-          for (final note in projection.sharedNotes)
-            if (note.shared && _isVisibleChapter(projection, note.chapterId))
-              {
-                'id': note.id,
-                'chapterId': note.chapterId,
-                'title': note.title,
-                'body': note.body,
-                if (note.updatedAt != null)
-                  'updatedAt': note.updatedAt!.toIso8601String(),
-              },
-        ],
-        // `playerView` y no `toJson`: las escenas de música son del DM. La
-        // consulta ya las poda; esto cubre un cambio futuro en ella.
-        'campaign': projection.campaign.playerView(),
-        'party': projection.party,
-        'chapters': [
-          for (final chapter in projection.chapters)
-            if (chapter.state == ChapterState.completed)
-              _playerChapterJson(chapter),
-        ],
-        // `playerView` y no `toJson`: el registro del DM nombra a sus PNJ y
-        // marca aliados y neutrales, y nada de eso puede llegar a la ficha
-        // de un jugador. La misma función poda en el doble de pruebas.
-        'battles': [
-          for (final log in projection.battles) log.playerView().toJson(),
-        ],
-      },
+    for (final projection in projections) _playerCampaignJson(projection),
   ];
   return _jsonOk({'campaigns': payload});
 }

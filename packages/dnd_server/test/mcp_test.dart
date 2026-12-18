@@ -304,6 +304,22 @@ void main() {
           'costa',
           const Chapter(id: 'uno', name: 'Uno'),
         );
+        final guion = await tool(token('ana'), 'crear_guion', {
+          'nombre': 'Secreto',
+          'acciones': [
+            {'type': 'addMilestone', 'id': 'h1', 'title': 'Llegada'},
+          ],
+        });
+        final scriptId = guion.data!['guion']['id'];
+        await tool(token('ana'), 'asignar_guion', {
+          'campanaId': 'costa',
+          'capituloId': 'uno',
+          'guionId': scriptId,
+        });
+        final scriptBefore = await tool(token('ana'), 'ver_guion', {
+          'campanaId': 'costa',
+          'capituloId': 'uno',
+        });
         final before = (await characters.find('ana', 'sagan'))!.toJson();
         final intruso = token('beto');
 
@@ -319,11 +335,42 @@ void main() {
             'crear_nota',
             {'campanaId': 'costa', 'capituloId': 'uno', 'titulo': 'Robada'},
           ),
+          ('ver_guion', {'guionId': scriptId}),
+          ('ver_guion', {'campanaId': 'costa', 'capituloId': 'uno'}),
+          (
+            'editar_guion',
+            {
+              'guionId': scriptId,
+              'acciones': [
+                {'type': 'setName', 'name': 'Robado'},
+              ],
+            },
+          ),
+          (
+            'asignar_guion',
+            {'campanaId': 'costa', 'capituloId': 'uno', 'guionId': scriptId},
+          ),
+          (
+            'avanzar_guion',
+            {
+              'campanaId': 'costa',
+              'capituloId': 'uno',
+              'accion': 'alcanzar',
+              'hitoId': 'h1',
+            },
+          ),
         ]) {
           final out = await tool(intruso, name, args);
           expect(out.error, contains('no encontrad'), reason: name);
         }
         expect((await characters.find('ana', 'sagan'))!.toJson(), before);
+        expect(
+          (await tool(token('ana'), 'ver_guion', {
+            'campanaId': 'costa',
+            'capituloId': 'uno',
+          })).data,
+          scriptBefore.data,
+        );
       },
     );
   });
@@ -350,6 +397,74 @@ void main() {
         (await characters.find('ana', 'sagan'))!.combat.currentHp,
         expected.combat.currentHp,
       );
+    });
+
+    test('el guion se edita todo o nada, avanza con el motor y compartir '
+        'publica la nota', () async {
+      await campaigns.create('ana', const Campaign(id: 'costa', name: 'Costa'));
+      await chapters.create(
+        'ana',
+        'costa',
+        const Chapter(id: 'uno', name: 'Uno'),
+      );
+      final ana = token('ana');
+      final creado = await tool(ana, 'crear_guion', {
+        'nombre': 'El faro',
+        'acciones': [
+          {'type': 'addMilestone', 'id': 'llegada', 'title': 'Llegada'},
+          {
+            'type': 'saveNote',
+            'milestone': 'llegada',
+            'note': {'id': 'n1', 'kind': 'readAloud', 'body': 'El viento…'},
+          },
+          {
+            'type': 'addFork',
+            'id': 'f',
+            'paths': ['subir', 'huir'],
+          },
+        ],
+      });
+      final scriptId = creado.data!['guion']['id'] as String;
+
+      // Una acción que falla no deja guardadas las anteriores.
+      final fallida = await tool(ana, 'editar_guion', {
+        'guionId': scriptId,
+        'acciones': [
+          {'type': 'setName', 'name': 'Otro'},
+          {'type': 'addMilestone', 'id': 'llegada', 'title': 'Repetido'},
+        ],
+      });
+      expect(fallida.error, contains('Acción 2'));
+      expect(
+        (await tool(ana, 'ver_guion', {'guionId': scriptId})).data!['guion'],
+        creado.data!['guion'],
+      );
+
+      final chapter = {'campanaId': 'costa', 'capituloId': 'uno'};
+      await tool(ana, 'asignar_guion', {...chapter, 'guionId': scriptId});
+      final avance = await tool(ana, 'avanzar_guion', {
+        ...chapter,
+        'accion': 'alcanzar',
+        'hitoId': 'llegada',
+        'caminoId': 'huir',
+      });
+      final script = Script.fromJson(creado.data!['guion']);
+      final expected = ScriptProgressOps.apply(script, const ScriptProgress(), {
+        'type': 'reach',
+        'milestone': 'llegada',
+        'path': 'huir',
+      });
+      expect(avance.data!['vista'], ScriptView.of(script, expected).toJson());
+
+      await tool(ana, 'avanzar_guion', {
+        ...chapter,
+        'accion': 'compartir',
+        'notaId': 'n1',
+      });
+      final campana = await tool(ana, 'ver_campana', {'campanaId': 'costa'});
+      final shared = (campana.data!['notas'] as List).single;
+      expect(shared['shared'], isTrue);
+      expect(shared['title'], 'Llegada');
     });
 
     test('un argumento que el esquema no declara es un error', () async {
