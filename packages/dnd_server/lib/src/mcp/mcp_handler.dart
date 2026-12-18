@@ -346,6 +346,7 @@ Cómo arrancar:
 - Preparar desde cero (DM): crear_campana → crear_capitulo; crear_escenario, crear_escena_musica y crear_pnj suman lo que el guion después vincula. Un capítulo nace planificado. editar_campana y editar_capitulo cambian nombre, premisa, objetivo y lo que otorga el capítulo.
 - PNJ: crear_pnj con tipo sin (narrativo), bloque (copia una criatura de buscar_catalogo o recibe el bloque entero) o ficha (un personaje de nivel 1 del creador de la app: armá las acciones con opciones_ficha hasta que pending quede vacío y pasá las mismas a crear_pnj).
 - Estados (DM): estado_campana (en curso, en pausa, terminada), estado_capitulo (planificado, en marcha, completado; uno solo en marcha) y estado_pnj (vivo, muerto, desconocido, por campaña). Cerrar un capítulo no se deshace y avisa a los jugadores lo que otorga: confirmalo con el DM antes.
+- Combate (DM): combate arma la mesa en preparación (addPlayer con el memberId de ver_campana, addMonsters, addNpc), start la arranca con la iniciativa de cada jugador, que tira él (pedísela), y después next, adjustHp y las demás. Los combatientes se nombran por el id del encuentro que devuelve. cerrar_combate lo archiva; pnjMuertos marca los PNJ que murieron. Los PG de los jugadores van en su ficha, no en el combate.
 
 Reglas que no se negocian:
 - Milantus calcula todos los números de una ficha. Citálos tal cual; nunca recalcules CA, bonificadores ni PG. Milantus no tira dados: el daño o la curación llegan ya tirados.
@@ -353,7 +354,7 @@ Reglas que no se negocian:
 - Solo se escriben fichas propias. Como DM, las fichas de los jugadores no se tocan nunca: subir de nivel, dar oro u objetos se hace con los avisos de la app.
 - Lo ajeno responde igual que lo inexistente («no encontrado»). No es un error para reintentar con otro id.
 - Lo privado del DM (notas sin compartir, guiones, escenas de música) nunca llega a un jugador. Compartir algo con los jugadores (crear_nota con compartida, avanzar_guion con compartir) es publicarlo: hacelo solo si el DM lo pidió.
-- Borrar, importar, canjear códigos, retratos, portadas, el mapa, el reparto del botín por personaje al cerrar un capítulo y el combate en vivo se hacen desde la app.
+- Borrar, importar, canjear códigos, retratos, portadas, el mapa, y el reparto del botín por personaje al cerrar un capítulo se hacen desde la app.
 
 Guiones (solo DM): un guion prepara un capítulo. Es una línea de pasos; cada paso es un hito o una bifurcación de 2 a 4 caminos. Cada hito lleva notas (texto para leer en voz alta, saber, secretos, tiradas, reacciones, ideas) y vínculos (PNJ, combates preparados, objetos, escenarios, música). Vive en la Biblioteca y se reusa: el mismo guion puede estar en capítulos de varias campañas, y editarlo cambia todos; cada capítulo lleva su propio progreso. Flujo: crear_guion (con sus acciones) → asignar_guion al capítulo → avanzar_guion mientras se juega. Antes de editar o avanzar, ver_guion: de ahí salen los ids y el hito actual. Las notas de crear_nota quedan marcadas con el hito en marcha.
 

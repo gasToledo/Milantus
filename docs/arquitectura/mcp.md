@@ -72,6 +72,7 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 | | `crear_campana`, `crear_capitulo`, `crear_escenario`, `crear_escena_musica` |
 | | `estado_campana`, `estado_capitulo`, `estado_pnj` |
 | `opciones_ficha` | `editar_campana`, `editar_capitulo` |
+| | `combate`, `cerrar_combate` |
 
 - **Crear** campaña, capítulo, escenario y escena de música usa los mismos
   modelos y repositorios que la app: la campaña toma un id legible de su
@@ -93,6 +94,14 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 - **Editar** campaña y capítulo toca solo los campos que llegan. Un capítulo
   cerrado no se edita, como en la app; los objetos del catálogo del botín se
   eligen en la app.
+- **Combate.** `combate` aplica acciones de `EncounterActions` en orden,
+  dentro de una transacción con el encuentro bloqueado, y guarda una sola vez.
+  El conector completa lo que la app arma antes de llamar al motor: el nombre
+  del jugador sale de su fila de `campaign_members`; el PNJ se vincula a la
+  campaña si no estaba y entra con su entrada como la sirve el servidor; en
+  `start`, la iniciativa de cada jugador es obligatoria y la de monstruos y PNJ
+  que falte sale de `suggestInitiatives`. `cerrar_combate` usa
+  `_closeEncounter`, el mismo cierre que `DELETE .../encounter`.
 
 - **La ficha** sale de `CharacterCompiler` con la Forma Salvaje y el Cansancio
   encima, como en la app. El servidor carga el catálogo SRD al arrancar

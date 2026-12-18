@@ -453,7 +453,11 @@ List<McpTool> _mcpTools({
             // dueña de cada personaje.
             'jugadores': [
               for (final m in members)
-                {'nombre': m.character.name, 'nivel': m.character.totalLevel},
+                {
+                  'memberId': m.memberId,
+                  'nombre': m.character.name,
+                  'nivel': m.character.totalLevel,
+                },
             ],
             'notas': [
               for (final n in await notes.listFor(who.userId, id)) n.toJson(),
@@ -494,8 +498,8 @@ List<McpTool> _mcpTools({
           'El combate en curso. Como DM, pasá campanaId y devuelve el '
           'encuentro entero: combatientes, iniciativa, ronda y de quién es '
           'el turno. Como jugador, pasá personajeId y devuelve lo que ese '
-          'jugador ve del turno («none» si no hay combate). Solo lectura: el '
-          'combate se lleva desde la app.',
+          'jugador ve del turno («none» si no hay combate). Para llevarlo, '
+          'combate y cerrar_combate.',
       properties: {'campanaId': campanaId, 'personajeId': personajeId},
       scope: McpScope.lectura,
       run: (who, args) async {
@@ -518,6 +522,210 @@ List<McpTool> _mcpTools({
           characterId: c.id,
         );
         return McpResult({'turno': turn.toJson()}, 'Turno de ${c.name}.');
+      },
+    ),
+    McpTool(
+      name: 'combate',
+      title: 'Llevar el combate',
+      description:
+          'Arma y lleva el combate de una campaña que dirige la cuenta, con '
+          'las mismas acciones que la mesa de la app, aplicadas en orden y '
+          'guardadas juntas. Si no hay combate, la primera acción lo abre en '
+          'preparación: el jugador no ve nada hasta «start». Los PG de los '
+          'jugadores no se llevan acá sino en su ficha. Devuelve el '
+          'encuentro y qué acciones no cambiaron nada.',
+      properties: {
+        'campanaId': campanaId,
+        'acciones': {
+          'type': 'array',
+          'items': {'type': 'object'},
+          'description': _encounterActionsHelp,
+        },
+      },
+      required: ['campanaId', 'acciones'],
+      scope: McpScope.escritura,
+      destructive: true,
+      idempotent: false,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final raw = args.raw['acciones'];
+        if (raw is! List ||
+            raw.isEmpty ||
+            raw.any((a) => a is! Map<String, dynamic>)) {
+          throw const McpToolError(
+            '«acciones» tiene que ser una lista de objetos.',
+          );
+        }
+        final repo = await contentFor(who.userId);
+        var n = 0;
+        String newId(String p) =>
+            '$p-${DateTime.now().microsecondsSinceEpoch}-${n++}';
+        return transactions.run((r) async {
+          var current = await r.encounters.find(
+            who.userId,
+            campaign.id,
+            forUpdate: true,
+          );
+          final members = await r.campaigns.listMembers(
+            who.userId,
+            campaign.id,
+          );
+          final unchanged = <int>[];
+          for (final (i, a) in raw.cast<Map<String, dynamic>>().indexed) {
+            final where = 'Acción ${i + 1} (${a['type']})';
+            // El modelo nombra a la gente por id; el motor espera lo que
+            // arma la app. Se completa acá, contra las filas de esta cuenta.
+            final action = <String, dynamic>{...a};
+            try {
+              switch (a['type']) {
+                case 'addPlayer':
+                  final m = members
+                      .where((m) => m.memberId == a['memberId'])
+                      .firstOrNull;
+                  if (m == null) {
+                    throw McpToolError('$where: no es jugador de la campaña.');
+                  }
+                  action['name'] = m.character.name;
+                  action['initiative'] = a['initiative'] ?? 0;
+                case 'addNpc':
+                  final npcId = requireSafePathSegment('${a['npcId']}');
+                  final revive = a['revive'] == true;
+                  var entry = (await r.npcs.listForCampaign(
+                    who.userId,
+                    campaign.id,
+                  )).where((e) => e.npc.id == npcId).firstOrNull;
+                  // Como la app: vincular antes de sumar, así el combate no
+                  // gana un PNJ que la campaña no tiene.
+                  if (entry == null || revive) {
+                    final linked = await r.npcs.link(
+                      who.userId,
+                      campaign.id,
+                      npcId,
+                      status: revive ? NpcStatus.alive : null,
+                    );
+                    if (linked == null) {
+                      throw McpToolError('$where: PNJ no encontrado.');
+                    }
+                  }
+                  final stored = await r.npcs.find(who.userId, npcId);
+                  action['entry'] = {
+                    'npc': stored!.npc.toJson(),
+                    if (stored.sheet != null)
+                      'character': stored.sheet!.toJson(),
+                    // Sin estado se lee como recién sacado de la biblioteca:
+                    // entra con los PG enteros, igual que en la app.
+                    if (entry != null) 'status': entry.status.toJson(),
+                    if (entry?.currentHp != null) 'currentHp': entry!.currentHp,
+                  };
+                  action['initiative'] = a['initiative'] ?? 0;
+                case 'start':
+                  if (current == null) break;
+                  final given = (a['initiatives'] as Map? ?? const {})
+                      .cast<String, num>();
+                  final missing = [
+                    for (final c in current.combatants)
+                      if (c.kind == CombatantKind.player &&
+                          !given.containsKey(c.id))
+                        c.name,
+                  ];
+                  if (missing.isNotEmpty) {
+                    throw McpToolError(
+                      '$where: falta la iniciativa de ${missing.join(', ')}.',
+                    );
+                  }
+                  // Monstruos y PNJ sin número tiran solos, como la
+                  // sugerencia de la app.
+                  final entries = {
+                    for (final e in await r.npcs.listForCampaign(
+                      who.userId,
+                      campaign.id,
+                    ))
+                      e.npc.id: EncounterNpc(
+                        npc: e.npc,
+                        sheet: e.sheet,
+                        status: e.status.toJson(),
+                        currentHp: e.currentHp,
+                      ),
+                  };
+                  action['initiatives'] = {
+                    ...suggestInitiatives(current, npcs: entries, repo: repo),
+                    ...given,
+                  };
+              }
+              final next = EncounterActions.apply(
+                current,
+                repo,
+                action,
+                newId: newId,
+              );
+              if (next == null) {
+                unchanged.add(i + 1);
+              } else {
+                current = next;
+              }
+            } on McpToolError {
+              rethrow;
+            } on FormatException catch (e) {
+              throw McpToolError('$where: ${e.message}');
+            } on TypeError {
+              // El motor confía en los tipos que manda la app; nada se
+              // guardó todavía.
+              throw McpToolError('$where: falta un campo o tiene otro tipo.');
+            }
+          }
+          final e = current;
+          if (e == null) {
+            throw const McpToolError('No hay ningún combate en curso.');
+          }
+          await r.encounters.save(who.userId, campaign.id, e);
+          final turn = e.current;
+          return McpResult(
+            {'encuentro': e.toJson(), 'sinCambios': unchanged},
+            e.stage == EncounterStage.preparing
+                ? 'Preparando: ${e.combatants.length} combatientes.'
+                : 'Ronda ${e.round}, turno de ${turn?.name ?? '—'}.',
+          );
+        });
+      },
+    ),
+    McpTool(
+      name: 'cerrar_combate',
+      title: 'Cerrar el combate',
+      description:
+          'Termina el combate de una campaña que dirige la cuenta y lo '
+          'archiva en el Registro, en el capítulo en curso; los PNJ quedan '
+          'con los PG con que terminaron. Con descartar=true lo borra sin '
+          'archivar, para un combate abierto por error.',
+      properties: {
+        'campanaId': campanaId,
+        'pnjMuertos': {
+          'type': 'array',
+          'items': {'type': 'string'},
+          'description': 'npcId de los PNJ que murieron en este combate.',
+        },
+        'descartar': {'type': 'boolean'},
+      },
+      required: ['campanaId'],
+      scope: McpScope.escritura,
+      destructive: true,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        if (await encounters.find(who.userId, campaign.id) == null) {
+          throw const McpToolError('No hay ningún combate en curso.');
+        }
+        if (args.has('descartar') && args.boolean('descartar')) {
+          await encounters.discard(who.userId, campaign.id);
+          return McpResult({'descartado': true}, 'Combate descartado.');
+        }
+        await _closeEncounter(
+          transactions,
+          scenarios,
+          scripts,
+          who.userId,
+          campaign,
+          {...?args.optStrList('pnjMuertos')},
+        );
+        return McpResult({'archivado': true}, 'Combate cerrado y archivado.');
       },
     ),
     McpTool(
@@ -1598,6 +1806,37 @@ List<McpTool> _mcpTools({
     ),
   ];
 }
+
+/// Cómo se escriben las acciones del combate (`EncounterActions`), con lo
+/// que el conector completa por su cuenta.
+const _encounterActionsHelp =
+    'Acciones, cada una un objeto con "type". combatantId es el "id" de '
+    'cada combatiente en el encuentro devuelto. side: ally, enemy o neutral.\n'
+    '- {"type":"addPlayer","memberId","initiative"?}: memberId de '
+    'ver_campana; una vez por jugador.\n'
+    '- {"type":"addMonsters","creatureId","count","rollHp"?,"side"?}: '
+    'creatureId de buscar_catalogo (o de un vínculo de combate del guion); '
+    'sin side son enemigos.\n'
+    '- {"type":"addNpc","npcId","side","initiative"?,"revive"?}: npcId de '
+    'listar_pnj; si no estaba en la campaña se suma. side es obligatorio '
+    'salvo para un PNJ sin estadísticas. revive=true lo trae vivo y entero.\n'
+    '- {"type":"start","initiatives":{combatantId: número}}: tira iniciativa '
+    'y arranca la ronda 1. La de cada jugador es obligatoria (la tira él); '
+    'monstruos y PNJ sin número tiran solos.\n'
+    '- {"type":"next"}: pasa el turno; los caídos se saltean.\n'
+    '- {"type":"adjustHp","combatantId","delta"}: negativo es daño (gasta '
+    'primero los temporales), positivo cura. Solo monstruos y PNJ.\n'
+    '- {"type":"setTempHp","combatantId","value"}  - {"type":"setAcBonus",'
+    '"combatantId","value"}\n'
+    '- {"type":"setTags","combatantId","tags":[...]}: lista completa de '
+    'notas libres (Envenenado, concentrando en Bendición…).\n'
+    '- {"type":"setAdvantage","combatantId","advantage"}: advantage, '
+    'disadvantage o null.\n'
+    '- {"type":"setLegendary","combatantId","actions"?,"resistances"?}: '
+    'gastadas.\n'
+    '- {"type":"setInitiative","combatantId","initiative"}  - {"type":'
+    '"setSide","combatantId","side"}  - {"type":"remove","combatantId"}\n'
+    '- {"type":"setScenario","scenarioId"}: escenario de la campaña, o null.';
 
 /// Cómo se escriben las acciones de `ScriptEdits`. Es lo que el modelo lee
 /// para armar un guion: tiene que alcanzar sin ver el código.

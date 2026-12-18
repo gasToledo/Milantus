@@ -2438,23 +2438,44 @@ Future<Response> _endEncounterHandler(
     for (final id in (body['deadNpcIds'] as List? ?? const []))
       if (id is String) id,
   };
+  await _closeEncounter(
+    transactions,
+    scenarios,
+    scripts,
+    request.userId,
+    campaign,
+    requestedDead,
+  );
+  return _jsonOk({'status': 'ok'});
+}
 
-  await transactions.run<void>((repositories) async {
+/// El cierre archivado de [_endEncounterHandler], que también usa el MCP.
+/// Devuelve `false` si no había combate abierto.
+Future<bool> _closeEncounter(
+  RepositoryTransactionRunner transactions,
+  ScenarioRepository scenarios,
+  ScriptRepository scripts,
+  String dmUserId,
+  Campaign campaign,
+  Set<String> requestedDead,
+) {
+  final campaignId = campaign.id;
+  return transactions.run<bool>((repositories) async {
     final stored = await repositories.encounters.find(
-      request.userId,
+      dmUserId,
       campaignId,
       forUpdate: true,
     );
-    if (stored == null) return;
+    if (stored == null) return false;
     final encounter = await _restoreDeletedMonsters(
       stored,
       repositories.npcs,
-      request.userId,
+      dmUserId,
     );
     // El capítulo lo resuelve el servidor y no lo manda el cliente: el DM
     // cierra un combate, no elige dónde archivarlo.
     final active = (await repositories.chapters.listFor(
-      request.userId,
+      dmUserId,
       campaignId,
     )).where((c) => c.state == ChapterState.active).firstOrNull;
 
@@ -2464,14 +2485,14 @@ Future<Response> _endEncounterHandler(
     };
     final npcs = <String, Npc?>{
       for (final id in npcIds)
-        id: (await repositories.npcs.find(request.userId, id))?.npc,
+        id: (await repositories.npcs.find(dmUserId, id))?.npc,
     };
     final dead = requestedDead.intersection(npcIds);
-    await repositories.npcs.markDead(request.userId, campaignId, dead);
+    await repositories.npcs.markDead(dmUserId, campaignId, dead);
     // Los PG con que terminó cada PNJ que puede perderlos: el compañero
     // herido sigue herido en el próximo combate de la campaña. Entero se
     // guarda como `null` para que una subida de PG máximos no lo deje corto.
-    await repositories.npcs.saveHp(request.userId, campaignId, {
+    await repositories.npcs.saveHp(dmUserId, campaignId, {
       for (final c in encounter.combatants)
         if (c.kind == CombatantKind.npc &&
             c.npcId != null &&
@@ -2484,16 +2505,16 @@ Future<Response> _endEncounterHandler(
     // y no traba el cierre. Es una lectura, fuera de la transacción.
     final scenarioId = encounter.scenarioId;
     final place = scenarioId != null && isUuid(scenarioId)
-        ? await scenarios.find(request.userId, scenarioId)
+        ? await scenarios.find(dmUserId, scenarioId)
         : null;
     await repositories.encounters.close(
-      request.userId,
+      dmUserId,
       campaignId,
       _buildEncounterLog(encounter, npcs, place),
       chapterId: active?.id,
       milestoneId: await _activeMilestone(
         scripts,
-        request.userId,
+        dmUserId,
         campaignId,
         active?.id,
       ),
@@ -2506,7 +2527,7 @@ Future<Response> _endEncounterHandler(
         if (c.kind == CombatantKind.player && c.memberId != null) c.memberId!,
     };
     for (final member in await repositories.campaigns.listMembers(
-      request.userId,
+      dmUserId,
       campaignId,
     )) {
       if (!fought.contains(member.memberId)) continue;
@@ -2516,8 +2537,8 @@ Future<Response> _endEncounterHandler(
         {'characterName': member.character.name, 'campaignName': campaign.name},
       );
     }
+    return true;
   });
-  return _jsonOk({'status': 'ok'});
 }
 
 /// El log de un combate cerrado: solo lo que pasó del lado del DM (quiénes

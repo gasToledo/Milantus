@@ -51,6 +51,8 @@ void main() {
   late InMemoryCampaignRepository campaigns;
   late InMemoryChapterRepository chapters;
   late InMemorySettingsRepository settings;
+  late InMemoryEncounterRepository encounters;
+  late InMemoryNpcRepository npcs;
   late _Audit audit;
   late Handler handler;
 
@@ -65,13 +67,13 @@ void main() {
     campaigns = InMemoryCampaignRepository(characters);
     chapters = InMemoryChapterRepository(campaigns);
     final notes = InMemoryNoteRepository(campaigns, chapters);
-    final encounters = InMemoryEncounterRepository(campaigns);
+    encounters = InMemoryEncounterRepository(campaigns);
     campaigns
       ..playerChaptersFor = chapters.listFor
       ..playerNotesFor = notes.listFor
       ..playerBattlesFor = encounters.logsFor;
     final events = InMemoryEventRepository();
-    final npcs = InMemoryNpcRepository(campaigns, characters);
+    npcs = InMemoryNpcRepository(campaigns, characters);
     final homebrew = InMemoryHomebrewRepository();
     final levelUps = InMemoryLevelUpRepository(campaigns);
     final itemGrants = InMemoryItemGrantRepository(characters);
@@ -343,6 +345,16 @@ void main() {
             {'campanaId': 'costa', 'capituloId': 'uno', 'titulo': 'Robada'},
           ),
           ('crear_capitulo', {'campanaId': 'costa', 'nombre': 'Robado'}),
+          (
+            'combate',
+            {
+              'campanaId': 'costa',
+              'acciones': [
+                {'type': 'open'},
+              ],
+            },
+          ),
+          ('cerrar_combate', {'campanaId': 'costa'}),
           ('estado_campana', {'campanaId': 'costa', 'estado': 'terminada'}),
           ('editar_campana', {'campanaId': 'costa', 'nombre': 'Robada'}),
           (
@@ -703,6 +715,81 @@ void main() {
         (n) => n['npc']['id'] == conFicha.data!['id'],
       );
       expect(conHoja['character']['classId'], 'barbarian');
+    });
+
+    test('el combate se arma con el motor, el jugador lo ve recién al '
+        'empezar y al cerrarlo se archiva con los PG del PNJ', () async {
+      final ana = token('ana');
+      await campaigns.create('ana', const Campaign(id: 'costa', name: 'Costa'));
+      await addCharacter('beto', 'elsbeth');
+      final code = await campaigns.createShareCode(
+        ownerUserId: 'beto',
+        characterId: 'elsbeth',
+      );
+      await campaigns.redeemShareCode(
+        dmUserId: 'ana',
+        campaignId: 'costa',
+        code: code!,
+      );
+      final vista = await tool(ana, 'ver_campana', {'campanaId': 'costa'});
+      final memberId = vista.data!['jugadores'][0]['memberId'];
+      final base = content.creaturesSorted.first;
+      final pnj = await tool(ana, 'crear_pnj', {
+        'nombre': 'Guardián',
+        'tipo': 'bloque',
+        'criaturaBase': base.id,
+      });
+      final npcId = pnj.data!['id'];
+      Future<String> turnoDeBeto() async =>
+          (await tool(token('beto'), 'ver_encuentro', {
+                'personajeId': 'elsbeth',
+              })).data!['turno']
+              as String;
+
+      final armado = await tool(ana, 'combate', {
+        'campanaId': 'costa',
+        'acciones': [
+          {'type': 'addPlayer', 'memberId': memberId},
+          {'type': 'addMonsters', 'creatureId': base.id, 'count': 2},
+          {'type': 'addNpc', 'npcId': npcId, 'side': 'ally'},
+          {'type': 'addPlayer', 'memberId': memberId},
+        ],
+      });
+      expect(armado.data!['sinCambios'], [4]);
+      final mesa = armado.data!['encuentro']['combatants'] as List;
+      expect(mesa, hasLength(4));
+      expect(await turnoDeBeto(), 'none');
+      // Sumarlo al combate lo vinculó a la campaña, como en la app.
+      final listed = await tool(ana, 'listar_pnj');
+      expect(listed.data!['items'][0]['campaigns'][0]['status'], 'alive');
+
+      final jugador = mesa.firstWhere((c) => c['kind'] == 'player')['id'];
+      final sinIniciativa = await tool(ana, 'combate', {
+        'campanaId': 'costa',
+        'acciones': [
+          {'type': 'start'},
+        ],
+      });
+      expect(sinIniciativa.error, contains('Sagan'));
+
+      final guardian = mesa.firstWhere((c) => c['kind'] == 'npc');
+      await tool(ana, 'combate', {
+        'campanaId': 'costa',
+        'acciones': [
+          {
+            'type': 'start',
+            'initiatives': {jugador: 99},
+          },
+          {'type': 'adjustHp', 'combatantId': guardian['id'], 'delta': -1},
+        ],
+      });
+      expect(await turnoDeBeto(), 'active');
+
+      await tool(ana, 'cerrar_combate', {'campanaId': 'costa'});
+      expect(await encounters.find('ana', 'costa'), isNull);
+      expect(await encounters.logsFor('ana', 'costa'), hasLength(1));
+      final enCampana = await npcs.listForCampaign('ana', 'costa');
+      expect(enCampana.single.currentHp, guardian['maxHp'] - 1);
     });
 
     test('un argumento que el esquema no declara es un error', () async {

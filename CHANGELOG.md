@@ -2416,3 +2416,20 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.40.0] - 2026-12-18
+
+### Nuevo
+
+- El conector arma y lleva el combate de una campaña: suma jugadores,
+  monstruos y PNJ, arranca con la iniciativa, pasa turnos, ajusta PG, notas,
+  ventaja y acciones legendarias, y lo cierra o lo descarta.
+
+### Modificado
+
+- `ver_campana` devuelve el `memberId` de cada jugador, para sumarlo al
+  combate.
+
+### Eliminado
+
+- Sin cambios.
