@@ -589,6 +589,7 @@ Handler buildHandler({
               transactions: transactions,
               homebrew: homebrew,
               scripts: scripts,
+              scenarios: scenarios,
             ),
             allowedOrigin: mcp.publicBaseUrl.origin,
             audit: mcp.audit,
@@ -2138,6 +2139,58 @@ Future<Response> _grantHeroicInspirationHandler(
 ///
 /// `grantsLevel` (bool) y `grantsGold` (int >= 0) son opcionales y, si llegan,
 /// reemplazan a los del capítulo en el aviso y en el capítulo completado.
+Map<String, dynamic> _chapterGrantsOf(
+  CampaignMember member,
+  Campaign campaign,
+  Chapter chapter, {
+  required bool grantsLevel,
+  required int grantsGold,
+}) => {
+  'characterName': member.character.name,
+  'campaignName': campaign.name,
+  'chapterName': chapter.name,
+  'grantsLevel': grantsLevel,
+  'grantsGold': grantsGold,
+  // Aditivo: un aviso viejo sin el campo solo no ofrece «Ir a Inventario».
+  // Va al dueño de ese personaje (`member.ownerUserId`), no es un dato ajeno.
+  'characterId': member.character.id,
+};
+
+/// Cierra el capítulo sin reparto por personaje: el botín de texto llega
+/// igual a todos. Lo usan el cierre de la app sin reparto y el del MCP.
+Future<void> _completeChapter(
+  TransactionRepositories repositories,
+  String dmUserId,
+  Campaign campaign,
+  Chapter chapter,
+  List<CampaignMember> members, {
+  required bool grantsLevel,
+  required int grantsGold,
+}) async {
+  await repositories.chapters.upsert(
+    dmUserId,
+    campaign.id,
+    // Se guarda lo que de verdad se dio, para que el Cuaderno lo muestre.
+    chapter.copyWith(
+      state: ChapterState.completed,
+      grantsLevel: grantsLevel,
+      grantsGold: grantsGold,
+    ),
+  );
+  for (final member in members) {
+    await repositories.events.append(member.ownerUserId, 'chapter_completed', {
+      ..._chapterGrantsOf(
+        member,
+        campaign,
+        chapter,
+        grantsLevel: grantsLevel,
+        grantsGold: grantsGold,
+      ),
+      'grantsItems': chapter.itemLabels,
+    });
+  }
+}
+
 Future<Response> _closeChapterHandler(
   Request request,
   RepositoryTransactionRunner transactions,
@@ -2200,35 +2253,24 @@ Future<Response> _closeChapterHandler(
     final grantsLevel = (rawLevel as bool?) ?? chapter.grantsLevel;
     final grantsGold = (rawGold as int?) ?? chapter.grantsGold;
 
-    Map<String, dynamic> grantsOf(CampaignMember member) => {
-      'characterName': member.character.name,
-      'campaignName': campaign.name,
-      'chapterName': chapter.name,
-      'grantsLevel': grantsLevel,
-      'grantsGold': grantsGold,
-      // Aditivo: un aviso viejo sin el campo solo no ofrece «Ir a Inventario».
-      // Va al dueño de ese personaje (`member.ownerUserId`), no es un dato ajeno.
-      'characterId': member.character.id,
-    };
+    Map<String, dynamic> grantsOf(CampaignMember member) => _chapterGrantsOf(
+      member,
+      campaign,
+      chapter,
+      grantsLevel: grantsLevel,
+      grantsGold: grantsGold,
+    );
 
     if (allocations == null) {
-      await repositories.chapters.upsert(
+      await _completeChapter(
+        repositories,
         request.userId,
-        campaignId,
-        // Se guarda lo que de verdad se dio, para que el Cuaderno lo muestre.
-        chapter.copyWith(
-          state: ChapterState.completed,
-          grantsLevel: grantsLevel,
-          grantsGold: grantsGold,
-        ),
+        campaign,
+        chapter,
+        members,
+        grantsLevel: grantsLevel,
+        grantsGold: grantsGold,
       );
-      for (final member in members) {
-        await repositories.events.append(
-          member.ownerUserId,
-          'chapter_completed',
-          {...grantsOf(member), 'grantsItems': chapter.itemLabels},
-        );
-      }
       return _jsonOk({'status': 'ok'});
     }
 

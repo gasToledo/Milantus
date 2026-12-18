@@ -49,6 +49,7 @@ List<McpTool> _mcpTools({
   required RepositoryTransactionRunner transactions,
   required HomebrewRepository homebrew,
   required ScriptRepository scripts,
+  required ScenarioRepository scenarios,
 }) {
   /// El catálogo de la cuenta: el oficial más su homebrew, que pisa lo
   /// oficial con el mismo id, como en la app.
@@ -755,6 +756,272 @@ List<McpTool> _mcpTools({
       },
     ),
     McpTool(
+      name: 'crear_campana',
+      title: 'Crear campaña',
+      description:
+          'Crea una campaña nueva, en curso, que dirige la cuenta. Sale '
+          'vacía: los jugadores se suman desde la app, con el código que '
+          'emite cada uno desde su ficha. Devuelve el id, que es el que '
+          'piden crear_capitulo y crear_escena_musica.',
+      properties: {
+        'nombre': str('Nombre de la campaña.'),
+        'premisa': str('Premisa corta, el pitch de dos líneas.'),
+      },
+      required: ['nombre'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        final name = args.str('nombre').trim();
+        if (name.isEmpty) throw const McpToolError('Falta el nombre.');
+        // El id legible que arma la app con el nombre (`campaignIdFrom`); el
+        // repositorio resuelve una colisión con otro.
+        final slug = name
+            .toLowerCase()
+            .replaceAll(RegExp('[^a-z0-9]+'), '-')
+            .replaceAll(RegExp(r'^-+|-+$'), '');
+        final id = slug.isEmpty
+            ? '${DateTime.now().millisecondsSinceEpoch}'
+            : slug
+                  .substring(0, slug.length < 40 ? slug.length : 40)
+                  .replaceAll(RegExp(r'-+$'), '');
+        final stored = await campaigns.create(
+          who.userId,
+          Campaign(
+            id: requireSafePathSegment(id),
+            name: name,
+            premise: args.optStr('premisa')?.trim() ?? '',
+          ),
+        );
+        return McpResult({'id': stored.id}, 'Campaña «$name» creada.');
+      },
+    ),
+    McpTool(
+      name: 'crear_capitulo',
+      title: 'Crear capítulo',
+      description:
+          'Agrega un capítulo a una campaña que dirige la cuenta, al final '
+          'de la lista y planificado: se empieza y se cierra desde la app. '
+          'El objetivo es privado del DM; ningún jugador lo ve. Devuelve el '
+          'id, para crear_nota o asignar_guion.',
+      properties: {
+        'campanaId': campanaId,
+        'nombre': str('Nombre del capítulo.'),
+        'objetivo': str('Qué tiene que pasar en este tramo. Privado.'),
+      },
+      required: ['campanaId', 'nombre'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final name = args.str('nombre').trim();
+        if (name.isEmpty) throw const McpToolError('Falta el nombre.');
+        final stored = await chapters.create(
+          who.userId,
+          campaign.id,
+          Chapter(
+            id: 'chapter-${DateTime.now().millisecondsSinceEpoch}',
+            name: name,
+            summary: args.optStr('objetivo')?.trim() ?? '',
+          ),
+        );
+        return McpResult({'id': stored.id}, 'Capítulo «$name» creado.');
+      },
+    ),
+    McpTool(
+      name: 'crear_escenario',
+      title: 'Crear escenario',
+      description:
+          'Crea un escenario (un lugar: la taberna, la cripta) en la '
+          'Biblioteca del DM, con nombre y descripción. La portada y los '
+          'personajes vinculados se cargan en la app. Devuelve el id, que '
+          'sirve para un vínculo de tipo scenario en editar_guion.',
+      properties: {
+        'nombre': str('Nombre del lugar.'),
+        'descripcion': str('Cómo es, qué hay, qué se siente.'),
+      },
+      required: ['nombre'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        final name = args.str('nombre').trim();
+        if (name.isEmpty) throw const McpToolError('Falta el nombre.');
+        final stored = await scenarios.create(
+          who.userId,
+          ScenarioDraft(
+            name: name,
+            description: args.optStr('descripcion')?.trim() ?? '',
+            imageChanged: false,
+          ),
+        );
+        return McpResult({'id': stored.id}, 'Escenario «$name» creado.');
+      },
+    ),
+    McpTool(
+      name: 'crear_escena_musica',
+      title: 'Crear escena de música',
+      description:
+          'Suma una escena de música (Taberna, Combate con el dragón) a una '
+          'campaña que dirige la cuenta, al final de su lista. Solo enlaces '
+          'de YouTube o YouTube Music, de un video o una lista; cualquier '
+          'otro se rechaza. Es privada del DM: los jugadores no la ven.',
+      properties: {
+        'campanaId': campanaId,
+        'nombre': str('Nombre de la escena.'),
+        'url': str('Enlace de YouTube o YouTube Music.'),
+        'alIniciarCombate': {
+          'type': 'boolean',
+          'description':
+              'true la ofrece al empezar un combate. Por defecto, no.',
+        },
+      },
+      required: ['campanaId', 'nombre', 'url'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final name = args.str('nombre').trim();
+        final url = args.str('url').trim();
+        if (name.isEmpty) throw const McpToolError('Falta el nombre.');
+        if (MusicSource.parse(url) == null) {
+          throw const McpToolError(
+            'El enlace no es de YouTube ni de YouTube Music.',
+          );
+        }
+        final scene = MusicScene(
+          id: 'scene-${DateTime.now().millisecondsSinceEpoch}',
+          name: name,
+          url: url,
+          offerOnCombat:
+              args.has('alIniciarCombate') && args.boolean('alIniciarCombate'),
+        );
+        await campaigns.upsert(
+          who.userId,
+          campaign.copyWith(musicScenes: [...campaign.musicScenes, scene]),
+        );
+        return McpResult({'id': scene.id}, 'Escena «$name» creada.');
+      },
+    ),
+    McpTool(
+      name: 'estado_campana',
+      title: 'Cambiar el estado de una campaña',
+      description:
+          'Pone una campaña que dirige la cuenta en curso, en pausa o '
+          'terminada. Se puede volver atrás cambiándolo otra vez.',
+      properties: {
+        'campanaId': campanaId,
+        'estado': str('Estado nuevo.', _campaignStates.keys),
+      },
+      required: ['campanaId', 'estado'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final state =
+            _campaignStates[args.oneOf('estado', _campaignStates.keys)]!;
+        await campaigns.upsert(who.userId, campaign.copyWith(state: state));
+        return McpResult({
+          'estado': args.str('estado'),
+        }, '«${campaign.name}»: ${state.label}.');
+      },
+    ),
+    McpTool(
+      name: 'estado_capitulo',
+      title: 'Cambiar el estado de un capítulo',
+      description:
+          'Planifica, empieza o cierra un capítulo de una campaña que dirige '
+          'la cuenta. Puede haber un solo capítulo en marcha. Cerrarlo '
+          '(completado) no se deshace y les manda a los jugadores el aviso '
+          'con lo que el capítulo otorga (nivel, oro, objetos, todo como '
+          'texto, sin reparto por personaje; el reparto fino se hace '
+          'cerrando desde la app). Antes de cerrar, confirmalo con el DM.',
+      properties: {
+        'campanaId': campanaId,
+        'capituloId': capituloId,
+        'estado': str('Estado nuevo.', _chapterStates.keys),
+      },
+      required: ['campanaId', 'capituloId', 'estado'],
+      scope: McpScope.escritura,
+      destructive: true,
+      run: (who, args) async {
+        final (campaignId, chapterId) = await ownChapter(who.userId, args);
+        final state =
+            _chapterStates[args.oneOf('estado', _chapterStates.keys)]!;
+        return transactions.run((r) async {
+          final campaign = (await r.campaigns.find(who.userId, campaignId))!;
+          final chapter = (await r.chapters.find(
+            who.userId,
+            campaignId,
+            chapterId,
+          ))!;
+          if (chapter.state == ChapterState.completed) {
+            throw const McpToolError(
+              'El capítulo ya está cerrado; un cierre no se deshace.',
+            );
+          }
+          if (state == ChapterState.completed) {
+            await _completeChapter(
+              r,
+              who.userId,
+              campaign,
+              chapter,
+              await r.campaigns.listMembers(who.userId, campaignId),
+              grantsLevel: chapter.grantsLevel,
+              grantsGold: chapter.grantsGold,
+            );
+          } else {
+            if (state == ChapterState.active) {
+              final running = (await r.chapters.listFor(who.userId, campaignId))
+                  .where(
+                    (c) => c.state == ChapterState.active && c.id != chapterId,
+                  );
+              if (running.isNotEmpty) {
+                throw McpToolError(
+                  'Ya hay un capítulo en marcha: «${running.first.name}». '
+                  'Cerralo antes de empezar otro.',
+                );
+              }
+            }
+            await r.chapters.upsert(
+              who.userId,
+              campaignId,
+              chapter.copyWith(state: state),
+            );
+          }
+          return McpResult({
+            'estado': args.str('estado'),
+          }, '«${chapter.name}»: ${state.label}.');
+        });
+      },
+    ),
+    McpTool(
+      name: 'estado_pnj',
+      title: 'Cambiar el estado de un PNJ',
+      description:
+          'Marca un PNJ de la biblioteca como vivo, muerto o desconocido en '
+          'una campaña que dirige la cuenta. El estado es por campaña: el '
+          'mismo PNJ puede estar muerto en una y vivo en otra. Si el PNJ no '
+          'estaba en esa campaña, queda sumado a ella.',
+      properties: {
+        'campanaId': campanaId,
+        'pnjId': str('Id del PNJ, de listar_pnj (npc.id).'),
+        'estado': str('Estado nuevo.', _npcStates.keys),
+      },
+      required: ['campanaId', 'pnjId', 'estado'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final state = _npcStates[args.oneOf('estado', _npcStates.keys)]!;
+        final result = await npcs.link(
+          who.userId,
+          requireSafePathSegment(args.str('campanaId')),
+          requireSafePathSegment(args.str('pnjId')),
+          status: state,
+        );
+        if (result == null) {
+          throw const McpToolError('PNJ o campaña no encontrados.');
+        }
+        return McpResult({'estado': args.str('estado')}, state.label);
+      },
+    ),
+    McpTool(
       name: 'crear_nota',
       title: 'Crear nota',
       description:
@@ -1168,3 +1435,20 @@ const _scriptActionsHelp =
     '{"type":"scenario","id","scenarioId","name"} o {"type":"music","id",'
     '"sceneId","name"}.\n'
     '- {"type":"removeLink","milestone","link"}';
+
+// Los estados en español para el asistente, y su valor en el modelo.
+const _campaignStates = {
+  'en_curso': CampaignState.active,
+  'en_pausa': CampaignState.paused,
+  'terminada': CampaignState.finished,
+};
+const _chapterStates = {
+  'planificado': ChapterState.planned,
+  'en_marcha': ChapterState.active,
+  'completado': ChapterState.completed,
+};
+const _npcStates = {
+  'vivo': NpcStatus.alive,
+  'muerto': NpcStatus.dead,
+  'desconocido': NpcStatus.unknown,
+};

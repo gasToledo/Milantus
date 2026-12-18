@@ -327,6 +327,7 @@ void main() {
           'capituloId': 'uno',
         });
         final before = (await characters.find('ana', 'sagan'))!.toJson();
+        final campaignBefore = (await campaigns.find('ana', 'costa'))!.toJson();
         final intruso = token('beto');
 
         for (final (name, args) in [
@@ -340,6 +341,24 @@ void main() {
           (
             'crear_nota',
             {'campanaId': 'costa', 'capituloId': 'uno', 'titulo': 'Robada'},
+          ),
+          ('crear_capitulo', {'campanaId': 'costa', 'nombre': 'Robado'}),
+          ('estado_campana', {'campanaId': 'costa', 'estado': 'terminada'}),
+          (
+            'estado_capitulo',
+            {'campanaId': 'costa', 'capituloId': 'uno', 'estado': 'completado'},
+          ),
+          (
+            'estado_pnj',
+            {'campanaId': 'costa', 'pnjId': 'cualquiera', 'estado': 'muerto'},
+          ),
+          (
+            'crear_escena_musica',
+            {
+              'campanaId': 'costa',
+              'nombre': 'Robada',
+              'url': 'https://youtu.be/dQw4w9WgXcQ',
+            },
           ),
           ('ver_guion', {'guionId': scriptId}),
           ('ver_guion', {'campanaId': 'costa', 'capituloId': 'uno'}),
@@ -370,6 +389,15 @@ void main() {
           expect(out.error, contains('no encontrad'), reason: name);
         }
         expect((await characters.find('ana', 'sagan'))!.toJson(), before);
+        expect(
+          (await campaigns.find('ana', 'costa'))!.toJson(),
+          campaignBefore,
+        );
+        expect(await chapters.listFor('ana', 'costa'), hasLength(1));
+        expect(
+          (await chapters.find('ana', 'costa', 'uno'))!.state,
+          ChapterState.planned,
+        );
         expect(
           (await tool(token('ana'), 'ver_guion', {
             'campanaId': 'costa',
@@ -471,6 +499,93 @@ void main() {
       final shared = (campana.data!['notas'] as List).single;
       expect(shared['shared'], isTrue);
       expect(shared['title'], 'Llegada');
+    });
+
+    test('crea campaña, capítulo y escenas de la cuenta, y la música '
+        'solo de YouTube', () async {
+      final ana = token('ana');
+      final campana = await tool(ana, 'crear_campana', {
+        'nombre': 'La Costa',
+        'premisa': 'Contrabando y niebla.',
+      });
+      final campaignId = campana.data!['id'] as String;
+      final capitulo = await tool(ana, 'crear_capitulo', {
+        'campanaId': campaignId,
+        'nombre': 'El faro',
+        'objetivo': 'Encontrar al farero.',
+      });
+      final chapter = (await chapters.find(
+        'ana',
+        campaignId,
+        capitulo.data!['id'] as String,
+      ))!;
+      expect(chapter.state, ChapterState.planned);
+      expect(chapter.summary, 'Encontrar al farero.');
+
+      final escenario = await tool(ana, 'crear_escenario', {
+        'nombre': 'El faro',
+        'descripcion': 'Piedra húmeda.',
+      });
+      expect(escenario.error, isNull);
+
+      final rechazada = await tool(ana, 'crear_escena_musica', {
+        'campanaId': campaignId,
+        'nombre': 'Taberna',
+        'url': 'https://open.spotify.com/track/abc',
+      });
+      expect(rechazada.error, contains('YouTube'));
+      await tool(ana, 'crear_escena_musica', {
+        'campanaId': campaignId,
+        'nombre': 'Taberna',
+        'url': 'https://youtu.be/dQw4w9WgXcQ',
+      });
+      final campaign = (await campaigns.find('ana', campaignId))!;
+      expect(campaign.premise, 'Contrabando y niebla.');
+      expect(campaign.musicScenes.map((s) => s.name), ['Taberna']);
+    });
+
+    test('los estados siguen las reglas de la app: un capítulo en marcha '
+        'y el cierre no se deshace', () async {
+      final ana = token('ana');
+      await campaigns.create('ana', const Campaign(id: 'costa', name: 'Costa'));
+      for (final id in ['uno', 'dos']) {
+        await chapters.create('ana', 'costa', Chapter(id: id, name: id));
+      }
+      Future<String?> estado(String capitulo, String estado) async =>
+          (await tool(ana, 'estado_capitulo', {
+            'campanaId': 'costa',
+            'capituloId': capitulo,
+            'estado': estado,
+          })).error;
+
+      expect(await estado('uno', 'en_marcha'), isNull);
+      expect(await estado('dos', 'en_marcha'), contains('Ya hay un capítulo'));
+      expect(await estado('uno', 'completado'), isNull);
+      expect(
+        (await chapters.find('ana', 'costa', 'uno'))!.state,
+        ChapterState.completed,
+      );
+      expect(await estado('uno', 'planificado'), contains('no se deshace'));
+      expect(await estado('dos', 'en_marcha'), isNull);
+
+      await tool(ana, 'estado_campana', {
+        'campanaId': 'costa',
+        'estado': 'en_pausa',
+      });
+      expect(
+        (await campaigns.find('ana', 'costa'))!.state,
+        CampaignState.paused,
+      );
+
+      final pnj = await tool(ana, 'crear_pnj', {'nombre': 'Farero'});
+      final npcId = pnj.data!['id'] as String;
+      await tool(ana, 'estado_pnj', {
+        'campanaId': 'costa',
+        'pnjId': npcId,
+        'estado': 'muerto',
+      });
+      final listed = await tool(ana, 'listar_pnj');
+      expect(listed.data!['items'][0]['campaigns'][0]['status'], 'dead');
     });
 
     test('un argumento que el esquema no declara es un error', () async {

@@ -69,6 +69,19 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 | `ver_encuentro`, `buscar_catalogo` | `crear_nota` |
 | `listar_homebrew`, `listar_pnj`, `ver_eventos` | `crear_pnj`, `actualizar_pnj`, `crear_homebrew` |
 | `listar_guiones`, `ver_guion` | `crear_guion`, `editar_guion`, `asignar_guion`, `avanzar_guion` |
+| | `crear_campana`, `crear_capitulo`, `crear_escenario`, `crear_escena_musica` |
+| | `estado_campana`, `estado_capitulo`, `estado_pnj` |
+
+- **Crear** campaña, capítulo, escenario y escena de música usa los mismos
+  modelos y repositorios que la app: la campaña toma un id legible de su
+  nombre, el capítulo nace planificado y la escena de música acepta solo
+  lo que reconoce `MusicSource.parse`. La portada del escenario y sus
+  personajes vinculados quedan para la app.
+- **Estados.** `estado_capitulo` valida lo mismo que la ruta de la app (uno
+  solo en marcha, un cierre no se deshace) y cierra con `_completeChapter`,
+  el mismo cierre de la app sin reparto: el botín llega como texto a todos.
+  El reparto fino por personaje sigue en la app. `estado_pnj` usa
+  `NpcRepository.link`, que suma el PNJ a la campaña si no estaba.
 
 - **La ficha** sale de `CharacterCompiler` con la Forma Salvaje y el Cansancio
   encima, como en la app. El servidor carga el catálogo SRD al arrancar

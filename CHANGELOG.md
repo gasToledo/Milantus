@@ -2340,6 +2340,25 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 
 - Sin cambios.
 
+## [2.38.0] - 2026-12-18
+
+### Nuevo
+
+- El conector del asistente crea campañas, capítulos, escenarios y escenas de
+  música, para preparar una campaña desde cero sin salir del chat.
+- El conector cambia el estado de campañas (en curso, en pausa, terminada),
+  capítulos (planificado, en marcha, cerrado, con su aviso a los jugadores) y
+  PNJ (vivo, muerto, desconocido) con las mismas reglas que la app.
+
+### Modificado
+
+- Las respuestas del conector llevan los datos también como texto, para los
+  asistentes que no leen el contenido estructurado (Gemini).
+
+### Eliminado
+
+- Sin cambios.
+
 ## [2.37.0] - 2026-12-18
 
 ### Nuevo
