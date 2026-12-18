@@ -2340,6 +2340,24 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 
 - Sin cambios.
 
+## [2.37.0] - 2026-12-18
+
+### Nuevo
+
+- Ajustes suma «Conectar con tu Asistente IA»: la URL del conector y el client
+  ID para copiar, y un interruptor que deja escribir al asistente.
+
+### Modificado
+
+- El conector lee siempre lo de la propia cuenta y escribe solo si la persona
+  prendió el interruptor de Ajustes; con él apagado, el asistente recibe un
+  aviso de dónde activarlo. Las cuentas que ya escribían tienen que prenderlo.
+
+### Eliminado
+
+- Los roles de Zitadel para leer y escribir por el conector: ya no hay que
+  otorgarlos por cuenta.
+
 ## [2.36.0] - 2026-12-18
 
 ### Nuevo

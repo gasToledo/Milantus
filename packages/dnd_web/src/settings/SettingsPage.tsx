@@ -1,7 +1,7 @@
-import { Check, CircleHelp, Globe, Palette, Sword, Users, type LucideIcon } from 'lucide-react';
+import { Bot, Check, CircleHelp, Copy, Globe, Palette, Sword, Users, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { RosterSettings } from '../api/client';
-import { useRoster, useRosterSettings } from '../api/queries';
+import { useMcpConnection, useRoster, useRosterSettings } from '../api/queries';
 import { useLang, useTexts } from '../i18n/context';
 import { parseSortMode } from '../dashboard/roster';
 import { useSystemLight, useTheme, type ThemeMode } from '../theme/theme';
@@ -67,6 +67,7 @@ export function SettingsPage() {
               <>
                 <DmCard settings={s} save={save} />
                 <ListCard settings={s} />
+                <AssistantCard settings={s} save={save} />
               </>
             ))}
             <HelpCard save={save} />
@@ -244,7 +245,7 @@ function SegmentedRadios<T extends string>({
   );
 }
 
-// ── Las seis tarjetas ──────────────────────────────────────────────────────
+// ── Las siete tarjetas ─────────────────────────────────────────────────────
 
 function LookCard({ save }: { save: AccountSave }) {
   const t = useTexts();
@@ -355,6 +356,102 @@ function ListCard({ settings }: { settings: RosterSettings }) {
           </div>
         ))}
       </dl>
+    </Section>
+  );
+}
+
+/** Un dato para pegar en otro lado: la placa con el valor y su botón Copiar,
+ *  que avisa en el propio botón como el de compartir ficha. */
+function CopyField({ id, label, value, copiedLabel }: { id: string; label: string; value: string; copiedLabel: string }) {
+  const t = useTexts();
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // El navegador puede negar el portapapeles (Safari en iOS): sin el `catch`
+  // el botón fallaría en silencio.
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  };
+  return (
+    <>
+      <span id={`${id}-label`} className="mb-2.5 block text-[14px] text-on-surface">
+        {label}
+      </span>
+      <div className="flex items-center gap-2">
+        <div
+          aria-labelledby={`${id}-label`}
+          data-field={id}
+          className="flex min-h-11 min-w-0 flex-1 items-center rounded-[var(--radius-nav)] border border-hairline bg-plaque px-3 text-[14px] [overflow-wrap:anywhere] text-on-surface tabular-nums select-all"
+        >
+          {value}
+        </div>
+        <Button
+          tone="secondary"
+          icon={copied ? Check : Copy}
+          data-action={`${id}-copy`}
+          onClick={() => void copy()}
+          className={copied ? 'min-h-11 shrink-0 !border-verdant !text-verdant' : 'min-h-11 shrink-0'}
+        >
+          {copied ? copiedLabel : t.shareCopy}
+        </Button>
+      </div>
+      {failed && (
+        <p role="alert" className="mt-2 text-[13px] text-crimson">
+          {t.settingsAssistantCopyFailed}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Cómo conectar un asistente al MCP y si puede escribir. Sin MCP en el
+ *  servidor (`null`) la tarjeta no existe; mientras carga, tampoco, porque no
+ *  hay nada que el resto de la pantalla espere de ella. */
+function AssistantCard({ settings, save }: { settings: RosterSettings; save: AccountSave }) {
+  const t = useTexts();
+  const connection = useMcpConnection();
+  if (connection.isError) {
+    return (
+      <Section id="settings-assistant" title={t.settingsSectionAssistant} icon={Bot}>
+        <AppErrorView title={t.settingsLoadError} message={t.errorBody} onRetry={() => connection.refetch()} />
+      </Section>
+    );
+  }
+  if (!connection.data) return null;
+  return (
+    <Section id="settings-assistant" title={t.settingsSectionAssistant} icon={Bot}>
+      <div className="border-t border-hairline py-3.5">
+        <CopyField id="assistant-url" label={t.settingsAssistantUrl} value={connection.data.url} copiedLabel={t.settingsAssistantUrlCopied} />
+      </div>
+      <div className="border-t border-hairline py-3.5">
+        <CopyField
+          id="assistant-client-id"
+          label={t.settingsAssistantClientId}
+          value={connection.data.clientId}
+          copiedLabel={t.settingsAssistantIdCopied}
+        />
+        <p className="mt-2.5 text-[13px] leading-[1.45] text-text-muted">{t.settingsAssistantHowTo}</p>
+      </div>
+      <SettingRow
+        label={t.settingsAssistantWrite}
+        labelId="settings-assistant-write-label"
+        layout="inline"
+        dataField="assistant-write"
+        note={<p className="mt-2 text-[13px] leading-[1.45] text-text-muted">{t.settingsAssistantWriteNote}</p>}
+      >
+        <Switch
+          id="settings-assistant-write"
+          label={t.settingsAssistantWrite}
+          labelledBy="settings-assistant-write-label"
+          checked={settings.mcpWrite}
+          onCheckedChange={(mcpWrite) => save.mutate({ mcpWrite })}
+        />
+      </SettingRow>
     </Section>
   );
 }

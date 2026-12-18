@@ -167,6 +167,9 @@ export interface RosterSettings {
   /** Si Combate muestra todos los conjuros por nivel en vez de los de la celda
    *  elegida. Es de quien mira, como el orden. */
   spellListFull: boolean;
+  /** Si el asistente conectado por el MCP puede escribir. Apagado salvo un
+   *  `true` explícito: lo decide la persona, nunca un valor por defecto. */
+  mcpWrite: boolean;
 }
 
 /** Una cuenta que nunca guardó ajustes (`settings: null`) usa los valores por
@@ -194,7 +197,25 @@ export async function fetchRosterSettings(signal: AbortSignal): Promise<RosterSe
     showEncounterDifficulty: settings?.showEncounterDifficulty !== false,
     sheetLayout: settings?.sheetLayout ?? {},
     spellListFull: settings?.spellListFull === true,
+    mcpWrite: settings?.mcpWrite === true,
   };
+}
+
+/** Lo que hace falta para conectar un asistente al MCP (`GET /api/mcp`). */
+export interface McpConnection {
+  url: string;
+  clientId: string;
+}
+
+/** `null` si el servidor no tiene el MCP activo: la ruta no existe y la
+ *  sección de Ajustes no se muestra. */
+export async function fetchMcpConnection(signal: AbortSignal): Promise<McpConnection | null> {
+  try {
+    return await getJson<McpConnection>('/api/mcp', signal);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
 }
 
 /** La versión de `package.json`, fijada al construir (`define` en

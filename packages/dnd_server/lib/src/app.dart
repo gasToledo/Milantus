@@ -557,18 +557,21 @@ Handler buildHandler({
     );
   if (mcp != null) {
     final metadataUrl = mcpResourceMetadataUrl(mcp.publicBaseUrl);
-    Response metadata(Request _) => _jsonOk(
-      mcpResourceMetadata(
-        publicBaseUrl: mcp.publicBaseUrl,
-        issuer: mcp.issuer,
-        projectId: mcp.projectId,
-      ),
+    final resource = mcpResourceMetadata(
+      publicBaseUrl: mcp.publicBaseUrl,
+      issuer: mcp.issuer,
+      projectId: mcp.projectId,
     );
+    Response metadata(Request _) => _jsonOk(resource);
     final mcpPipeline = const Pipeline()
         .addMiddleware(
           requireMcpToken(
             verifier: mcp.verifier,
             resolveAccount: mcp.resolveAccount,
+            // El interruptor de Ajustes. Ninguna herramienta del MCP recibe
+            // el repositorio de ajustes: el asistente no puede prenderlo.
+            canWrite: (userId) async =>
+                (await settings.find(userId))?['mcpWrite'] == true,
             resourceMetadataUrl: metadataUrl,
           ),
         )
@@ -588,13 +591,21 @@ Handler buildHandler({
               scripts: scripts,
             ),
             allowedOrigin: mcp.publicBaseUrl.origin,
-            resourceMetadataUrl: '$metadataUrl',
             audit: mcp.audit,
           ),
         );
     // RFC 9728 pide la metadata en la ruta del recurso; la raíz queda como
     // respaldo para clientes que solo prueban esa.
     router
+      // Lo que Ajustes muestra para conectar un asistente. Sin MCP la ruta
+      // no existe, responde 404 y la sección no aparece.
+      ..get(
+        '/api/mcp',
+        authenticated(
+          (_) async =>
+              _jsonOk({'url': resource['resource'], 'clientId': mcp.clientId}),
+        ),
+      )
       ..get('/.well-known/oauth-protected-resource/mcp', metadata)
       ..get('/.well-known/oauth-protected-resource', metadata)
       // El Bearer se acepta solo acá: `/api` sigue siendo de la cookie.

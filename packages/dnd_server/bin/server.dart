@@ -75,6 +75,7 @@ Future<void> main() async {
           publicBaseUrl: config.oidc.publicBaseUrl,
           issuer: config.oidc.issuerUrl,
           projectId: config.mcp.projectId,
+          clientId: config.mcp.clientId,
         )
       : null;
 

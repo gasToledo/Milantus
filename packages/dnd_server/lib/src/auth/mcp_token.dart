@@ -4,30 +4,21 @@ import 'package:http/http.dart' as http;
 import 'package:jose/jose.dart';
 import 'package:shelf/shelf.dart';
 
-/// Lo que habilita un access token del MCP. Escritura incluye lectura: nadie
-/// pide poder escribir lo que no puede ver.
-enum McpScope {
-  lectura('milantus:lectura', 'milantus_lectura'),
-  escritura('milantus:escritura', 'milantus_escritura');
+/// Lo que pide una herramienta del MCP.
+///
+/// No sale del token: toda cuenta que autorizó el conector lee lo suyo, y
+/// escribir depende de un interruptor de sus Ajustes (`mcpWrite`). Antes
+/// eran roles de Zitadel que alguien otorgaba a mano por cuenta; así el
+/// dueño de la cuenta decide solo, sin pasar por la consola.
+enum McpScope { lectura, escritura }
 
-  /// Cómo viaja como scope OAuth propio, si Zitadel lo copia al token.
-  final String scope;
-
-  /// Cómo viaja como rol del proyecto en Zitadel, si no.
-  final String role;
-
-  const McpScope(this.scope, this.role);
-}
-
-/// La cuenta y los permisos que un token válido le da a la petición.
+/// La cuenta de la petición y si dejó escribir al asistente.
 class McpPrincipal {
   final String userId;
-  final Set<McpScope> scopes;
-  const McpPrincipal(this.userId, this.scopes);
+  final bool canWrite;
+  const McpPrincipal(this.userId, {required this.canWrite});
 
-  bool allows(McpScope needed) =>
-      scopes.contains(needed) ||
-      (needed == McpScope.lectura && scopes.contains(McpScope.escritura));
+  bool allows(McpScope needed) => needed == McpScope.lectura || canWrite;
 }
 
 /// Clave de contexto de shelf donde [requireMcpToken] deja el
@@ -98,9 +89,9 @@ class McpTokenVerifier {
     return _keys!;
   }
 
-  /// El `sub` y los permisos del token, o `null` si no vale: firma, emisor,
-  /// audiencia o vigencia. Los motivos no se distinguen hacia afuera.
-  Future<({String subject, Set<McpScope> scopes})?> verify(String token) async {
+  /// El `sub` del token, o `null` si no vale: firma, emisor, audiencia o
+  /// vigencia. Los motivos no se distinguen hacia afuera.
+  Future<String?> verify(String token) async {
     final JsonWebToken jwt;
     try {
       final kid = JoseObject.fromCompactSerialization(
@@ -123,30 +114,7 @@ class McpTokenVerifier {
     if (!(claims.audience ?? const []).contains(audience)) return null;
     final subject = claims.subject;
     if (subject == null || subject.isEmpty) return null;
-    return (subject: subject, scopes: _scopesOf(claims.toJson()));
-  }
-
-  /// Los permisos salen del claim `scope` o de los roles del proyecto, lo que
-  /// traiga el token: Zitadel no documenta si copia scopes propios, y los
-  /// roles por scope (`urn:zitadel:iam:org:project:role:…`) son su mecanismo
-  /// documentado. Aceptar los dos deja elegir en Zitadel sin tocar código.
-  Set<McpScope> _scopesOf(Map<String, dynamic> claims) {
-    final scope = claims['scope'];
-    final granted = <String>{
-      if (scope is String) ...scope.split(' '),
-      if (scope is List) ...scope.whereType<String>(),
-    };
-    final roles = <String>{
-      for (final key in [
-        'urn:zitadel:iam:org:project:roles',
-        'urn:zitadel:iam:org:project:$audience:roles',
-      ])
-        if (claims[key] is Map) ...(claims[key] as Map).keys.cast<String>(),
-    };
-    return {
-      for (final s in McpScope.values)
-        if (granted.contains(s.scope) || roles.contains(s.role)) s,
-    };
+    return subject;
   }
 }
 
@@ -173,17 +141,13 @@ Map<String, dynamic> mcpResourceMetadata({
   'resource_name': 'Milantus',
 };
 
-/// Lo que Claude pide al autorizarse. La audiencia del proyecto va como scope
-/// porque Zitadel no soporta el parámetro `resource` (RFC 8707): sin ella el
-/// token sale para otra audiencia y no entra.
-///
-/// ponytail: se piden los roles del proyecto. Si la prueba contra Zitadel
-/// muestra que copia `milantus:lectura`/`milantus:escritura` al token, se
-/// cambia esta lista por esos scopes; el verificador ya acepta los dos.
+/// Lo que el asistente pide al autorizarse. La audiencia del proyecto va
+/// como scope porque Zitadel no soporta el parámetro `resource` (RFC 8707):
+/// sin ella el token sale para otra audiencia y no entra. Ningún permiso
+/// viaja en el token (ver [McpScope]).
 List<String> mcpRequestedScopes(String projectId) => [
   'openid',
   'urn:zitadel:iam:org:project:id:$projectId:aud',
-  for (final s in McpScope.values) 'urn:zitadel:iam:org:project:role:${s.role}',
 ];
 
 /// Exige un access token válido de Zitadel para llegar al MCP. No toca la
@@ -192,9 +156,13 @@ List<String> mcpRequestedScopes(String projectId) => [
 ///
 /// [resolveAccount] lleva el `sub` a la misma cuenta que usa el login web,
 /// creándola si es la primera vez que esa persona entra a Milantus.
+/// [canWrite] lee el interruptor de la cuenta en cada petición: apagarlo
+/// corta la escritura en la llamada siguiente, sin esperar a que venza el
+/// token.
 Middleware requireMcpToken({
   required McpTokenVerifier verifier,
   required Future<String> Function(String subject) resolveAccount,
+  required Future<bool> Function(String userId) canWrite,
   required Uri resourceMetadataUrl,
 }) {
   return (Handler inner) => (Request request) async {
@@ -216,11 +184,14 @@ Middleware requireMcpToken({
         },
       );
     }
-    final userId = await resolveAccount(verified.subject);
+    final userId = await resolveAccount(verified);
     return inner(
       request.change(
         context: {
-          mcpPrincipalContextKey: McpPrincipal(userId, verified.scopes),
+          mcpPrincipalContextKey: McpPrincipal(
+            userId,
+            canWrite: await canWrite(userId),
+          ),
         },
       ),
     );

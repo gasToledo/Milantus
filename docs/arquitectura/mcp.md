@@ -32,13 +32,27 @@ Milantus no emite tokens: los valida.
 
 ### Lectura y escritura
 
-`milantus:lectura` y `milantus:escritura` (escritura incluye lectura). Zitadel
-no documenta scopes propios en el token, así que el verificador acepta los dos
-caminos: el claim `scope` o los roles del proyecto `milantus_lectura` /
-`milantus_escritura`. La metadata pide hoy los roles; si Zitadel copiara los
-scopes propios, se cambia `mcpRequestedScopes` y nada más. Una herramienta sin
-el permiso responde 403 con `error="insufficient_scope"`, y Claude vuelve a
-autorizarse pidiéndolo.
+El token no lleva permisos: toda cuenta que autorizó el conector **lee** lo
+suyo. **Escribir** depende de un interruptor de la propia cuenta,
+`mcpWrite` en sus ajustes (Ajustes › Conectar con tu Asistente IA), apagado
+salvo que la persona lo prenda. `requireMcpToken` lo lee en cada petición,
+así que apagarlo corta la escritura en la llamada siguiente sin esperar a que
+venza el token. Ninguna herramienta recibe el repositorio de ajustes: el
+asistente no puede prenderlo.
+
+Una herramienta de escritura con el interruptor apagado responde un error de
+herramienta (no un 403: volver a autorizarse no cambiaría nada) que dice dónde
+activarlo, y queda auditada como `sin_permiso`.
+
+Antes eran roles del proyecto en Zitadel (`milantus_lectura` /
+`milantus_escritura`) que había que otorgar a mano por cuenta; la metadata
+ahora pide solo `openid` y la audiencia.
+
+### La sección de Ajustes
+
+`GET /api/mcp` (con la cookie) devuelve la URL del conector y el client ID
+para copiarlos. Sin MCP en el servidor la ruta no existe, responde 404 y la
+sección no se muestra.
 
 ## Las herramientas
 
@@ -111,7 +125,8 @@ de la campaña y `/api/feedback`.
 
 `packages/dnd_server/test/mcp_test.dart`, con tokens firmados por una clave del
 propio test: sin token, vencido y con otra audiencia (401 con la metadata);
-solo lectura intentando escribir (403); `Origin` ajeno; que la ficha, la
+una cuenta con el interruptor apagado intentando escribir (error de
+herramienta, ficha sin tocar) y escribiendo al prenderlo; `Origin` ajeno; que la ficha, la
 campaña y el guion de otra cuenta no se vean ni se toquen, comparando el
 documento antes y después; y que una edición del guion con una acción rota no
 guarde las anteriores. Corre contra los dobles en memoria: el SQL de `mcp_audit_repository`

@@ -15,6 +15,10 @@ class McpDependencies {
   final Uri issuer;
   final String projectId;
 
+  /// El client ID fijo de la app del asistente en Zitadel. No es un secreto:
+  /// Ajustes lo muestra para que la persona lo pegue al conectar.
+  final String clientId;
+
   const McpDependencies({
     required this.verifier,
     required this.resolveAccount,
@@ -23,6 +27,7 @@ class McpDependencies {
     required this.publicBaseUrl,
     required this.issuer,
     required this.projectId,
+    required this.clientId,
   });
 }
 

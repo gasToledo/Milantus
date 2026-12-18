@@ -184,7 +184,6 @@ const Map<String, dynamic> mcpCursorProperty = {
 Handler mcpHandler({
   required List<McpTool> tools,
   required String allowedOrigin,
-  required String resourceMetadataUrl,
   required McpAuditRepository audit,
   FeedbackRateLimiter? limiter,
 }) {
@@ -268,20 +267,14 @@ Handler mcpHandler({
         }
         if (!who.allows(tool.scope)) {
           await audit.record(who.userId, tool.name, 'sin_permiso');
-          // 403 con `insufficient_scope`: Claude vuelve a autorizarse
-          // pidiendo lo que falta.
-          return Response(
-            403,
-            body: jsonEncode({
-              'error': 'El token no permite ${tool.scope.scope}.',
-            }),
-            headers: {
-              'content-type': 'application/json',
-              'www-authenticate':
-                  'Bearer error="insufficient_scope", '
-                  'scope="${tool.scope.scope}", '
-                  'resource_metadata="$resourceMetadataUrl"',
-            },
+          // Un error de herramienta y no un 403: volver a autorizarse no
+          // cambia nada, el permiso es un interruptor de la cuenta. El
+          // asistente le lee esto a la persona, que sabe dónde ir.
+          return _toolError(
+            id,
+            'La escritura del asistente está apagada en esta cuenta. Se '
+            'activa en Milantus, en Ajustes › Conectar con tu Asistente IA › '
+            'Permitir que el asistente escriba.',
           );
         }
         if (!calls.allows(who.userId)) {
@@ -349,6 +342,7 @@ Cómo arrancar:
 
 Reglas que no se negocian:
 - Milantus calcula todos los números de una ficha. Citálos tal cual; nunca recalcules CA, bonificadores ni PG. Milantus no tira dados: el daño o la curación llegan ya tirados.
+- Leer siempre se puede. Escribir solo si la persona lo activó en Milantus (Ajustes › Conectar con tu Asistente IA); si una herramienta responde que la escritura está apagada, decíselo y no reintentes.
 - Solo se escriben fichas propias. Como DM, las fichas de los jugadores no se tocan nunca: subir de nivel, dar oro u objetos se hace con los avisos de la app.
 - Lo ajeno responde igual que lo inexistente («no encontrado»). No es un error para reintentar con otro id.
 - Lo privado del DM (notas sin compartir, guiones, escenas de música) nunca llega a un jugador. Compartir algo con los jugadores (crear_nota con compartida, avanzar_guion con compartir) es publicarlo: hacelo solo si el DM lo pidió.

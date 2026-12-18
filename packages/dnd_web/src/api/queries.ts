@@ -14,6 +14,7 @@ import { fetchHomebrew, mergeHomebrew, withTableHomebrew, type HomebrewContent }
 import {
   ApiError,
   fetchAccount,
+  fetchMcpConnection,
   fetchCampaignChapters,
   fetchCharacterShares,
   fetchItemGrants,
@@ -59,6 +60,7 @@ export function createQueryClient(): QueryClient {
 export const queryKeys = {
   account: ['account'] as const,
   rosterSettings: ['settings', 'roster'] as const,
+  mcpConnection: ['mcp'] as const,
   roster: ['characters'] as const,
   catalog: (lang: Lang) => ['catalog', lang] as const,
   homebrew: ['homebrew'] as const,
@@ -90,6 +92,14 @@ export const useAccount = () =>
 
 export const useRoster = () =>
   useQuery({ queryKey: queryKeys.roster, queryFn: ({ signal }) => fetchRoster(signal) });
+
+/** No cambia mientras el servidor no se reinicie. */
+export const useMcpConnection = () =>
+  useQuery({
+    queryKey: queryKeys.mcpConnection,
+    queryFn: ({ signal }) => fetchMcpConnection(signal),
+    staleTime: Infinity,
+  });
 
 export const useRosterSettings = () =>
   useQuery({

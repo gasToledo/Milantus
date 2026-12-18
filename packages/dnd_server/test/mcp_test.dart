@@ -50,6 +50,7 @@ void main() {
   late InMemoryCharacterRepository characters;
   late InMemoryCampaignRepository campaigns;
   late InMemoryChapterRepository chapters;
+  late InMemorySettingsRepository settings;
   late _Audit audit;
   late Handler handler;
 
@@ -76,6 +77,11 @@ void main() {
     final itemGrants = InMemoryItemGrantRepository(characters);
     final renownGrants = InMemoryRenownGrantRepository(characters);
     audit = _Audit();
+    // Las cuentas de las pruebas dejan escribir al asistente; la que no, es
+    // la prueba del interruptor.
+    settings = InMemorySettingsRepository()
+      ..save('ana', {'mcpWrite': true})
+      ..save('beto', {'mcpWrite': true});
     handler = buildHandler(
       auth: FakeAuthDependencies().dependencies,
       portraits: InMemoryPortraitBlobStore(),
@@ -108,7 +114,7 @@ void main() {
       levelUps: levelUps,
       itemGrants: itemGrants,
       renownGrants: renownGrants,
-      settings: InMemorySettingsRepository(),
+      settings: settings,
       scenarios: InMemoryScenarioRepository(campaigns, npcs),
       campaignMaps: InMemoryCampaignMapRepository(campaigns),
       scripts: InMemoryScriptRepository(),
@@ -125,15 +131,15 @@ void main() {
         publicBaseUrl: base,
         issuer: issuer,
         projectId: projectId,
+        clientId: 'client-claude',
       ),
     );
   });
 
   /// Un access token como los que emite Zitadel, firmado con la clave de la
-  /// prueba. Los permisos van como roles del proyecto.
+  /// prueba. No lleva permisos: salen de la cuenta.
   String token(
     String subject, {
-    List<McpScope> scopes = McpScope.values,
     String audience = projectId,
     Duration ttl = const Duration(minutes: 5),
   }) {
@@ -145,9 +151,6 @@ void main() {
             'aud': [audience, 'client-claude'],
             'iat': now.millisecondsSinceEpoch ~/ 1000,
             'exp': now.add(ttl).millisecondsSinceEpoch ~/ 1000,
-            'urn:zitadel:iam:org:project:roles': {
-              for (final s in scopes) s.role: {'org': 'milantus'},
-            },
           }
           ..addRecipient(key, algorithm: 'RS256'))
         .build()
@@ -249,25 +252,28 @@ void main() {
       },
     );
 
-    test(
-      'con solo lectura, escribir responde 403 insufficient_scope',
-      () async {
-        await addCharacter('ana', 'sagan');
-        final lectura = token('ana', scopes: [McpScope.lectura]);
+    test('escribir pide el interruptor de la cuenta', () async {
+      await addCharacter('carla', 'bruma');
+      final before = (await characters.find('carla', 'bruma'))!.toJson();
+      final carla = token('carla');
 
-        expect((await tool(lectura, 'listar_personajes')).error, isNull);
-        final response = await post(
-          call('descanso', {'personajeId': 'sagan', 'tipo': 'largo'}),
-          bearer: lectura,
-        );
-        expect(response.statusCode, 403);
-        expect(
-          response.headers['www-authenticate'],
-          contains('error="insufficient_scope"'),
-        );
-        expect(audit.rows.last, ('ana', 'descanso', 'sin_permiso'));
-      },
-    );
+      expect((await tool(carla, 'listar_personajes')).error, isNull);
+      final apagada = await tool(carla, 'descanso', {
+        'personajeId': 'bruma',
+        'tipo': 'largo',
+      });
+      expect(apagada.error, contains('Ajustes'));
+      expect(audit.rows.last, ('carla', 'descanso', 'sin_permiso'));
+      expect((await characters.find('carla', 'bruma'))!.toJson(), before);
+
+      // Lo prende la persona desde Ajustes, y vale en la llamada siguiente.
+      await settings.save('carla', {'mcpWrite': true});
+      final prendida = await tool(carla, 'descanso', {
+        'personajeId': 'bruma',
+        'tipo': 'largo',
+      });
+      expect(prendida.error, isNull);
+    });
 
     test('un Origin ajeno responde 403', () async {
       final response = await post(
