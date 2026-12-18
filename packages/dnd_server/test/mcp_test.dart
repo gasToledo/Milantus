@@ -344,6 +344,11 @@ void main() {
           ),
           ('crear_capitulo', {'campanaId': 'costa', 'nombre': 'Robado'}),
           ('estado_campana', {'campanaId': 'costa', 'estado': 'terminada'}),
+          ('editar_campana', {'campanaId': 'costa', 'nombre': 'Robada'}),
+          (
+            'editar_capitulo',
+            {'campanaId': 'costa', 'capituloId': 'uno', 'nombre': 'Robado'},
+          ),
           (
             'estado_capitulo',
             {'campanaId': 'costa', 'capituloId': 'uno', 'estado': 'completado'},
@@ -586,6 +591,118 @@ void main() {
       });
       final listed = await tool(ana, 'listar_pnj');
       expect(listed.data!['items'][0]['campaigns'][0]['status'], 'dead');
+    });
+
+    test(
+      'edita campaña y capítulo, y un capítulo cerrado no se edita',
+      () async {
+        final ana = token('ana');
+        await campaigns.create(
+          'ana',
+          const Campaign(id: 'costa', name: 'Costa'),
+        );
+        await chapters.create(
+          'ana',
+          'costa',
+          const Chapter(id: 'uno', name: 'Uno'),
+        );
+        await tool(ana, 'editar_campana', {
+          'campanaId': 'costa',
+          'premisa': 'Niebla.',
+        });
+        final campaign = (await campaigns.find('ana', 'costa'))!;
+        expect((campaign.name, campaign.premise), ('Costa', 'Niebla.'));
+
+        await tool(ana, 'editar_capitulo', {
+          'campanaId': 'costa',
+          'capituloId': 'uno',
+          'oro': 50,
+          'objetos': ['Mapa del contrabandista'],
+        });
+        final chapter = (await chapters.find('ana', 'costa', 'uno'))!;
+        expect(chapter.grantsGold, 50);
+        expect(chapter.grantsItems, ['Mapa del contrabandista']);
+
+        await tool(ana, 'estado_capitulo', {
+          'campanaId': 'costa',
+          'capituloId': 'uno',
+          'estado': 'completado',
+        });
+        final cerrado = await tool(ana, 'editar_capitulo', {
+          'campanaId': 'costa',
+          'capituloId': 'uno',
+          'nombre': 'Otro',
+        });
+        expect(cerrado.error, contains('cerrado'));
+      },
+    );
+
+    test('un PNJ con bloque copia la criatura y uno con ficha sale del '
+        'creador, que no guarda una ficha a medias', () async {
+      final ana = token('ana');
+      final base = content.creaturesSorted.first;
+      final conBloque = await tool(ana, 'crear_pnj', {
+        'nombre': 'Guardián',
+        'tipo': 'bloque',
+        'criaturaBase': base.id,
+      });
+      final listed = await tool(ana, 'listar_pnj');
+      final npc = (listed.data!['items'] as List).single['npc'];
+      expect(npc['id'], conBloque.data!['id']);
+      expect(npc['baseCreatureId'], base.id);
+
+      final inicio = [
+        {'type': 'selectRace', 'id': 'dwarf'},
+        {'type': 'selectClass', 'id': 'barbarian'},
+        {'type': 'selectBackground', 'id': 'soldier'},
+        {'type': 'setSpread', 'plusTwo': 'strength', 'plusOne': 'constitution'},
+        {'type': 'applySuggestedScores'},
+        {'type': 'setClassEquipment', 'id': 'B'},
+        {'type': 'setBackgroundEquipment', 'id': 'B'},
+      ];
+      final aMedias = await tool(ana, 'crear_pnj', {
+        'nombre': 'Brunhild',
+        'tipo': 'ficha',
+        'acciones': inicio,
+      });
+      expect(aMedias.error, contains('no está completa'));
+      final opciones = await tool(ana, 'opciones_ficha', {'acciones': inicio});
+      expect(opciones.data!['pending'], isNotEmpty);
+
+      // Las elecciones que faltan, tomadas del mismo creador y del catálogo.
+      final d = CreationDraft(content);
+      for (final a in inicio) {
+        d.apply(a);
+      }
+      final completas = [
+        ...inicio,
+        for (final id in d.classSkillChoices.take(d.klass!.skillChoiceCount))
+          {'type': 'toggle', 'pick': 'classSkill', 'id': id},
+        for (final w in d.proficientWeapons.take(d.weaponMasterySlots))
+          {'type': 'toggle', 'pick': 'weaponMastery', 'id': w.id},
+        for (final slot in d.allProficiencyChoiceSlots)
+          for (final id in slot.options.take(slot.count))
+            {
+              'type': 'toggle',
+              'pick': 'proficiency',
+              'id': id,
+              'group': slot.groupId,
+            },
+        for (final id in ['elvish', 'orc'])
+          {'type': 'toggle', 'pick': 'language', 'id': id},
+      ];
+      final conFicha = await tool(ana, 'crear_pnj', {
+        'nombre': 'Brunhild',
+        'tipo': 'ficha',
+        'acciones': completas,
+      });
+      expect(conFicha.error, isNull);
+      final all = (await tool(ana, 'listar_pnj')).data!['items'] as List;
+      expect(all, hasLength(2));
+      final conHoja = all.firstWhere(
+        (n) => n['npc']['id'] == conFicha.data!['id'],
+      );
+      expect(conHoja['character']['classId'], 'barbarian');
     });
 
     test('un argumento que el esquema no declara es un error', () async {

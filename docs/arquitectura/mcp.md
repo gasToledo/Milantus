@@ -71,6 +71,7 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 | `listar_guiones`, `ver_guion` | `crear_guion`, `editar_guion`, `asignar_guion`, `avanzar_guion` |
 | | `crear_campana`, `crear_capitulo`, `crear_escenario`, `crear_escena_musica` |
 | | `estado_campana`, `estado_capitulo`, `estado_pnj` |
+| `opciones_ficha` | `editar_campana`, `editar_capitulo` |
 
 - **Crear** campaña, capítulo, escenario y escena de música usa los mismos
   modelos y repositorios que la app: la campaña toma un id legible de su
@@ -82,6 +83,16 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   el mismo cierre de la app sin reparto: el botín llega como texto a todos.
   El reparto fino por personaje sigue en la app. `estado_pnj` usa
   `NpcRepository.link`, que suma el PNJ a la campaña si no estaba.
+- **PNJ con estadísticas.** `crear_pnj` arma el bloque con `Npc.draft` (copia
+  de una criatura, o el bloque entero validado con `Creature.fromJson`). La
+  ficha sale de `CreationDraft`, el creador de la app: `opciones_ficha`
+  aplica las acciones sin guardar y devuelve `viewJson` (lo pendiente y las
+  opciones), y `crear_pnj` las vuelve a aplicar y confirma. Una acción que el
+  creador no conoce se rechaza, porque él la ignoraría en silencio. La ficha
+  nace en nivel 1; subirla queda para la app.
+- **Editar** campaña y capítulo toca solo los campos que llegan. Un capítulo
+  cerrado no se edita, como en la app; los objetos del catálogo del botín se
+  eligen en la app.
 
 - **La ficha** sale de `CharacterCompiler` con la Forma Salvaje y el Cansancio
   encima, como en la app. El servidor carga el catálogo SRD al arrancar

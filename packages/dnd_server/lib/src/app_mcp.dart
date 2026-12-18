@@ -167,6 +167,33 @@ List<McpTool> _mcpTools({
 
   /// El guion de un capítulo con su progreso y la vista que calcula el motor,
   /// igual que la respuesta de `/api/campaigns/<id>/chapters/<id>/script`.
+  /// El creador de personajes del motor con [raw] aplicadas en orden, como
+  /// lo hace la app paso a paso. Una acción que el creador no conoce se
+  /// rechaza: él la ignoraría en silencio y el asistente creería que valió.
+  Future<CreationDraft> creationDraft(String userId, Object? raw) async {
+    if (raw is! List) {
+      throw const McpToolError('«acciones» tiene que ser una lista.');
+    }
+    final draft = CreationDraft(await contentFor(userId));
+    for (final (i, action) in raw.indexed) {
+      if (action is! Map<String, dynamic> ||
+          !_creationActions.contains(action['type'])) {
+        throw McpToolError(
+          'Acción ${i + 1}: «type» tiene que ser uno de: '
+          '${_creationActions.join(', ')}.',
+        );
+      }
+      draft.apply(action);
+    }
+    return draft;
+  }
+
+  final fichaAcciones = <String, dynamic>{
+    'type': 'array',
+    'items': {'type': 'object'},
+    'description': _creationActionsHelp,
+  };
+
   Future<McpResult> chapterScriptResult(
     String userId,
     String campaignId,
@@ -1022,6 +1049,98 @@ List<McpTool> _mcpTools({
       },
     ),
     McpTool(
+      name: 'editar_campana',
+      title: 'Editar campaña',
+      description:
+          'Cambia el nombre o la premisa de una campaña que dirige la cuenta. '
+          'Solo se tocan los campos que se pasan. El estado va por '
+          'estado_campana.',
+      properties: {
+        'campanaId': campanaId,
+        'nombre': str('Nombre nuevo.'),
+        'premisa': str('Premisa nueva; vacía la borra.'),
+      },
+      required: ['campanaId'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final name = args.optStr('nombre')?.trim();
+        if (name != null && name.isEmpty) {
+          throw const McpToolError('El nombre no puede quedar vacío.');
+        }
+        final edited = campaign.copyWith(
+          name: name,
+          premise: args.optStr('premisa')?.trim(),
+        );
+        await campaigns.upsert(who.userId, edited);
+        return McpResult({'id': edited.id}, '«${edited.name}» guardada.');
+      },
+    ),
+    McpTool(
+      name: 'editar_capitulo',
+      title: 'Editar capítulo',
+      description:
+          'Cambia un capítulo de una campaña que dirige la cuenta: nombre, '
+          'objetivo (privado del DM) y lo que otorga al cerrarse a cada '
+          'personaje (subir de nivel, oro ya repartido por personaje, objetos '
+          'por nombre libre). Solo se tocan los campos que se pasan. Un '
+          'capítulo cerrado no se edita. El estado va por estado_capitulo.',
+      properties: {
+        'campanaId': campanaId,
+        'capituloId': capituloId,
+        'nombre': str('Nombre nuevo.'),
+        'objetivo': str('Objetivo nuevo; vacío lo borra.'),
+        'otorgaNivel': {
+          'type': 'boolean',
+          'description': 'true: al cerrarlo, los personajes suben de nivel.',
+        },
+        'oro': {
+          'type': 'integer',
+          'minimum': 0,
+          'description': 'Piezas de oro para cada personaje.',
+        },
+        'objetos': {
+          'type': 'array',
+          'items': {'type': 'string'},
+          'description':
+              'Los objetos que se llevan, por nombre libre. Reemplaza la '
+              'lista; los objetos del catálogo se eligen en la app.',
+        },
+      },
+      required: ['campanaId', 'capituloId'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final (campaignId, chapterId) = await ownChapter(who.userId, args);
+        final chapter = (await chapters.find(
+          who.userId,
+          campaignId,
+          chapterId,
+        ))!;
+        if (chapter.state == ChapterState.completed) {
+          throw const McpToolError('Un capítulo cerrado no se edita.');
+        }
+        final name = args.optStr('nombre')?.trim();
+        if (name != null && name.isEmpty) {
+          throw const McpToolError('El nombre no puede quedar vacío.');
+        }
+        final edited = chapter.copyWith(
+          name: name,
+          summary: args.optStr('objetivo')?.trim(),
+          grantsLevel: args.has('otorgaNivel')
+              ? args.boolean('otorgaNivel')
+              : null,
+          grantsGold: args.has('oro') ? args.integer('oro') : null,
+          grantsItems: args
+              .optStrList('objetos')
+              ?.map((o) => o.trim())
+              .where((o) => o.isNotEmpty)
+              .toList(),
+        );
+        await chapters.upsert(who.userId, campaignId, edited);
+        return McpResult({'id': edited.id}, '«${edited.name}» guardado.');
+      },
+    ),
+    McpTool(
       name: 'crear_nota',
       title: 'Crear nota',
       description:
@@ -1070,12 +1189,30 @@ List<McpTool> _mcpTools({
       name: 'crear_pnj',
       title: 'Crear PNJ',
       description:
-          'Crea un PNJ narrativo (sin estadísticas) en la biblioteca del DM. '
-          'Con campanaId lo suma también a esa campaña, vivo. El bloque de '
-          'estadísticas o la ficha se eligen después en la app. Devuelve el '
-          'id, que sirve para vincularlo a un hito del guion.',
+          'Crea un PNJ en la biblioteca del DM. tipo «sin» es narrativo, sin '
+          'estadísticas. «bloque» lleva un bloque de criatura propio: copia '
+          'el de criaturaBase (id de buscar_catalogo, tipo criaturas), o el '
+          'bloque entero que se pase en «bloque» (misma forma que una '
+          'criatura del catálogo), o uno vacío. «ficha» lleva una ficha de '
+          'personaje de nivel 1 armada con el creador de la app: armá las '
+          'acciones con opciones_ficha hasta que no quede nada pendiente y '
+          'pasalas acá; el nivel se sube después en la app. Con campanaId lo '
+          'suma también a esa campaña, vivo. Devuelve el id, que sirve para '
+          'vincularlo a un hito del guion.',
       properties: {
         'nombre': str('Nombre.'),
+        'tipo': str(
+          'Qué estadísticas lleva. Por defecto, sin.',
+          _npcKinds.keys,
+        ),
+        'criaturaBase': str('Con tipo bloque: id de la criatura a copiar.'),
+        'bloque': {
+          'type': 'object',
+          'description':
+              'Con tipo bloque: el bloque entero, con la forma de una '
+              'criatura del catálogo. Pisa a criaturaBase.',
+        },
+        'acciones': fichaAcciones,
         ...npcProps,
         'campanaId': campanaId,
       },
@@ -1083,28 +1220,89 @@ List<McpTool> _mcpTools({
       scope: McpScope.escritura,
       idempotent: false,
       run: (who, args) async {
+        final name = args.str('nombre').trim();
+        if (name.isEmpty) throw const McpToolError('Falta el nombre.');
+        final kind = args.has('tipo')
+            ? _npcKinds[args.oneOf('tipo', _npcKinds.keys)]!
+            : NpcSheetKind.none;
         final campaignId = args.optStr('campanaId');
         // Se comprueba antes de crear: un PNJ no tiene que quedar suelto en
         // la biblioteca porque la campaña era ajena.
         if (campaignId != null) await ownCampaign(who.userId, campaignId);
+
+        Creature? base;
+        Character? sheet;
+        if (kind == NpcSheetKind.block) {
+          final baseId = args.optStr('criaturaBase');
+          if (baseId != null) {
+            base = (await contentFor(who.userId)).creature(baseId);
+            if (base == null) {
+              throw McpToolError('No existe la criatura «$baseId».');
+            }
+          }
+        }
+        if (kind == NpcSheetKind.character) {
+          final draft = await creationDraft(who.userId, args.raw['acciones']);
+          if (draft.pending.isNotEmpty) {
+            throw McpToolError(
+              'La ficha no está completa. Falta: '
+              '${draft.pending.map((p) => p.kind.name).join(', ')}. '
+              'Mirá las opciones con opciones_ficha.',
+            );
+          }
+          sheet = draft.confirm(unnamed: name);
+        }
+        var npc = Npc.draft(name: name, kind: kind, base: base);
+        if (kind == NpcSheetKind.block && args.has('bloque')) {
+          final Creature block;
+          try {
+            block = Creature.fromJson(args.obj('bloque'));
+          } catch (e) {
+            throw McpToolError('El bloque no se puede leer: $e');
+          }
+          npc = Npc.fromJson(npc.toJson()..['block'] = block.toJson());
+        }
+        final json = npc.toJson()
+          ..['appearance'] = args.optStr('apariencia') ?? ''
+          ..['speech'] = args.optStr('formaDeHablar') ?? ''
+          ..['background'] = args.optStr('trasfondo') ?? ''
+          ..['tags'] = args.optStrList('etiquetas') ?? const <String>[];
         final stored = await _insertNpc(
           transactions,
           who.userId,
-          Npc(
-            id: 'npc',
-            name: args.str('nombre'),
-            sheetKind: NpcSheetKind.none,
-            appearance: args.optStr('apariencia') ?? '',
-            speech: args.optStr('formaDeHablar') ?? '',
-            background: args.optStr('trasfondo') ?? '',
-            tags: args.optStrList('etiquetas') ?? const [],
-          ),
-          null,
+          Npc.fromJson(json),
+          sheet,
         );
         if (campaignId != null) {
           await npcs.link(who.userId, campaignId, stored.npc.id);
         }
         return McpResult({'id': stored.npc.id}, '${stored.npc.name} creado.');
+      },
+    ),
+    McpTool(
+      name: 'opciones_ficha',
+      title: 'Opciones de la ficha',
+      description:
+          'El creador de personajes de la app, sin guardar nada: aplica las '
+          'acciones en orden y devuelve lo que falta (pending) y las opciones '
+          'de cada paso (especies, clases, trasfondos, habilidades, conjuros, '
+          'equipo), más el borrador. Llamalo de nuevo sumando acciones hasta '
+          'que pending esté vacío, y pasá esas mismas acciones a crear_pnj '
+          'con tipo ficha. Los ids de especie, clase y trasfondo salen de '
+          'buscar_catalogo.',
+      properties: {'acciones': fichaAcciones},
+      required: ['acciones'],
+      scope: McpScope.lectura,
+      run: (who, args) async {
+        final draft = await creationDraft(who.userId, args.raw['acciones']);
+        final view = draft.viewJson()..remove('character');
+        final pending = view['pending'] as List;
+        return McpResult(
+          view,
+          pending.isEmpty
+              ? 'Ficha completa: lista para crear_pnj.'
+              : 'Falta: ${pending.map((p) => p['kind']).join(', ')}.',
+        );
       },
     ),
     McpTool(
@@ -1452,3 +1650,44 @@ const _npcStates = {
   'muerto': NpcStatus.dead,
   'desconocido': NpcStatus.unknown,
 };
+const _npcKinds = {
+  'sin': NpcSheetKind.none,
+  'bloque': NpcSheetKind.block,
+  'ficha': NpcSheetKind.character,
+};
+
+/// Las acciones de `CreationDraft.apply` que el conector deja pasar.
+const _creationActions = [
+  'selectRace',
+  'selectLineage',
+  'setSpeciesAbility',
+  'setSize',
+  'selectClass',
+  'selectBackground',
+  'setOriginFeatAbility',
+  'setSpreadMode',
+  'setSpread',
+  'applyScoreMethod',
+  'applySuggestedScores',
+  'assignScore',
+  'setManualScore',
+  'toggle',
+  'toggleRaceFeat',
+  'setClassEquipment',
+  'setBackgroundEquipment',
+  'setEquipmentChoice',
+  'setName',
+  'setAlignment',
+  'setTrait',
+];
+
+const _creationActionsHelp = '''
+Acciones del creador de personajes, en orden (cada una un objeto con "type"). Las características se nombran strength, dexterity, constitution, intelligence, wisdom, charisma.
+- {"type":"selectRace","id"} · {"type":"selectLineage","id"} · {"type":"setSize","id"} · {"type":"setSpeciesAbility","ability"}
+- {"type":"selectClass","id"} · {"type":"selectBackground","id"} · {"type":"setOriginFeatAbility","ability"}
+- {"type":"setSpreadMode","mode":"twoOne"|"oneOneOne"} · {"type":"setSpread","plusTwo","plusOne"} (aumentos del trasfondo)
+- Puntuaciones: {"type":"applyScoreMethod","method":"standardArray"|"pointBuy"|"manual"}, después {"type":"applySuggestedScores"} (el reparto que sugiere la clase) o {"type":"assignScore","ability","value"} con los valores del arreglo; con manual, {"type":"setManualScore","ability","value"}.
+- Elecciones con tope: {"type":"toggle","pick","id","group"?} con pick classSkill, speciesSkill, weaponMastery, feature (con group), proficiency, language, featureLanguage, featureSpell, cantrip o spell. {"type":"toggleRaceFeat","id"}.
+- Equipo: {"type":"setClassEquipment","id"} · {"type":"setBackgroundEquipment","id"} · {"type":"setEquipmentChoice","key","id"}
+- {"type":"setName","name"} · {"type":"setAlignment","alignment"} · {"type":"setTrait","text"}
+opciones_ficha devuelve pending (qué falta) y las opciones con sus ids.''';

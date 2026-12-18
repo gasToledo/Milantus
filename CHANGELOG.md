@@ -2340,6 +2340,22 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 
 - Sin cambios.
 
+## [2.39.0] - 2026-12-18
+
+### Nuevo
+
+- El conector edita campañas y capítulos (nombre, premisa, objetivo y lo que
+  otorga el capítulo) y crea PNJ con bloque de criatura o con ficha de
+  personaje de nivel 1, armada con el mismo creador que la app.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.
+
 ## [2.38.0] - 2026-12-18
 
 ### Nuevo

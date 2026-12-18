@@ -343,7 +343,8 @@ Cómo arrancar:
 - Personajes: listar_personajes → ver_personaje. Los ids salen siempre de una herramienta de listado; no los inventes salvo los del guion, que se eligen al crearlos.
 - Campañas: listar_campanas dice en cuáles la cuenta es DM y en cuáles juega (y con qué personaje). ver_campana devuelve la vista que corresponde a ese rol.
 - Catálogo: buscar_catalogo, con nombres en español.
-- Preparar desde cero (DM): crear_campana → crear_capitulo; crear_escenario, crear_escena_musica y crear_pnj suman lo que el guion después vincula. Un capítulo nace planificado.
+- Preparar desde cero (DM): crear_campana → crear_capitulo; crear_escenario, crear_escena_musica y crear_pnj suman lo que el guion después vincula. Un capítulo nace planificado. editar_campana y editar_capitulo cambian nombre, premisa, objetivo y lo que otorga el capítulo.
+- PNJ: crear_pnj con tipo sin (narrativo), bloque (copia una criatura de buscar_catalogo o recibe el bloque entero) o ficha (un personaje de nivel 1 del creador de la app: armá las acciones con opciones_ficha hasta que pending quede vacío y pasá las mismas a crear_pnj).
 - Estados (DM): estado_campana (en curso, en pausa, terminada), estado_capitulo (planificado, en marcha, completado; uno solo en marcha) y estado_pnj (vivo, muerto, desconocido, por campaña). Cerrar un capítulo no se deshace y avisa a los jugadores lo que otorga: confirmalo con el DM antes.
 
 Reglas que no se negocian:
