@@ -50,6 +50,7 @@ List<McpTool> _mcpTools({
   required HomebrewRepository homebrew,
   required ScriptRepository scripts,
   required ScenarioRepository scenarios,
+  required CampaignMapRepository maps,
 }) {
   /// El catálogo de la cuenta: el oficial más su homebrew, que pisa lo
   /// oficial con el mismo id, como en la app.
@@ -146,6 +147,45 @@ List<McpTool> _mcpTools({
   };
 
   final capituloId = str('Id del capítulo, de ver_campana.');
+  final mapaIdProp = str('Id del mapa, de ver_mapa.');
+
+  /// Un mapa de una campaña propia. Un id que no es UUID no puede ser de
+  /// ninguno: la columna lo es, y preguntarle otra cosa es un error de SQL.
+  Future<StoredCampaignMap> ownMap(
+    String userId,
+    String campaignId,
+    String mapId,
+  ) async {
+    final stored = isUuid(mapId)
+        ? await maps.find(userId, campaignId, mapId)
+        : null;
+    if (stored == null) throw const McpToolError('Mapa no encontrado.');
+    return stored;
+  }
+
+  final nivelBorrador = {
+    'type': 'object',
+    'description':
+        'El borrador de la subida: {classId (la clase que sube; otra es '
+        'multiclase), subclassId?, hpRoll? (null es el promedio), asiFeat? '
+        '(true elige dote), asiPlusTwo?, abilityA?, abilityB? (strength, '
+        'dexterity...), featId?, featurePicks?, proficiencyPicks?, '
+        'spellPicks? ({groupId: [ids]}), classCantripPicks?, '
+        'classSpellPicks? ([ids], la lista entera)}.',
+  };
+  final memberIdProp = str('Id del vínculo del jugador, de ver_campana.');
+
+  /// Los núcleos compartidos con la app devuelven el código del 404; acá se
+  /// vuelve el mismo mensaje inespecífico de siempre.
+  void notFound(String? code) {
+    if (code == null) return;
+    throw McpToolError(
+      code == 'campaign_not_found'
+          ? 'Campaña no encontrada.'
+          : 'Personaje no encontrado.',
+    );
+  }
+
   final guionId = str('Id del guion, de listar_guiones.');
 
   /// El capítulo de una campaña propia, como `onChapter` en las rutas del
@@ -991,6 +1031,276 @@ List<McpTool> _mcpTools({
       },
     ),
     McpTool(
+      name: 'opciones_nivel',
+      title: 'Opciones de la subida de nivel',
+      description:
+          'El asistente de subida de nivel de la app, sin guardar nada, para '
+          'un personaje propio. Con el borrador hasta ahora devuelve si está '
+          'completo (complete) y lo que pide cada paso: classOptions, '
+          'subclassOptions (needsSubclass), mejora o dote si isAsi '
+          '(featOptions, abilityRoom), cupos de rasgos (featureSlots), de '
+          'competencias (proficiencySlots), de conjuros (spellSlots) y los '
+          'trucos y conjuros de la clase (classSpells); open dice qué cupos '
+          'quedan sin elegir. Llamalo de nuevo sumando elecciones hasta que '
+          'complete sea true, y subilo con editar_ficha y la acción levelUp '
+          'con ese borrador. Elegí con el jugador, no por él.',
+      properties: {'personajeId': personajeId, 'borrador': nivelBorrador},
+      required: ['personajeId', 'borrador'],
+      scope: McpScope.lectura,
+      run: (who, args) async {
+        final c = await ownCharacter(who.userId, args);
+        if (!c.canLevelUp) {
+          throw const McpToolError('El personaje ya está en el nivel máximo.');
+        }
+        final LevelUpDraft draft;
+        try {
+          draft = LevelUpDraft.fromJson(args.obj('borrador'));
+        } catch (e) {
+          throw McpToolError('El borrador no se puede leer: $e');
+        }
+        final view = LevelUp(c, await contentFor(who.userId), draft).viewJson()
+          ..remove('character');
+        return McpResult(
+          view,
+          view['complete'] == true
+              ? 'Nivel ${view['newLevel']} completo: listo para editar_ficha.'
+              : 'Nivel ${view['newLevel']}: falta elegir.',
+        );
+      },
+    ),
+    McpTool(
+      name: 'editar_ficha',
+      title: 'Editar ficha',
+      description:
+          'Cambia una ficha propia con las mismas acciones que la app, '
+          'aplicadas en orden y guardadas juntas; si una falla no se guarda '
+          'nada. Cada acción es {"type", ...}:\n'
+          '- levelUp {draft}: sube un nivel con un borrador completo de '
+          'opciones_nivel. Si el personaje está en una campaña, el DM lo ve '
+          'en su Cuaderno.\n'
+          '- setCoins {coins: {cp, sp, ep, gp, pp}}: las monedas, enteras.\n'
+          '- addItem {item, base?}: suma un objeto sin pagar (id de '
+          'buscar_catalogo; base si es una plantilla como «Arma +1»).\n'
+          '- buy {item, quantity, unitPriceCp, base?} y sell {entry, '
+          'quantity, unitPriceCp}: compra o vende con las monedas; '
+          'outcome.paid false si no alcanzó.\n'
+          '- equip y attune {entry, value}; setQuantity y setCharges {entry, '
+          'value}; note y renameItem {entry, text}; removeItem {entry}; '
+          'moveItem {entry, container} (el entryId de un contenedor, o null para sacarlo).\n'
+          '- setClassSpells {classId, cantrips, spells}: los trucos y '
+          'conjuros elegidos de esa clase, enteros (ver opciones en '
+          'opciones_nivel o conjuros de ver_personaje).\n'
+          '- setFeatureChoice, setProficiencyChoice, setSpellChoice {group, '
+          'id, value}: un cupo de rasgo, competencia o conjuro.\n'
+          '- rename {name}; setBackground {text}; heroicInspiration '
+          '{value}; saveDiaryEntry {entry, title, body}.\n'
+          'entry es el entryId del inventario de ver_personaje. El daño, '
+          'los estados y los descansos van por sus herramientas.',
+      properties: {
+        'personajeId': personajeId,
+        'acciones': {
+          'type': 'array',
+          'minItems': 1,
+          'items': {'type': 'object'},
+          'description': 'Las acciones, en orden.',
+        },
+      },
+      required: ['personajeId', 'acciones'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        final id = requireSafePathSegment(args.str('personajeId'));
+        final repo = await contentFor(who.userId);
+        final raw = args.raw['acciones'];
+        if (raw is! List || raw.isEmpty) {
+          throw const McpToolError('Faltan acciones.');
+        }
+        // La fecha la pone quien llama (el motor no lee el reloj); acá, la
+        // del día si el asistente no la manda.
+        final today = DateTime.now().toUtc().toIso8601String();
+        final outcomes = <Map<String, Object?>>[];
+        final saved = await transactions.run((repositories) async {
+          final previous = await repositories.characters.find(who.userId, id);
+          if (previous == null) return null;
+          var c = previous;
+          for (final (i, a) in raw.indexed) {
+            if (a is! Map<String, dynamic>) {
+              throw McpToolError('La acción ${i + 1} no es un objeto.');
+            }
+            final type = a['type'];
+            // Los retratos son archivos que sube la app: anotar o sacar una
+            // clave acá dejaría la ficha apuntando a nada, o un archivo
+            // huérfano.
+            if (type is String && type.endsWith('Portrait')) {
+              throw McpToolError('«$type» se hace en la app.');
+            }
+            // La app solo ofrece lo que está en el catálogo; un id inventado
+            // dejaría en la mochila una línea que no se resuelve.
+            if (type == 'addItem' || type == 'buy') {
+              final item = '${a['item']}';
+              if (repo.weapon(item) == null &&
+                  repo.armorPiece(item) == null &&
+                  repo.item(item) == null) {
+                throw McpToolError('No existe el objeto «$item».');
+              }
+            }
+            final action = {
+              ...a,
+              if ((type == 'buy' ||
+                      type == 'sell' ||
+                      type == 'saveDiaryEntry') &&
+                  a['at'] == null)
+                'at': type == 'saveDiaryEntry' ? today : today.substring(0, 10),
+            };
+            try {
+              final r = SheetActions.apply(c, repo, action);
+              c = r.character;
+              outcomes.add({'type': type, ...r.outcome});
+            } on McpToolError {
+              rethrow;
+            } catch (e) {
+              throw McpToolError('La acción ${i + 1} ($type) falló: $e');
+            }
+          }
+          await repositories.characters.upsert(who.userId, c);
+          // El mismo después de guardar que la app: el Cuaderno del DM se
+          // entera de cada nivel nuevo.
+          await _afterOwnCharacterSaved(
+            repositories,
+            scripts,
+            who.userId,
+            previous,
+            c,
+            rebuilt: false,
+          );
+          return c;
+        });
+        if (saved == null) throw const McpToolError('Personaje no encontrado.');
+        final s = sheetOf(saved, repo);
+        return McpResult({
+          'personajeId': saved.id,
+          'nivel': s.level,
+          'monedas': saved.coins,
+          'resultados': outcomes,
+          ...hpOf(saved, s),
+        }, '${saved.name} guardado: ${outcomes.length} acciones.');
+      },
+    ),
+    McpTool(
+      name: 'ver_mapa',
+      title: 'Ver mapa',
+      description:
+          'Los mapas de una campaña que dirige la cuenta. Sin mapaId, la '
+          'lista (id, nombre, si lo ven los jugadores). Con mapaId, el mapa: '
+          'lugares (id, nombre, x e y como fracción de 0 a 1 del ancho y el '
+          'alto, si están ocultos, texto para la mesa, escenario vinculado) y '
+          'las fichas de los jugadores por memberId. La imagen no viaja: '
+          'ubicá con el DM.',
+      properties: {'campanaId': campanaId, 'mapaId': mapaIdProp},
+      required: ['campanaId'],
+      scope: McpScope.lectura,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final mapId = args.optStr('mapaId');
+        if (mapId == null) {
+          final all = await maps.list(who.userId, campaign.id);
+          return McpResult({
+            'mapas': [
+              for (final m in all)
+                {'id': m.id, 'nombre': m.name, 'compartido': m.shared},
+            ],
+          }, '${all.length} mapas.');
+        }
+        final stored = await ownMap(who.userId, campaign.id, mapId);
+        final members = await campaigns.listMembers(who.userId, campaign.id);
+        // Como la vista del DM de la app: las fichas de quien ya no está en
+        // la mesa no se muestran. La niebla es una grilla de bits: no le
+        // sirve a nadie leída.
+        final map = _withTokensOf(stored.map, {
+          for (final m in members) m.memberId,
+        }).toJson()..remove('fog');
+        return McpResult({
+          'id': stored.id,
+          'nombre': stored.name,
+          ...map,
+        }, '«${stored.name}»: ${stored.map.places.length} lugares.');
+      },
+    ),
+    McpTool(
+      name: 'editar_mapa',
+      title: 'Editar mapa',
+      description:
+          'Cambia un mapa de una campaña que dirige la cuenta con las mismas '
+          'acciones que la app, en orden y guardadas juntas; si una falla no '
+          'se guarda nada. Coordenadas como fracción de 0 a 1. Cada acción es '
+          '{"type", ...}:\n'
+          '- share {shared}: mostrarlo u ocultarlo a los jugadores (uno solo '
+          'visible por campaña).\n'
+          '- placeAdd {id, name, x, y, scenarioId?, hidden?, tableText?}; '
+          'placeUpdate {place, name?, tableText?, hidden?}; placeMove {place, '
+          'x, y}; placeRemove {place}.\n'
+          '- tokenPlace {member, x, y}; tokenRemove {member} (memberId de '
+          'ver_campana).\n'
+          '- fogAll {reveal}; fogPaint {x, y, r, reveal} (r: radio como '
+          'fracción del ancho).\n'
+          'La imagen y el nombre se cambian en la app.',
+      properties: {
+        'campanaId': campanaId,
+        'mapaId': mapaIdProp,
+        'acciones': {
+          'type': 'array',
+          'minItems': 1,
+          'items': {'type': 'object'},
+          'description': 'Las acciones, en orden.',
+        },
+      },
+      required: ['campanaId', 'mapaId', 'acciones'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final stored = await ownMap(
+          who.userId,
+          campaign.id,
+          args.str('mapaId'),
+        );
+        final raw = args.raw['acciones'];
+        if (raw is! List || raw.isEmpty) {
+          throw const McpToolError('Faltan acciones.');
+        }
+        var map = stored.map;
+        for (final (i, a) in raw.indexed) {
+          if (a is! Map<String, dynamic>) {
+            throw McpToolError('La acción ${i + 1} no es un objeto.');
+          }
+          // Sin la imagen nueva, cambiar la proporción deja la niebla con
+          // otra grilla (ver el PUT de la app).
+          if (a['type'] == 'imageChanged') {
+            throw const McpToolError('La imagen se cambia en la app.');
+          }
+          try {
+            map = CampaignMapEdits.apply(map, a);
+          } catch (e) {
+            throw McpToolError('La acción ${i + 1} (${a['type']}) falló: $e');
+          }
+        }
+        final saved = await maps.save(
+          who.userId,
+          campaign.id,
+          stored.id,
+          map,
+          expectedVersion: stored.version,
+        );
+        if (saved == null) {
+          throw const McpToolError(
+            'El mapa cambió mientras se editaba; volvé a leerlo.',
+          );
+        }
+        return McpResult({
+          'id': stored.id,
+        }, '«${stored.name}» guardado: ${raw.length} acciones.');
+      },
+    ),
+    McpTool(
       name: 'crear_campana',
       title: 'Crear campaña',
       description:
@@ -1134,6 +1444,115 @@ List<McpTool> _mcpTools({
           campaign.copyWith(musicScenes: [...campaign.musicScenes, scene]),
         );
         return McpResult({'id': scene.id}, 'Escena «$name» creada.');
+      },
+    ),
+    McpTool(
+      name: 'editar_escena_musica',
+      title: 'Editar escena de música',
+      description:
+          'Cambia una escena de música de una campaña que dirige la cuenta '
+          '(los ids están en campana.musicScenes de ver_campana). Solo se '
+          'tocan los campos que se pasan; el enlace sigue siendo solo de '
+          'YouTube o YouTube Music.',
+      properties: {
+        'campanaId': campanaId,
+        'escenaId': str('Id de la escena.'),
+        'nombre': str('Nombre nuevo.'),
+        'url': str('Enlace nuevo de YouTube o YouTube Music.'),
+        'alIniciarCombate': {
+          'type': 'boolean',
+          'description': 'true la ofrece al empezar un combate.',
+        },
+      },
+      required: ['campanaId', 'escenaId'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final id = args.str('escenaId');
+        final scene = campaign.musicScenes.where((s) => s.id == id).firstOrNull;
+        if (scene == null) throw const McpToolError('Escena no encontrada.');
+        final name = args.optStr('nombre')?.trim();
+        if (name != null && name.isEmpty) {
+          throw const McpToolError('El nombre no puede quedar vacío.');
+        }
+        final url = args.optStr('url')?.trim();
+        if (url != null && MusicSource.parse(url) == null) {
+          throw const McpToolError(
+            'El enlace no es de YouTube ni de YouTube Music.',
+          );
+        }
+        final edited = scene.copyWith(
+          name: name,
+          url: url,
+          offerOnCombat: args.has('alIniciarCombate')
+              ? args.boolean('alIniciarCombate')
+              : null,
+        );
+        await campaigns.upsert(
+          who.userId,
+          campaign.copyWith(
+            musicScenes: [
+              for (final s in campaign.musicScenes) s.id == id ? edited : s,
+            ],
+          ),
+        );
+        return McpResult({'id': id}, 'Escena «${edited.name}» guardada.');
+      },
+    ),
+    McpTool(
+      name: 'listar_escenarios',
+      title: 'Listar escenarios',
+      description:
+          'Los escenarios de la Biblioteca del DM: id, nombre y descripción.',
+      properties: {'cursor': mcpCursorProperty},
+      scope: McpScope.lectura,
+      run: (who, args) async {
+        final all = await scenarios.listForDm(who.userId);
+        final items = [
+          for (final s in all)
+            {'id': s.id, 'nombre': s.name, 'descripcion': s.description},
+        ];
+        return McpResult(mcpPage(items, args), '${all.length} escenarios.');
+      },
+    ),
+    McpTool(
+      name: 'editar_escenario',
+      title: 'Editar escenario',
+      description:
+          'Cambia el nombre o la descripción de un escenario de la '
+          'Biblioteca del DM (ids en listar_escenarios). Solo se tocan los '
+          'campos que se pasan; la portada y los personajes vinculados se '
+          'conservan y se cambian en la app.',
+      properties: {
+        'escenarioId': str('Id del escenario.'),
+        'nombre': str('Nombre nuevo.'),
+        'descripcion': str('Descripción nueva; vacía la borra.'),
+      },
+      required: ['escenarioId'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final id = requireSafePathSegment(args.str('escenarioId'));
+        final current = await scenarios.find(who.userId, id);
+        if (current == null) {
+          throw const McpToolError('Escenario no encontrado.');
+        }
+        final name = args.optStr('nombre')?.trim() ?? current.name;
+        if (name.isEmpty) {
+          throw const McpToolError('El nombre no puede quedar vacío.');
+        }
+        // characterKeys null e imageChanged false: el UPDATE conserva la
+        // portada y los vínculos tal como están.
+        final saved = await scenarios.save(
+          who.userId,
+          id,
+          ScenarioDraft(
+            name: name,
+            description:
+                args.optStr('descripcion')?.trim() ?? current.description,
+          ),
+        );
+        if (saved == null) throw const McpToolError('Escenario no encontrado.');
+        return McpResult({'id': id}, 'Escenario «$name» guardado.');
       },
     ),
     McpTool(
@@ -1394,6 +1813,218 @@ List<McpTool> _mcpTools({
       },
     ),
     McpTool(
+      name: 'editar_nota',
+      title: 'Editar nota',
+      description:
+          'Cambia una nota del Registro de una campaña que dirige la cuenta '
+          '(los ids están en notas de ver_campana). Solo se tocan los campos '
+          'que se pasan. Compartí solo si el DM lo pidió.',
+      properties: {
+        'campanaId': campanaId,
+        'notaId': str('Id de la nota.'),
+        'capituloId': str('Capítulo al que pasa.'),
+        'titulo': str('Título nuevo.'),
+        'texto': str('Texto nuevo; vacío lo borra.'),
+        'compartida': {
+          'type': 'boolean',
+          'description': 'true la muestra a los jugadores; false la oculta.',
+        },
+      },
+      required: ['campanaId', 'notaId'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final id = requireSafePathSegment(args.str('notaId'));
+        // Como el handler de la app: sin esto el upsert crearía una nota
+        // nueva con un id ajeno.
+        final current = await notes.find(who.userId, campaign.id, id);
+        if (current == null) throw const McpToolError('Nota no encontrada.');
+        final edited = current.copyWith(
+          chapterId: args.optStr('capituloId'),
+          title: args.optStr('titulo'),
+          body: args.optStr('texto'),
+          shared: args.has('compartida') ? args.boolean('compartida') : null,
+        );
+        final note = await _validateNote(
+          Note.fromJson(
+            edited.toJson()
+              ..['updatedAt'] = DateTime.now().toUtc().toIso8601String(),
+          ),
+          chapters,
+          who.userId,
+          campaign.id,
+        );
+        await notes.upsert(who.userId, campaign.id, note);
+        return McpResult({'id': id}, 'Nota «${note.title}» guardada.');
+      },
+    ),
+    McpTool(
+      name: 'borrar_nota',
+      title: 'Borrar nota',
+      description:
+          'Borra una nota del Registro de una campaña que dirige la cuenta. '
+          'No se puede deshacer: confirmá con el DM antes.',
+      properties: {'campanaId': campanaId, 'notaId': str('Id de la nota.')},
+      required: ['campanaId', 'notaId'],
+      scope: McpScope.escritura,
+      destructive: true,
+      run: (who, args) async {
+        final campaign = await ownCampaign(who.userId, args.str('campanaId'));
+        final id = requireSafePathSegment(args.str('notaId'));
+        final current = await notes.find(who.userId, campaign.id, id);
+        if (current == null) throw const McpToolError('Nota no encontrada.');
+        await notes.delete(who.userId, campaign.id, id);
+        return McpResult({'id': id}, 'Nota «${current.title}» borrada.');
+      },
+    ),
+    McpTool(
+      name: 'dar_inspiracion',
+      title: 'Dar Inspiración Heroica',
+      description:
+          'Le avisa a un jugador de una campaña que dirige la cuenta que '
+          'recibió Inspiración Heroica (memberId de ver_campana). Es un '
+          'aviso: el jugador la anota en su ficha.',
+      properties: {'campanaId': campanaId, 'memberId': memberIdProp},
+      required: ['campanaId', 'memberId'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        notFound(
+          await _grantHeroicInspiration(
+            campaigns,
+            events,
+            who.userId,
+            requireSafePathSegment(args.str('campanaId')),
+            requireSafePathSegment(args.str('memberId')),
+          ),
+        );
+        return McpResult({'ok': true}, 'Inspiración Heroica avisada.');
+      },
+    ),
+    McpTool(
+      name: 'dar_renombre',
+      title: 'Dar renombre',
+      description:
+          'Le avisa a un jugador de una campaña que dirige la cuenta que '
+          'ganó o perdió renombre con una casa o facción (memberId de '
+          'ver_campana). Es un aviso: el jugador lo acepta en su ficha.',
+      properties: {
+        'campanaId': campanaId,
+        'memberId': memberIdProp,
+        'casaId': str(
+          'Id corto de la casa, sin espacios (por ejemplo «gremio-ladrones»). '
+          'El mismo id suma al mismo renombre.',
+        ),
+        'casa': str('Nombre visible de la casa, hasta 80 caracteres.'),
+        'cantidad': {
+          'type': 'integer',
+          'minimum': -_maxRenownAmount,
+          'maximum': _maxRenownAmount,
+          'description': 'Cuánto suma o resta; distinto de 0.',
+        },
+        'motivo': str('Por qué, hasta 200 caracteres.'),
+      },
+      required: ['campanaId', 'memberId', 'casaId', 'casa', 'cantidad'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        notFound(
+          await _grantRenown(
+            transactions,
+            who.userId,
+            requireSafePathSegment(args.str('campanaId')),
+            requireSafePathSegment(args.str('memberId')),
+            {
+              'houseId': args.str('casaId'),
+              'houseName': args.str('casa'),
+              'amount': args.integer('cantidad'),
+              'reason': args.optStr('motivo'),
+            },
+          ),
+        );
+        return McpResult({'ok': true}, 'Renombre avisado.');
+      },
+    ),
+    McpTool(
+      name: 'dar_objetos',
+      title: 'Dar objetos',
+      description:
+          'Le deja objetos del catálogo o del homebrew de la cuenta en la '
+          'bandeja de un jugador de una campaña que dirige la cuenta '
+          '(memberId de ver_campana), con un aviso. El jugador los acepta y '
+          'los suma a su mochila. Los ids salen de buscar_catalogo (armas, '
+          'armaduras u objetos).',
+      properties: {
+        'campanaId': campanaId,
+        'memberId': memberIdProp,
+        'objetos': {
+          'type': 'array',
+          'minItems': 1,
+          'items': {
+            'type': 'object',
+            'properties': {
+              'categoria': {
+                'type': 'string',
+                'enum': ChapterItem.categories.toList(),
+              },
+              'id': {'type': 'string'},
+              'cantidad': {'type': 'integer', 'minimum': 1},
+              'baseId': {
+                'type': 'string',
+                'description':
+                    'Para una plantilla («Arma +1»): el id del objeto '
+                    'sobre el que se aplica.',
+              },
+            },
+            'required': ['categoria', 'id'],
+          },
+        },
+      },
+      required: ['campanaId', 'memberId', 'objetos'],
+      scope: McpScope.escritura,
+      idempotent: false,
+      run: (who, args) async {
+        final repo = await contentFor(who.userId);
+        final own = await homebrew.listForUser(who.userId);
+        String nameOf(String category, String id) {
+          final String? name = switch (category) {
+            'weapons' => repo.weapon(id)?.name,
+            'armor' => repo.armorPiece(id)?.name,
+            _ => repo.item(id)?.name,
+          };
+          // La app solo ofrece lo que está en el catálogo; acá se comprueba
+          // para que un id inventado no llegue a la bandeja del jugador.
+          if (name == null) throw McpToolError('No existe «$id» en $category.');
+          return name;
+        }
+
+        final items = [
+          for (final raw in args.raw['objetos'] as List? ?? const [])
+            if (raw is Map)
+              {
+                'category': raw['categoria'],
+                'itemId': raw['id'],
+                'name': nameOf('${raw['categoria']}', '${raw['id']}'),
+                'baseItemId': ?raw['baseId'],
+                'quantity': raw['cantidad'] ?? 1,
+                'homebrew': (own['${raw['categoria']}'] ?? const []).any(
+                  (d) => d['id'] == raw['id'],
+                ),
+              },
+        ];
+        notFound(
+          await _giveItems(
+            transactions,
+            who.userId,
+            requireSafePathSegment(args.str('campanaId')),
+            requireSafePathSegment(args.str('memberId')),
+            items,
+          ),
+        );
+        return McpResult({'ok': true}, '${items.length} objetos avisados.');
+      },
+    ),
+    McpTool(
       name: 'crear_pnj',
       title: 'Crear PNJ',
       description:
@@ -1517,13 +2148,21 @@ List<McpTool> _mcpTools({
       name: 'actualizar_pnj',
       title: 'Actualizar PNJ',
       description:
-          'Cambia el nombre o los datos narrativos de un PNJ de la '
-          'biblioteca. Solo se tocan los campos que se pasan; un texto vacío '
-          'lo borra, y etiquetas reemplaza la lista entera. No cambia sus '
-          'estadísticas ni su estado en una campaña.',
+          'Cambia el nombre, los datos narrativos o el bloque de criatura de '
+          'un PNJ de la biblioteca. Solo se tocan los campos que se pasan; un '
+          'texto vacío lo borra, y etiquetas reemplaza la lista entera. El '
+          'tipo no cambia, una ficha de personaje se edita en la app y el '
+          'estado en una campaña va por estado_pnj.',
       properties: {
         'pnjId': str('Id del PNJ, de listar_pnj.'),
         'nombre': str('Nombre.'),
+        'bloque': {
+          'type': 'object',
+          'description':
+              'Solo con tipo bloque: el bloque entero, que reemplaza al '
+              'actual. Leé el actual con listar_pnj y cambiá lo que haga '
+              'falta.',
+        },
         ...npcProps,
       },
       required: ['pnjId'],
@@ -1538,6 +2177,20 @@ List<McpTool> _mcpTools({
           if (args.has(e.key)) doc[e.value] = args.optStr(e.key) ?? '';
         }
         if (args.has('etiquetas')) doc['tags'] = args.optStrList('etiquetas');
+        if (args.has('bloque')) {
+          // La ficha de un PNJ de tipo ficha se sube en la app, con el flujo
+          // de nivel; acá solo se reemplaza un bloque de criatura.
+          if (current.npc.sheetKind != NpcSheetKind.block) {
+            throw const McpToolError(
+              'Solo un PNJ de tipo bloque lleva un bloque de criatura.',
+            );
+          }
+          try {
+            doc['block'] = Creature.fromJson(args.obj('bloque')).toJson();
+          } catch (e) {
+            throw McpToolError('El bloque no se puede leer: $e');
+          }
+        }
         final npc = await _updateNpc(npcs, who.userId, Npc.fromJson(doc));
         if (npc == null) throw const McpToolError('PNJ no encontrado.');
         return McpResult({'id': npc.id}, '${npc.name} actualizado.');
@@ -1574,6 +2227,39 @@ List<McpTool> _mcpTools({
         }
         await homebrew.upsert(who.userId, category, id, doc);
         return McpResult({'id': id}, '${doc['name'] ?? id} creado.');
+      },
+    ),
+    McpTool(
+      name: 'editar_homebrew',
+      title: 'Editar homebrew',
+      description:
+          'Reemplaza una entrada homebrew existente de la cuenta por el '
+          'documento entero que se pase, con el mismo id. Leé la actual con '
+          'buscar_catalogo (con id) y mandala con los cambios: lo que se '
+          'omita se pierde. Se valida igual que en crear_homebrew.',
+      properties: {
+        'categoria': str('Categoría.', homebrewCategories),
+        'documento': {
+          'type': 'object',
+          'description':
+              'La entrada completa, con su id y "source": '
+              '"homebrew".',
+        },
+      },
+      required: ['categoria', 'documento'],
+      scope: McpScope.escritura,
+      run: (who, args) async {
+        final category = args.oneOf('categoria', homebrewCategories);
+        final doc = validateHomebrewDocument(category, args.obj('documento'));
+        final id = doc['id'] as String;
+        final own = await homebrew.listForUser(who.userId);
+        // Sin esto, editar sería otra forma de crear y saltearía el chequeo
+        // de id en uso de crear_homebrew.
+        if (!(own[category] ?? const []).any((d) => d['id'] == id)) {
+          throw McpToolError('Entrada «$id» no encontrada en $category.');
+        }
+        await homebrew.upsert(who.userId, category, id, doc);
+        return McpResult({'id': id}, '${doc['name'] ?? id} guardado.');
       },
     ),
     McpTool(

@@ -53,6 +53,10 @@ void main() {
   late InMemorySettingsRepository settings;
   late InMemoryEncounterRepository encounters;
   late InMemoryNpcRepository npcs;
+  late InMemoryScenarioRepository scenarios;
+  late InMemoryLevelUpRepository levelUps;
+  late InMemoryNoteRepository notes;
+  late InMemoryItemGrantRepository itemGrants;
   late _Audit audit;
   late Handler handler;
 
@@ -66,7 +70,7 @@ void main() {
     characters = InMemoryCharacterRepository();
     campaigns = InMemoryCampaignRepository(characters);
     chapters = InMemoryChapterRepository(campaigns);
-    final notes = InMemoryNoteRepository(campaigns, chapters);
+    notes = InMemoryNoteRepository(campaigns, chapters);
     encounters = InMemoryEncounterRepository(campaigns);
     campaigns
       ..playerChaptersFor = chapters.listFor
@@ -74,9 +78,10 @@ void main() {
       ..playerBattlesFor = encounters.logsFor;
     final events = InMemoryEventRepository();
     npcs = InMemoryNpcRepository(campaigns, characters);
+    scenarios = InMemoryScenarioRepository(campaigns, npcs);
     final homebrew = InMemoryHomebrewRepository();
-    final levelUps = InMemoryLevelUpRepository(campaigns);
-    final itemGrants = InMemoryItemGrantRepository(characters);
+    levelUps = InMemoryLevelUpRepository(campaigns);
+    itemGrants = InMemoryItemGrantRepository(characters);
     final renownGrants = InMemoryRenownGrantRepository(characters);
     audit = _Audit();
     // Las cuentas de las pruebas dejan escribir al asistente; la que no, es
@@ -117,7 +122,7 @@ void main() {
       itemGrants: itemGrants,
       renownGrants: renownGrants,
       settings: settings,
-      scenarios: InMemoryScenarioRepository(campaigns, npcs),
+      scenarios: scenarios,
       campaignMaps: InMemoryCampaignMapRepository(campaigns),
       scripts: InMemoryScriptRepository(),
       mcp: McpDependencies(
@@ -319,6 +324,10 @@ void main() {
           ],
         });
         final scriptId = guion.data!['guion']['id'];
+        final escenario = await tool(token('ana'), 'crear_escenario', {
+          'nombre': 'Faro',
+        });
+        final scenarioId = escenario.data!['id'] as String;
         await tool(token('ana'), 'asignar_guion', {
           'campanaId': 'costa',
           'capituloId': 'uno',
@@ -345,6 +354,25 @@ void main() {
             {'campanaId': 'costa', 'capituloId': 'uno', 'titulo': 'Robada'},
           ),
           ('crear_capitulo', {'campanaId': 'costa', 'nombre': 'Robado'}),
+          (
+            'editar_ficha',
+            {
+              'personajeId': 'sagan',
+              'acciones': [
+                {'type': 'rename', 'name': 'Robado'},
+              ],
+            },
+          ),
+          (
+            'opciones_nivel',
+            {
+              'personajeId': 'sagan',
+              'borrador': {'classId': 'fighter'},
+            },
+          ),
+          ('borrar_nota', {'campanaId': 'costa', 'notaId': 'x'}),
+          ('dar_inspiracion', {'campanaId': 'costa', 'memberId': 'x'}),
+          ('ver_mapa', {'campanaId': 'costa'}),
           (
             'combate',
             {
@@ -377,6 +405,11 @@ void main() {
               'url': 'https://youtu.be/dQw4w9WgXcQ',
             },
           ),
+          (
+            'editar_escena_musica',
+            {'campanaId': 'costa', 'escenaId': 'x', 'nombre': 'Robada'},
+          ),
+          ('editar_escenario', {'escenarioId': scenarioId, 'nombre': 'Robado'}),
           ('ver_guion', {'guionId': scriptId}),
           ('ver_guion', {'campanaId': 'costa', 'capituloId': 'uno'}),
           (
@@ -411,6 +444,7 @@ void main() {
           campaignBefore,
         );
         expect(await chapters.listFor('ana', 'costa'), hasLength(1));
+        expect((await scenarios.find('ana', scenarioId))!.name, 'Faro');
         expect(
           (await chapters.find('ana', 'costa', 'uno'))!.state,
           ChapterState.planned,
@@ -516,6 +550,20 @@ void main() {
       final shared = (campana.data!['notas'] as List).single;
       expect(shared['shared'], isTrue);
       expect(shared['title'], 'Llegada');
+
+      final noteId = shared['id'] as String;
+      await tool(ana, 'editar_nota', {
+        'campanaId': 'costa',
+        'notaId': noteId,
+        'titulo': 'Partida',
+        'compartida': false,
+      });
+      final editada = (await notes.find('ana', 'costa', noteId))!;
+      expect(editada.title, 'Partida');
+      expect(editada.shared, isFalse);
+      expect(editada.body, shared['body']);
+      await tool(ana, 'borrar_nota', {'campanaId': 'costa', 'notaId': noteId});
+      expect(await notes.find('ana', 'costa', noteId), isNull);
     });
 
     test('crea campaña, capítulo y escenas de la cuenta, y la música '
@@ -556,9 +604,36 @@ void main() {
         'nombre': 'Taberna',
         'url': 'https://youtu.be/dQw4w9WgXcQ',
       });
+      final escenaId = (await campaigns.find(
+        'ana',
+        campaignId,
+      ))!.musicScenes.single.id;
+      expect(
+        (await tool(ana, 'editar_escena_musica', {
+          'campanaId': campaignId,
+          'escenaId': escenaId,
+          'url': 'https://open.spotify.com/track/abc',
+        })).error,
+        contains('YouTube'),
+      );
+      await tool(ana, 'editar_escena_musica', {
+        'campanaId': campaignId,
+        'escenaId': escenaId,
+        'nombre': 'Taberna del puerto',
+      });
       final campaign = (await campaigns.find('ana', campaignId))!;
       expect(campaign.premise, 'Contrabando y niebla.');
-      expect(campaign.musicScenes.map((s) => s.name), ['Taberna']);
+      expect(campaign.musicScenes.single.name, 'Taberna del puerto');
+      expect(campaign.musicScenes.single.url, 'https://youtu.be/dQw4w9WgXcQ');
+
+      final scenarioId = escenario.data!['id'] as String;
+      await tool(ana, 'editar_escenario', {
+        'escenarioId': scenarioId,
+        'descripcion': 'Piedra húmeda y sal.',
+      });
+      final scenario = (await scenarios.find('ana', scenarioId))!;
+      expect(scenario.name, 'El faro');
+      expect(scenario.description, 'Piedra húmeda y sal.');
     });
 
     test('los estados siguen las reglas de la app: un capítulo en marcha '
@@ -663,6 +738,25 @@ void main() {
       expect(npc['id'], conBloque.data!['id']);
       expect(npc['baseCreatureId'], base.id);
 
+      // El bloque se reemplaza entero; el resto del PNJ queda como estaba.
+      final otra = content.creaturesSorted.last;
+      await tool(ana, 'actualizar_pnj', {
+        'pnjId': npc['id'],
+        'bloque': otra.toJson(),
+      });
+      final editado = ((await tool(ana, 'listar_pnj')).data!['items'] as List)
+          .single['npc'];
+      expect(editado['block']['id'], otra.id);
+      expect(editado['name'], 'Guardián');
+      final sin = await tool(ana, 'crear_pnj', {'nombre': 'Farero'});
+      expect(
+        (await tool(ana, 'actualizar_pnj', {
+          'pnjId': sin.data!['id'],
+          'bloque': otra.toJson(),
+        })).error,
+        contains('tipo bloque'),
+      );
+
       final inicio = [
         {'type': 'selectRace', 'id': 'dwarf'},
         {'type': 'selectClass', 'id': 'barbarian'},
@@ -710,7 +804,7 @@ void main() {
       });
       expect(conFicha.error, isNull);
       final all = (await tool(ana, 'listar_pnj')).data!['items'] as List;
-      expect(all, hasLength(2));
+      expect(all, hasLength(3));
       final conHoja = all.firstWhere(
         (n) => n['npc']['id'] == conFicha.data!['id'],
       );
@@ -790,6 +884,94 @@ void main() {
       expect(await encounters.logsFor('ana', 'costa'), hasLength(1));
       final enCampana = await npcs.listForCampaign('ana', 'costa');
       expect(enCampana.single.currentHp, guardian['maxHp'] - 1);
+    });
+
+    test('la ficha propia cambia con el motor, todo o nada, y la subida '
+        'llega al Cuaderno; los avisos del DM no tocan la ficha', () async {
+      final ana = token('ana');
+      final beto = token('beto');
+      await campaigns.create('ana', const Campaign(id: 'costa', name: 'Costa'));
+      await addCharacter('beto', 'elsbeth');
+      final code = await campaigns.createShareCode(
+        ownerUserId: 'beto',
+        characterId: 'elsbeth',
+      );
+      await campaigns.redeemShareCode(
+        dmUserId: 'ana',
+        campaignId: 'costa',
+        code: code!,
+      );
+
+      // Lo que falta, elegido con las opciones de la misma vista.
+      Future<Map<String, dynamic>> vistaNivel(Map<String, dynamic> d) async =>
+          (await tool(beto, 'opciones_nivel', {
+            'personajeId': 'elsbeth',
+            'borrador': d,
+          })).data!;
+      final inicial = await vistaNivel({'classId': 'fighter'});
+      final draft = {
+        'classId': 'fighter',
+        'featurePicks': {
+          for (final f in inicial['featureSlots'] as List)
+            f['groupId']: [
+              for (final o in (f['options'] as List).take(f['count'] as int))
+                o['id'],
+            ],
+        },
+      };
+      final opciones = await vistaNivel(draft);
+      expect(opciones['complete'], isTrue, reason: '${opciones['open']}');
+      final subida = await tool(beto, 'editar_ficha', {
+        'personajeId': 'elsbeth',
+        'acciones': [
+          {'type': 'levelUp', 'draft': draft},
+          {
+            'type': 'setCoins',
+            'coins': {'gp': 10},
+          },
+        ],
+      });
+      expect(subida.data!['nivel'], 2);
+      expect(await levelUps.listFor('ana', 'costa'), hasLength(1));
+
+      final antes = (await characters.find('beto', 'elsbeth'))!.toJson();
+      final fallida = await tool(beto, 'editar_ficha', {
+        'personajeId': 'elsbeth',
+        'acciones': [
+          {
+            'type': 'setCoins',
+            'coins': {'gp': 99},
+          },
+          {'type': 'addItem', 'item': 'no-existe'},
+        ],
+      });
+      expect(fallida.error, contains('no-existe'));
+      expect((await characters.find('beto', 'elsbeth'))!.toJson(), antes);
+
+      final vista = await tool(ana, 'ver_campana', {'campanaId': 'costa'});
+      final memberId = vista.data!['jugadores'][0]['memberId'];
+      final item = content.items.values.first;
+      final inventado = await tool(ana, 'dar_objetos', {
+        'campanaId': 'costa',
+        'memberId': memberId,
+        'objetos': [
+          {'categoria': 'items', 'id': 'no-existe'},
+        ],
+      });
+      expect(inventado.error, contains('no-existe'));
+      await tool(ana, 'dar_objetos', {
+        'campanaId': 'costa',
+        'memberId': memberId,
+        'objetos': [
+          {'categoria': 'items', 'id': item.id},
+        ],
+      });
+      await tool(ana, 'dar_inspiracion', {
+        'campanaId': 'costa',
+        'memberId': memberId,
+      });
+      expect(await itemGrants.listFor('beto', 'elsbeth'), hasLength(1));
+      expect((await characters.find('beto', 'elsbeth'))!.toJson(), antes);
     });
 
     test('un argumento que el esquema no declara es un error', () async {

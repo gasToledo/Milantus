@@ -212,30 +212,43 @@ Future<Response> _giveItemsHandler(
     label: 'id de vínculo',
   );
   final body = await _readOptionalJsonBody(request);
-  final raw = body['items'];
+  final missing = await _giveItems(
+    transactions,
+    request.userId,
+    campaignId,
+    memberId,
+    body['items'],
+  );
+  return missing == null ? _jsonOk({'status': 'ok'}) : _notFound(missing);
+}
+
+/// «Dar objeto» desde la Mesa, venga de la app o del MCP. Devuelve el código
+/// del 404 si la campaña o el vínculo no son de [dmUserId], o `null`.
+Future<String?> _giveItems(
+  RepositoryTransactionRunner transactions,
+  String dmUserId,
+  String campaignId,
+  String memberId,
+  Object? raw,
+) async {
   if (raw is! List || raw.isEmpty) {
     throw const FormatException('"items" debe ser una lista con objetos.');
   }
   return transactions.run((repositories) async {
-    final campaign = await repositories.campaigns.find(
-      request.userId,
-      campaignId,
-    );
-    if (campaign == null) return _notFound('campaign_not_found');
+    final campaign = await repositories.campaigns.find(dmUserId, campaignId);
+    if (campaign == null) return 'campaign_not_found';
     final member = await repositories.campaigns.findMember(
-      dmUserId: request.userId,
+      dmUserId: dmUserId,
       campaignId: campaignId,
       memberId: memberId,
     );
-    if (member == null) return _notFound('character_not_found');
+    if (member == null) return 'character_not_found';
 
     Map<String, List<Map<String, dynamic>>>? own;
     final items = [
       for (final rawItem in raw)
         await _allocatedItem(rawItem, () async {
-          return own ??= await repositories.homebrew.listForUser(
-            request.userId,
-          );
+          return own ??= await repositories.homebrew.listForUser(dmUserId);
         }),
     ];
     await repositories.itemGrants.addAll(
@@ -253,6 +266,6 @@ Future<Response> _giveItemsHandler(
       'grantsItems': [for (final item in items) item.item.label],
       'hasGrants': true,
     });
-    return _jsonOk({'status': 'ok'});
+    return null;
   });
 }

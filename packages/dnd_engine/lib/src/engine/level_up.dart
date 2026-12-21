@@ -5,6 +5,10 @@ import '../domain/computed_sheet.dart';
 import '../domain/content.dart';
 import '../domain/effects.dart';
 import '../domain/name_sort.dart';
+import '../domain/spell_slots.dart';
+import '../domain/skill.dart';
+import '../domain/proficiency_labels.dart';
+import '../domain/content_source.dart';
 import 'character_compiler.dart';
 import 'dice.dart';
 import 'sheet_builder.dart';
@@ -643,6 +647,176 @@ class LevelUp {
   /// Si se puede confirmar con lo que el borrador sabe llevar: la tirada en
   /// rango, la subclase y la mejora resueltas, la multiclase permitida y nada
   /// pendiente de lo que todavía se elige en Flutter ([open]).
+  /// Lo que muestra el asistente de subida de nivel —clases, subclases y
+  /// dotes con lo que les falta, si la mejora está completa, los rasgos que
+  /// se ganan, los cupos por elegir (`open`)— y el personaje como quedaría
+  /// (`character`). Vive acá y no en el cliente para que la web y el MCP
+  /// lean la misma vista.
+  Map<String, dynamic> viewJson() {
+    Map<String, dynamic>? choice(AbilityScoreChoiceEffect? e) => e == null
+        ? null
+        : {
+            'amount': e.amount,
+            'max': e.max,
+            'allowed': [for (final a in e.allowed) a.name],
+          };
+    final pending = open;
+    return {
+      'newLevel': newLevel,
+      'newClassLevel': newClassLevel,
+      'hitDie': hitDie,
+      'averageHp': averageHitDie(hitDie),
+      'hpGain': hpGain,
+      // Lo que sube el máximo con cada opción, para las dos tarjetas del paso.
+      'hpIfAverage': hpIncreaseWith(averageHitDie(hitDie)),
+      'hpIfRoll': draft.hpRoll == null ? null : hpIncreaseWith(hpGain),
+      'hpRange': [hpIncreaseWith(1), hpIncreaseWith(hitDie)],
+      'isAsi': isAsi,
+      'needsSubclass': needsSubclass,
+      'asiComplete': asiComplete,
+      // Lo que admite cada característica antes del techo, para que el
+      // asistente apague la que no llega en vez de dejar elegirla.
+      'abilityCeiling': abilityCeiling,
+      'abilityRoom': {
+        for (final e in abilityRoom.entries) e.key.name: e.value,
+      },
+      'complete': complete,
+      'unmetMulticlass': unmetMulticlass,
+      'classOptions': [
+        for (final o in classOptions)
+          {
+            'id': o.klass.id,
+            'name': o.klass.name,
+            'hitDie': o.klass.hitDie,
+            'unmet': o.unmet,
+          },
+      ],
+      'subclassOptions': [
+        for (final s in subclassOptions)
+          {
+            'id': s.id,
+            'name': s.name,
+            'description': s.description,
+            'homebrew': s.source == ContentSource.homebrew,
+          },
+      ],
+      'featOptions': isAsi
+          ? [
+              for (final o in featOptions)
+                {
+                  'id': o.feat.id,
+                  'name': o.feat.name,
+                  'category': o.feat.category,
+                  'description': o.feat.description,
+                  'homebrew': o.feat.source == ContentSource.homebrew,
+                  'unmet': o.unmet,
+                  // El +1 fijo que se pierde porque esa característica ya
+                  // está en 20: se elige igual, pero avisado.
+                  'lostIncreases': [
+                    for (final a in lostFeatIncreases(o.feat)) a.name,
+                  ],
+                  'abilityChoice': choice(o.feat.effects
+                      .whereType<AbilityScoreChoiceEffect>()
+                      .firstOrNull),
+                },
+            ]
+          : const [],
+      'featAbilityChoice': choice(featAbilityChoice),
+      'gainedFeatures': [
+        for (final f in gainedFeatures)
+          {'name': f.name, 'description': f.description},
+      ],
+      // Los cupos de elección de rasgo, con sus opciones (lo elegido nunca va
+      // como inelegible) y lo que ya traía el personaje: el cliente muestra los
+      // que tienen algo sin elegir o se pueden revisar.
+      'featureSlots': [
+        for (final f in featureSlots)
+          {
+            'groupId': f.slot.groupId,
+            'name': f.slot.name,
+            'count': f.slot.count,
+            'replaceable': f.slot.replaceable,
+            'chosen': f.chosen,
+            'original': f.original,
+            'options': [
+              for (final o in f.options)
+                {
+                  'id': o.feat.id,
+                  'name': o.feat.name,
+                  'repeatable': o.feat.repeatable,
+                  // Para el panel de detalle: las opciones de un rasgo (una
+                  // invocación) no son dotes del catálogo y el Códice no las
+                  // conoce. Su texto, como en `featSummary`: la descripción si
+                  // la hay, si no la de sus rasgos.
+                  'description': o.feat.description.isNotEmpty
+                      ? o.feat.description
+                      : [
+                          for (final e in o.feat.effects)
+                            if (e is PassiveTraitEffect) e.description,
+                        ].join(' '),
+                  'homebrew': o.feat.source == ContentSource.homebrew,
+                  'unmet': o.unmet,
+                },
+            ],
+          },
+      ],
+      'proficiencySlots': [
+        for (final p in proficiencySlots)
+          {
+            'groupId': p.slot.groupId,
+            'name': p.slot.name,
+            'count': p.slot.count,
+            'expertise': p.slot.expertise,
+            'chosen': p.chosen,
+            'options': [
+              for (final id in p.slot.options)
+                {
+                  'id': id,
+                  'label': p.slot.skills.contains(id)
+                      ? Skill.labelFor(id)
+                      : toolProficiencyLabel(id),
+                  'locked': p.locked.contains(id),
+                },
+            ],
+          },
+      ],
+      // Los cupos de conjuros que concede un rasgo: ya traen sus opciones y lo
+      // elegido revalidado.
+      'spellSlots': [
+        for (final slot in after.spellChoiceSlots)
+          {
+            'groupId': slot.groupId,
+            'name': slot.name,
+            'count': slot.count,
+            'replaceable': slot.replaceable,
+            'grantsSpells': slot.grantsSpells,
+            'chosen': slot.chosen,
+            'options': [
+              for (final id in slot.options)
+                if (repo.spell(id) case final sp?)
+                  {'id': id, 'name': sp.name, 'level': sp.level},
+            ],
+          },
+      ],
+      // Los trucos y conjuros de la clase que sube (`LevelUp.classSpells`), o
+      // null si no lanza.
+      'classSpells': switch (classSpellcasting) {
+        null => null,
+        final cs => classSpellsJson(
+            cs.sc,
+            LevelUp.classSpells(built, after, repo, cs.sc, classId: cs.classId),
+          ),
+      },
+      'open': {
+        'features': pending.features,
+        'proficiencies': pending.proficiencies,
+        'spellChoices': pending.spellChoices,
+        'classSpells': pending.classSpells,
+      },
+      'character': built.toJson(),
+    };
+  }
+
   bool get complete {
     final roll = draft.hpRoll;
     final o = open;
@@ -666,3 +840,34 @@ class LevelUp {
     return updated;
   }
 }
+
+/// Los trucos y conjuros de una clase como los lee el cliente: el editor de la
+/// subida de nivel, el de la ficha (`spellEdit` del cliente) y el MCP
+/// comparten forma.
+Map<String, dynamic> classSpellsJson(
+  Spellcasting sc,
+  ({
+    List<Spell> cantrips,
+    List<Spell> spells,
+    List<String> chosenCantrips,
+    List<String> chosenSpells,
+    List<String> grantedCantrips,
+    List<String> grantedSpells,
+  }) o,
+) =>
+    {
+      'cantripsKnown': sc.cantripsKnown,
+      'preparedCount': sc.preparedCount,
+      'prepared': sc.preparation == SpellPreparation.prepared,
+      'cantrips': [
+        for (final sp in o.cantrips) {'id': sp.id, 'name': sp.name},
+      ],
+      'spells': [
+        for (final sp in o.spells)
+          {'id': sp.id, 'name': sp.name, 'level': sp.level},
+      ],
+      'chosenCantrips': o.chosenCantrips,
+      'chosenSpells': o.chosenSpells,
+      'grantedCantrips': o.grantedCantrips,
+      'grantedSpells': o.grantedSpells,
+    };

@@ -2433,3 +2433,27 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.41.0] - 2026-12-21
+
+### Nuevo
+
+- El conector edita homebrew, escenas de música y escenarios, y lista los
+  escenarios de la Biblioteca.
+- El conector edita y borra notas del Registro.
+- El conector manda avisos sueltos a un jugador: Inspiración Heroica, renombre
+  y objetos.
+- El conector edita fichas propias con las mismas acciones que la app: subir
+  de nivel (con el asistente de la app, y el DM lo ve en su Cuaderno), monedas,
+  objetos, compras y ventas, equipo y conjuros.
+- El conector lee y edita los mapas de campaña: lugares, fichas de los
+  jugadores, niebla y si lo ven los jugadores.
+
+### Modificado
+
+- `actualizar_pnj` reemplaza también el bloque de criatura de un PNJ de tipo
+  bloque.
+
+### Eliminado
+
+- Sin cambios.

@@ -590,6 +590,7 @@ Handler buildHandler({
               homebrew: homebrew,
               scripts: scripts,
               scenarios: scenarios,
+              maps: campaignMaps,
             ),
             allowedOrigin: mcp.publicBaseUrl.origin,
             audit: mcp.audit,
@@ -1002,77 +1003,17 @@ Future<Response> _upsertCharacterHandler(
     // Rechazada por copia vieja: nada de lo que sigue (avisos de subida de
     // nivel o de rehecho) debe pasar.
     if (saved == null) return null;
-    final newVersion = saved.microsecondsSinceEpoch;
-    if (previous == null) return newVersion;
-
-    // Rehacerlo desde nivel 1 lo marca el cliente y no se deduce: bajar de
-    // nivel no lo distingue (un nivel 1 rehecho sigue en 1) y cambiar de
-    // clase tampoco (también se hace subiendo). Que el dueño lo marque de
-    // más solo le manda un aviso de su propio personaje a sus propios DM.
-    if (body['rebuilt'] == true) {
-      final shares = await repositories.campaigns.listSharesForCharacter(
-        ownerUserId: request.userId,
-        characterId: id,
-      );
-      for (final share in shares) {
-        // Mismo origen del `dmUserId` que abajo: una fila de
-        // `campaign_members` ya filtrada por el dueño del personaje.
-        await repositories.events.append(share.dmUserId, 'character_rebuilt', {
-          'characterName': character.name,
-          'campaignName': share.campaignName,
-        });
-      }
-      return newVersion;
-    }
-    if (character.totalLevel <= previous.totalLevel) return newVersion;
-
-    // ponytail: dos guardados simultáneos de la misma subida la registrarían
-    // dos veces (`find` no bloquea la fila). Hace falta el mismo jugador
-    // guardando a la vez desde dos pestañas; si pasa, `SELECT … FOR UPDATE`.
-    final shares = await repositories.campaigns.listSharesForCharacter(
-      ownerUserId: request.userId,
-      characterId: id,
-    );
-    // La foto va en la misma transacción que la ficha: después ya no hay de
-    // dónde sacar la de antes.
-    final sheets = (
-      before: levelUpSnapshot(previous),
-      after: levelUpSnapshot(character),
-    );
-    for (final share in shares) {
-      // El `dmUserId` no es de quien pide: sale de una fila de
-      // `campaign_members` que la consulta de arriba ya filtró por el dueño
-      // del personaje. Nunca de la petición.
-      final active = (await repositories.chapters.listFor(
-        share.dmUserId,
-        share.campaignId,
-      )).where((c) => c.state == ChapterState.active).firstOrNull;
-      final milestoneId = await _activeMilestone(
+    if (previous != null) {
+      await _afterOwnCharacterSaved(
+        repositories,
         scripts,
-        share.dmUserId,
-        share.campaignId,
-        active?.id,
+        request.userId,
+        previous,
+        character,
+        rebuilt: body['rebuilt'] == true,
       );
-      for (
-        var level = previous.totalLevel + 1;
-        level <= character.totalLevel;
-        level++
-      ) {
-        final gained = character.classHistory.take(level);
-        await repositories.levelUps.append(
-          share.dmUserId,
-          share.campaignId,
-          chapterId: active?.id,
-          milestoneId: milestoneId,
-          characterName: character.name,
-          level: level,
-          classId: gained.last,
-          classLevel: gained.where((c) => c == gained.last).length,
-          sheets: sheets,
-        );
-      }
     }
-    return newVersion;
+    return saved.microsecondsSinceEpoch;
   });
   if (version == null) {
     return Response(
@@ -1085,6 +1026,87 @@ Future<Response> _upsertCharacterHandler(
     );
   }
   return _jsonOk({'status': 'ok', 'version': version});
+}
+
+/// Lo que sigue a guardar una ficha de jugador que ya existía, venga de la app
+/// o del MCP: el aviso de rehecho a sus DM y el registro de cada nivel nuevo
+/// en el Cuaderno. Corre en la misma transacción que el guardado.
+Future<void> _afterOwnCharacterSaved(
+  TransactionRepositories repositories,
+  ScriptRepository scripts,
+  String userId,
+  Character previous,
+  Character character, {
+  required bool rebuilt,
+}) async {
+  final id = character.id;
+  // Rehacerlo desde nivel 1 lo marca el cliente y no se deduce: bajar de
+  // nivel no lo distingue (un nivel 1 rehecho sigue en 1) y cambiar de
+  // clase tampoco (también se hace subiendo). Que el dueño lo marque de
+  // más solo le manda un aviso de su propio personaje a sus propios DM.
+  if (rebuilt) {
+    final shares = await repositories.campaigns.listSharesForCharacter(
+      ownerUserId: userId,
+      characterId: id,
+    );
+    for (final share in shares) {
+      // Mismo origen del `dmUserId` que abajo: una fila de
+      // `campaign_members` ya filtrada por el dueño del personaje.
+      await repositories.events.append(share.dmUserId, 'character_rebuilt', {
+        'characterName': character.name,
+        'campaignName': share.campaignName,
+      });
+    }
+    return;
+  }
+  if (character.totalLevel <= previous.totalLevel) return;
+
+  // ponytail: dos guardados simultáneos de la misma subida la registrarían
+  // dos veces (`find` no bloquea la fila). Hace falta el mismo jugador
+  // guardando a la vez desde dos pestañas; si pasa, `SELECT … FOR UPDATE`.
+  final shares = await repositories.campaigns.listSharesForCharacter(
+    ownerUserId: userId,
+    characterId: id,
+  );
+  // La foto va en la misma transacción que la ficha: después ya no hay de
+  // dónde sacar la de antes.
+  final sheets = (
+    before: levelUpSnapshot(previous),
+    after: levelUpSnapshot(character),
+  );
+  for (final share in shares) {
+    // El `dmUserId` no es de quien pide: sale de una fila de
+    // `campaign_members` que la consulta de arriba ya filtró por el dueño
+    // del personaje. Nunca de la petición.
+    final active = (await repositories.chapters.listFor(
+      share.dmUserId,
+      share.campaignId,
+    )).where((c) => c.state == ChapterState.active).firstOrNull;
+    final milestoneId = await _activeMilestone(
+      scripts,
+      share.dmUserId,
+      share.campaignId,
+      active?.id,
+    );
+    for (
+      var level = previous.totalLevel + 1;
+      level <= character.totalLevel;
+      level++
+    ) {
+      final gained = character.classHistory.take(level);
+      await repositories.levelUps.append(
+        share.dmUserId,
+        share.campaignId,
+        chapterId: active?.id,
+        milestoneId: milestoneId,
+        characterName: character.name,
+        level: level,
+        classId: gained.last,
+        classLevel: gained.where((c) => c == gained.last).length,
+        sheets: sheets,
+      );
+    }
+  }
 }
 
 /// Borra un personaje de la cuenta y avisa a los DM que lo tenían en su mesa.
@@ -2093,18 +2115,36 @@ Future<Response> _grantHeroicInspirationHandler(
     request.params['memberId']!,
     label: 'id de vínculo',
   );
+  final missing = await _grantHeroicInspiration(
+    campaigns,
+    events,
+    request.userId,
+    campaignId,
+    memberId,
+  );
+  return missing == null ? _jsonOk({'status': 'ok'}) : _notFound(missing);
+}
 
-  final campaign = await campaigns.find(request.userId, campaignId);
-  if (campaign == null) return _notFound('campaign_not_found');
+/// Conceder Inspiración Heroica, venga de la app o del MCP: un aviso, nunca
+/// una escritura en la ficha. Devuelve el código del 404 o `null`.
+Future<String?> _grantHeroicInspiration(
+  CampaignRepository campaigns,
+  EventRepository events,
+  String dmUserId,
+  String campaignId,
+  String memberId,
+) async {
+  final campaign = await campaigns.find(dmUserId, campaignId);
+  if (campaign == null) return 'campaign_not_found';
 
   // La autorización va en la consulta: `findMember` solo resuelve el vínculo
   // si la campaña es de quien pide. Lo ajeno y lo inexistente responden igual.
   final member = await campaigns.findMember(
-    dmUserId: request.userId,
+    dmUserId: dmUserId,
     campaignId: campaignId,
     memberId: memberId,
   );
-  if (member == null) return _notFound('character_not_found');
+  if (member == null) return 'character_not_found';
 
   await events.append(member.ownerUserId, 'heroic_inspiration_granted', {
     'characterName': member.character.name,
@@ -2113,7 +2153,7 @@ Future<Response> _grantHeroicInspirationHandler(
     // salió de un vínculo que `findMember` ya autorizó.
     'characterId': member.character.id,
   });
-  return _jsonOk({'status': 'ok'});
+  return null;
 }
 
 /// Cierra un capítulo y le avisa a cada jugador de la mesa.

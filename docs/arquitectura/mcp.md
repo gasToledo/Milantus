@@ -67,12 +67,17 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 | `listar_personajes`, `ver_personaje` | `aplicar_dano_o_curacion` |
 | `listar_campanas`, `ver_campana` | `gestionar_condicion`, `descanso` |
 | `ver_encuentro`, `buscar_catalogo` | `crear_nota` |
-| `listar_homebrew`, `listar_pnj`, `ver_eventos` | `crear_pnj`, `actualizar_pnj`, `crear_homebrew` |
+| `listar_homebrew`, `listar_pnj`, `ver_eventos` | `crear_pnj`, `actualizar_pnj`, `crear_homebrew`, `editar_homebrew` |
 | `listar_guiones`, `ver_guion` | `crear_guion`, `editar_guion`, `asignar_guion`, `avanzar_guion` |
 | | `crear_campana`, `crear_capitulo`, `crear_escenario`, `crear_escena_musica` |
 | | `estado_campana`, `estado_capitulo`, `estado_pnj` |
 | `opciones_ficha` | `editar_campana`, `editar_capitulo` |
+| `listar_escenarios` | `editar_escenario`, `editar_escena_musica` |
 | | `combate`, `cerrar_combate` |
+| | `editar_nota`, `borrar_nota` |
+| | `dar_inspiracion`, `dar_renombre`, `dar_objetos` |
+| `opciones_nivel` | `editar_ficha` |
+| `ver_mapa` | `editar_mapa` |
 
 - **Crear** campaña, capítulo, escenario y escena de música usa los mismos
   modelos y repositorios que la app: la campaña toma un id legible de su
@@ -93,7 +98,30 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   nace en nivel 1; subirla queda para la app.
 - **Editar** campaña y capítulo toca solo los campos que llegan. Un capítulo
   cerrado no se edita, como en la app; los objetos del catálogo del botín se
-  eligen en la app.
+  eligen en la app. Escenario y escena de música, igual: el escenario guarda
+  con `ScenarioDraft` sin tocar portada ni vínculos, y la escena vuelve a
+  pasar por `MusicSource.parse`. `editar_homebrew` reemplaza el documento
+  entero, con la validación de `crear_homebrew`, y solo si la entrada ya
+  existe. `actualizar_pnj` cambia el bloque de un PNJ de tipo bloque; el tipo
+  no cambia y la ficha de un PNJ con ficha se sube en la app.
+- **Notas.** `editar_nota` comprueba que la nota exista antes del `upsert`,
+  como la ruta de la app, y revalida el capítulo con `_validateNote`.
+  `borrar_nota` es la única herramienta que borra algo fuera del combate.
+- **Avisos sueltos.** `dar_inspiracion`, `dar_renombre` y `dar_objetos`
+  llaman a `_grantHeroicInspiration`, `_grantRenown` y `_giveItems`, los
+  mismos núcleos que las rutas de la Mesa: son avisos y no escriben la ficha
+  del jugador. `dar_objetos` además rechaza un id que no está en el catálogo
+  de la cuenta. Oro y subida de nivel siguen llegando solo al cerrar un
+  capítulo, como en la app.
+- **Ficha propia.** `editar_ficha` aplica acciones de `SheetActions` en
+  orden, dentro de una transacción, y guarda una vez; después corre
+  `_afterOwnCharacterSaved`, lo mismo que el `PUT` de la app, así cada nivel
+  nuevo llega al Cuaderno del DM. Los retratos quedan fuera (son archivos), y
+  `addItem` y `buy` rechazan un objeto que no existe. `opciones_nivel` lee
+  `LevelUp.viewJson`, la misma vista que el asistente de la web.
+- **Mapa.** `editar_mapa` aplica `CampaignMapEdits` y guarda con la versión
+  leída: si el DM lo cambió en el medio, no pisa. La imagen, el nombre y
+  «Señalar» quedan en la app; `ver_mapa` no devuelve la niebla.
 - **Combate.** `combate` aplica acciones de `EncounterActions` en orden,
   dentro de una transacción con el encuentro bloqueado, y guarda una sola vez.
   El conector completa lo que la app arma antes de llamar al motor: el nombre

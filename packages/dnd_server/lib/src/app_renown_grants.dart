@@ -29,7 +29,25 @@ Future<Response> _grantRenownHandler(
     label: 'id de vínculo',
   );
   final body = await _readOptionalJsonBody(request);
+  final missing = await _grantRenown(
+    transactions,
+    request.userId,
+    campaignId,
+    memberId,
+    body,
+  );
+  return missing == null ? _jsonOk({'status': 'ok'}) : _notFound(missing);
+}
 
+/// Dar o quitar renombre con una casa, venga de la app o del MCP. Devuelve el
+/// código del 404 si la campaña o el vínculo no son de [dmUserId], o `null`.
+Future<String?> _grantRenown(
+  RepositoryTransactionRunner transactions,
+  String dmUserId,
+  String campaignId,
+  String memberId,
+  Map<String, dynamic> body,
+) async {
   final houseId = body['houseId'];
   if (houseId is! String) {
     throw const FormatException('"houseId" debe ser texto.');
@@ -59,19 +77,16 @@ Future<Response> _grantRenownHandler(
   }
 
   return transactions.run((repositories) async {
-    final campaign = await repositories.campaigns.find(
-      request.userId,
-      campaignId,
-    );
-    if (campaign == null) return _notFound('campaign_not_found');
+    final campaign = await repositories.campaigns.find(dmUserId, campaignId);
+    if (campaign == null) return 'campaign_not_found';
     // La autorización va en la consulta: `findMember` solo resuelve el vínculo
     // si la campaña es de quien pide.
     final member = await repositories.campaigns.findMember(
-      dmUserId: request.userId,
+      dmUserId: dmUserId,
       campaignId: campaignId,
       memberId: memberId,
     );
-    if (member == null) return _notFound('character_not_found');
+    if (member == null) return 'character_not_found';
 
     final grantId = await repositories.renownGrants.add(
       member.ownerUserId,
@@ -94,7 +109,7 @@ Future<Response> _grantRenownHandler(
       'amount': amount,
       'reason': reason,
     });
-    return _jsonOk({'status': 'ok'});
+    return null;
   });
 }
 
