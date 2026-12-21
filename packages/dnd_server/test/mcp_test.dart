@@ -994,6 +994,36 @@ void main() {
       expect((await characters.find('beto', 'elsbeth'))!.toJson(), antes);
     });
 
+    test('un homebrew que nombra un conjuro por su nombre y no por su id se '
+        'rechaza', () async {
+      final ana = token('ana');
+      // Una especie del catálogo con conjuros, copiada como homebrew.
+      final base = content.race('tiefling')!.toJson();
+      final spellId = RegExp(
+        r'"spellId":"([^"]+)"',
+      ).firstMatch(jsonEncode(base))!.group(1)!;
+      Map<String, dynamic> doc(String ref) =>
+          jsonDecode(
+                  jsonEncode(
+                    base,
+                  ).replaceAll('"spellId":"$spellId"', '"spellId":"$ref"'),
+                )
+                as Map<String, dynamic>
+            ..['id'] = 'tiefling-propio'
+            ..['source'] = 'homebrew';
+
+      final conNombre = await tool(ana, 'crear_homebrew', {
+        'categoria': 'races',
+        'documento': doc(content.spell(spellId)!.name),
+      });
+      expect(conNombre.error, contains('no existen'));
+      final conId = await tool(ana, 'crear_homebrew', {
+        'categoria': 'races',
+        'documento': doc(spellId),
+      });
+      expect(conId.error, isNull);
+    });
+
     test('un argumento que el esquema no declara es un error', () async {
       final out = await tool(token('ana'), 'listar_personajes', {'otro': 1});
       expect(out.error, contains('otro'));

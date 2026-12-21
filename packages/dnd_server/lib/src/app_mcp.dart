@@ -76,6 +76,44 @@ List<McpTool> _mcpTools({
   Future<ContentRepository> contentFor(String userId) async =>
       contentWith(await homebrew.listForUser(userId));
 
+  /// Un efecto que nombra un conjuro lo nombra por id. Si llega el nombre
+  /// («Paso Brumoso»), la ficha lo arrastra como un conjuro que no se
+  /// resuelve: sin nombre ni nivel, y sin forma de cruzarlo con el catálogo.
+  /// La app elige conjuros de una lista; el MCP los escribe a mano, así que
+  /// se comprueban acá.
+  Future<void> checkSpellRefs(
+    String userId,
+    String category,
+    Map<String, dynamic> doc,
+  ) async {
+    final refs = <String>{};
+    void walk(Object? node) {
+      if (node is Map) {
+        for (final e in node.entries) {
+          if (e.key == 'spellId' && e.value is String) refs.add(e.value);
+          walk(e.value);
+        }
+      } else if (node is List) {
+        node.forEach(walk);
+      }
+    }
+
+    walk(doc);
+    if (category == 'spells') refs.remove(doc['id']);
+    if (refs.isEmpty) return;
+    final repo = await contentFor(userId);
+    final missing = [
+      for (final id in refs)
+        if (repo.spell(id) == null) id,
+    ];
+    if (missing.isNotEmpty) {
+      throw McpToolError(
+        'Conjuros que no existen: ${missing.join(', ')}. Usá el id, no el '
+        'nombre: buscalo con buscar_catalogo, tipo conjuros.',
+      );
+    }
+  }
+
   Future<Character> ownCharacter(String userId, McpArgs args) async {
     final id = requireSafePathSegment(args.str('personajeId'));
     final c = await characters.find(userId, id);
@@ -2347,6 +2385,7 @@ List<McpTool> _mcpTools({
       run: (who, args) async {
         final category = args.oneOf('categoria', homebrewCategories);
         final doc = validateHomebrewDocument(category, args.obj('documento'));
+        await checkSpellRefs(who.userId, category, doc);
         final id = doc['id'] as String;
         final own = await homebrew.listForUser(who.userId);
         if ((own[category] ?? const []).any((d) => d['id'] == id)) {
@@ -2378,6 +2417,7 @@ List<McpTool> _mcpTools({
       run: (who, args) async {
         final category = args.oneOf('categoria', homebrewCategories);
         final doc = validateHomebrewDocument(category, args.obj('documento'));
+        await checkSpellRefs(who.userId, category, doc);
         final id = doc['id'] as String;
         final own = await homebrew.listForUser(who.userId);
         // Sin esto, editar sería otra forma de crear y saltearía el chequeo

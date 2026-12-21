@@ -2506,3 +2506,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.42.3] - 2026-12-21
+
+### Nuevo
+
+- Sin cambios.
+
+### Modificado
+
+- `crear_homebrew` y `editar_homebrew` rechazan un conjuro nombrado por su
+  nombre en vez de su id: en la ficha quedaba como un conjuro sin nombre ni
+  nivel que no se cruzaba con el catálogo.
+
+### Eliminado
+
+- Sin cambios.
