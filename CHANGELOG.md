@@ -2487,3 +2487,22 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.42.2] - 2026-12-21
+
+### Nuevo
+
+- Sin cambios.
+
+### Modificado
+
+- `ver_personaje` y `ver_jugador` devuelven también las subclases, los trucos
+  y conjuros elegidos de cada clase (preparados o conocidos, y los que concede
+  un rasgo), los conjuros innatos, las dotes y las competencias con
+  herramientas.
+- `ver_jugador` ya no devuelve el Diario del jugador: es privado, y ni el DM lo
+  ve en la app. Solo `ver_personaje`, con una ficha propia, lo incluye.
+
+### Eliminado
+
+- Sin cambios.

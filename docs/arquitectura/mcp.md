@@ -110,7 +110,8 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   (`homebrewUsedBy`), como la ruta de miembros de la app. Es la única lectura
   del MCP que pasa un `userId` ajeno al repositorio, y es correcta por la misma
   razón: sale de la fila de `campaign_members` ya autorizada. No hay
-  herramienta que la escriba.
+  herramienta que la escriba, y no trae el Diario: la ficha ajena de la app
+  muestra el Trasfondo y no el Diario, y el MCP no ve más que el DM.
 - **Notas.** `editar_nota` comprueba que la nota exista antes del `upsert`,
   como la ruta de la app, y revalida el capítulo con `_validateNote`.
   `borrar_nota` es la única herramienta que borra algo fuera del combate.

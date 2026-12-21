@@ -959,6 +959,10 @@ void main() {
       expect(jugador.data!['id'], 'elsbeth');
       expect(jugador.data!['nivel'], 2);
       expect(jugador.data!['trasfondo']['id'], 'soldier');
+      // El Diario es privado: ni el DM lo ve en la app.
+      expect(jugador.data!.containsKey('diario'), isFalse);
+      final origen = content.background('soldier')!.originFeatId!;
+      expect(jugador.data!['dotes'], contains(content.feat(origen)!.name));
       expect(
         (await tool(beto, 'ver_jugador', {
           'campanaId': 'costa',

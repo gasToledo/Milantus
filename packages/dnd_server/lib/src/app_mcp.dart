@@ -103,8 +103,45 @@ List<McpTool> _mcpTools({
     'cansancio': c.combat.exhaustion,
   };
 
+  /// Los trucos y conjuros de cada clase que lanza, con lo que concede un
+  /// rasgo aparte: la misma cuenta que el editor de conjuros de la app
+  /// (`LevelUp.classSpells`). Sin bloques (monoclase), la clase principal.
+  List<Map<String, dynamic>> spellsOf(
+    Character c,
+    ComputedSheet s,
+    ContentRepository repo,
+  ) {
+    final blocks = s.spellcastingBlocks.isNotEmpty
+        ? [for (final b in s.spellcastingBlocks) (b.classId, b.spellcasting)]
+        : [if (s.spellcasting case final sc?) (null, sc)];
+    List<Map<String, dynamic>> named(List<String> ids) => [
+      for (final id in ids)
+        if (repo.spell(id) case final sp?)
+          {'id': id, 'nombre': sp.name, 'nivel': sp.level}
+        else
+          {'id': id},
+    ];
+    return [
+      for (final (classId, sc) in blocks)
+        _spellsJson(
+          classId ?? c.classId,
+          sc,
+          LevelUp.classSpells(c, s, repo, sc, classId: classId),
+          named,
+        ),
+    ];
+  }
+
   /// La ficha calculada como la leen `ver_personaje` y `ver_jugador`.
-  McpResult sheetResult(Character c, ContentRepository repo) {
+  ///
+  /// [withDiary] en false para la ficha de otra cuenta: el Diario es del
+  /// jugador y ni el DM lo ve en la app (la ficha ajena muestra el
+  /// Trasfondo, no el Diario). El MCP no puede ver más que el DM.
+  McpResult sheetResult(
+    Character c,
+    ContentRepository repo, {
+    required bool withDiary,
+  }) {
     final s = sheetOf(c, repo);
     return McpResult(
       {
@@ -112,6 +149,10 @@ List<McpTool> _mcpTools({
         'nombre': c.name,
         'nivel': s.level,
         'clases': s.classLevels,
+        'subclases': {
+          for (final e in c.subclassIds.entries)
+            e.key: repo.subclass(e.value)?.name ?? e.value,
+        },
         'especie': c.raceId,
         'trasfondo': {
           'id': c.backgroundId,
@@ -123,15 +164,16 @@ List<McpTool> _mcpTools({
         'alineamiento': c.alignment?.labelEs,
         'personalidad': c.personalityTrait,
         // Sin la imagen: es un archivo, y la clave sola no le sirve a nadie.
-        'diario': [
-          for (final e in c.diary)
-            {
-              'titulo': e.title,
-              'texto': e.body,
-              if (e.url != null) 'enlace': e.url,
-              if (e.linkLabel != null) 'rotuloEnlace': e.linkLabel,
-            },
-        ],
+        if (withDiary)
+          'diario': [
+            for (final e in c.diary)
+              {
+                'titulo': e.title,
+                'texto': e.body,
+                if (e.url != null) 'enlace': e.url,
+                if (e.linkLabel != null) 'rotuloEnlace': e.linkLabel,
+              },
+          ],
         'ca': s.armorClass,
         ...hpOf(c, s),
         'velocidad': s.speed,
@@ -165,6 +207,24 @@ List<McpTool> _mcpTools({
             {...r.toJson(), 'usados': c.combat.resourceUsage[r.key] ?? 0},
         ],
         if (s.spellcasting != null) 'conjuros': s.spellcasting!.toJson(),
+        'conjurosPorClase': spellsOf(c, s, repo),
+        'conjurosInnatos': [
+          for (final i in s.innateSpells)
+            {'id': i.spellId, 'nombre': i.name, 'nivel': i.level},
+        ],
+        // Las mismas dos fuentes que aplica el compilador: la dote de origen
+        // del trasfondo y las elegidas. Las opciones de rasgo (invocaciones,
+        // estilos) ya están en «rasgos».
+        'dotes': [
+          for (final id in {
+            ?repo.background(c.backgroundId)?.originFeatId,
+            ...c.featIds,
+          })
+            repo.feat(id)?.name ?? id,
+        ],
+        'competenciasHerramientas': [
+          for (final t in s.toolProficiencies) toolProficiencyLabel(t),
+        ],
         // Lo que lleva no es un resultado de reglas: sale del personaje,
         // con el nombre del catálogo para que se entienda sin buscarlo.
         'monedas': c.coins,
@@ -437,7 +497,8 @@ List<McpTool> _mcpTools({
           'características con modificador y salvación, habilidades (id en '
           'inglés → modificador, competencia y pericia), rasgos, ataques, '
           'recursos con sus usos gastados, conjuros, monedas, inventario, '
-          'trasfondo, historia, alineamiento, personalidad y Diario. '
+          'trasfondo, historia, alineamiento, personalidad y Diario; subclases, '
+          'dotes, herramientas y los conjuros elegidos de cada clase. '
           'Los números ya vienen con todas las reglas aplicadas (Forma '
           'Salvaje y Cansancio incluidos): citálos tal cual, no los '
           'recalcules.',
@@ -446,7 +507,7 @@ List<McpTool> _mcpTools({
       scope: McpScope.lectura,
       run: (who, args) async {
         final c = await ownCharacter(who.userId, args);
-        return sheetResult(c, await contentFor(who.userId));
+        return sheetResult(c, await contentFor(who.userId), withDiary: true);
       },
     ),
     McpTool(
@@ -455,7 +516,8 @@ List<McpTool> _mcpTools({
       description:
           'La ficha calculada de un jugador de una campaña que dirige la '
           'cuenta (memberId de ver_campana), con la misma forma que '
-          'ver_personaje. Es solo lectura: el DM no escribe la ficha de '
+          'ver_personaje, salvo el Diario, que es privado del jugador. Es '
+          'solo lectura: el DM no escribe la ficha de '
           'otra cuenta; para darle algo, dar_inspiracion, dar_renombre o '
           'dar_objetos. Los PG en combate salen de ver_encuentro.',
       properties: {'campanaId': campanaId, 'memberId': memberIdProp},
@@ -480,7 +542,11 @@ List<McpTool> _mcpTools({
           member.character,
           await homebrew.listForUser(member.ownerUserId),
         );
-        return sheetResult(member.character, contentWith(used));
+        return sheetResult(
+          member.character,
+          contentWith(used),
+          withDiary: false,
+        );
       },
     ),
     McpTool(
@@ -2677,3 +2743,27 @@ Acciones del creador de personajes, en orden (cada una un objeto con "type"). La
 - Equipo: {"type":"setClassEquipment","id"} · {"type":"setBackgroundEquipment","id"} · {"type":"setEquipmentChoice","key","id"}
 - {"type":"setName","name"} · {"type":"setAlignment","alignment"} · {"type":"setTrait","text"}
 opciones_ficha devuelve pending (qué falta) y las opciones con sus ids.''';
+
+/// Lo elegido de una clase que lanza, para la ficha del MCP.
+Map<String, dynamic> _spellsJson(
+  String classId,
+  Spellcasting sc,
+  ({
+    List<Spell> cantrips,
+    List<Spell> spells,
+    List<String> chosenCantrips,
+    List<String> chosenSpells,
+    List<String> grantedCantrips,
+    List<String> grantedSpells,
+  })
+  o,
+  List<Map<String, dynamic>> Function(List<String>) named,
+) => {
+  'clase': classId,
+  // prepared: los cambia según la clase; known: un repertorio fijo.
+  'preparacion': sc.preparation.name,
+  'trucos': named(o.chosenCantrips),
+  'conjuros': named(o.chosenSpells),
+  'trucosDeRasgos': named(o.grantedCantrips),
+  'conjurosDeRasgos': named(o.grantedSpells),
+};
