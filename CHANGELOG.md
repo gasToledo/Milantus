@@ -2457,3 +2457,18 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.42.0] - 2026-12-21
+
+### Nuevo
+
+- El conector lee la ficha calculada de un jugador de una campaña que dirige
+  la cuenta (`ver_jugador`), solo para lectura.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

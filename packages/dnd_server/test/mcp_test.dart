@@ -950,6 +950,21 @@ void main() {
 
       final vista = await tool(ana, 'ver_campana', {'campanaId': 'costa'});
       final memberId = vista.data!['jugadores'][0]['memberId'];
+      // El DM lee la ficha del jugador; el jugador, aunque sea el dueño, no
+      // la alcanza por la mesa de otro.
+      final jugador = await tool(ana, 'ver_jugador', {
+        'campanaId': 'costa',
+        'memberId': memberId,
+      });
+      expect(jugador.data!['id'], 'elsbeth');
+      expect(jugador.data!['nivel'], 2);
+      expect(
+        (await tool(beto, 'ver_jugador', {
+          'campanaId': 'costa',
+          'memberId': memberId,
+        })).error,
+        contains('no encontrado'),
+      );
       final item = content.items.values.first;
       final inventado = await tool(ana, 'dar_objetos', {
         'campanaId': 'costa',

@@ -64,7 +64,7 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 
 | Lectura | Escritura |
 |---|---|
-| `listar_personajes`, `ver_personaje` | `aplicar_dano_o_curacion` |
+| `listar_personajes`, `ver_personaje`, `ver_jugador` | `aplicar_dano_o_curacion` |
 | `listar_campanas`, `ver_campana` | `gestionar_condicion`, `descanso` |
 | `ver_encuentro`, `buscar_catalogo` | `crear_nota` |
 | `listar_homebrew`, `listar_pnj`, `ver_eventos` | `crear_pnj`, `actualizar_pnj`, `crear_homebrew`, `editar_homebrew` |
@@ -104,6 +104,13 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   entero, con la validación de `crear_homebrew`, y solo si la entrada ya
   existe. `actualizar_pnj` cambia el bloque de un PNJ de tipo bloque; el tipo
   no cambia y la ficha de un PNJ con ficha se sube en la app.
+- **Ficha de un jugador.** `ver_jugador` resuelve el vínculo con
+  `findMember`, que filtra por el DM en la consulta, y calcula la ficha con
+  el catálogo oficial más el homebrew del dueño que esa ficha usa
+  (`homebrewUsedBy`), como la ruta de miembros de la app. Es la única lectura
+  del MCP que pasa un `userId` ajeno al repositorio, y es correcta por la misma
+  razón: sale de la fila de `campaign_members` ya autorizada. No hay
+  herramienta que la escriba.
 - **Notas.** `editar_nota` comprueba que la nota exista antes del `upsert`,
   como la ruta de la app, y revalida el capítulo con `_validateNote`.
   `borrar_nota` es la única herramienta que borra algo fuera del combate.

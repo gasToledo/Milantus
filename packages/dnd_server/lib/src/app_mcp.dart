@@ -52,10 +52,8 @@ List<McpTool> _mcpTools({
   required ScenarioRepository scenarios,
   required CampaignMapRepository maps,
 }) {
-  /// El catálogo de la cuenta: el oficial más su homebrew, que pisa lo
-  /// oficial con el mismo id, como en la app.
-  Future<ContentRepository> contentFor(String userId) async {
-    final own = await homebrew.listForUser(userId);
+  /// El catálogo oficial más [own], por categoría.
+  ContentRepository contentWith(Map<String, List<Map<String, dynamic>>> own) {
     List<Map<String, dynamic>> of(String c) => own[c] ?? const [];
     return ContentRepository()
       ..addAll(mcp.content)
@@ -72,6 +70,11 @@ List<McpTool> _mcpTools({
         ),
       );
   }
+
+  /// El catálogo de la cuenta: el oficial más su homebrew, que pisa lo
+  /// oficial con el mismo id, como en la app.
+  Future<ContentRepository> contentFor(String userId) async =>
+      contentWith(await homebrew.listForUser(userId));
 
   Future<Character> ownCharacter(String userId, McpArgs args) async {
     final id = requireSafePathSegment(args.str('personajeId'));
@@ -99,6 +102,69 @@ List<McpTool> _mcpTools({
     'condiciones': c.combat.conditions.toList(),
     'cansancio': c.combat.exhaustion,
   };
+
+  /// La ficha calculada como la leen `ver_personaje` y `ver_jugador`.
+  McpResult sheetResult(Character c, ContentRepository repo) {
+    final s = sheetOf(c, repo);
+    return McpResult(
+      {
+        'id': c.id,
+        'nombre': c.name,
+        'nivel': s.level,
+        'clases': s.classLevels,
+        'especie': c.raceId,
+        'ca': s.armorClass,
+        ...hpOf(c, s),
+        'velocidad': s.speed,
+        'iniciativa': s.initiative,
+        'bonoCompetencia': s.proficiencyBonus,
+        'caracteristicas': {
+          for (final a in Ability.values)
+            a.name: {
+              'puntuacion': s.abilityScores[a],
+              'modificador': s.abilityModifiers[a],
+              'salvacion': s.savingThrow(a),
+            },
+        },
+        'percepcionPasiva': s.passivePerception,
+        'habilidades': {
+          for (final k in Skill.values)
+            k.id: {
+              'modificador': s.skillModifier(k.id),
+              'competente': s.skillProficiencies.contains(k.id),
+              'pericia': s.expertiseSkills.contains(k.id),
+            },
+        },
+        'resistencias': s.resistances.toList(),
+        'inmunidades': s.immunities.toList(),
+        'inmunidadesACondiciones': s.conditionImmunities.toList(),
+        'idiomas': s.languages.toList(),
+        'rasgos': [for (final p in s.passives) p.toJson()],
+        'ataques': [for (final a in s.attacks) a.toJson()],
+        'recursos': [
+          for (final r in s.resources)
+            {...r.toJson(), 'usados': c.combat.resourceUsage[r.key] ?? 0},
+        ],
+        if (s.spellcasting != null) 'conjuros': s.spellcasting!.toJson(),
+        // Lo que lleva no es un resultado de reglas: sale del personaje,
+        // con el nombre del catálogo para que se entienda sin buscarlo.
+        'monedas': c.coins,
+        'inventario': [
+          for (final e in c.inventory)
+            {
+              'nombre': e.customName.trim().isNotEmpty
+                  ? e.customName
+                  : repo.weapon(e.itemId)?.name ??
+                        repo.armor[e.itemId]?.name ??
+                        repo.item(e.itemId)?.name ??
+                        e.itemId,
+              ...e.toJson(),
+            },
+        ],
+      },
+      '${c.name}, nivel ${s.level}: CA ${s.armorClass}, PG ${c.combat.currentHp}/${s.maxHp}.',
+    );
+  }
 
   /// Guarda un cambio de combate de un personaje propio. `upsert` lleva la
   /// cuenta en la clave: no hay forma de escribir la ficha de otra.
@@ -360,66 +426,41 @@ List<McpTool> _mcpTools({
       scope: McpScope.lectura,
       run: (who, args) async {
         final c = await ownCharacter(who.userId, args);
-        final repo = await contentFor(who.userId);
-        final s = sheetOf(c, repo);
-        return McpResult(
-          {
-            'id': c.id,
-            'nombre': c.name,
-            'nivel': s.level,
-            'clases': s.classLevels,
-            'especie': c.raceId,
-            'ca': s.armorClass,
-            ...hpOf(c, s),
-            'velocidad': s.speed,
-            'iniciativa': s.initiative,
-            'bonoCompetencia': s.proficiencyBonus,
-            'caracteristicas': {
-              for (final a in Ability.values)
-                a.name: {
-                  'puntuacion': s.abilityScores[a],
-                  'modificador': s.abilityModifiers[a],
-                  'salvacion': s.savingThrow(a),
-                },
-            },
-            'percepcionPasiva': s.passivePerception,
-            'habilidades': {
-              for (final k in Skill.values)
-                k.id: {
-                  'modificador': s.skillModifier(k.id),
-                  'competente': s.skillProficiencies.contains(k.id),
-                  'pericia': s.expertiseSkills.contains(k.id),
-                },
-            },
-            'resistencias': s.resistances.toList(),
-            'inmunidades': s.immunities.toList(),
-            'inmunidadesACondiciones': s.conditionImmunities.toList(),
-            'idiomas': s.languages.toList(),
-            'rasgos': [for (final p in s.passives) p.toJson()],
-            'ataques': [for (final a in s.attacks) a.toJson()],
-            'recursos': [
-              for (final r in s.resources)
-                {...r.toJson(), 'usados': c.combat.resourceUsage[r.key] ?? 0},
-            ],
-            if (s.spellcasting != null) 'conjuros': s.spellcasting!.toJson(),
-            // Lo que lleva no es un resultado de reglas: sale del personaje,
-            // con el nombre del catálogo para que se entienda sin buscarlo.
-            'monedas': c.coins,
-            'inventario': [
-              for (final e in c.inventory)
-                {
-                  'nombre': e.customName.trim().isNotEmpty
-                      ? e.customName
-                      : repo.weapon(e.itemId)?.name ??
-                            repo.armor[e.itemId]?.name ??
-                            repo.item(e.itemId)?.name ??
-                            e.itemId,
-                  ...e.toJson(),
-                },
-            ],
-          },
-          '${c.name}, nivel ${s.level}: CA ${s.armorClass}, PG ${c.combat.currentHp}/${s.maxHp}.',
+        return sheetResult(c, await contentFor(who.userId));
+      },
+    ),
+    McpTool(
+      name: 'ver_jugador',
+      title: 'Ver ficha de un jugador',
+      description:
+          'La ficha calculada de un jugador de una campaña que dirige la '
+          'cuenta (memberId de ver_campana), con la misma forma que '
+          'ver_personaje. Es solo lectura: el DM no escribe la ficha de '
+          'otra cuenta; para darle algo, dar_inspiracion, dar_renombre o '
+          'dar_objetos. Los PG en combate salen de ver_encuentro.',
+      properties: {'campanaId': campanaId, 'memberId': memberIdProp},
+      required: ['campanaId', 'memberId'],
+      scope: McpScope.lectura,
+      run: (who, args) async {
+        final memberId = args.str('memberId');
+        // La columna es un UUID: preguntarle otra cosa es un error de SQL.
+        final member = isUuid(memberId)
+            ? await campaigns.findMember(
+                dmUserId: who.userId,
+                campaignId: requireSafePathSegment(args.str('campanaId')),
+                memberId: memberId,
+              )
+            : null;
+        if (member == null) throw const McpToolError('Jugador no encontrado.');
+        // Como la ruta de miembros de la app: se lee el homebrew del dueño,
+        // y es correcto solo porque `ownerUserId` salió de la fila de
+        // `campaign_members` que `findMember` autorizó. Viaja solo el que la
+        // ficha usa.
+        final used = homebrewUsedBy(
+          member.character,
+          await homebrew.listForUser(member.ownerUserId),
         );
+        return sheetResult(member.character, contentWith(used));
       },
     ),
     McpTool(
