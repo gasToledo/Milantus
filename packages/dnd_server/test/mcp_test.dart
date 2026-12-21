@@ -958,6 +958,7 @@ void main() {
       });
       expect(jugador.data!['id'], 'elsbeth');
       expect(jugador.data!['nivel'], 2);
+      expect(jugador.data!['trasfondo']['id'], 'soldier');
       expect(
         (await tool(beto, 'ver_jugador', {
           'campanaId': 'costa',

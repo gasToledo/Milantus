@@ -113,6 +113,25 @@ List<McpTool> _mcpTools({
         'nivel': s.level,
         'clases': s.classLevels,
         'especie': c.raceId,
+        'trasfondo': {
+          'id': c.backgroundId,
+          'nombre': repo.background(c.backgroundId)?.name ?? c.backgroundId,
+        },
+        // Lo narrativo no es un resultado de reglas: sale del personaje tal
+        // cual, como lo escribió el jugador.
+        'historia': c.background,
+        'alineamiento': c.alignment?.labelEs,
+        'personalidad': c.personalityTrait,
+        // Sin la imagen: es un archivo, y la clave sola no le sirve a nadie.
+        'diario': [
+          for (final e in c.diary)
+            {
+              'titulo': e.title,
+              'texto': e.body,
+              if (e.url != null) 'enlace': e.url,
+              if (e.linkLabel != null) 'rotuloEnlace': e.linkLabel,
+            },
+        ],
         'ca': s.armorClass,
         ...hpOf(c, s),
         'velocidad': s.speed,
@@ -417,7 +436,8 @@ List<McpTool> _mcpTools({
           'máximos y temporales), condiciones, Cansancio, velocidad, '
           'características con modificador y salvación, habilidades (id en '
           'inglés → modificador, competencia y pericia), rasgos, ataques, '
-          'recursos con sus usos gastados, conjuros, monedas e inventario. '
+          'recursos con sus usos gastados, conjuros, monedas, inventario, '
+          'trasfondo, historia, alineamiento, personalidad y Diario. '
           'Los números ya vienen con todas las reglas aplicadas (Forma '
           'Salvaje y Cansancio incluidos): citálos tal cual, no los '
           'recalcules.',

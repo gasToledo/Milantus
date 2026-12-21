@@ -2472,3 +2472,18 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.42.1] - 2026-12-21
+
+### Nuevo
+
+- Sin cambios.
+
+### Modificado
+
+- `ver_personaje` y `ver_jugador` devuelven también el trasfondo, la historia,
+  el alineamiento, el rasgo de personalidad y las entradas del Diario.
+
+### Eliminado
+
+- Sin cambios.
