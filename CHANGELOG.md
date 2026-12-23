@@ -2573,3 +2573,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.45.0] - 2026-12-23
+
+### Nuevo
+
+- El conector de Claude edita la ficha de un PNJ propio: le da objetos del
+  catálogo o de tu homebrew, lo equipa, le cambia los conjuros y lo sube de
+  nivel, con `editar_ficha`, `opciones_nivel` y `ver_personaje`.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

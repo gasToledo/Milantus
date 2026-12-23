@@ -127,6 +127,28 @@ List<McpTool> _mcpTools({
     return c;
   }
 
+  /// La ficha que nombran `personajeId` o `pnjId`, uno solo: la de un PNJ es
+  /// del DM que la creó, así que se lee y se escribe como una propia.
+  Future<Character> ownSheet(String userId, McpArgs args) async {
+    if (args.has('personajeId') == args.has('pnjId')) {
+      throw const McpToolError('Pasá personajeId o pnjId, uno solo.');
+    }
+    if (!args.has('pnjId')) return ownCharacter(userId, args);
+    final stored = await npcs.find(
+      userId,
+      requireSafePathSegment(args.str('pnjId')),
+    );
+    if (stored == null) throw const McpToolError('PNJ no encontrado.');
+    final sheet = stored.sheet;
+    if (sheet == null) {
+      throw const McpToolError(
+        'Ese PNJ no tiene ficha de personaje: lo que lleva se cambia con '
+        'actualizar_pnj.',
+      );
+    }
+    return sheet;
+  }
+
   /// La ficha como la ve la app: compilada, con la Forma Salvaje y el
   /// Cansancio encima, en ese orden (ver `sheet_screen.dart`).
   ComputedSheet sheetOf(Character c, ContentRepository repo) {
@@ -318,6 +340,9 @@ List<McpTool> _mcpTools({
   };
 
   final personajeId = str('Id del personaje, de listar_personajes.');
+  final pnjFichaId = str(
+    'En vez de personajeId: un PNJ propio con ficha (npc.id de listar_pnj).',
+  );
   final imageTarget = {
     'destino': str('Qué lleva la imagen.', _imageTargets),
     'id': str(
@@ -543,7 +568,9 @@ List<McpTool> _mcpTools({
       name: 'ver_personaje',
       title: 'Ver ficha',
       description:
-          'La ficha calculada de un personaje propio: CA, PG (actuales, '
+          'La ficha calculada de un personaje propio, o de un PNJ propio con '
+          'ficha si pasás pnjId (sus PG actuales van por campaña y no salen '
+          'de acá): CA, PG (actuales, '
           'máximos y temporales), condiciones, Cansancio, velocidad, '
           'características con modificador y salvación, habilidades (id en '
           'inglés → modificador, competencia y pericia), rasgos, ataques, '
@@ -553,12 +580,22 @@ List<McpTool> _mcpTools({
           'Los números ya vienen con todas las reglas aplicadas (Forma '
           'Salvaje y Cansancio incluidos): citálos tal cual, no los '
           'recalcules.',
-      properties: {'personajeId': personajeId},
-      required: ['personajeId'],
+      properties: {'personajeId': personajeId, 'pnjId': pnjFichaId},
       scope: McpScope.lectura,
       run: (who, args) async {
-        final c = await ownCharacter(who.userId, args);
-        return sheetResult(c, await contentFor(who.userId), withDiary: true);
+        final c = await ownSheet(who.userId, args);
+        final out = sheetResult(
+          c,
+          await contentFor(who.userId),
+          withDiary: true,
+        );
+        // El id de la ficha de un PNJ no abre nada: se nombra por el del PNJ.
+        return args.has('pnjId')
+            ? McpResult(
+                {...out.data, 'pnjId': args.str('pnjId')}..remove('id'),
+                out.summary,
+              )
+            : out;
       },
     ),
     McpTool(
@@ -1213,7 +1250,7 @@ List<McpTool> _mcpTools({
       title: 'Opciones de la subida de nivel',
       description:
           'El asistente de subida de nivel de la app, sin guardar nada, para '
-          'un personaje propio. Con el borrador hasta ahora devuelve si está '
+          'un personaje propio o un PNJ propio con ficha. Con el borrador hasta ahora devuelve si está '
           'completo (complete) y lo que pide cada paso: classOptions, '
           'subclassOptions (needsSubclass), mejora o dote si isAsi '
           '(featOptions, abilityRoom), cupos de rasgos (featureSlots), de '
@@ -1222,11 +1259,15 @@ List<McpTool> _mcpTools({
           'quedan sin elegir. Llamalo de nuevo sumando elecciones hasta que '
           'complete sea true, y subilo con editar_ficha y la acción levelUp '
           'con ese borrador. Elegí con el jugador, no por él.',
-      properties: {'personajeId': personajeId, 'borrador': nivelBorrador},
-      required: ['personajeId', 'borrador'],
+      properties: {
+        'personajeId': personajeId,
+        'pnjId': pnjFichaId,
+        'borrador': nivelBorrador,
+      },
+      required: ['borrador'],
       scope: McpScope.lectura,
       run: (who, args) async {
-        final c = await ownCharacter(who.userId, args);
+        final c = await ownSheet(who.userId, args);
         if (!c.canLevelUp) {
           throw const McpToolError('El personaje ya está en el nivel máximo.');
         }
@@ -1250,7 +1291,8 @@ List<McpTool> _mcpTools({
       name: 'editar_ficha',
       title: 'Editar ficha',
       description:
-          'Cambia una ficha propia con las mismas acciones que la app, '
+          'Cambia una ficha propia, de un personaje o de un PNJ con ficha '
+          '(pnjId), con las mismas acciones que la app, '
           'aplicadas en orden y guardadas juntas; si una falla no se guarda '
           'nada. Cada acción es {"type", ...}:\n'
           '- levelUp {draft}: sube un nivel con un borrador completo de '
@@ -1271,11 +1313,13 @@ List<McpTool> _mcpTools({
           '- setFeatureChoice, setProficiencyChoice, setSpellChoice {group, '
           'id, value}: un cupo de rasgo, competencia o conjuro.\n'
           '- rename {name}; setBackground {text}; heroicInspiration '
-          '{value}; saveDiaryEntry {entry, title, body}.\n'
+          '{value}; saveDiaryEntry {entry, title, body}. En un PNJ, el '
+          'nombre y el trasfondo van por actualizar_pnj, y no hay Diario.\n'
           'entry es el entryId del inventario de ver_personaje. El daño, '
           'los estados y los descansos van por sus herramientas.',
       properties: {
         'personajeId': personajeId,
+        'pnjId': pnjFichaId,
         'acciones': {
           'type': 'array',
           'minItems': 1,
@@ -1283,11 +1327,12 @@ List<McpTool> _mcpTools({
           'description': 'Las acciones, en orden.',
         },
       },
-      required: ['personajeId', 'acciones'],
+      required: ['acciones'],
       scope: McpScope.escritura,
       idempotent: false,
       run: (who, args) async {
-        final id = requireSafePathSegment(args.str('personajeId'));
+        final isNpc = args.has('pnjId');
+        final id = (await ownSheet(who.userId, args)).id;
         final repo = await contentFor(who.userId);
         final raw = args.raw['acciones'];
         if (raw is! List || raw.isEmpty) {
@@ -1298,7 +1343,9 @@ List<McpTool> _mcpTools({
         final today = DateTime.now().toUtc().toIso8601String();
         final outcomes = <Map<String, Object?>>[];
         final saved = await transactions.run((repositories) async {
-          final previous = await repositories.characters.find(who.userId, id);
+          final previous = isNpc
+              ? await repositories.characters.findNpcSheet(who.userId, id)
+              : await repositories.characters.find(who.userId, id);
           if (previous == null) return null;
           var c = previous;
           for (final (i, a) in raw.indexed) {
@@ -1314,6 +1361,17 @@ List<McpTool> _mcpTools({
                 '«$type» no va acá: para sumar un retrato usá '
                 'vincular_imagen o pedir_subida_imagen; el resto se hace en '
                 'la app.',
+              );
+            }
+            // De un PNJ, el nombre, el trasfondo y las notas viven en su
+            // documento: escritos en la ficha no se verían en ningún lado.
+            if (isNpc &&
+                type is String &&
+                (type == 'rename' ||
+                    type == 'setBackground' ||
+                    type.contains('Diary'))) {
+              throw McpToolError(
+                '«$type» no va en la ficha de un PNJ: usá actualizar_pnj.',
               );
             }
             // La app solo ofrece lo que está en el catálogo; un id inventado
@@ -1347,20 +1405,22 @@ List<McpTool> _mcpTools({
           await repositories.characters.upsert(who.userId, c);
           // El mismo después de guardar que la app: el Cuaderno del DM se
           // entera de cada nivel nuevo.
-          await _afterOwnCharacterSaved(
-            repositories,
-            scripts,
-            who.userId,
-            previous,
-            c,
-            rebuilt: false,
-          );
+          if (!isNpc) {
+            await _afterOwnCharacterSaved(
+              repositories,
+              scripts,
+              who.userId,
+              previous,
+              c,
+              rebuilt: false,
+            );
+          }
           return c;
         });
         if (saved == null) throw const McpToolError('Personaje no encontrado.');
         final s = sheetOf(saved, repo);
         return McpResult({
-          'personajeId': saved.id,
+          if (isNpc) 'pnjId': args.str('pnjId') else 'personajeId': saved.id,
           'nivel': s.level,
           'monedas': saved.coins,
           'resultados': outcomes,
@@ -2295,7 +2355,8 @@ List<McpTool> _mcpTools({
           'criatura del catálogo), o uno vacío. «ficha» lleva una ficha de '
           'personaje de nivel 1 armada con el creador de la app: armá las '
           'acciones con opciones_ficha hasta que no quede nada pendiente y '
-          'pasalas acá; el nivel se sube después en la app. Con campanaId lo '
+          'pasalas acá; el nivel y el equipo se cambian después con '
+          'editar_ficha y pnjId. Con campanaId lo '
           'suma también a esa campaña, vivo. Devuelve el id, que sirve para '
           'vincularlo a un hito del guion.',
       properties: {
@@ -2411,7 +2472,7 @@ List<McpTool> _mcpTools({
           'Cambia el nombre, los datos narrativos o el bloque de criatura de '
           'un PNJ de la biblioteca. Solo se tocan los campos que se pasan; un '
           'texto vacío lo borra, y etiquetas reemplaza la lista entera. El '
-          'tipo no cambia, una ficha de personaje se edita en la app y el '
+          'tipo no cambia, una ficha de personaje se edita con editar_ficha y el '
           'estado en una campaña va por estado_pnj.',
       properties: {
         'pnjId': str('Id del PNJ, de listar_pnj.'),
@@ -2438,8 +2499,8 @@ List<McpTool> _mcpTools({
         }
         if (args.has('etiquetas')) doc['tags'] = args.optStrList('etiquetas');
         if (args.has('bloque')) {
-          // La ficha de un PNJ de tipo ficha se sube en la app, con el flujo
-          // de nivel; acá solo se reemplaza un bloque de criatura.
+          // La ficha de un PNJ de tipo ficha va por editar_ficha; acá solo se
+          // reemplaza un bloque de criatura.
           if (current.npc.sheetKind != NpcSheetKind.block) {
             throw const McpToolError(
               'Solo un PNJ de tipo bloque lleva un bloque de criatura.',

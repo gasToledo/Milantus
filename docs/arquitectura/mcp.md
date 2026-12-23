@@ -95,7 +95,7 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   aplica las acciones sin guardar y devuelve `viewJson` (lo pendiente y las
   opciones), y `crear_pnj` las vuelve a aplicar y confirma. Una acción que el
   creador no conoce se rechaza, porque él la ignoraría en silencio. La ficha
-  nace en nivel 1; subirla queda para la app.
+  nace en nivel 1; después se cambia con `editar_ficha`.
 - **Editar** campaña y capítulo toca solo los campos que llegan. Un capítulo
   cerrado no se edita, como en la app; los objetos del catálogo del botín se
   eligen en la app. Escenario y escena de música, igual: el escenario guarda
@@ -103,7 +103,7 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   pasar por `MusicSource.parse`. `editar_homebrew` reemplaza el documento
   entero, con la validación de `crear_homebrew`, y solo si la entrada ya
   existe. `actualizar_pnj` cambia el bloque de un PNJ de tipo bloque; el tipo
-  no cambia y la ficha de un PNJ con ficha se sube en la app.
+  no cambia y la ficha de un PNJ con ficha va por `editar_ficha`.
 - **Ficha de un jugador.** `ver_jugador` resuelve el vínculo con
   `findMember`, que filtra por el DM en la consulta, y calcula la ficha con
   el catálogo oficial más el homebrew del dueño que esa ficha usa
@@ -127,6 +127,13 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   nuevo llega al Cuaderno del DM. Los retratos van por
   `vincular_imagen` (son archivos), y `addItem` y `buy` rechazan un objeto que no existe. `opciones_nivel` lee
   `LevelUp.viewJson`, la misma vista que el asistente de la web.
+- **Ficha de un PNJ.** `ver_personaje`, `opciones_nivel` y `editar_ficha`
+  aceptan `pnjId` en vez de `personajeId`: la ficha es del DM que la creó, no
+  de un jugador, y se llega a ella por su PNJ (`findNpcSheet`). No pasa por
+  `_afterOwnCharacterSaved`, porque no hay Cuaderno que avisar, y rechaza
+  nombre, trasfondo y Diario, que en un PNJ viven en su documento. Daño,
+  condiciones y descansos siguen siendo solo de personajes: los PG de un PNJ
+  van por campaña.
 - **Imágenes.** `vincular_imagen` recibe una dirección https y el servidor baja
   el archivo (`lib/src/mcp/remote_image.dart`): un modelo no puede escribir los
   bytes de una imagen dentro de la llamada. La

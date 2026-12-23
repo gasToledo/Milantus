@@ -442,6 +442,7 @@ void main() {
             ('pnj', pnjId),
           ])
             ('pedir_subida_imagen', {'destino': destino, 'id': id}),
+          ('ver_personaje', {'pnjId': pnjId}),
           ('ver_guion', {'guionId': scriptId}),
           ('ver_guion', {'campanaId': 'costa', 'capituloId': 'uno'}),
           (
@@ -1123,6 +1124,64 @@ void main() {
         expect(blob!.bytes, png);
       }
       expect((await npcs.find('ana', 'capitana'))!.npc.portraitPaths, isEmpty);
+    });
+
+    test('la ficha de un PNJ propio se edita como una propia, y la de otra '
+        'cuenta no', () async {
+      final ana = token('ana');
+      await addCharacter('ana', 'sagan');
+      await characters.createNpcSheet(
+        'ana',
+        Character.fromJson({
+          ...(await characters.find('ana', 'sagan'))!.toJson(),
+          'id': 'ficha-pnj',
+        }),
+      );
+      await npcs.insert(
+        'ana',
+        Npc(
+          id: 'capitana',
+          name: 'Capitana',
+          sheetKind: NpcSheetKind.character,
+          characterId: 'ficha-pnj',
+        ),
+      );
+      final propia = {
+        ...content.weapons.values.first.toJson(),
+        'id': 'hacha-propia',
+        'source': 'homebrew',
+      };
+      final creada = await tool(ana, 'crear_homebrew', {
+        'categoria': 'weapons',
+        'documento': propia,
+      });
+      expect(creada.error, isNull);
+      Future<({Map<String, dynamic>? data, String? error})> editar(
+        String bearer,
+        Map<String, dynamic> accion,
+      ) => tool(bearer, 'editar_ficha', {
+        'pnjId': 'capitana',
+        'acciones': [accion],
+      });
+
+      final dar = {'type': 'addItem', 'item': 'hacha-propia'};
+      expect((await editar(token('beto'), dar)).error, contains('encontrad'));
+      expect((await editar(ana, dar)).error, isNull);
+      final ficha = await tool(ana, 'ver_personaje', {'pnjId': 'capitana'});
+      expect(
+        (ficha.data!['inventario'] as List).map((e) => e['itemId']),
+        contains('hacha-propia'),
+      );
+      // El nombre de un PNJ vive en su documento y no en la ficha.
+      expect(
+        (await editar(ana, {'type': 'rename', 'name': 'Otra'})).error,
+        contains('actualizar_pnj'),
+      );
+      // La ficha de un PNJ no se alcanza como si fuera un personaje.
+      expect(
+        (await tool(ana, 'ver_personaje', {'personajeId': 'ficha-pnj'})).error,
+        contains('no encontrad'),
+      );
     });
 
     test('un enlace de subida vincula una sola imagen, y no sirve con la '

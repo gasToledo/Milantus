@@ -347,14 +347,14 @@ Cómo arrancar:
 - Campañas: listar_campanas dice en cuáles la cuenta es DM y en cuáles juega (y con qué personaje). ver_campana devuelve la vista que corresponde a ese rol.
 - Catálogo: buscar_catalogo, con nombres en español.
 - Preparar desde cero (DM): crear_campana → crear_capitulo; crear_escenario, crear_escena_musica y crear_pnj suman lo que el guion después vincula. Un capítulo nace planificado. editar_campana y editar_capitulo cambian nombre, premisa, objetivo y lo que otorga el capítulo.
-- PNJ: crear_pnj con tipo sin (narrativo), bloque (copia una criatura de buscar_catalogo o recibe el bloque entero) o ficha (un personaje de nivel 1 del creador de la app: armá las acciones con opciones_ficha hasta que pending quede vacío y pasá las mismas a crear_pnj).
+- PNJ: crear_pnj con tipo sin (narrativo), bloque (copia una criatura de buscar_catalogo o recibe el bloque entero) o ficha (un personaje de nivel 1 del creador de la app: armá las acciones con opciones_ficha hasta que pending quede vacío y pasá las mismas a crear_pnj; después, ver_personaje, opciones_nivel y editar_ficha con pnjId la leen, la suben de nivel y le dan objetos o conjuros).
 - Estados (DM): estado_campana (en curso, en pausa, terminada), estado_capitulo (planificado, en marcha, completado; uno solo en marcha) y estado_pnj (vivo, muerto, desconocido, por campaña). Cerrar un capítulo no se deshace y avisa a los jugadores lo que otorga: confirmalo con el DM antes.
 - Combate (DM): combate arma la mesa en preparación (addPlayer con el memberId de ver_campana, addMonsters, addNpc), start la arranca con la iniciativa de cada jugador, que tira él (pedísela), y después next, adjustHp y las demás. Los combatientes se nombran por el id del encuentro que devuelve. cerrar_combate lo archiva; pnjMuertos marca los PNJ que murieron. Los PG de los jugadores van en su ficha, no en el combate.
 
 Reglas que no se negocian:
 - Milantus calcula todos los números de una ficha. Citálos tal cual; nunca recalcules CA, bonificadores ni PG. Milantus no tira dados: el daño o la curación llegan ya tirados.
 - Leer siempre se puede. Escribir solo si la persona lo activó en Milantus (Ajustes › Conectar con tu Asistente IA); si una herramienta responde que la escritura está apagada, decíselo y no reintentes.
-- Solo se escriben fichas propias. Como DM, las fichas de los jugadores no se tocan nunca: subir de nivel, dar oro u objetos se hace con los avisos de la app.
+- Solo se escriben fichas propias, de personajes o de PNJ. Como DM, las fichas de los jugadores no se tocan nunca: subir de nivel, dar oro u objetos se hace con los avisos de la app.
 - Lo ajeno responde igual que lo inexistente («no encontrado»). No es un error para reintentar con otro id.
 - Lo privado del DM (notas sin compartir, guiones, escenas de música) nunca llega a un jugador. Compartir algo con los jugadores (crear_nota con compartida, avanzar_guion con compartir) es publicarlo: hacelo solo si el DM lo pidió.
 - Imágenes: vincular_imagen pone la portada de un escenario o el retrato de un PNJ o de un personaje propio, a partir de una dirección https pública. Si es un archivo que podés leer (por ejemplo, en la computadora de la persona) y podés ejecutar comandos, pedir_subida_imagen da un enlace para mandarlo. Si no, se sube desde la app.
