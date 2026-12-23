@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:dnd_engine/dnd_engine.dart' show Character;
 import 'package:postgres/postgres.dart';
 
 class StoredScenario {
@@ -48,6 +49,9 @@ typedef ScenarioCharacter = ({
   // miembro es una clave de otra cuenta: el cliente la pide por la ruta del
   // vínculo, que solo usa el nombre del archivo.
   String? portraitKey,
+
+  // El encuadre de ese retrato (`Character.portraitFrames`); sin él, centrado.
+  List<double>? portraitFrame,
 
   // Las campañas donde aparece, para filtrar la lista por campaña: la del
   // vínculo en un miembro y las de `campaign_npcs` en un PNJ.
@@ -189,6 +193,11 @@ class PostgresScenarioRepository implements ScenarioRepository {
                CASE WHEN n.document ->> 'sheetKind' = 'character'
                     THEN nc.document -> 'portraitPaths' ->> 0
                     ELSE n.document -> 'portraitPaths' ->> 0 END AS portrait_key,
+               CASE WHEN n.document ->> 'sheetKind' = 'character'
+                    THEN nc.document -> 'portraitFrames'
+                      -> (nc.document -> 'portraitPaths' ->> 0)
+                    ELSE n.document -> 'portraitFrames'
+                      -> (n.document -> 'portraitPaths' ->> 0) END AS portrait_frame,
                COALESCE((
                  SELECT jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name) ORDER BY c.name)
                  FROM campaign_npcs cn
@@ -201,6 +210,8 @@ class PostgresScenarioRepository implements ScenarioRepository {
         UNION ALL
         SELECT 'member:' || m.id::text, ch.name, c.id, c.name,
                ch.document -> 'portraitPaths' ->> 0,
+               ch.document -> 'portraitFrames'
+                 -> (ch.document -> 'portraitPaths' ->> 0),
                jsonb_build_array(jsonb_build_object('id', c.id, 'name', c.name))
         FROM campaign_members m
         JOIN characters ch ON ch.user_id = m.owner_user_id AND ch.id = m.character_id
@@ -218,6 +229,7 @@ class PostgresScenarioRepository implements ScenarioRepository {
           campaignId: row['campaign_id'] as String?,
           campaignName: row['campaign_name'] as String?,
           portraitKey: row['portrait_key'] as String?,
+          portraitFrame: Character.normalizeFrame(row['portrait_frame']),
           campaigns: [
             for (final c in (row['campaigns'] as List).cast<Map>())
               (id: c['id'] as String, name: c['name'] as String),

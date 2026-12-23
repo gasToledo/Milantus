@@ -2538,3 +2538,18 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.43.1] - 2026-12-23
+
+### Nuevo
+
+- Sin cambios.
+
+### Modificado
+
+- Los medallones de Escenarios y del panel de menciones respetan el encuadre
+  del retrato, tanto en los PNJ como en los personajes de los jugadores.
+
+### Eliminado
+
+- Sin cambios.

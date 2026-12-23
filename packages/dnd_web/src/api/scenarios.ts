@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { ApiError } from './client';
-import { memberPortraitUrl, portraitUrl } from '../ui/portrait';
+import { memberPortraitUrl, portraitUrl, withFrame, type PortraitFrame } from '../ui/portrait';
 
 export interface Scenario {
   id: string;
@@ -17,6 +17,7 @@ export interface ScenarioCharacter {
   campaignId: string | null;
   campaignName: string | null;
   portraitKey: string | null;
+  portraitFrame: PortraitFrame | null;
   campaigns: { id: string; name: string }[];
 }
 
@@ -29,9 +30,10 @@ export const scenarioCharacterId = (character: ScenarioCharacter): string =>
 export function scenarioCharacterPortrait(character: ScenarioCharacter): string | null {
   const key = character.portraitKey;
   if (key === null) return null;
-  return character.campaignId === null
+  const url = character.campaignId === null
     ? portraitUrl(key)
     : memberPortraitUrl(character.campaignId, scenarioCharacterId(character), key);
+  return withFrame(url, character.portraitFrame);
 }
 
 const base = '/api/scenarios';

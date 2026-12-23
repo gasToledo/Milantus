@@ -29,6 +29,7 @@ void _mountScenarioRoutes(
                 'campaignId': character.campaignId,
                 'campaignName': character.campaignName,
                 'portraitKey': character.portraitKey,
+                'portraitFrame': character.portraitFrame,
                 'campaigns': [
                   for (final c in character.campaigns)
                     {'id': c.id, 'name': c.name},

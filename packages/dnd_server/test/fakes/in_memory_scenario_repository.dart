@@ -73,6 +73,12 @@ class InMemoryScenarioRepository implements ScenarioRepository {
         portraitKey: entry.npc.sheetKind == NpcSheetKind.character
             ? entry.sheet?.portraitPaths.firstOrNull
             : entry.npc.portraitPaths.firstOrNull,
+        portraitFrame: entry.npc.sheetKind == NpcSheetKind.character
+            ? entry.sheet?.portraitFrames[entry
+                  .sheet
+                  ?.portraitPaths
+                  .firstOrNull]
+            : entry.npc.portraitFrames[entry.npc.portraitPaths.firstOrNull],
         campaigns: [
           for (final link in entry.campaigns)
             (id: link.campaignId, name: link.campaignName),
@@ -86,6 +92,9 @@ class InMemoryScenarioRepository implements ScenarioRepository {
           campaignId: campaign.id,
           campaignName: campaign.name,
           portraitKey: member.character.portraitPaths.firstOrNull,
+          portraitFrame: member
+              .character
+              .portraitFrames[member.character.portraitPaths.firstOrNull],
           campaigns: [(id: campaign.id, name: campaign.name)],
         ),
   ];
