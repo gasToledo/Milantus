@@ -72,7 +72,7 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 | | `crear_campana`, `crear_capitulo`, `crear_escenario`, `crear_escena_musica` |
 | | `estado_campana`, `estado_capitulo`, `estado_pnj` |
 | `opciones_ficha` | `editar_campana`, `editar_capitulo` |
-| `listar_escenarios` | `editar_escenario`, `editar_escena_musica` |
+| `listar_escenarios` | `editar_escenario`, `editar_escena_musica`, `vincular_imagen`, `pedir_subida_imagen` |
 | | `combate`, `cerrar_combate` |
 | | `editar_nota`, `borrar_nota` |
 | | `dar_inspiracion`, `dar_renombre`, `dar_objetos` |
@@ -82,8 +82,8 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 - **Crear** campaña, capítulo, escenario y escena de música usa los mismos
   modelos y repositorios que la app: la campaña toma un id legible de su
   nombre, el capítulo nace planificado y la escena de música acepta solo
-  lo que reconoce `MusicSource.parse`. La portada del escenario y sus
-  personajes vinculados quedan para la app.
+  lo que reconoce `MusicSource.parse`. La portada del escenario va por
+  `vincular_imagen`; sus personajes vinculados quedan para la app.
 - **Estados.** `estado_capitulo` valida lo mismo que la ruta de la app (uno
   solo en marcha, un cierre no se deshace) y cierra con `_completeChapter`,
   el mismo cierre de la app sin reparto: el botín llega como texto a todos.
@@ -124,9 +124,27 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
 - **Ficha propia.** `editar_ficha` aplica acciones de `SheetActions` en
   orden, dentro de una transacción, y guarda una vez; después corre
   `_afterOwnCharacterSaved`, lo mismo que el `PUT` de la app, así cada nivel
-  nuevo llega al Cuaderno del DM. Los retratos quedan fuera (son archivos), y
-  `addItem` y `buy` rechazan un objeto que no existe. `opciones_nivel` lee
+  nuevo llega al Cuaderno del DM. Los retratos van por
+  `vincular_imagen` (son archivos), y `addItem` y `buy` rechazan un objeto que no existe. `opciones_nivel` lee
   `LevelUp.viewJson`, la misma vista que el asistente de la web.
+- **Imágenes.** `vincular_imagen` recibe una dirección https y el servidor baja
+  el archivo (`lib/src/mcp/remote_image.dart`): un modelo no puede escribir los
+  bytes de una imagen dentro de la llamada. La
+  dirección es entrada no confiable y el servidor comparte red con Postgres y
+  Zitadel: solo https, solo IP públicas, conectando a la misma IP que se
+  comprobó y revisando cada redirección, con tope de tamaño (el de los
+  retratos) y de tiempo. El destino se comprueba antes de bajar nada. Escribe
+  con `ScenarioDraft`, `NpcEdits` o `SheetActions`, como la app; el retrato de
+  un PNJ con ficha va a su ficha, y la imagen de una vinculación que falla se
+  borra del almacén.
+- **Subir un archivo.** `pedir_subida_imagen` comprueba el destino y devuelve
+  `PUT /api/mcp/imagenes/<token>`, al que el asistente manda los bytes con
+  `curl` desde donde esté el archivo. Esa ruta no lleva cookie ni Bearer: la
+  autoriza el token (256 bits), atado a una cuenta y un destino, que vence a
+  los 10 minutos y se gasta al primer intento, antes de leer el cuerpo. Vuelve
+  a mirar `mcpWrite`, así que apagar el interruptor corta también los enlaces
+  entregados. Viven en memoria: un reinicio los pierde y se pide otro. Las dos
+  entradas guardan con `_ImageLinker` (`lib/src/app_images.dart`).
 - **Mapa.** `editar_mapa` aplica `CampaignMapEdits` y guarda con la versión
   leída: si el DM lo cambió en el medio, no pisa. La imagen, el nombre y
   «Señalar» quedan en la app; `ver_mapa` no devuelve la niebla.
@@ -177,8 +195,8 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   `destructiveHint`, salida en `structuredContent` más un resumen, y listados
   paginados con `cursor`.
 
-Afuera: borrar, importar respaldos, generar retratos, canjear códigos, el mapa
-de la campaña y `/api/feedback`.
+Afuera: borrar, importar respaldos, generar o encuadrar retratos, canjear
+códigos, la imagen del mapa de la campaña y `/api/feedback`.
 
 ## Protocolo y operación
 

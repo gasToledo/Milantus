@@ -19,6 +19,9 @@ class McpDependencies {
   /// Ajustes lo muestra para que la persona lo pegue al conectar.
   final String clientId;
 
+  /// Cómo se baja la imagen de `vincular_imagen`; las pruebas ponen un doble.
+  final FetchImageFn fetchImage;
+
   const McpDependencies({
     required this.verifier,
     required this.resolveAccount,
@@ -28,6 +31,7 @@ class McpDependencies {
     required this.issuer,
     required this.projectId,
     required this.clientId,
+    this.fetchImage = fetchRemoteImage,
   });
 }
 
@@ -51,6 +55,8 @@ List<McpTool> _mcpTools({
   required ScriptRepository scripts,
   required ScenarioRepository scenarios,
   required CampaignMapRepository maps,
+  required _ImageLinker images,
+  required PendingLogins<_ImageUpload> imageUploads,
 }) {
   /// El catálogo oficial más [own], por categoría.
   ContentRepository contentWith(Map<String, List<Map<String, dynamic>>> own) {
@@ -312,6 +318,13 @@ List<McpTool> _mcpTools({
   };
 
   final personajeId = str('Id del personaje, de listar_personajes.');
+  final imageTarget = {
+    'destino': str('Qué lleva la imagen.', _imageTargets),
+    'id': str(
+      'Id de listar_escenarios, listar_pnj (npc.id) o listar_personajes, '
+      'según el destino.',
+    ),
+  };
   final campanaId = str('Id de la campaña, de listar_campanas.');
   const npcTexts = {
     'apariencia': 'appearance',
@@ -1293,11 +1306,15 @@ List<McpTool> _mcpTools({
               throw McpToolError('La acción ${i + 1} no es un objeto.');
             }
             final type = a['type'];
-            // Los retratos son archivos que sube la app: anotar o sacar una
-            // clave acá dejaría la ficha apuntando a nada, o un archivo
+            // Los retratos son archivos: sumar uno va por `vincular_imagen`, y
+            // anotar o sacar una clave acá dejaría la ficha apuntando a nada, o un archivo
             // huérfano.
             if (type is String && type.endsWith('Portrait')) {
-              throw McpToolError('«$type» se hace en la app.');
+              throw McpToolError(
+                '«$type» no va acá: para sumar un retrato usá '
+                'vincular_imagen o pedir_subida_imagen; el resto se hace en '
+                'la app.',
+              );
             }
             // La app solo ofrece lo que está en el catálogo; un id inventado
             // dejaría en la mochila una línea que no se resuelve.
@@ -1542,9 +1559,9 @@ List<McpTool> _mcpTools({
       title: 'Crear escenario',
       description:
           'Crea un escenario (un lugar: la taberna, la cripta) en la '
-          'Biblioteca del DM, con nombre y descripción. La portada y los '
-          'personajes vinculados se cargan en la app. Devuelve el id, que '
-          'sirve para un vínculo de tipo scenario en editar_guion.',
+          'Biblioteca del DM, con nombre y descripción. La portada va por '
+          'vincular_imagen; los personajes vinculados se cargan en la app. '
+          'Devuelve el id, que sirve para un vínculo de tipo scenario en editar_guion.',
       properties: {
         'nombre': str('Nombre del lugar.'),
         'descripcion': str('Cómo es, qué hay, qué se siente.'),
@@ -1668,14 +1685,20 @@ List<McpTool> _mcpTools({
       name: 'listar_escenarios',
       title: 'Listar escenarios',
       description:
-          'Los escenarios de la Biblioteca del DM: id, nombre y descripción.',
+          'Los escenarios de la Biblioteca del DM: id, nombre, descripción y '
+          'si tienen portada.',
       properties: {'cursor': mcpCursorProperty},
       scope: McpScope.lectura,
       run: (who, args) async {
         final all = await scenarios.listForDm(who.userId);
         final items = [
           for (final s in all)
-            {'id': s.id, 'nombre': s.name, 'descripcion': s.description},
+            {
+              'id': s.id,
+              'nombre': s.name,
+              'descripcion': s.description,
+              'tienePortada': s.hasImage,
+            },
         ];
         return McpResult(mcpPage(items, args), '${all.length} escenarios.');
       },
@@ -1686,8 +1709,8 @@ List<McpTool> _mcpTools({
       description:
           'Cambia el nombre o la descripción de un escenario de la '
           'Biblioteca del DM (ids en listar_escenarios). Solo se tocan los '
-          'campos que se pasan; la portada y los personajes vinculados se '
-          'conservan y se cambian en la app.',
+          'campos que se pasan; la portada se cambia con vincular_imagen y los '
+          'personajes vinculados, en la app.',
       properties: {
         'escenarioId': str('Id del escenario.'),
         'nombre': str('Nombre nuevo.'),
@@ -1718,6 +1741,78 @@ List<McpTool> _mcpTools({
         );
         if (saved == null) throw const McpToolError('Escenario no encontrado.');
         return McpResult({'id': id}, 'Escenario «$name» guardado.');
+      },
+    ),
+    McpTool(
+      name: 'vincular_imagen',
+      title: 'Vincular imagen',
+      description:
+          'Pone una imagen de internet como portada de un escenario o como '
+          'retrato principal de un PNJ o de un personaje propio. Milantus baja '
+          'el archivo y guarda su copia: la dirección puede vencer después. '
+          'La portada anterior de un escenario se reemplaza y no se recupera; '
+          'los retratos anteriores quedan guardados en el taller de la app, '
+          'donde también se encuadra. Si la imagen es un archivo y no una '
+          'dirección, usá pedir_subida_imagen. Usala solo con una imagen que '
+          'la persona pidió.',
+      properties: {
+        ...imageTarget,
+        'url': str(
+          'Dirección https pública del archivo (PNG, JPEG, WebP o GIF), no de '
+          'la página que lo muestra.',
+        ),
+      },
+      required: ['destino', 'id', 'url'],
+      scope: McpScope.escritura,
+      // Pisa la portada anterior del escenario.
+      destructive: true,
+      idempotent: false,
+      openWorld: true,
+      run: (who, args) async {
+        final target = args.oneOf('destino', _imageTargets);
+        final id = requireSafePathSegment(args.str('id'));
+        final url = Uri.tryParse(args.str('url'));
+        if (url == null || !url.isScheme('https')) {
+          throw const McpToolError('La dirección tiene que ser https.');
+        }
+        // Antes de bajar nada: con un id ajeno el servidor no sale a internet.
+        await images.check(who.userId, target, id);
+        final image = await mcp.fetchImage(url, images.portraits.maxBytes);
+        final name = await images.link(who.userId, target, id, image);
+        return McpResult({'id': id}, 'Imagen de «$name» guardada.');
+      },
+    ),
+    McpTool(
+      name: 'pedir_subida_imagen',
+      title: 'Pedir subida de imagen',
+      description:
+          'Para una imagen que es un archivo al que tenés acceso (en la '
+          'computadora de la persona o en tu entorno): devuelve un enlace de '
+          'un solo uso para mandarla con un comando, y al llegar queda '
+          'vinculada igual que con vincular_imagen. Hace falta poder ejecutar '
+          'comandos con salida a internet; si no podés, decile a la persona '
+          'que la suba desde la app. Mandá los bytes del archivo como cuerpo '
+          'de un PUT: curl --fail-with-body -T "retrato.png" "<url>" (en '
+          'PowerShell, curl.exe). El enlace vence a los 10 minutos y se gasta '
+          'con el primer intento, aunque falle: para otro, pedí uno nuevo. No '
+          'lo compartas, y subí solo el archivo que la persona pidió.',
+      properties: imageTarget,
+      required: ['destino', 'id'],
+      scope: McpScope.escritura,
+      destructive: true,
+      idempotent: false,
+      run: (who, args) async {
+        final target = args.oneOf('destino', _imageTargets);
+        final id = requireSafePathSegment(args.str('id'));
+        await images.check(who.userId, target, id);
+        final token = generateSessionToken().replaceAll('=', '');
+        imageUploads.add(token, (userId: who.userId, target: target, id: id));
+        return McpResult({
+          'url': '${mcp.publicBaseUrl.resolve('/api/mcp/imagenes/$token')}',
+          'metodo': 'PUT',
+          'venceEnMinutos': _imageUploadTtl.inMinutes,
+          'maximoBytes': images.portraits.maxBytes,
+        }, 'Enlace listo. La imagen queda vinculada cuando llegue el archivo.');
       },
     ),
     McpTool(

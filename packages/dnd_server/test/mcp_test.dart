@@ -1,10 +1,13 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dnd_engine/dnd_engine.dart';
 import 'package:dnd_server/src/ai/portrait_generation_service.dart';
 import 'package:dnd_server/src/app.dart';
 import 'package:dnd_server/src/auth/mcp_token.dart';
 import 'package:dnd_server/src/import/import_service.dart';
+import 'package:dnd_server/src/mcp/remote_image.dart';
 import 'package:dnd_server/src/repositories/mcp_audit_repository.dart';
 import 'package:jose/jose.dart';
 import 'package:shelf/shelf.dart';
@@ -58,6 +61,9 @@ void main() {
   late InMemoryNoteRepository notes;
   late InMemoryItemGrantRepository itemGrants;
   late _Audit audit;
+  late InMemoryPortraitBlobStore portraits;
+  late List<Uri> fetched;
+  final png = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10]);
   late Handler handler;
 
   setUpAll(() async {
@@ -84,6 +90,8 @@ void main() {
     itemGrants = InMemoryItemGrantRepository(characters);
     final renownGrants = InMemoryRenownGrantRepository(characters);
     audit = _Audit();
+    portraits = InMemoryPortraitBlobStore();
+    fetched = [];
     // Las cuentas de las pruebas dejan escribir al asistente; la que no, es
     // la prueba del interruptor.
     settings = InMemorySettingsRepository()
@@ -91,7 +99,7 @@ void main() {
       ..save('beto', {'mcpWrite': true});
     handler = buildHandler(
       auth: FakeAuthDependencies().dependencies,
-      portraits: InMemoryPortraitBlobStore(),
+      portraits: portraits,
       generation: PortraitGenerationService([
         FakePortraitProvider(id: 'pollinations', name: 'Pollinations'),
       ]),
@@ -139,6 +147,10 @@ void main() {
         issuer: issuer,
         projectId: projectId,
         clientId: 'client-claude',
+        fetchImage: (url, maxBytes) async {
+          fetched.add(url);
+          return png;
+        },
       ),
     );
   });
@@ -328,6 +340,11 @@ void main() {
           'nombre': 'Faro',
         });
         final scenarioId = escenario.data!['id'] as String;
+        final pnj = await tool(token('ana'), 'crear_pnj', {
+          'nombre': 'Farero',
+          'tipo': 'sin',
+        });
+        final pnjId = pnj.data!['id'] as String;
         await tool(token('ana'), 'asignar_guion', {
           'campanaId': 'costa',
           'capituloId': 'uno',
@@ -410,6 +427,21 @@ void main() {
             {'campanaId': 'costa', 'escenaId': 'x', 'nombre': 'Robada'},
           ),
           ('editar_escenario', {'escenarioId': scenarioId, 'nombre': 'Robado'}),
+          for (final (destino, id) in [
+            ('escenario', scenarioId),
+            ('personaje', 'sagan'),
+            ('pnj', pnjId),
+          ])
+            (
+              'vincular_imagen',
+              {'destino': destino, 'id': id, 'url': 'https://img.example/a'},
+            ),
+          for (final (destino, id) in [
+            ('escenario', scenarioId),
+            ('personaje', 'sagan'),
+            ('pnj', pnjId),
+          ])
+            ('pedir_subida_imagen', {'destino': destino, 'id': id}),
           ('ver_guion', {'guionId': scriptId}),
           ('ver_guion', {'campanaId': 'costa', 'capituloId': 'uno'}),
           (
@@ -445,6 +477,7 @@ void main() {
         );
         expect(await chapters.listFor('ana', 'costa'), hasLength(1));
         expect((await scenarios.find('ana', scenarioId))!.name, 'Faro');
+        expect(fetched, isEmpty);
         expect(
           (await chapters.find('ana', 'costa', 'uno'))!.state,
           ChapterState.planned,
@@ -1022,6 +1055,131 @@ void main() {
         'documento': doc(spellId),
       });
       expect(conId.error, isNull);
+    });
+
+    test('vincular_imagen pone la portada del escenario y el retrato '
+        'principal del PNJ y del personaje', () async {
+      final ana = token('ana');
+      await addCharacter('ana', 'sagan');
+      final escenario =
+          (await tool(ana, 'crear_escenario', {
+                'nombre': 'Faro',
+                'descripcion': 'Torcido',
+              })).data!['id']
+              as String;
+      final pnj =
+          (await tool(ana, 'crear_pnj', {
+                'nombre': 'Farero',
+                'tipo': 'sin',
+              })).data!['id']
+              as String;
+      // Un PNJ con ficha: el retrato va a la ficha y no a su documento.
+      await characters.createNpcSheet(
+        'ana',
+        Character.fromJson({
+          ...(await characters.find('ana', 'sagan'))!.toJson(),
+          'id': 'ficha-pnj',
+        }),
+      );
+      await npcs.insert(
+        'ana',
+        Npc(
+          id: 'capitana',
+          name: 'Capitana',
+          sheetKind: NpcSheetKind.character,
+          characterId: 'ficha-pnj',
+        ),
+      );
+
+      for (final (destino, id) in [
+        ('escenario', escenario),
+        ('pnj', pnj),
+        ('pnj', 'capitana'),
+        ('personaje', 'sagan'),
+        ('personaje', 'sagan'),
+      ]) {
+        final out = await tool(ana, 'vincular_imagen', {
+          'destino': destino,
+          'id': id,
+          'url': 'https://img.example/a.png',
+        });
+        expect(out.error, isNull, reason: '$destino $id');
+      }
+
+      expect(await scenarios.readImage('ana', escenario), png);
+      expect((await scenarios.find('ana', escenario))!.description, 'Torcido');
+      final sagan = (await characters.find('ana', 'sagan'))!;
+      // El segundo no pisa al primero: queda delante.
+      expect(sagan.portraitPaths, hasLength(2));
+      for (final key in [
+        ...sagan.portraitPaths,
+        (await npcs.find('ana', pnj))!.npc.portraitPaths.single,
+        (await characters.findNpcSheet(
+          'ana',
+          'ficha-pnj',
+        ))!.portraitPaths.single,
+      ]) {
+        final blob = await portraits.read(userId: 'ana', portraitKey: key);
+        expect(blob!.bytes, png);
+      }
+      expect((await npcs.find('ana', 'capitana'))!.npc.portraitPaths, isEmpty);
+    });
+
+    test('un enlace de subida vincula una sola imagen, y no sirve con la '
+        'escritura apagada', () async {
+      final ana = token('ana');
+      await addCharacter('ana', 'sagan');
+      Future<Uri> enlace() async => Uri.parse(
+        (await tool(ana, 'pedir_subida_imagen', {
+              'destino': 'personaje',
+              'id': 'sagan',
+            })).data!['url']
+            as String,
+      );
+      Future<int> subir(Uri url, List<int> bytes) async =>
+          (await handler(Request('PUT', url, body: bytes))).statusCode;
+      Future<List<String>> retratos() async =>
+          (await characters.find('ana', 'sagan'))!.portraitPaths;
+
+      final url = await enlace();
+      expect(await subir(url, png), 200);
+      expect(await subir(url, png), 404);
+      final key = (await retratos()).single;
+      final blob = await portraits.read(userId: 'ana', portraitKey: key);
+      expect(blob!.bytes, png);
+
+      expect(await subir(await enlace(), utf8.encode('<html>')), 400);
+      final entregado = await enlace();
+      await settings.save('ana', {'mcpWrite': false});
+      expect(await subir(entregado, png), 403);
+      expect(await retratos(), [key]);
+    });
+
+    test('la imagen no se baja de la red interna ni sin https', () async {
+      for (final ip in [
+        '127.0.0.1',
+        '10.1.2.3',
+        '172.17.0.1',
+        '192.168.1.1',
+        '169.254.169.254',
+        '100.64.0.1',
+        '0.0.0.0',
+        '::1',
+        '::ffff:10.0.0.1',
+        'fd00::1',
+        'fe80::1',
+        '2002:a00:1::',
+      ]) {
+        expect(isPublicAddress(InternetAddress(ip)), isFalse, reason: ip);
+      }
+      expect(isPublicAddress(InternetAddress('1.1.1.1')), isTrue);
+      expect(isPublicAddress(InternetAddress('2606:4700::1111')), isTrue);
+      for (final url in ['https://127.0.0.1/a.png', 'http://1.1.1.1/a.png']) {
+        await expectLater(
+          fetchRemoteImage(Uri.parse(url), 1024),
+          throwsA(isA<Exception>()),
+        );
+      }
     });
 
     test('un argumento que el esquema no declara es un error', () async {

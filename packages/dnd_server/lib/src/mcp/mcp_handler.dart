@@ -28,6 +28,9 @@ class McpTool {
   final McpScope scope;
   final bool destructive;
   final bool idempotent;
+
+  /// Si sale de este servidor, como al bajar una imagen de internet.
+  final bool openWorld;
   final Future<McpResult> Function(McpPrincipal who, McpArgs args) run;
 
   const McpTool({
@@ -39,6 +42,7 @@ class McpTool {
     required this.scope,
     this.destructive = false,
     this.idempotent = true,
+    this.openWorld = false,
     required this.run,
   });
 
@@ -59,8 +63,7 @@ class McpTool {
       'readOnlyHint': readOnly,
       if (!readOnly) 'destructiveHint': destructive,
       if (!readOnly) 'idempotentHint': idempotent,
-      // Solo toca la cuenta en Milantus: nada fuera de este servidor.
-      'openWorldHint': false,
+      'openWorldHint': openWorld,
     },
   };
 }
@@ -354,7 +357,8 @@ Reglas que no se negocian:
 - Solo se escriben fichas propias. Como DM, las fichas de los jugadores no se tocan nunca: subir de nivel, dar oro u objetos se hace con los avisos de la app.
 - Lo ajeno responde igual que lo inexistente («no encontrado»). No es un error para reintentar con otro id.
 - Lo privado del DM (notas sin compartir, guiones, escenas de música) nunca llega a un jugador. Compartir algo con los jugadores (crear_nota con compartida, avanzar_guion con compartir) es publicarlo: hacelo solo si el DM lo pidió.
-- Borrar, importar, canjear códigos, retratos, portadas, el mapa, y el reparto del botín por personaje al cerrar un capítulo se hacen desde la app.
+- Imágenes: vincular_imagen pone la portada de un escenario o el retrato de un PNJ o de un personaje propio, a partir de una dirección https pública. Si es un archivo que podés leer (por ejemplo, en la computadora de la persona) y podés ejecutar comandos, pedir_subida_imagen da un enlace para mandarlo. Si no, se sube desde la app.
+- Borrar, importar, canjear códigos, generar o encuadrar retratos, la imagen del mapa, y el reparto del botín por personaje al cerrar un capítulo se hacen desde la app.
 
 Guiones (solo DM): un guion prepara un capítulo. Es una línea de pasos; cada paso es un hito o una bifurcación de 2 a 4 caminos. Cada hito lleva notas (texto para leer en voz alta, saber, secretos, tiradas, reacciones, ideas) y vínculos (PNJ, combates preparados, objetos, escenarios, música). Vive en la Biblioteca y se reusa: el mismo guion puede estar en capítulos de varias campañas, y editarlo cambia todos; cada capítulo lleva su propio progreso. Flujo: crear_guion (con sus acciones) → asignar_guion al capítulo → avanzar_guion mientras se juega. Antes de editar o avanzar, ver_guion: de ahí salen los ids y el hito actual. Las notas de crear_nota quedan marcadas con el hito en marcha.
 

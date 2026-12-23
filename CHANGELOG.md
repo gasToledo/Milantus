@@ -2553,3 +2553,23 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.44.0] - 2026-12-23
+
+### Nuevo
+
+- El conector de Claude vincula imágenes: `vincular_imagen` pone la portada de
+  un escenario o el retrato principal de un PNJ o de un personaje propio, a
+  partir de la dirección https pública de un archivo. Milantus guarda su copia.
+- El asistente también puede subir un archivo de tu computadora:
+  `pedir_subida_imagen` le da un enlace de un solo uso que vence a los 10
+  minutos. Hace falta un asistente que pueda leer el archivo y ejecutar
+  comandos, como Claude Code.
+
+### Modificado
+
+- `listar_escenarios` dice si cada escenario tiene portada.
+
+### Eliminado
+
+- Sin cambios.

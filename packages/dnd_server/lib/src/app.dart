@@ -13,8 +13,10 @@ import 'ai/portrait_generation_service.dart';
 import 'auth/auth_middleware.dart';
 import 'auth/mcp_token.dart';
 import 'auth/oidc_service.dart';
+import 'auth/pending_logins.dart';
 import 'auth/session_cookie.dart';
 import 'auth/session_store.dart';
+import 'auth/session_token.dart';
 import 'client_errors.dart';
 import 'feedback/feedback_mail.dart';
 import 'import/backup_bundle.dart';
@@ -22,6 +24,7 @@ import 'import/homebrew_content.dart';
 import 'import/import_service.dart';
 import 'import/npc_bundle.dart';
 import 'mcp/mcp_handler.dart';
+import 'mcp/remote_image.dart';
 import 'portraits/portrait_blob_store.dart';
 import 'portraits/portrait_image_type.dart';
 import 'repositories/campaign_map_repository.dart';
@@ -45,6 +48,7 @@ import 'repositories/settings_repository.dart';
 import 'util/safe_path.dart';
 
 part 'app_campaign_maps.dart';
+part 'app_images.dart';
 part 'app_item_grants.dart';
 part 'app_mcp.dart';
 part 'app_npcs.dart';
@@ -563,15 +567,27 @@ Handler buildHandler({
       projectId: mcp.projectId,
     );
     Response metadata(Request _) => _jsonOk(resource);
+    // El interruptor de Ajustes. Ninguna herramienta del MCP recibe el
+    // repositorio de ajustes: el asistente no puede prenderlo.
+    Future<bool> canWrite(String userId) async =>
+        (await settings.find(userId))?['mcpWrite'] == true;
+    final images = _ImageLinker(
+      scenarios: scenarios,
+      npcs: npcs,
+      characters: characters,
+      transactions: transactions,
+      portraits: portraits,
+      content: mcp.content,
+    );
+    // El mismo mapa con vencimiento y tope de los logins en curso: se pierde
+    // al reiniciar, y entonces el asistente pide otro enlace.
+    final imageUploads = PendingLogins<_ImageUpload>(ttl: _imageUploadTtl);
     final mcpPipeline = const Pipeline()
         .addMiddleware(
           requireMcpToken(
             verifier: mcp.verifier,
             resolveAccount: mcp.resolveAccount,
-            // El interruptor de Ajustes. Ninguna herramienta del MCP recibe
-            // el repositorio de ajustes: el asistente no puede prenderlo.
-            canWrite: (userId) async =>
-                (await settings.find(userId))?['mcpWrite'] == true,
+            canWrite: canWrite,
             resourceMetadataUrl: metadataUrl,
           ),
         )
@@ -591,6 +607,8 @@ Handler buildHandler({
               scripts: scripts,
               scenarios: scenarios,
               maps: campaignMaps,
+              images: images,
+              imageUploads: imageUploads,
             ),
             allowedOrigin: mcp.publicBaseUrl.origin,
             audit: mcp.audit,
@@ -607,6 +625,11 @@ Handler buildHandler({
           (_) async =>
               _jsonOk({'url': resource['resource'], 'clientId': mcp.clientId}),
         ),
+      )
+      ..put(
+        '/api/mcp/imagenes/<token>',
+        (Request request) =>
+            _imageUploadHandler(request, imageUploads, images, canWrite),
       )
       ..get('/.well-known/oauth-protected-resource/mcp', metadata)
       ..get('/.well-known/oauth-protected-resource', metadata)
@@ -1189,6 +1212,8 @@ const _notFoundMessages = {
   'portrait_not_found': 'Retrato no encontrado.',
   'link_not_found': 'Vínculo no encontrado.',
   'map_not_found': 'Mapa no encontrado.',
+  'image_upload_not_found':
+      'El enlace de subida no existe, ya se usó o venció.',
   'item_grant_not_found': 'Objeto no encontrado.',
   'renown_grant_not_found': 'Aviso de renombre no encontrado.',
   'entry_not_found': 'Entrada del cuaderno no encontrada.',
