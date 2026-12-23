@@ -744,6 +744,7 @@ export interface NpcJson extends JsonObject {
   appearance?: string;
   portraitPaths?: string[];
   portraitPrompts?: Record<string, string>;
+  portraitFrames?: Record<string, number[]>;
 }
 
 /** Un combatiente tal como lo guarda el encuentro (`Combatant.toJson`). Los

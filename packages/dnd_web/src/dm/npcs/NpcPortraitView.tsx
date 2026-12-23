@@ -156,6 +156,7 @@ function NpcWorkshop({
       caption: npcTypeLine(view, t),
       paths: (sheet.portraitPaths as string[] | undefined) ?? [],
       prompts: (sheet.portraitPrompts as Record<string, string> | undefined) ?? {},
+      framing: { source: sheet, save: (key, x, y, s) => void write?.act({ type: 'framePortrait', key, x, y, s }) },
       detailsLabel: t.portraitExtraDetails,
       initialDetails: '',
       // El servidor le da 404 a la ruta de retratos del PNJ cuando tiene ficha
@@ -172,6 +173,7 @@ function NpcWorkshop({
       caption: t.npcPortraitCaption(detail),
       paths: npc.portraitPaths ?? [],
       prompts: npc.portraitPrompts ?? {},
+      framing: { source: npc, save: (key, x, y, s) => void writer.edit({ type: 'framePortrait', key, x, y, s }) },
       detailsLabel: t.portraitAppearance,
       initialDetails: npc.appearance ?? '',
       commitDetails: (text) => {

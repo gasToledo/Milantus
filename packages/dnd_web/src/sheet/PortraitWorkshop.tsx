@@ -170,10 +170,9 @@ export interface PortraitOwner {
   upload(file: File): Promise<string>;
   saveBase64(base64: string): Promise<string>;
   apply(action: { type: 'addPortrait'; key: string; prompt?: string } | { type: 'restorePortrait' | 'removePortrait'; key: string }): void;
-  /** El encuadre del medallón de cada retrato. Solo la ficha lo guarda: sin
-   *  esto el taller no ofrece encuadrar. `source` es el documento con
+  /** El encuadre del medallón de cada retrato. `source` es el documento con
    *  `portraitFrames` (se lee con `frameOf`). */
-  framing?: { source: { portraitFrames?: unknown }; save(key: string, x: number, y: number, s: number): void };
+  framing: { source: { portraitFrames?: unknown }; save(key: string, x: number, y: number, s: number): void };
   notify: SheetNotify;
 }
 
@@ -502,18 +501,16 @@ export function PortraitWorkshop({ owner }: { owner: PortraitOwner }) {
                   <p className="text-[12.5px] leading-[1.5] break-words text-on-surface-variant select-text">{shownPrompt}</p>
                 </PromptFold>
               )}
-              {owner.framing && (
-                <button
-                  type="button"
-                  data-action="frame-portrait"
-                  disabled={busy}
-                  onClick={() => setFraming(true)}
-                  className="inline-flex min-h-9 items-center gap-2 self-start px-1 text-[14px] text-gold disabled:pointer-events-none disabled:opacity-40"
-                >
-                  <Crop size={16} aria-hidden="true" />
-                  {t.portraitFrame}
-                </button>
-              )}
+              <button
+                type="button"
+                data-action="frame-portrait"
+                disabled={busy}
+                onClick={() => setFraming(true)}
+                className="inline-flex min-h-9 items-center gap-2 self-start px-1 text-[14px] text-gold disabled:pointer-events-none disabled:opacity-40"
+              >
+                <Crop size={16} aria-hidden="true" />
+                {t.portraitFrame}
+              </button>
               <button
                 type="button"
                 data-action="delete-portrait"
@@ -727,7 +724,7 @@ export function PortraitWorkshop({ owner }: { owner: PortraitOwner }) {
         </div>
       </div>
 
-      {framing && shownKey && owner.framing && (
+      {framing && shownKey && (
         <PortraitFrameDialog
           src={portraitUrl(shownKey)}
           name={owner.name}
@@ -735,7 +732,7 @@ export function PortraitWorkshop({ owner }: { owner: PortraitOwner }) {
           initial={frameOf(owner.framing.source, shownKey)}
           onClose={() => setFraming(false)}
           onSave={([x, y, s]) => {
-            owner.framing?.save(shownKey, x, y, s);
+            owner.framing.save(shownKey, x, y, s);
             owner.notify(t.portraitFrameSaved, { tone: 'success' });
           }}
         />

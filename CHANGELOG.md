@@ -2522,3 +2522,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.43.0] - 2026-12-23
+
+### Nuevo
+
+- El retrato de un PNJ también se encuadra: «Encuadrar el medallón», en su
+  taller de retratos, elige qué parte de la imagen muestra el círculo.
+
+### Modificado
+
+- Importar un PNJ conserva el encuadre de sus retratos.
+- Los PNJ pasan al esquema 4; los anteriores se leen sin cambios.
+
+### Eliminado
+
+- Sin cambios.

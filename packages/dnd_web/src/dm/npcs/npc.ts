@@ -3,7 +3,7 @@
 // PG, CA, si viene herido, la especie y las clases los da el motor
 // (`npcViews`); esto solo los pone en palabras.
 import type { JsonObject, NpcView } from '../../engine';
-import { firstPortrait, portraitUrl } from '../../ui/portrait';
+import { ownPortrait } from '../../ui/portrait';
 import type { Texts } from '../../i18n/texts';
 import { fold } from '../../codex/entries';
 
@@ -86,6 +86,5 @@ export const statusOf = (raw: string | undefined): NpcStatus =>
  *  un PNJ con ficha, el propio si no. Los dos son del almacén del DM. */
 export function npcPortrait(entry: { npc: JsonObject; character?: JsonObject }): string | null {
   const source = entry.npc.sheetKind === 'character' ? entry.character : entry.npc;
-  const key = source ? firstPortrait(source) : null;
-  return key ? portraitUrl(key) : null;
+  return source ? ownPortrait(source) : null;
 }

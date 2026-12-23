@@ -1,3 +1,4 @@
+import '../domain/character.dart' show Character;
 import '../domain/creature.dart';
 import '../domain/npc.dart';
 import 'diary_ops.dart';
@@ -18,7 +19,9 @@ import 'diary_ops.dart';
 ///   inválida deja el PNJ como estaba.
 /// - `addPortrait` con `key` y, si hay, `prompt`: antepone el retrato (queda como
 ///   el actual) y no duplica una clave que ya está. `restorePortrait` con `key`
-///   lo pasa al frente. `removePortrait` con `key` lo quita y se lleva su prompt.
+///   lo pasa al frente. `removePortrait` con `key` lo quita y se lleva su prompt
+///   y su encuadre. `framePortrait` con `key`, `x`, `y` y `s` guarda el encuadre
+///   circular; una clave que no está o un encuadre torcido no cambian nada.
 ///   Misma lógica que las de la ficha (`SheetActions`), porque un PNJ sin ficha
 ///   guarda sus retratos en su propio documento.
 /// - `setAppearance` con `text`, recortado. Vacío la borra.
@@ -90,6 +93,15 @@ class NpcEdits {
         return npc.copyWith(
           portraitPaths: [...npc.portraitPaths.where((k) => k != key)],
           portraitPrompts: {...npc.portraitPrompts}..remove(key),
+          portraitFrames: {...npc.portraitFrames}..remove(key),
+        );
+      case 'framePortrait':
+        final key = action['key'] as String? ?? '';
+        final frame =
+            Character.normalizeFrame([action['x'], action['y'], action['s']]);
+        if (frame == null || !npc.portraitPaths.contains(key)) return npc;
+        return npc.copyWith(
+          portraitFrames: {...npc.portraitFrames, key: frame},
         );
       case 'setAppearance':
         return npc.copyWith(

@@ -1140,6 +1140,11 @@ void main() {
         portraitPrompts: withPortrait
             ? const {'npc-origen/0.png': 'un bandido'}
             : const {},
+        portraitFrames: withPortrait
+            ? const {
+                'npc-origen/0.png': [0.4, 0.3, 0.5],
+              }
+            : const {},
       );
       final manifest = {
         'type': NpcBundleCodec.type,
@@ -1195,6 +1200,9 @@ void main() {
       final key = (a['npc']['portraitPaths'] as List).single as String;
       expect(key, startsWith('${a['npc']['id']}/'));
       expect(a['npc']['portraitPrompts'][key], 'un bandido');
+      expect(a['npc']['portraitFrames'], {
+        key: [0.4, 0.3, 0.5],
+      });
       expect(
         decode((await send('GET', '/api/npcs', token: token)).body)['npcs'],
         hasLength(2),

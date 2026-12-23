@@ -1,4 +1,4 @@
-import 'character.dart' show DiaryEntry;
+import 'character.dart' show Character, DiaryEntry;
 import 'content_source.dart';
 import 'creature.dart';
 import 'data_version.dart';
@@ -75,7 +75,10 @@ class Npc {
   ///   tarjetas del Diario del personaje (imagen, enlace y texto).
   /// - 3: una nota puede combinar texto, imagen y enlace a la vez: el enlace
   ///   pasa de `body` a `url` y `kind` deja de guardarse (`DiaryEntry`).
-  static const int currentSchemaVersion = 3;
+  /// - 4: suma [portraitFrames]. Es opcional y no hay nada que migrar: el número
+  ///   sube para que un motor anterior rechace el PNJ en vez de guardarlo de
+  ///   vuelta sin los encuadres.
+  static const int currentSchemaVersion = 4;
 
   final String id;
   final String name;
@@ -124,6 +127,10 @@ class Npc {
   final List<String> portraitPaths;
   final Map<String, String> portraitPrompts;
 
+  /// El encuadre circular de cada retrato propio, con el mismo formato que
+  /// `Character.portraitFrames`.
+  final Map<String, List<double>> portraitFrames;
+
   Npc({
     required this.id,
     required this.name,
@@ -139,6 +146,7 @@ class Npc {
     this.notes = const [],
     this.portraitPaths = const [],
     this.portraitPrompts = const {},
+    this.portraitFrames = const {},
   }) : tags = normalizeTags(tags);
 
   /// Un bloque para empezar de cero. CA y PG en 0 y no en blanco: el evaluador
@@ -210,6 +218,7 @@ class Npc {
     List<DiaryEntry>? notes,
     List<String>? portraitPaths,
     Map<String, String>? portraitPrompts,
+    Map<String, List<double>>? portraitFrames,
   }) =>
       Npc(
         id: id,
@@ -226,6 +235,7 @@ class Npc {
         notes: notes ?? this.notes,
         portraitPaths: portraitPaths ?? this.portraitPaths,
         portraitPrompts: portraitPrompts ?? this.portraitPrompts,
+        portraitFrames: portraitFrames ?? this.portraitFrames,
       );
 
   Map<String, dynamic> toJson() => {
@@ -244,6 +254,7 @@ class Npc {
         if (notes.isNotEmpty) 'notes': [for (final n in notes) n.toJson()],
         if (portraitPaths.isNotEmpty) 'portraitPaths': portraitPaths,
         if (portraitPrompts.isNotEmpty) 'portraitPrompts': portraitPrompts,
+        if (portraitFrames.isNotEmpty) 'portraitFrames': portraitFrames,
       };
 
   factory Npc.fromJson(Map<String, dynamic> source) {
@@ -279,6 +290,13 @@ class Npc {
         for (final e in ((j['portraitPrompts'] as Map?) ?? const {}).entries)
           if (e.key is String && e.value is String)
             e.key as String: e.value as String,
+      },
+      portraitFrames: {
+        // Tolera basura, como la ficha: un encuadre torcido vuelve a centrar.
+        for (final e in ((j['portraitFrames'] as Map?) ?? const {}).entries)
+          if (e.key is String)
+            if (Character.normalizeFrame(e.value) case final frame?)
+              e.key as String: frame,
       },
     );
   }

@@ -1017,6 +1017,7 @@ export type NpcAction =
   | { type: 'setBlock'; block: JsonObject }
   | { type: 'addPortrait'; key: string; prompt?: string }
   | { type: 'restorePortrait' | 'removePortrait'; key: string }
+  | { type: 'framePortrait'; key: string; x: number; y: number; s: number }
   | { type: 'setAppearance'; text: string };
 
 /** Aplica una edición a un PNJ con el motor (`NpcEdits`) y devuelve el documento

@@ -389,11 +389,17 @@ Future<Response> _linkCampaignNpcHandler(
   return _jsonOk({'status': result.toJson()});
 }
 
-/// Remapea una lista de claves de retrato y sus prompts con [keys]; lo que no
-/// esté en el mapa (un retrato que no viajó) se descarta.
-({List<String> paths, Map<String, String> prompts}) _remapPortraits(
+/// Remapea una lista de claves de retrato, sus prompts y sus encuadres con
+/// [keys]; lo que no esté en el mapa (un retrato que no viajó) se descarta.
+({
   List<String> paths,
   Map<String, String> prompts,
+  Map<String, List<double>> frames,
+})
+_remapPortraits(
+  List<String> paths,
+  Map<String, String> prompts,
+  Map<String, List<double>> frames,
   Map<String, String> keys,
 ) => (
   paths: [
@@ -402,6 +408,10 @@ Future<Response> _linkCampaignNpcHandler(
   ],
   prompts: {
     for (final entry in prompts.entries)
+      if (keys[entry.key] case final next?) next: entry.value,
+  },
+  frames: {
+    for (final entry in frames.entries)
       if (keys[entry.key] case final next?) next: entry.value,
   },
 );
@@ -482,12 +492,14 @@ Future<Response> _importNpcHandler(
   final npcPortraits = _remapPortraits(
     bundle.npc.portraitPaths,
     bundle.npc.portraitPrompts,
+    bundle.npc.portraitFrames,
     newKeys,
   );
   final requested = Npc.fromJson({
     ...bundle.npc.toJson(),
     'portraitPaths': npcPortraits.paths,
     'portraitPrompts': npcPortraits.prompts,
+    'portraitFrames': npcPortraits.frames,
     // Las imágenes de las notas viajan como los retratos y se reubican igual.
     // Se mapea cada clave **solo** por lo que se acaba de guardar: una clave
     // que el archivo traiga y no viajó (o una inventada apuntando a otra
@@ -534,6 +546,7 @@ Future<Response> _importNpcHandler(
       final sheetPortraits = _remapPortraits(
         sheet.portraitPaths,
         sheet.portraitPrompts,
+        sheet.portraitFrames,
         newKeys,
       );
       storedSheet = await repositories.characters.createNpcSheet(
@@ -542,7 +555,8 @@ Future<Response> _importNpcHandler(
           sheet.toJson()
             ..['id'] = sheetId
             ..['portraitPaths'] = sheetPortraits.paths
-            ..['portraitPrompts'] = sheetPortraits.prompts,
+            ..['portraitPrompts'] = sheetPortraits.prompts
+            ..['portraitFrames'] = sheetPortraits.frames,
         ),
       );
     }

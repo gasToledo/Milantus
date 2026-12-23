@@ -38,7 +38,7 @@ void main() {
   });
 
   test(
-      'los retratos se anteponen sin duplicar, se restauran y borrar se lleva el prompt',
+      'los retratos se anteponen sin duplicar, se encuadran, se restauran y borrar se lleva todo',
       () {
     var n = NpcEdits.apply(
         npc, {'type': 'addPortrait', 'key': 'a', 'prompt': 'pa'});
@@ -47,11 +47,19 @@ void main() {
         n, {'type': 'addPortrait', 'key': 'a', 'prompt': 'otro'});
     expect(n.portraitPaths, ['b', 'a']);
     expect(n.portraitPrompts, {'a': 'pa', 'b': 'pb'});
+    n = NpcEdits.apply(
+        n, {'type': 'framePortrait', 'key': 'a', 'x': 0.4, 'y': -1, 's': 0.5});
+    n = NpcEdits.apply(n,
+        {'type': 'framePortrait', 'key': 'zzz', 'x': 0.4, 'y': 0.3, 's': 0.5});
+    expect(Npc.fromJson(n.toJson()).portraitFrames, {
+      'a': [0.4, 0.0, 0.5],
+    });
     n = NpcEdits.apply(n, {'type': 'restorePortrait', 'key': 'a'});
     expect(n.portraitPaths, ['a', 'b']);
     n = NpcEdits.apply(n, {'type': 'removePortrait', 'key': 'a'});
     expect(n.portraitPaths, ['b']);
     expect(n.portraitPrompts, {'b': 'pb'});
+    expect(n.portraitFrames, isEmpty);
   });
 
   test('setAppearance recorta, y vacío la borra', () {
