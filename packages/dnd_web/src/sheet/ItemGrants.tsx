@@ -16,8 +16,8 @@ import type { SheetWriter } from './writer';
 type Waiting = { grant: ItemGrant; itemId: string; base: string | null };
 
 /**
- * «El DM te dio» (`Jugador` del Diseño): la bandeja de objetos que el DM
- * repartió al cerrar un capítulo, arriba de la pestaña Inventario y solo en la
+ * «El DM te dio» (`Jugador` del Diseño): la bandeja de objetos y oro que el DM
+ * repartió al cerrar un capítulo o desde la Mesa, arriba de la pestaña Inventario y solo en la
  * ficha propia. **El DM no escribe la ficha**: el objeto lo agrega el jugador
  * acá, con su sesión, por la misma acción del motor que usa «Agregar objeto».
  * Descartar no pide confirmación: es una bandeja, no una pérdida.
@@ -38,17 +38,25 @@ export function ItemGrants({ model }: { model: SheetModel }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [waiting, setWaiting] = useState<Waiting | null>(null);
 
+  /** Cómo se nombra el regalo: el oro va en la abreviatura del idioma. */
+  const label = (g: ItemGrant) => {
+    if (g.gold) return `${g.gold} ${t.coinAbbrGold}`;
+    const name = nameOf(catalog[g.category], g.itemId);
+    return name && name !== g.itemId ? name : g.name;
+  };
+
   const finish = async (w: SheetWriter, grant: ItemGrant, itemId: string, base: string | null) => {
     try {
+      if (grant.gold && !w.act({ type: 'addCoins', coins: { gp: grant.gold } })) throw new Error('addCoins');
       // Una vez por unidad: la acción del motor suma de a un objeto.
-      for (let i = 0; i < grant.quantity; i++) {
+      for (let i = 0; !grant.gold && i < grant.quantity; i++) {
         if (!w.act({ type: 'addItem', item: itemId, ...(base ? { base } : {}) })) throw new Error('addItem');
       }
       await resolveItemGrant(grant.id);
       await client.invalidateQueries({ queryKey: queryKeys.itemGrants(character.id) });
-      w.notify(t.grantsAdded(grant.name), { tone: 'success' });
+      w.notify(grant.gold ? t.grantsGoldAdded(label(grant)) : t.grantsAdded(grant.name), { tone: 'success' });
     } catch {
-      w.notify(t.grantsAddError, { tone: 'error' });
+      w.notify(grant.gold ? t.grantsGoldError : t.grantsAddError, { tone: 'error' });
     } finally {
       setBusy(null);
     }
@@ -73,6 +81,8 @@ export function ItemGrants({ model }: { model: SheetModel }) {
 
   const accept = async (grant: ItemGrant) => {
     setBusy(grant.id);
+    // El oro no tiene nada que reclamar: no hay objeto que copiar.
+    if (grant.gold) return finish(write, grant, grant.itemId, null);
     try {
       const claimed = await claimItemGrant(grant.id);
       if (grant.homebrew) {
@@ -107,7 +117,7 @@ export function ItemGrants({ model }: { model: SheetModel }) {
             <span className="min-w-0 flex-[1_1_220px]">
               <b className="block text-[14px] font-medium break-words text-on-surface">
                 {/* Del catálogo si está; un homebrew del DM no está en el de esta cuenta. */}
-                {nameOf(catalog[g.category], g.itemId) === g.itemId ? g.name : nameOf(catalog[g.category], g.itemId)}
+                {label(g)}
                 {g.quantity > 1 && <span className="num ml-1.5 font-normal text-on-surface-variant">×{g.quantity}</span>}
                 {g.homebrew && (
                   <i className="ml-2 rounded-[var(--radius-pill)] border border-gold px-2 text-[11px] font-normal text-gold not-italic">
@@ -118,7 +128,7 @@ export function ItemGrants({ model }: { model: SheetModel }) {
               <small className="block text-[12px] text-text-muted">{g.chapterName === '' ? g.campaignName : `${g.campaignName} · ${g.chapterName}`}</small>
             </span>
             <Button data-action="accept-grant" disabled={busy !== null} onClick={() => void accept(g)}>
-              {t.grantsAdd}
+              {g.gold ? t.grantsGoldAdd : t.grantsAdd}
             </Button>
             <Button tone="secondary" data-action="discard-grant" disabled={busy !== null} onClick={() => void discard(g)}>
               {t.grantsDiscard}

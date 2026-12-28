@@ -119,8 +119,9 @@ de `crear_nota` llevan el hito en marcha igual que las de la app.
   llaman a `_grantHeroicInspiration`, `_grantRenown` y `_giveItems`, los
   mismos núcleos que las rutas de la Mesa: son avisos y no escriben la ficha
   del jugador. `dar_objetos` además rechaza un id que no está en el catálogo
-  de la cuenta. Oro y subida de nivel siguen llegando solo al cerrar un
-  capítulo, como en la app.
+  de la cuenta. La subida de nivel llega solo al cerrar un
+  capítulo, como en la app; el oro también, aunque la Mesa tiene además «Dar
+  oro», que acá no tiene herramienta.
 - **Ficha propia.** `editar_ficha` aplica acciones de `SheetActions` en
   orden, dentro de una transacción, y guarda una vez; después corre
   `_afterOwnCharacterSaved`, lo mismo que el `PUT` de la app, así cada nivel

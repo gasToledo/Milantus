@@ -283,6 +283,17 @@ En una transacción deja el regalo con `chapter_name` vacío y un aviso
 existe: no hay texto libre en altas nuevas (los capítulos viejos que lo tienen
 lo conservan).
 
+### Dar oro fuera de un capítulo
+
+`POST /api/campaigns/<id>/gold-grants` (cuerpo `{ gold, memberIds }`) es el «Dar
+oro…» de la Mesa: la misma cantidad para cada personaje elegido, un entero de 1 a
+999 999. Autoriza como «Dar objeto», vínculo por vínculo y **antes de la primera
+escritura**: con uno ajeno o inexistente es un 404 y no recibe nadie. Usa la misma
+bandeja, sin migración: la fila de `item_grants` lleva `gold`, y el aviso es un
+`item_granted` con `grantsGold`. El jugador lo suma con la acción `addCoins`, con
+su sesión; la ficha no se toca desde acá. El oro de un cierre de capítulo sigue
+siendo solo texto en el aviso.
+
 ### Avisar renombre (`renown_grants`)
 
 `POST /api/campaigns/<id>/members/<memberId>/renown` (cuerpo `{ houseId,

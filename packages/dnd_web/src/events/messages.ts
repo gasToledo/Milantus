@@ -49,6 +49,8 @@ export interface ItemNotice {
   campaign: string;
   character: string;
   items: string[];
+  /** «Agregá el oro desde Inventario.»: qué hacer con lo que trae. */
+  waiting: string;
   characterId?: string;
 }
 
@@ -122,14 +124,19 @@ export function eventMessage(event: UserEvent, t: Texts): EventMessage | null {
       };
     case 'chapter_completed':
       return chapterCompleted(event, character, campaign, t);
-    // Solo quién y dónde: lo que pasó en el combate es del Registro del DM.
-    // Un objeto dado fuera de un capítulo: llega a la bandeja de Inventario.
+    // Un objeto o el oro dado fuera de un capítulo: llega a la bandeja de Inventario.
     case 'item_granted': {
-      const { grantsItems } = event.payload;
-      const items = Array.isArray(grantsItems) ? grantsItems.filter((i): i is string => typeof i === 'string') : [];
+      const { grantsItems, grantsGold } = event.payload;
+      const gold = typeof grantsGold === 'number' && grantsGold > 0;
+      const items = gold
+        ? [`${grantsGold} ${t.coinAbbrGold}`]
+        : Array.isArray(grantsItems)
+          ? grantsItems.filter((i): i is string => typeof i === 'string')
+          : [];
+      const waiting = gold ? t.evtGoldWaiting : t.evtItemsWaiting;
       const text = [
         items.length > 0 ? t.evtItemGranted(items.join(', '), character, campaign) : null,
-        t.evtItemsWaiting,
+        waiting,
       ]
         .filter(Boolean)
         .join(' ');
@@ -137,18 +144,20 @@ export function eventMessage(event: UserEvent, t: Texts): EventMessage | null {
         text,
         tone: 'success',
         display: 'item',
-        icon: Package,
-        iconTone: 'verdant',
+        icon: gold ? Coins : Package,
+        iconTone: gold ? 'gold' : 'verdant',
         item: {
           campaign: plain(event.payload.campaignName, t.evtSomeCampaign),
           character: plain(event.payload.characterName, t.evtSomeCharacter),
           items,
+          waiting,
           ...ownerSheet(event),
         },
       };
     }
     case 'renown_granted':
       return renownGranted(event, character, campaign, t);
+    // Solo quién y dónde: lo que pasó en el combate es del Registro del DM.
     case 'encounter_finished':
       return toast(t.evtCombatDone(character, campaign), 'info', Swords, 'muted');
     default:

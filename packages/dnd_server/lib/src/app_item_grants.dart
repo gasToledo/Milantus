@@ -269,3 +269,77 @@ Future<String?> _giveItems(
     return null;
   });
 }
+
+/// Lo más que se da de una vez: el tope que admite el campo de la app.
+const _maxGoldGrant = 999999;
+
+/// Da oro a uno o más personajes de la mesa **fuera de un capítulo**, la misma
+/// cantidad a cada uno. Como «Dar objeto»: un regalo en la bandeja y un aviso,
+/// sin tocar ninguna ficha.
+///
+/// Todos en un pedido y una transacción: si uno no está en la mesa no recibe
+/// nadie, y reintentar no le da dos veces a los primeros.
+Future<Response> _giveGoldHandler(
+  Request request,
+  RepositoryTransactionRunner transactions,
+) async {
+  final campaignId = requireSafePathSegment(
+    request.params['id']!,
+    label: 'id de campaña',
+  );
+  final body = await _readOptionalJsonBody(request);
+  final gold = body['gold'];
+  if (gold is! int || gold < 1 || gold > _maxGoldGrant) {
+    throw const FormatException('"gold" debe ser un entero mayor a 0.');
+  }
+  final memberIds = body['memberIds'];
+  if (memberIds is! List || memberIds.isEmpty) {
+    throw const FormatException('"memberIds" debe ser una lista con vínculos.');
+  }
+  final missing = await transactions.run<String?>((repositories) async {
+    final campaign = await repositories.campaigns.find(
+      request.userId,
+      campaignId,
+    );
+    if (campaign == null) return 'campaign_not_found';
+    // Todos los vínculos antes de la primera escritura.
+    final members = <CampaignMember>[];
+    for (final memberId in memberIds.toSet()) {
+      final member = memberId is String && isUuid(memberId)
+          ? await repositories.campaigns.findMember(
+              dmUserId: request.userId,
+              campaignId: campaignId,
+              memberId: memberId,
+            )
+          : null;
+      if (member == null) return 'character_not_found';
+      members.add(member);
+    }
+    for (final member in members) {
+      await repositories.itemGrants.addAll(
+        member.ownerUserId,
+        member.character.id,
+        campaign.name,
+        '',
+        [
+          {
+            'category': 'items',
+            'itemId': 'gold',
+            'name': '$gold po',
+            'quantity': 1,
+            'gold': gold,
+          },
+        ],
+      );
+      await repositories.events.append(member.ownerUserId, 'item_granted', {
+        'characterName': member.character.name,
+        'campaignName': campaign.name,
+        'characterId': member.character.id,
+        'grantsGold': gold,
+        'hasGrants': true,
+      });
+    }
+    return null;
+  });
+  return missing == null ? _jsonOk({'status': 'ok'}) : _notFound(missing);
+}

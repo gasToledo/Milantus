@@ -1299,6 +1299,7 @@ List<McpTool> _mcpTools({
           'opciones_nivel. Si el personaje está en una campaña, el DM lo ve '
           'en su Cuaderno.\n'
           '- setCoins {coins: {cp, sp, ep, gp, pp}}: las monedas, enteras.\n'
+          '- addCoins {coins}: las suma a las que hay.\n'
           '- addItem {item, base?}: suma un objeto sin pagar (id de '
           'buscar_catalogo; base si es una plantilla como «Arma +1»).\n'
           '- buy {item, quantity, unitPriceCp, base?} y sell {entry, '

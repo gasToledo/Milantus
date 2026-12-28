@@ -4064,6 +4064,53 @@ void main() {
           expect(itemGrants.count, 0);
         });
 
+        test(
+          'dar oro desde la Mesa le llega a cada uno, o a nadie si uno es ajeno',
+          () async {
+            final t = await table('dar-oro');
+            Future<Map<String, dynamic>> give(
+              String token,
+              List<String> memberIds, [
+              Object? gold = 50,
+            ]) => send(
+              'POST',
+              '/api/campaigns/tumba/gold-grants',
+              token: token,
+              body: {'gold': gold, 'memberIds': memberIds},
+            );
+            Future<String> sheet() async => jsonEncode(
+              (await send('GET', '/api/characters', token: t.a))['body'],
+            );
+            final before = await sheet();
+            const missing = '00000000-0000-4000-8000-0000000000ff';
+
+            expect((await give(t.dm, [t.memberA, missing]))['status'], 404);
+            expect((await give(t.a, [t.memberA]))['status'], 404);
+            for (final bad in [0, -5, '50', null]) {
+              expect((await give(t.dm, [t.memberA], bad))['status'], 400);
+            }
+            expect(await grantsOf(t.a, 'sagan'), isEmpty);
+
+            final given = await give(t.dm, [t.memberA, t.memberB]);
+            expect(given['status'], 200);
+            for (final (token, id) in [(t.a, 'sagan'), (t.b, 'elsbeth')]) {
+              expect((await grantsOf(token, id)).single['gold'], 50);
+              final events =
+                  (await send(
+                        'GET',
+                        '/api/events',
+                        token: token,
+                      ))['body']['events']
+                      as List;
+              final event = events.singleWhere(
+                (e) => e['kind'] == 'item_granted',
+              );
+              expect(event['payload']['grantsGold'], 50);
+            }
+            expect(await sheet(), before);
+          },
+        );
+
         group('dar un objeto desde la Mesa', () {
           Future<Map<String, dynamic>> give(
             String dm,

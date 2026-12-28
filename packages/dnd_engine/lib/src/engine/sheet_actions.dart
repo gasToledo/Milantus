@@ -86,6 +86,7 @@ class SheetActions {
   ///   `offHand` y `twoHanded` alternan la marca del arma; `removeItem` saca
   ///   la línea entera.
   /// - `setCoins` con `coins` (denominación → cantidad).
+  /// - `addCoins` con `coins`: las suma a las que hay.
   /// - `addItem` con `item` y `base` si la plantilla la pide: suma sin pagar
   ///   (botín, regalo); `outcome.added` es false si la base no vale y la ficha
   ///   vuelve intacta.
@@ -571,6 +572,14 @@ class SheetActions {
           coins: CoinOps.normalize({
             for (final e in (action['coins'] as Map).entries)
               e.key as String: (e.value as num).toInt(),
+          }),
+        );
+      case 'addCoins':
+        c = c.copyWith(
+          coins: CoinOps.normalize({
+            ...c.coins,
+            for (final e in (action['coins'] as Map).entries)
+              e.key as String: (c.coins[e.key] ?? 0) + (e.value as num).toInt(),
           }),
         );
       case 'addItem':

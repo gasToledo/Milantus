@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { Ban, EllipsisVertical, Flame, Gift, House, Music, PawPrint, Sparkles, Star, UserMinus, Zap } from 'lucide-react';
+import { Ban, Coins, EllipsisVertical, Flame, Gift, House, Music, PawPrint, Sparkles, Star, UserMinus, Zap } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Tooltip } from '../ui/primitives';
 import { HP_CRITICAL_RATIO, hpTone, Pill, Pips, StatPlaque, ThinBar } from '../ui/data';
 import { useTexts } from '../i18n/context';
@@ -183,7 +183,7 @@ export function MemberCard({
   catalog: Catalog;
   href: string;
   portrait: string | null;
-  actions?: { onGiveItem: () => void; onGrantInspiration: () => void; onRenown: () => void; onRemove: () => void };
+  actions?: { onGiveItem: () => void; onGiveGold: () => void; onGrantInspiration: () => void; onRenown: () => void; onRemove: () => void };
   /** Mover la tarjeta tomándola entera (`useHoldDrag`), con las mismas clases
    *  que `RosterCard`. Sin esto no se mueve (la ficha de un miembro no la usa). */
   reorder?: {
@@ -465,6 +465,10 @@ export function MemberCard({
               <DropdownMenuItem onSelect={actions.onGiveItem}>
                 <Gift size={15} aria-hidden="true" className="text-gold" />
                 {t.dmGiveItemMenu}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={actions.onGiveGold} data-action="give-gold">
+                <Coins size={15} aria-hidden="true" className="text-gold" />
+                {t.dmGiveGoldMenu}
               </DropdownMenuItem>
               {/* Nunca hay más de una: si ya la tiene, concederla no cambiaría nada. */}
               <DropdownMenuItem

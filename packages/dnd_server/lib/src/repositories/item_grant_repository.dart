@@ -14,6 +14,9 @@ class ItemGrant {
   /// `{ category, itemId, name, baseItemId?, quantity, homebrewDocument? }`.
   /// `homebrewDocument` es la copia del documento del DM, que el jugador recibe
   /// al aceptar; **nunca viaja al cliente** (`toPublicJson` lo deja afuera).
+  ///
+  /// Con `gold` es oro y no un objeto. Los demás campos van igual, para que una
+  /// pestaña con un cliente anterior lo muestre por su nombre en vez de romperse.
   final Map<String, dynamic> item;
   final DateTime createdAt;
 
@@ -38,6 +41,7 @@ class ItemGrant {
     'baseItemId': item['baseItemId'],
     'quantity': item['quantity'] ?? 1,
     'homebrew': isHomebrew,
+    'gold': ?item['gold'],
   };
 }
 

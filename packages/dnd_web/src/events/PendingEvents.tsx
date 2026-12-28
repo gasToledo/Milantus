@@ -346,7 +346,7 @@ function ItemGrantDialog({ notice, onClose }: { notice: ItemNotice; onClose: () 
           </ul>
         )}
         <p className="lv-up mt-3 text-[13px] text-on-surface-variant" style={delay(900 + items.length * 60)}>
-          {t.evtItemsWaiting}
+          {notice.waiting}
         </p>
       </div>
     </AppDialog>

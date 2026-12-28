@@ -1445,6 +1445,7 @@ export type SheetAction =
   | { type: 'note' | 'renameItem'; entry: string; text: string }
   | { type: 'offHand' | 'twoHanded' | 'removeItem'; entry: string }
   | { type: 'setCoins'; coins: Record<string, number> }
+  | { type: 'addCoins'; coins: Record<string, number> }
   | { type: 'addItem'; item: string; base?: string }
   | { type: 'setItemBase'; entry: string; base: string }
   | { type: 'moveItem'; entry: string; container: string | null; quantity?: number }

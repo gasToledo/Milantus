@@ -192,6 +192,15 @@ void main() {
     );
   });
 
+  test('sumar monedas conserva las que había', () {
+    final c = monje().copyWith(coins: const {'gp': 12, 'sp': 3});
+    final r = act(c, {
+      'type': 'addCoins',
+      'coins': {'gp': 50},
+    });
+    expect(r.character.coins, {'gp': 62, 'sp': 3});
+  });
+
   test('comprar sin fondos devuelve la ficha intacta y lo dice', () {
     final c = monje().copyWith(coins: const {'cp': 1});
 

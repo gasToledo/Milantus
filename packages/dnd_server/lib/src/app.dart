@@ -298,6 +298,10 @@ Handler buildHandler({
       '/api/campaigns/<id>/members/<memberId>/item-grants',
       authenticated((request) => _giveItemsHandler(request, transactions)),
     )
+    ..post(
+      '/api/campaigns/<id>/gold-grants',
+      authenticated((request) => _giveGoldHandler(request, transactions)),
+    )
     ..get(
       '/api/campaigns/<id>/notebook',
       authenticated(

@@ -934,6 +934,8 @@ export interface ItemGrant {
   baseItemId: string | null;
   quantity: number;
   homebrew: boolean;
+  /** Con esto es oro y no un objeto: cuántas piezas. */
+  gold?: number;
 }
 
 export async function fetchItemGrants(characterId: string, signal: AbortSignal): Promise<ItemGrant[]> {
@@ -1000,6 +1002,11 @@ export const giveItems = (campaignId: string, memberId: string, items: ChapterIt
     `/api/campaigns/${encodeURIComponent(campaignId)}/members/${encodeURIComponent(memberId)}/item-grants`,
     { items },
   );
+
+/** Le da la misma cantidad de oro a cada personaje, como `giveItems`: un regalo
+ *  en la bandeja de cada uno, y todos o ninguno. */
+export const giveGold = (campaignId: string, memberIds: string[], gold: number) =>
+  sendJson('POST', `/api/campaigns/${encodeURIComponent(campaignId)}/gold-grants`, { memberIds, gold });
 
 /** Guarda el documento entero de un PNJ. */
 export async function saveNpc(npc: JsonObject & { id: string }): Promise<void> {

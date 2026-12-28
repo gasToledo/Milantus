@@ -2641,3 +2641,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - El botón «Abrir en otra pantalla», que quedó unido a «Mostrar a la mesa».
+
+## [2.48.0] - 2026-12-28
+
+### Nuevo
+
+- «Dar oro…», en el menú de cada personaje de la Mesa: el DM reparte oro a uno, a
+  varios o a toda la mesa sin cerrar un capítulo. A cada jugador le llega un aviso
+  y lo suma a su bolsa desde Inventario con un toque.
+
+### Modificado
+
+- Sin cambios.
+
+### Eliminado
+
+- Sin cambios.

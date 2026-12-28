@@ -16,6 +16,7 @@ import { memberPortrait } from '../ui/portrait';
 import { AppBusyLabel, AppEmptyState, AppErrorView } from '../ui/status';
 import { editCampaign, stateLabel, stateOf } from './campaigns';
 import { AddMemberDialog } from './AddMemberDialog';
+import { GiveGoldDialog } from './GiveGoldDialog';
 import { GiveItemDialog } from './GiveItemDialog';
 import { RenownNoticeDialog } from './RenownNoticeDialog';
 import { CampaignMenu } from './CampaignMenu';
@@ -42,6 +43,7 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
   const client = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [giving, setGiving] = useState<{ memberId: string; name: string } | null>(null);
+  const [golding, setGolding] = useState<string | null>(null);
   const [renowning, setRenowning] = useState<string | null>(null);
   const [removing, setRemoving] = useState<{ memberId: string; name: string } | null>(null);
   const [toast, setToast] = useState<{ key: number; tone: ToastTone; message: string } | null>(null);
@@ -151,6 +153,7 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
               }}
               actions={{
                 onGiveItem: () => setGiving({ memberId, name: entry.character.name }),
+                onGiveGold: () => setGolding(memberId),
                 onGrantInspiration: () => void grant(memberId, entry.character.name),
                 onRenown: () => setRenowning(memberId),
                 onRemove: () => setRemoving({ memberId, name: entry.character.name }),
@@ -193,6 +196,15 @@ export function MesaView({ campaign }: { campaign: DmCampaign }) {
           member={giving}
           onSent={(name) => notify('success', t.dmGiveItemSent(name))}
           onClose={() => setGiving(null)}
+        />
+      )}
+      {golding && entries && (
+        <GiveGoldDialog
+          campaignId={campaign.id}
+          members={entries.map((e) => ({ memberId: e.memberId, name: e.entry.character.name }))}
+          initial={golding}
+          onSent={(names) => notify('success', t.dmGiveGoldSent(names))}
+          onClose={() => setGolding(null)}
         />
       )}
       {renownEntry?.entry.sheet && renownCharacter && tableCatalog && (
