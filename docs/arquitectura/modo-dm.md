@@ -840,8 +840,8 @@ Los que el DM quiera por campaña (uno por ciudad, por acto…), en
 `campaign_maps`, y **uno solo en la mesa**. La clave es `(dm_user_id, id)` y se
 van en cascada con la campaña. En la fila van `name`, `created_at` (el orden de
 la lista), el documento (`CampaignMap` del motor, con su `schemaVersion`: la
-proporción de la imagen, los lugares, los personajes ubicados, la niebla y si es
-visible) y la imagen (`BYTEA`, con el límite y la validación de formato de un
+proporción de la imagen, los lugares, los personajes y PNJ ubicados, la niebla y
+si es visible) y la imagen (`BYTEA`, con el límite y la validación de formato de un
 retrato), como la portada de un escenario. El nombre es de la fila y no del
 documento, así que el motor no cambió al pasar de uno a varios, y renombrar no
 sube `version`: no hay nada que una pestaña abierta pueda pisar. La migración
@@ -887,10 +887,10 @@ caché: la URL de la imagen del jugador no dice de qué mapa es.
 | `PUT /api/campaigns/<id>/maps/<mapId>/name` | DM | Lo renombra (de 1 a 80 caracteres). |
 | `PUT /api/campaigns/<id>/maps/<mapId>/image` | DM | Cambia la imagen y la proporción. |
 | `GET /api/campaigns/<id>/maps/<mapId>/image?v=` | DM | La imagen, cacheada como inmutable. |
-| `GET /api/characters/<id>/campaigns/<memberId>/map` | Jugador | El mapa podado y los personajes que se ven en él. |
+| `GET /api/characters/<id>/campaigns/<memberId>/map` | Jugador | El mapa podado y los personajes y PNJ que se ven en él. |
 | `GET /api/characters/<id>/campaigns/<memberId>/map/image?v=` | Jugador | La imagen, cacheada como inmutable. |
 | `GET /api/characters/<id>/campaigns/<memberId>/map/places/<placeId>/cover` | Jugador | La portada del escenario de un lugar a la vista. |
-| `GET /api/characters/<id>/campaigns/<memberId>/map/portraits/<otherMemberId>/<archivo>` | Jugador | El retrato de un compañero a la vista en el mapa. |
+| `GET /api/characters/<id>/campaigns/<memberId>/map/portraits/<otherMemberId>/<archivo>` | Jugador | El retrato de un compañero o de un PNJ a la vista en el mapa. |
 | `POST /api/campaigns/<id>/maps/<mapId>/ping` | DM | «Señalar»: un punto `{x, y}` del mapa, de 0 a 1. |
 
 La ruta del jugador entra por el **id del vínculo** y no por el de la campaña,
@@ -908,12 +908,20 @@ siempre es el que está en la mesa.
 - **Las fichas bajo la niebla, salvo la propia** (cada uno sabe dónde está su
   personaje), ni el nombre de esos personajes: `members` lleva solo a los que
   quedan en el mapa después de la poda.
+- **El nombre de un PNJ ubicado**: se ve su ficha con el retrato, pero viaja sin
+  nombre, porque el grupo puede no conocerlo (la misma regla que en las batallas
+  del jugador). «Mostrar a la mesa» tampoco lo dice, ni en las iniciales.
 
 La poda es `CampaignMap.playerView()`, en el motor, y el servidor la aplica
 antes de responder. «Mostrar a la mesa» dibuja esa misma vista en el
 dispositivo del DM, sin `self`: la miran todos juntos, así que no se ve a nadie
-bajo la niebla. Quien se fue de la mesa tampoco aparece: sus fichas se sacan al
-leer, porque validarlas al guardar no alcanza.
+bajo la niebla. Quien se fue de la mesa tampoco aparece, ni un PNJ que se quitó
+de la campaña: sus fichas se sacan al leer, porque validarlas al guardar no
+alcanza.
+
+Personajes y PNJ comparten `tokens` en el documento, por id de vínculo o de PNJ.
+Los PNJ salen de `NpcRepository.listForCampaign`, para el jugador con el
+`dmUserId` y la campaña de la fila que `_forPlayer` ya autorizó.
 
 **Riesgo aceptado:** la niebla se dibuja en el navegador y la imagen viaja
 entera, así que con las herramientas del navegador se ve lo que hay debajo. Lo
@@ -937,7 +945,8 @@ así que exige cuatro cosas y cualquiera que falle responde el mismo 404
 (uno bajo la niebla no expone su retrato), y el nombre del archivo igual al
 retrato actual de ese compañero. El `ownerUserId` con el que se lee el archivo
 sale de la fila que la consulta del jugador ya autorizó, nunca de la petición, y
-no viaja al cliente.
+no viaja al cliente. Con el retrato de un PNJ es igual: el dueño es el DM de esa
+fila.
 
 El `ETag` del mapa no cambia por un retrato nuevo, igual que no cambia por el
 nombre de un personaje: se ve con la próxima respuesta que sí cambie.
@@ -1119,6 +1128,8 @@ El subgrupo `combate`, dentro del mismo archivo, agrega:
 - un mapa sin cambios responde 304;
 - el jugador lee el retrato de un compañero a la vista, y no el de uno bajo la
   niebla ni con otro nombre de archivo;
+- un PNJ a la vista le llega al jugador sin nombre, y uno bajo la niebla o
+  quitado de la campaña no le llega, ni su retrato;
 - lo que el DM señala le llega al jugador con otro `ETag`, y otro DM recibe 404.
 
 Ninguna se puede relajar para hacer pasar otra cosa.

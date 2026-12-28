@@ -8,6 +8,7 @@ import { useTexts } from '../../i18n/context';
 import { AppDialog } from '../../ui/AppDialog';
 import { Button } from '../../ui/Button';
 import { cx } from '../../ui/cx';
+import { SectionRule } from '../../ui/data';
 import { Medallion } from '../../ui/Medallion';
 import { initials, type MapMember } from './MapCanvas';
 import { PopMenu } from './PopMenu';
@@ -175,14 +176,16 @@ export function FogPanel({
 
 export function CharactersPanel({
   map,
-  members,
+  players,
+  npcs,
   selected,
   onSelect,
   onDrop,
   onEdit,
 }: {
   map: CampaignMapDoc;
-  members: readonly MapMember[];
+  players: readonly MapMember[];
+  npcs: readonly MapMember[];
   selected: string | null;
   onSelect: (id: string) => void;
   /** La fila se soltó en ese punto de la pantalla. */
@@ -190,19 +193,20 @@ export function CharactersPanel({
   onEdit: (action: MapAction) => void;
 }) {
   const t = useTexts();
-  const chosen = members.find((m) => m.id === selected);
+  const chosen = [...players, ...npcs].find((m) => m.id === selected);
   const drag = useDrag();
   /** La ficha que sigue al puntero mientras se arrastra una fila. */
   const [ghost, setGhost] = useState<{ member: MapMember; x: number; y: number } | null>(null);
-  return (
+  const group = (title: string, members: readonly MapMember[], empty: string) => (
     <>
-      <h2 className={PANEL_TITLE}>{t.mapCharacters}</h2>
-      {chosen && (
+      <h2 className={PANEL_TITLE}>{title}</h2>
+      {/* El aviso va en el grupo del elegido, a la vista de su fila. */}
+      {chosen && members.includes(chosen) && (
         <p role="status" className="px-1.5 pt-1 pb-1.5 text-[13px] text-gold">
           {t.mapTokenHint(chosen.name)}
         </p>
       )}
-      {members.length === 0 && <p className="px-1.5 text-[13px] text-on-surface-variant">{t.mapNoMembers}</p>}
+      {members.length === 0 && <p className="px-1.5 text-[13px] text-on-surface-variant">{empty}</p>}
       <ul>
         {members.map((member) => {
           const placed = map.tokens[member.id] !== undefined;
@@ -237,6 +241,13 @@ export function CharactersPanel({
           );
         })}
       </ul>
+    </>
+  );
+  return (
+    <>
+      {group(t.mapPlayers, players, t.mapNoMembers)}
+      <SectionRule className="my-2" />
+      {group(t.mapNpc, npcs, t.mapNoNpcs)}
       {ghost &&
         createPortal(
           <span

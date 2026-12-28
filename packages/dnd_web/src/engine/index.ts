@@ -1063,7 +1063,7 @@ export interface CampaignMapDoc {
   /** Si los jugadores lo ven. */
   shared: boolean;
   places: CampaignMapPlace[];
-  /** Por id de miembro de la campaña. */
+  /** Por id de miembro de la campaña o de PNJ. */
   tokens: Record<string, { x: number; y: number }>;
   /** Grilla de bits (1 es tapado) en base64: la celda `fila * cols + col` es el
    *  bit `i & 7` del byte `i >> 3`. */

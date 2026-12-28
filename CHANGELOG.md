@@ -2589,3 +2589,20 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.46.0] - 2026-12-28
+
+### Nuevo
+
+- Los PNJ de la campaña se ubican en el mapa igual que los personajes: están en
+  el mismo panel, debajo de los jugadores. Los jugadores ven su retrato cuando no
+  los tapa la niebla, pero no su nombre.
+
+### Modificado
+
+- El panel de personajes del mapa separa «Jugadores» y «PNJ».
+- El conector de Claude también ubica y saca PNJ del mapa.
+
+### Eliminado
+
+- Sin cambios.

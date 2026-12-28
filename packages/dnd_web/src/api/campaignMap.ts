@@ -116,6 +116,8 @@ export interface PlayerCampaignMap {
   mapId: string;
   name: string;
   imageVersion: number;
+  /** Los que se ven en el mapa. Un PNJ viene con `name` y `classId` vacíos: el
+   *  grupo puede no conocerlo. */
   members: { id: string; name: string; classId: string; portrait: string | null; frame: PortraitFrame | null }[];
   ping?: MapPing;
 }

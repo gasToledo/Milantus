@@ -196,6 +196,7 @@ class InMemoryCampaignMapRepository implements CampaignMapRepository {
     final (link, (stored, _)) = found;
     return PlayerCampaignMap(
       dmUserId: link.dmUserId,
+      campaignId: link.campaignId,
       stored: stored,
       members: [
         for (final member in await campaigns.listMembers(

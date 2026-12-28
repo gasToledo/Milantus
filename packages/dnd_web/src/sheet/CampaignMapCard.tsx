@@ -26,7 +26,7 @@ export function CampaignMapCard({ characterId, memberId, catalog }: { characterI
 
   const members = data?.members.map((m) => ({
     id: m.id,
-    name: m.name,
+    name: m.name || t.mapNpc,
     color: classAccent(catalog, m.classId),
     portrait: m.portrait ? withFrame(playerMapPortraitHref(characterId, memberId, m.id, m.portrait), m.frame) : null,
   }));

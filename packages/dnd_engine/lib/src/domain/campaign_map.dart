@@ -192,8 +192,9 @@ class CampaignMap {
   final bool shared;
   final List<MapPlace> places;
 
-  /// Por id de miembro de la campaña. Que el miembro exista lo mira el
-  /// servidor, que es quien los conoce.
+  /// Por id de miembro de la campaña o de PNJ, que no se pisan: uno es un UUID
+  /// y el otro empieza con `npc-`. Que exista lo mira el servidor, que es quien
+  /// los conoce.
   final Map<String, ({double x, double y})> tokens;
   final FogMask fog;
 

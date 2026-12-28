@@ -1436,7 +1436,8 @@ List<McpTool> _mcpTools({
           'lista (id, nombre, si lo ven los jugadores). Con mapaId, el mapa: '
           'lugares (id, nombre, x e y como fracción de 0 a 1 del ancho y el '
           'alto, si están ocultos, texto para la mesa, escenario vinculado) y '
-          'las fichas de los jugadores por memberId. La imagen no viaja: '
+          'las fichas ubicadas, por memberId (jugadores) o por id de PNJ. '
+          'La imagen no viaja: '
           'ubicá con el DM.',
       properties: {'campanaId': campanaId, 'mapaId': mapaIdProp},
       required: ['campanaId'],
@@ -1455,11 +1456,13 @@ List<McpTool> _mcpTools({
         }
         final stored = await ownMap(who.userId, campaign.id, mapId);
         final members = await campaigns.listMembers(who.userId, campaign.id);
+        final cast = await npcs.listForCampaign(who.userId, campaign.id);
         // Como la vista del DM de la app: las fichas de quien ya no está en
-        // la mesa no se muestran. La niebla es una grilla de bits: no le
+        // la campaña no se muestran. La niebla es una grilla de bits: no le
         // sirve a nadie leída.
         final map = _withTokensOf(stored.map, {
           for (final m in members) m.memberId,
+          for (final n in cast) n.npc.id,
         }).toJson()..remove('fog');
         return McpResult({
           'id': stored.id,
@@ -1482,7 +1485,8 @@ List<McpTool> _mcpTools({
           'placeUpdate {place, name?, tableText?, hidden?}; placeMove {place, '
           'x, y}; placeRemove {place}.\n'
           '- tokenPlace {member, x, y}; tokenRemove {member} (memberId de '
-          'ver_campana).\n'
+          'un jugador o id de un PNJ de la campaña, los de ver_campana). Al '
+          'jugador un PNJ le llega sin nombre.\n'
           '- fogAll {reveal}; fogPaint {x, y, r, reveal} (r: radio como '
           'fracción del ancho).\n'
           'La imagen y el nombre se cambian en la app.',

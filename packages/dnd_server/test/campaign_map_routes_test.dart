@@ -538,6 +538,75 @@ void main() {
     },
   );
 
+  test(
+    'un PNJ a la vista le llega al jugador sin nombre, y uno bajo la niebla o '
+    'quitado de la campaña no',
+    () async {
+      final dm = await dmWithMap();
+      final player = await joinTable(dm);
+      final dmId = (await ok('GET', '/api/me', token: dm))['userId'] as String;
+
+      /// Un PNJ de la campaña con retrato.
+      Future<({String id, String file})> npc(String name) async {
+        final created = await ok(
+          'POST',
+          '/api/npcs',
+          token: dm,
+          body: {
+            'npc': {'id': 'x', 'name': name, 'sheetKind': 'none'},
+          },
+        );
+        final document = created['npc'] as Map<String, dynamic>;
+        final id = document['id'] as String;
+        final key = await portraits.save(
+          userId: dmId,
+          characterId: id,
+          bytes: Uint8List.fromList(pngBytes),
+        );
+        await ok(
+          'PUT',
+          '/api/npcs/$id',
+          token: dm,
+          body: {
+            'npc': {
+              ...document,
+              'portraitPaths': [key],
+            },
+          },
+        );
+        await ok('PUT', '/api/campaigns/mesa/npcs/$id', token: dm, body: {});
+        return (id: id, file: key.split('/').last);
+      }
+
+      final seen = await npc('Toblen');
+      final fogged = await npc('Garrick');
+      await edit(dm, [
+        share,
+        {'type': 'fogPaint', 'x': .2, 'y': .2, 'r': .1, 'reveal': true},
+        {'type': 'tokenPlace', 'member': seen.id, 'x': .2, 'y': .2},
+        {'type': 'tokenPlace', 'member': fogged.id, 'x': .8, 'y': .8},
+      ]);
+      final path = playerMapOf(player.memberId);
+      Future<int> portrait(({String id, String file}) npc) => status(
+        'GET',
+        '$path/portraits/${npc.id}/${npc.file}',
+        token: player.token,
+      );
+
+      final view = await ok('GET', path, token: player.token);
+      expect((view['map']['tokens'] as Map).keys, [seen.id]);
+      expect(view['members'].single['id'], seen.id);
+      expect(jsonEncode(view), isNot(contains('Toblen')));
+      expect(await portrait(seen), 200);
+      expect(await portrait(fogged), 404);
+
+      await send('DELETE', '/api/campaigns/mesa/npcs/${seen.id}', token: dm);
+      final after = await ok('GET', path, token: player.token);
+      expect(after['map']['tokens'], isEmpty);
+      expect(await portrait(seen), 404);
+    },
+  );
+
   test('la ficha de quien ya no está en la mesa no viaja', () async {
     final dm = await dmWithMap();
     final member = await joinTable(dm);

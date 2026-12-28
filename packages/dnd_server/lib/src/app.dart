@@ -644,6 +644,7 @@ Handler buildHandler({
     authenticated,
     campaignMaps,
     campaigns,
+    npcs,
     scenarios,
     portraits,
   );

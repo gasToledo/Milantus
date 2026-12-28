@@ -15,7 +15,7 @@ import '../domain/campaign_map.dart';
 /// - `fogPaint` con `x`, `y`, `r` (fracción del ancho, acotado a 0.005..0.5) y
 ///   `reveal`.
 /// - `fogAll` con `reveal`.
-/// - `tokenPlace` con `member`, `x`, `y`.
+/// - `tokenPlace` con `member` (un miembro o un PNJ), `x`, `y`.
 /// - `tokenRemove` con `member`. Uno que no está deja igual.
 ///
 /// Lanza `FormatException` ante lo que es un error del cliente y no del DM: una

@@ -14,7 +14,7 @@ import {
   type StoredCampaignMap,
 } from '../../api/campaignMap';
 import { ApiError, type DmCampaign } from '../../api/client';
-import { useCampaignMembers, useSheetCatalog, useTableCatalog } from '../../api/queries';
+import { useCampaignMembers, useCampaignNpcs, useSheetCatalog, useTableCatalog } from '../../api/queries';
 import { scenariosQuery, type Scenario } from '../../api/scenarios';
 import { mapPlaceStates, type CampaignMapPlace, type CharacterFields } from '../../engine';
 import { useLang, useTexts } from '../../i18n/context';
@@ -26,6 +26,7 @@ import { SectionRule } from '../../ui/data';
 import { showNotice } from '../../ui/notices';
 import { memberPortrait } from '../../ui/portrait';
 import { AppBusyLabel, AppErrorView } from '../../ui/status';
+import { npcPortrait } from '../npcs/npc';
 import { ScenarioEditorDialog } from '../scenarios/ScenarioEditorDialog';
 import { MapCanvas, spotIn, type MapMember, type Spot } from './MapCanvas';
 import { MAP_IMAGE_TYPES, NewMapDialog, RenameMapDialog } from './MapDialog';
@@ -225,8 +226,9 @@ function MapEditor({
   const members = useCampaignMembers(campaign.id);
   const catalog = useSheetCatalog(lang);
   const tableCatalog = useTableCatalog(catalog.data, members.data);
+  const npcs = useCampaignNpcs(campaign.id);
   const scenarios = useQuery(scenariosQuery);
-  const people = useMemo<MapMember[]>(
+  const players = useMemo<MapMember[]>(
     () =>
       (members.data ?? []).map((m) => {
         const character = m.character as unknown as CharacterFields;
@@ -239,6 +241,22 @@ function MapEditor({
       }),
     [members.data, tableCatalog, campaign.id],
   );
+  // En el orden de la sección PNJ: lo que no figura va al final.
+  const npcOrder = campaign.npcOrder;
+  const cast = useMemo<MapMember[]>(() => {
+    const rank = (id: string) => {
+      const i = npcOrder?.indexOf(id) ?? -1;
+      return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+    };
+    return (npcs.data ?? [])
+      .map((entry) => ({ id: entry.npc.id, name: entry.npc.name ?? '', color: 'var(--gold)', portrait: npcPortrait(entry) }))
+      .sort((a, b) => rank(a.id) - rank(b.id));
+  }, [npcs.data, npcOrder]);
+  // Los jugadores al final: se dibujan encima.
+  const people = useMemo(() => [...cast, ...players], [cast, players]);
+  // La mesa no lee el nombre de un PNJ, tampoco en sus iniciales: puede no
+  // conocerlo. Es lo mismo que le llega al jugador.
+  const tablePeople = useMemo(() => [...cast.map((npc) => ({ ...npc, name: t.mapNpc })), ...players], [cast, players, t]);
 
   const [tool, setTool] = useState<Tool>('places');
   const [selected, setSelected] = useState<string | null>(null);
@@ -503,10 +521,10 @@ function MapEditor({
               <PingPanel />
             ) : tool === 'fog' ? (
               <FogPanel reveal={reveal} size={size} onReveal={setReveal} onSize={setSize} onEdit={writer.edit} />
-            ) : members.isError ? (
-              <AppErrorView title={t.dmTableReadFail} onRetry={() => members.refetch()} />
+            ) : members.isError || npcs.isError ? (
+              <AppErrorView title={t.dmTableReadFail} onRetry={() => Promise.all([members.refetch(), npcs.refetch()])} />
             ) : (
-              <CharactersPanel map={map} members={people} selected={member} onSelect={setMember} onDrop={dropMember} onEdit={writer.edit} />
+              <CharactersPanel map={map} players={players} npcs={cast} selected={member} onSelect={setMember} onDrop={dropMember} onEdit={writer.edit} />
             )}
           </aside>
         )}
@@ -522,7 +540,7 @@ function MapEditor({
           onClose={() => setDeleting(false)}
         />
       )}
-      {showing && <MapTableView map={map} image={image} members={people} ping={ping} onClose={() => setShowing(false)} />}
+      {showing && <MapTableView map={map} image={image} members={tablePeople} ping={ping} onClose={() => setShowing(false)} />}
     </>
   );
 }

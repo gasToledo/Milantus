@@ -58,11 +58,13 @@ CampaignMapPortrait? campaignMapPortrait(String? key, Object? frame) =>
 /// con `playerView()`), de quién es y los personajes de la campaña.
 class PlayerCampaignMap {
   final String dmUserId;
+  final String campaignId;
   final StoredCampaignMap stored;
   final List<CampaignMapMember> members;
 
   const PlayerCampaignMap({
     required this.dmUserId,
+    required this.campaignId,
     required this.stored,
     required this.members,
   });
@@ -390,8 +392,8 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
   }) async {
     final rows = await _pool.execute(
       Sql.named('''
-        SELECT cm.dm_user_id, cm.id, cm.name, cm.document, cm.version,
-               cm.image_version,
+        SELECT cm.dm_user_id, cm.campaign_id, cm.id, cm.name,
+               cm.document, cm.version, cm.image_version,
                (
                  SELECT jsonb_agg(
                           jsonb_build_object(
@@ -424,6 +426,7 @@ class PostgresCampaignMapRepository implements CampaignMapRepository {
     final row = rows.single.toColumnMap();
     return PlayerCampaignMap(
       dmUserId: row['dm_user_id'] as String,
+      campaignId: row['campaign_id'] as String,
       stored: _stored(row),
       members: [
         for (final member in (row['members'] as List).cast<Map>())

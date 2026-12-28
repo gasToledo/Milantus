@@ -7,6 +7,7 @@ void _mountCampaignMapRoutes(
   Handler Function(Handler) authenticated,
   CampaignMapRepository maps,
   CampaignRepository campaigns,
+  NpcRepository npcs,
   ScenarioRepository scenarios,
   PortraitBlobStore portraits,
 ) {
@@ -30,11 +31,13 @@ void _mountCampaignMapRoutes(
     StoredCampaignMap stored,
   ) async {
     final members = await campaigns.listMembers(dmUserId, campaignId);
+    final cast = await npcs.listForCampaign(dmUserId, campaignId);
     return _jsonOk({
       'id': stored.id,
       'name': stored.name,
       'map': _withTokensOf(stored.map, {
         for (final member in members) member.memberId,
+        for (final entry in cast) entry.npc.id,
       }).toJson(),
       'version': stored.version,
       'imageVersion': stored.imageVersion,
@@ -82,13 +85,33 @@ void _mountCampaignMapRoutes(
     return null;
   }
 
+  /// Los que pueden tener ficha en el mapa: los personajes y los PNJ de la
+  /// campaña.
+  ///
+  /// El `dmUserId` y la campaña no son de quien pide: salen de la fila que
+  /// `findForPlayer` ya autorizó, nunca de la petición. El PNJ va **sin
+  /// nombre**: el grupo puede no conocerlo, como en las batallas que ve el
+  /// jugador. Vacío y no `null`, por las pestañas abiertas con un cliente
+  /// anterior.
+  Future<List<CampaignMapMember>> peopleOf(PlayerCampaignMap found) async => [
+    ...found.members,
+    for (final CampaignNpc(:npc, :sheet) in await npcs.listForCampaign(
+      found.dmUserId,
+      found.campaignId,
+    ))
+      _mapNpc(found.dmUserId, npc, sheet),
+  ];
+
   /// Lo que este jugador ve del mapa: fichas de quienes siguen en la mesa y
   /// podado por la niebla. El id de la ruta es el que `findForPlayer` ya
   /// autorizó: es la ficha que quien pide ve aunque esté tapada.
-  Map<String, dynamic> playerViewOf(Request request, PlayerCampaignMap found) =>
-      _withTokensOf(found.stored.map, {
-        for (final member in found.members) member.memberId,
-      }).playerView(self: _mapMemberId(request));
+  Map<String, dynamic> playerViewOf(
+    Request request,
+    PlayerCampaignMap found,
+    List<CampaignMapMember> people,
+  ) => _withTokensOf(found.stored.map, {
+    for (final person in people) person.memberId,
+  }).playerView(self: _mapMemberId(request));
 
   router
     ..get(
@@ -274,7 +297,8 @@ void _mountCampaignMapRoutes(
         if (request.headers['if-none-match'] == etag) {
           return Response.notModified(headers: headers);
         }
-        final view = playerViewOf(request, found);
+        final people = await peopleOf(found);
+        final view = playerViewOf(request, found, people);
         final tokens = view['tokens'] as Map;
         return Response.ok(
           jsonEncode({
@@ -287,7 +311,7 @@ void _mountCampaignMapRoutes(
             // Campo por campo, y solo quienes se ven en el mapa: si no, el
             // nombre del que está tapado viajaría igual.
             'members': [
-              for (final member in found.members)
+              for (final member in people)
                 if (tokens.containsKey(member.memberId))
                   {
                     'id': member.memberId,
@@ -326,8 +350,9 @@ void _mountCampaignMapRoutes(
         // Solo quien tiene ficha en lo que este jugador ve: el retrato de uno
         // tapado por la niebla no sale.
         final otherId = request.params['otherMemberId'];
-        final tokens = playerViewOf(request, found)['tokens'] as Map;
-        final other = found.members
+        final people = await peopleOf(found);
+        final tokens = playerViewOf(request, found, people)['tokens'] as Map;
+        final other = people
             .where((m) => m.memberId == otherId && tokens.containsKey(otherId))
             .firstOrNull;
         final file = request.params['fileName'];
@@ -398,6 +423,24 @@ void _mountCampaignMapRoutes(
               );
       }),
     );
+}
+
+CampaignMapMember _mapNpc(String dmUserId, Npc npc, Character? sheet) {
+  // El de su ficha si la tiene, como en el resto del Modo DM.
+  final (paths, frames) = npc.sheetKind == NpcSheetKind.character
+      ? (sheet?.portraitPaths, sheet?.portraitFrames)
+      : (npc.portraitPaths, npc.portraitFrames);
+  final key = paths?.firstOrNull;
+  return (
+    memberId: npc.id,
+    name: '',
+    classId: '',
+    ownerUserId: dmUserId,
+    // La carpeta sale de la clave: al crear un PNJ el servidor le cambia el id
+    // a su ficha, y el retrato puede haber quedado bajo el anterior.
+    characterId: key?.split('/').first ?? npc.id,
+    portrait: campaignMapPortrait(key, frames?[key]),
+  );
 }
 
 String _mapCampaignId(Request request) =>
