@@ -132,6 +132,9 @@ void _mountCampaignMapRoutes(
                 'shared': map.shared,
                 'version': map.version,
                 'imageVersion': map.imageVersion,
+                // Para la pantalla de la mesa, que consulta esta lista.
+                if (pingOf(map.id) case final ping?)
+                  'ping': {'x': ping.x, 'y': ping.y, 'id': ping.id},
               },
           ],
         });

@@ -2606,3 +2606,22 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.47.0] - 2026-12-28
+
+### Nuevo
+
+- «Abrir en otra pantalla», en el mapa del Modo DM: el mapa que ven los
+  jugadores, solo, en su propia pestaña, para dejarlo fijo en un monitor o una
+  tele. Sigue los cambios del DM a los pocos segundos: niebla, fichas, lugares,
+  lo que señala y el mapa que está en la mesa.
+- «Pantalla completa», ahí y en «Mostrar a la mesa», para sacar también las barras
+  del navegador.
+
+### Modificado
+
+- Con el mapa a la vista de la mesa, la pantalla no se apaga sola.
+
+### Eliminado
+
+- Sin cambios.

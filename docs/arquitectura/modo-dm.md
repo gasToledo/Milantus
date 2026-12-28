@@ -879,7 +879,7 @@ caché: la URL de la imagen del jugador no dice de qué mapa es.
 
 | Ruta | Quién | Qué hace |
 | --- | --- | --- |
-| `GET /api/campaigns/<id>/maps` | DM | La lista: id, nombre, si está visible y las dos versiones. |
+| `GET /api/campaigns/<id>/maps` | DM | La lista: id, nombre, si está visible, las dos versiones y lo que se está señalando. |
 | `POST /api/campaigns/<id>/maps` | DM | Crea uno con nombre, imagen y proporción; nace tapado y oculto. |
 | `GET /api/campaigns/<id>/maps/<mapId>` | DM | El mapa entero con su nombre y sus dos versiones. |
 | `PUT /api/campaigns/<id>/maps/<mapId>` | DM | Guarda el documento sobre la `version` que leyó; 409 si cambió. Si viene visible, apaga el otro. |
@@ -968,6 +968,14 @@ sin cuerpo. El id está porque cambiar el mapa de la mesa por otro con el mismo
 número de versión no puede responder 304: el jugador seguiría viendo el
 anterior. El nombre, porque el jugador lo ve en el título de la tarjeta y
 renombrar no sube la versión.
+
+**«Abrir en otra pantalla»** (`/dm/campanas/<id>/mapa/pantalla`) es el mapa solo,
+para dejarlo fijo en un monitor o una tele mientras el DM edita en su equipo.
+Entra con la cuenta del DM, así que no abre ninguna ruta nueva: consulta la lista
+de mapas cada 2 s y vuelve a pedir el documento cuando sube su `version`. Muestra
+el que está en la mesa, dibujado con la misma `playerView()`, y si no hay ninguno
+visible lo dice. No pide los avisos de la cuenta: los marcaría como vistos y los
+leería toda la mesa.
 
 La imagen se pide con `?v=<mapId>-<imageVersion>` y se guarda como `immutable`:
 la ruta del jugador es la misma para todos los mapas de la campaña, y

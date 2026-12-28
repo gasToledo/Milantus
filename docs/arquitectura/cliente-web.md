@@ -70,7 +70,8 @@ modelo y su test, nunca editando la base.
 
 ## El mapa de la campaña
 
-`MapCanvas` (`src/dm/map/`) lo comparten el mapa del DM, «Mostrar a la mesa» y
+`MapCanvas` (`src/dm/map/`) lo comparten el mapa del DM, «Mostrar a la mesa», la
+pantalla fija de la mesa (`MapScreenPage`, sin panel y fuera de `DmPage`) y
 la ficha del jugador, que lo pide cada 5 s con `usePlayerCampaignMap`
 (`refetchInterval`, en pausa con la pestaña oculta). Qué le llega a cada uno,
 en [Modo DM](modo-dm.md#mapa-de-la-campaña).

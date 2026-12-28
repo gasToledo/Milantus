@@ -25,6 +25,8 @@ export interface CampaignMapSummary {
   shared: boolean;
   version: number;
   imageVersion: number;
+  /** Lo que el DM está señalando, mientras dura: lo lee `MapScreenPage`. */
+  ping?: MapPing;
 }
 
 const listPath = (campaignId: string) => `/api/campaigns/${encodeURIComponent(campaignId)}/maps`;

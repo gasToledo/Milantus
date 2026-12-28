@@ -127,6 +127,9 @@ export type Route =
   | { name: 'start' }
   | { name: 'roster' }
   | { name: 'dm'; view: DmView }
+  // El mapa de una campaña para dejar fijo en otra pantalla. No es una `DmView`:
+  // va sin panel, y sin pedir los avisos de la cuenta.
+  | { name: 'mapScreen'; campaignId: string }
   | { name: 'settings' }
   // Sin criatura es la lista con nada abierto.
   | { name: 'bestiary'; entryId: string | null }
@@ -288,6 +291,8 @@ export function matchRoute(pathname: string, search = ''): Route {
         if (rest[0] === 'capitulos' && rest[1] !== undefined && (rest.length === 2 || (rest.length === 3 && chapterTab !== null))) {
           return { name: 'dm', view: { kind: 'chapter', id: campaignId, chapterId: decodeURIComponent(rest[1]), tab: chapterTab } };
         }
+        // `/dm/campanas/:id/mapa/pantalla`.
+        if (rest.length === 2 && rest[0] === 'mapa' && rest[1] === 'pantalla') return { name: 'mapScreen', campaignId };
         if (rest.length === 1 && rest[0] === 'sin-capitulo') {
           return { name: 'dm', view: { kind: 'looseEntries', id: campaignId } };
         }
@@ -445,6 +450,9 @@ export const dmHomebrewEditHref = (category: EditableHomebrew, id: string): stri
 
 export const dmCampaignHref =(id: string, section: DmSection = 'mesa'): string =>
   `${import.meta.env.BASE_URL}dm/campanas/${encodeURIComponent(id)}/${section}`;
+
+/** El mapa de la mesa, solo, para otra pantalla. */
+export const dmMapScreenHref = (id: string): string => `${dmCampaignHref(id, 'mapa')}/pantalla`;
 
 /** La página de un capítulo, en una de sus pestañas. Sin pestaña redirige al
  *  guion, si tiene, o al Registro. */

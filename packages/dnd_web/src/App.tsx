@@ -13,6 +13,7 @@ import { DmPanel } from './dm/DmPanel';
 import { NpcCreationPage } from './dm/npcs/NpcCreationPage';
 import { dmHref, navigate, rosterHref, useRoute } from './router';
 import { DmPage } from './dm/DmPage';
+import { MapScreenPage } from './dm/map/MapScreenPage';
 import { CodexPage } from './codex/CodexPage';
 import { QuizPage } from './quiz/QuizPage';
 import { BestiaryPage } from './bestiary/BestiaryPage';
@@ -135,6 +136,8 @@ function Routes({ account }: { account: Account }) {
       );
     case 'dm':
       return <DmPage view={route.view} account={account} />;
+    case 'mapScreen':
+      return <MapScreenPage campaignId={route.campaignId} />;
     case 'bestiary':
       return (
         <Shell panel={<RosterPanel />} footer={<RosterFooter account={account} />}>

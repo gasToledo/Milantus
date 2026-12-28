@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 // `Map` con alias: taparía el de JavaScript.
-import { Map as MapIcon, Monitor } from 'lucide-react';
+import { Map as MapIcon, Monitor, SquareArrowOutUpRight } from 'lucide-react';
 import {
   campaignMapImageHref,
   campaignMapQuery,
@@ -14,27 +14,25 @@ import {
   type StoredCampaignMap,
 } from '../../api/campaignMap';
 import { ApiError, type DmCampaign } from '../../api/client';
-import { useCampaignMembers, useCampaignNpcs, useSheetCatalog, useTableCatalog } from '../../api/queries';
 import { scenariosQuery, type Scenario } from '../../api/scenarios';
-import { mapPlaceStates, type CampaignMapPlace, type CharacterFields } from '../../engine';
-import { useLang, useTexts } from '../../i18n/context';
-import { classAccent } from '../../sheet/sheetStyle';
-import { Button } from '../../ui/Button';
+import { mapPlaceStates, type CampaignMapPlace } from '../../engine';
+import { useTexts } from '../../i18n/context';
+import { dmMapScreenHref } from '../../router';
+import { Button, ButtonLink } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { cx } from '../../ui/cx';
 import { SectionRule } from '../../ui/data';
 import { showNotice } from '../../ui/notices';
-import { memberPortrait } from '../../ui/portrait';
 import { AppBusyLabel, AppErrorView } from '../../ui/status';
-import { npcPortrait } from '../npcs/npc';
 import { ScenarioEditorDialog } from '../scenarios/ScenarioEditorDialog';
-import { MapCanvas, spotIn, type MapMember, type Spot } from './MapCanvas';
+import { MapCanvas, spotIn, type Spot } from './MapCanvas';
 import { MAP_IMAGE_TYPES, NewMapDialog, RenameMapDialog } from './MapDialog';
 import { MapPicker } from './MapPicker';
 import { BRUSH_SIZES, CharactersPanel, FogPanel, PingPanel, PlaceCard, PlacesPanel, type BrushSize } from './MapTools';
 import { MapTableView } from './MapTableView';
 import { MapViewport } from './MapViewport';
 import { useMapWriter } from './mapWriter';
+import { useMapPeople } from './useMapPeople';
 import { NewPlaceDialog } from './NewPlaceDialog';
 import { PopMenu } from './PopMenu';
 import { usePing } from './usePing';
@@ -220,43 +218,10 @@ function MapEditor({
   onDelete: () => Promise<void>;
 }) {
   const t = useTexts();
-  const lang = useLang();
   const { map } = stored;
   const image = campaignMapImageHref(campaign.id, stored.id, stored.imageVersion);
-  const members = useCampaignMembers(campaign.id);
-  const catalog = useSheetCatalog(lang);
-  const tableCatalog = useTableCatalog(catalog.data, members.data);
-  const npcs = useCampaignNpcs(campaign.id);
+  const { members, npcs, players, cast, people, tablePeople } = useMapPeople(campaign.id, campaign.npcOrder);
   const scenarios = useQuery(scenariosQuery);
-  const players = useMemo<MapMember[]>(
-    () =>
-      (members.data ?? []).map((m) => {
-        const character = m.character as unknown as CharacterFields;
-        return {
-          id: m.memberId,
-          name: character.name,
-          color: tableCatalog ? classAccent(tableCatalog, character.classId) : 'var(--gold)',
-          portrait: memberPortrait(campaign.id, m.memberId, m.character),
-        };
-      }),
-    [members.data, tableCatalog, campaign.id],
-  );
-  // En el orden de la sección PNJ: lo que no figura va al final.
-  const npcOrder = campaign.npcOrder;
-  const cast = useMemo<MapMember[]>(() => {
-    const rank = (id: string) => {
-      const i = npcOrder?.indexOf(id) ?? -1;
-      return i < 0 ? Number.MAX_SAFE_INTEGER : i;
-    };
-    return (npcs.data ?? [])
-      .map((entry) => ({ id: entry.npc.id, name: entry.npc.name ?? '', color: 'var(--gold)', portrait: npcPortrait(entry) }))
-      .sort((a, b) => rank(a.id) - rank(b.id));
-  }, [npcs.data, npcOrder]);
-  // Los jugadores al final: se dibujan encima.
-  const people = useMemo(() => [...cast, ...players], [cast, players]);
-  // La mesa no lee el nombre de un PNJ, tampoco en sus iniciales: puede no
-  // conocerlo. Es lo mismo que le llega al jugador.
-  const tablePeople = useMemo(() => [...cast.map((npc) => ({ ...npc, name: t.mapNpc })), ...players], [cast, players, t]);
 
   const [tool, setTool] = useState<Tool>('places');
   const [selected, setSelected] = useState<string | null>(null);
@@ -356,6 +321,9 @@ function MapEditor({
           { label: t.mapDelete, danger: true, onSelect: () => setDeleting(true) },
         ]}
       />
+      <ButtonLink newTab tone="secondary" icon={SquareArrowOutUpRight} data-action="map-screen" className="min-h-11" href={dmMapScreenHref(campaign.id)}>
+        {t.mapOpenScreen}
+      </ButtonLink>
       <Button icon={Monitor} className="min-h-11" onClick={() => setShowing(true)}>
         {t.npcShowTable}
       </Button>

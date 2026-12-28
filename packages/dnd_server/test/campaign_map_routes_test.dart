@@ -528,6 +528,9 @@ void main() {
       final after = await read();
       final ping = jsonDecode(await after.readAsString())['ping'] as Map;
       expect({'x': ping['x'], 'y': ping['y']}, point);
+      // Y a la pantalla de la mesa, que consulta la lista del DM.
+      final list = (await ok('GET', dmMaps, token: dm))['maps'] as List;
+      expect(list.single['ping'], ping);
       expect(after.headers['etag'], isNot(before.headers['etag']));
 
       final other = await login('otro');
