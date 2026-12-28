@@ -513,6 +513,28 @@ void main() {
       }
     });
 
+    test('una imagen con demasiados píxeles se sirve sin abrirla', () async {
+      // Pesa pocos KB pero abierta ocuparía memoria sin relación con eso: es
+      // la forma de agotar el servidor subiendo un retrato.
+      final store = storeAt(tempDir);
+      final huge = img.encodePng(
+        img.Image(width: 5001, height: 5000, numChannels: 1),
+      );
+      final key = await store.save(
+        userId: 'user-a',
+        characterId: 'sagan',
+        bytes: huge,
+      );
+
+      final blob = await store.read(
+        userId: 'user-a',
+        portraitKey: key,
+        width: 128,
+      );
+
+      expect(blob!.bytes, huge);
+    });
+
     test('un archivo que no se puede decodificar se sirve tal cual', () async {
       // Los bytes se validaron por cabecera al guardar, no decodificándolos:
       // un PNG truncado llega hasta acá y no debe tumbar la petición.

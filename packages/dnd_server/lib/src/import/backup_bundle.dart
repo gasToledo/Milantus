@@ -99,6 +99,10 @@ class BackupBundleCodec {
   static BackupBundle decode(List<int> bytes) {
     try {
       return _decode(bytes);
+    } on ArchiveException {
+      // Va antes que FormatException porque la extiende: sin este caso, el
+      // mensaje en inglés del paquete llegaría tal cual a la pantalla.
+      throw const FormatException('El respaldo ZIP no es válido.');
     } on FormatException {
       rethrow;
     } catch (error) {

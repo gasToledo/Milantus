@@ -144,6 +144,10 @@ class NpcBundleCodec {
   static NpcBundle decode(List<int> bytes) {
     try {
       return _decode(bytes);
+    } on ArchiveException {
+      // Mismo motivo que en `BackupBundleCodec.decode`: extiende
+      // FormatException y su mensaje viene en inglés.
+      throw const FormatException('El archivo del PNJ no es válido.');
     } on FormatException {
       rethrow;
     } on UnsupportedDataVersionException {

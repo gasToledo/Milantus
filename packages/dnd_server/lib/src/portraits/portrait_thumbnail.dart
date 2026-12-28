@@ -26,13 +26,21 @@ const List<int> portraitThumbnailWidths = [
   512,
 ];
 
+/// Píxeles que se aceptan decodificar para hacer una miniatura.
+///
+/// El tamaño en bytes no acota la memoria: una WEBP de 44 bytes puede declarar
+/// 16384 × 16384 y ocupar casi 500 MB al abrirse, y ese es el tope que trae el
+/// paquete. Veinticinco millones dejan pasar una foto de celular de 24 MP; por
+/// encima se sirve el original, igual que con un archivo roto.
+const int _maxDecodedPixels = 25000000;
+
 /// Reduce [original] a [width] píxeles de ancho y lo devuelve como PNG.
 ///
 /// Devuelve `null` cuando la miniatura no aporta nada y hay que servir el
 /// original: si [width] no es uno de los [portraitThumbnailWidths], si el
 /// original es estático y ya es igual o más chico que [width] —agrandar acá
-/// solo gastaría bytes, la nitidez no se inventa— o si los bytes no se pueden
-/// decodificar.
+/// solo gastaría bytes, la nitidez no se inventa—, si supera
+/// [_maxDecodedPixels] o si los bytes no se pueden decodificar.
 ///
 /// Ese último caso es el que obliga a atrapar todo lo que tire el
 /// decodificador, y no solo su `null`: los retratos se validan **por cabecera**
@@ -57,6 +65,9 @@ Uint8List? encodePortraitThumbnail(Uint8List original, int width) {
   if (!portraitThumbnailWidths.contains(width)) return null;
 
   try {
+    // Es un estático del paquete y no un parámetro porque
+    // `findDecoderForData` crea los decodificadores sin dejar pasarlo.
+    img.Decoder.defaultMaxPixels = _maxDecodedPixels;
     final decoder = img.findDecoderForData(original);
     final info = decoder?.startDecode(original);
     if (decoder == null || info == null) return null;
