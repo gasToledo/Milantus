@@ -969,7 +969,7 @@ número de versión no puede responder 304: el jugador seguiría viendo el
 anterior. El nombre, porque el jugador lo ve en el título de la tarjeta y
 renombrar no sube la versión.
 
-**«Abrir en otra pantalla»** (`/dm/campanas/<id>/mapa/pantalla`) es el mapa solo,
+**«Mostrar a la mesa»** (`/dm/campanas/<id>/mapa/pantalla`) es el mapa solo,
 para dejarlo fijo en un monitor o una tele mientras el DM edita en su equipo.
 Entra con la cuenta del DM, así que no abre ninguna ruta nueva: consulta la lista
 de mapas cada 2 s y vuelve a pedir el documento cuando sube su `version`. Muestra

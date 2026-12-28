@@ -2625,3 +2625,19 @@ actualización están definidos en [Versionado y changelog](docs/desarrollo/vers
 ### Eliminado
 
 - Sin cambios.
+
+## [2.47.1] - 2026-12-28
+
+### Nuevo
+
+- Sin cambios.
+
+### Modificado
+
+- «Mostrar a la mesa», en el mapa del Modo DM, abre el mapa en vivo en su propia
+  pestaña: es lo que hacía «Abrir en otra pantalla». Muestra el mapa que está
+  visible para los jugadores.
+
+### Eliminado
+
+- El botón «Abrir en otra pantalla», que quedó unido a «Mostrar a la mesa».

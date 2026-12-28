@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 // `Map` con alias: taparía el de JavaScript.
-import { Map as MapIcon, Monitor, SquareArrowOutUpRight } from 'lucide-react';
+import { Map as MapIcon, Monitor } from 'lucide-react';
 import {
   campaignMapImageHref,
   campaignMapQuery,
@@ -29,7 +29,6 @@ import { MapCanvas, spotIn, type Spot } from './MapCanvas';
 import { MAP_IMAGE_TYPES, NewMapDialog, RenameMapDialog } from './MapDialog';
 import { MapPicker } from './MapPicker';
 import { BRUSH_SIZES, CharactersPanel, FogPanel, PingPanel, PlaceCard, PlacesPanel, type BrushSize } from './MapTools';
-import { MapTableView } from './MapTableView';
 import { MapViewport } from './MapViewport';
 import { useMapWriter } from './mapWriter';
 import { useMapPeople } from './useMapPeople';
@@ -220,7 +219,7 @@ function MapEditor({
   const t = useTexts();
   const { map } = stored;
   const image = campaignMapImageHref(campaign.id, stored.id, stored.imageVersion);
-  const { members, npcs, players, cast, people, tablePeople } = useMapPeople(campaign.id, campaign.npcOrder);
+  const { members, npcs, players, cast, people } = useMapPeople(campaign.id, campaign.npcOrder);
   const scenarios = useQuery(scenariosQuery);
 
   const [tool, setTool] = useState<Tool>('places');
@@ -234,7 +233,6 @@ function MapEditor({
   const [adding, setAdding] = useState<{ spot?: Spot } | null>(null);
   const [openScenario, setOpenScenario] = useState<Scenario | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [showing, setShowing] = useState(false);
   const [ping, showPing] = usePing();
   const painting = useRef(false);
   const mapRef = useRef<HTMLDivElement>(null);
@@ -321,12 +319,9 @@ function MapEditor({
           { label: t.mapDelete, danger: true, onSelect: () => setDeleting(true) },
         ]}
       />
-      <ButtonLink newTab tone="secondary" icon={SquareArrowOutUpRight} data-action="map-screen" className="min-h-11" href={dmMapScreenHref(campaign.id)}>
-        {t.mapOpenScreen}
-      </ButtonLink>
-      <Button icon={Monitor} className="min-h-11" onClick={() => setShowing(true)}>
+      <ButtonLink newTab icon={Monitor} data-action="map-screen" className="min-h-11" href={dmMapScreenHref(campaign.id)}>
         {t.npcShowTable}
-      </Button>
+      </ButtonLink>
     </>
   );
 
@@ -508,7 +503,6 @@ function MapEditor({
           onClose={() => setDeleting(false)}
         />
       )}
-      {showing && <MapTableView map={map} image={image} members={tablePeople} ping={ping} onClose={() => setShowing(false)} />}
     </>
   );
 }
